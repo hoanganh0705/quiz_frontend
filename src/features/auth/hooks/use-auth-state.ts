@@ -5,8 +5,8 @@ import {
   clearAuthToken,
   getAuthToken,
   subscribeToAuthChanges,
-} from "@/features/auth/utils/auth-cookies";
-import { clearVerificationFlags } from "@/features/auth/utils/verification-flag";
+} from "@/lib/auth/auth-cookies";
+import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 
 function getAuthSnapshot() {
   if (typeof window === "undefined") {

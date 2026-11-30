@@ -170,10 +170,12 @@ export function DailyChallengeQuestionPanel({
 export function DailyChallengeCompletionPanel({
   finalScore,
   rewardXp,
+  showReward = true,
   onDone,
 }: {
   finalScore: number;
   rewardXp: number;
+  showReward?: boolean;
   onDone?: () => Promise<void> | void;
 }) {
   return (
@@ -188,12 +190,14 @@ export function DailyChallengeCompletionPanel({
         <p className="font-mono text-2xl font-bold tabular-nums text-foreground">
           You scored {Math.round(finalScore)}%
         </p>
-        <p className="text-sm text-foreground-secondary">
-          Reward earned:{" "}
-          <span className="font-mono font-semibold tabular-nums text-foreground">
-            +{rewardXp} XP
-          </span>
-        </p>
+        {showReward ? (
+          <p className="text-sm text-foreground-secondary">
+            Reward earned:{" "}
+            <span className="font-mono font-semibold tabular-nums text-foreground">
+              +{rewardXp} XP
+            </span>
+          </p>
+        ) : null}
       </div>
       <div className="flex items-center justify-center gap-3 pt-2">
         {onDone ? (

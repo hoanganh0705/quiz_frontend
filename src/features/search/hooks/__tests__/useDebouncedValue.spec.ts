@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 beforeEach(() => {
   vi.useFakeTimers();

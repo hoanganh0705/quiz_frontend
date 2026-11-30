@@ -19,6 +19,8 @@ import {
   useMyQuizzesTabStore,
 } from "@/features/quizzes/store";
 
+import type { MyQuizListItem } from "@/features/quizzes/types/my-quizzes";
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
@@ -41,29 +43,16 @@ afterEach(() => {
   cleanup();
 });
 
-function makeItems(items: Array<{ quizId: string; title: string }>): Array<{
-  quizId: string;
-  id: string;
-  title: string;
-  slug: string;
-  creatorId: string;
-  description: string | null;
-  requirements: string | null;
-  imageUrl: string | null;
-  isFeatured: boolean;
-  isHidden: boolean;
-  isVerified: boolean;
-  publishedVersionId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  publishedVersion: { questionCount: number; status: string } | null;
-}> {
+function makeItems(
+  items: Array<{ quizId: string; title: string }>,
+): MyQuizListItem[] {
   return items.map((item) => ({
-    quizId: item.quizId,
     id: item.quizId,
+    quizId: item.quizId,
     title: item.title,
     slug: `slug-${item.quizId}`,
     creatorId: "user-1",
+    creator: null,
     description: null,
     requirements: null,
     imageUrl: null,
@@ -73,7 +62,24 @@ function makeItems(items: Array<{ quizId: string; title: string }>): Array<{
     publishedVersionId: "v1",
     createdAt: "2025-01-01T00:00:00.000Z",
     updatedAt: "2025-01-15T00:00:00.000Z",
-    publishedVersion: { questionCount: 10, status: "published" },
+    questionCount: 10,
+    averageRating: 0,
+    reviewCount: 0,
+    attemptCount: 0,
+    tags: [],
+    publishedVersion: {
+      quizVersionId: "v1",
+      quizId: item.quizId,
+      versionNumber: 1,
+      status: "published",
+      difficulty: "medium",
+      durationMs: 60_000,
+      passingScorePercent: 60,
+      rewardXp: 100,
+      questionCount: 10,
+      createdAt: "2025-01-01T00:00:00.000Z",
+      updatedAt: "2025-01-15T00:00:00.000Z",
+    },
   }));
 }
 

@@ -38,10 +38,10 @@ vi.mock("@/lib/api/core/broadcast-channel", async () => {
   };
 });
 
-vi.mock("@/features/auth/utils/auth-cookies", async () => {
+vi.mock("@/lib/auth/auth-cookies", async () => {
   const actual = await vi.importActual<
-    typeof import("@/features/auth/utils/auth-cookies")
-  >("@/features/auth/utils/auth-cookies");
+    typeof import("@/lib/auth/auth-cookies")
+  >("@/lib/auth/auth-cookies");
   return {
     ...actual,
     clearAuthToken: mocks.clearAuthToken,
@@ -50,10 +50,10 @@ vi.mock("@/features/auth/utils/auth-cookies", async () => {
   };
 });
 
-vi.mock("@/features/auth/utils/verification-flag", async () => {
+vi.mock("@/lib/auth/verification-flag", async () => {
   const actual = await vi.importActual<
-    typeof import("@/features/auth/utils/verification-flag")
-  >("@/features/auth/utils/verification-flag");
+    typeof import("@/lib/auth/verification-flag")
+  >("@/lib/auth/verification-flag");
   return {
     ...actual,
     clearVerificationFlags: mocks.clearVerificationFlags,

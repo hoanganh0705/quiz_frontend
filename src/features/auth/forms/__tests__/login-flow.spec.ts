@@ -519,7 +519,7 @@ describe("submitLogin", () => {
 
     const loginIntercepted = async () => {
       callOrder.push("login");
-      return mockUser as unknown as AuthControllerLoginResult;
+      return { ...mockUser, sessionId: "session-1" };
     };
     const clearIntercepted = () => {
       callOrder.push("clearAuthToken");

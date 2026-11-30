@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useSocket } from "../useSocket";
 import * as socketAdapterModule from "../socket-adapter";
-import * as authCookiesModule from "@/features/auth/utils/auth-cookies";
+import * as authCookiesModule from "@/lib/auth/auth-cookies";
 
 vi.mock("@/lib/realtime/ws-error", () => ({
   decodeWsError: vi.fn().mockReturnValue({
@@ -87,6 +87,7 @@ describe("useSocket", () => {
       expect(createSpy).toHaveBeenCalledWith("/instances", {
         auth: { token: "my-token" },
         transports: ["websocket", "polling"],
+        withCredentials: true,
       });
     });
   });

@@ -145,15 +145,23 @@ export type NotificationEventPayload =
   | NotificationDeletedPayload
   | NotificationReadPayload;
 
-export interface InstanceSocketEvent {
-  event: InstanceEventName;
-  data: InstanceEventPayload | WsErrorPayload;
-}
+export type InstanceSocketEvent =
+  | { event: typeof INSTANCE_JOINED; data: InstanceJoinedPayload }
+  | { event: typeof INSTANCE_LEFT; data: InstanceLeftPayload }
+  | { event: typeof INSTANCE_STARTED; data: InstanceStartedPayload }
+  | { event: typeof INSTANCE_CLOSED; data: InstanceClosedPayload }
+  | { event: typeof PLAYER_JOINED; data: PlayerJoinedPayload }
+  | { event: typeof PLAYER_LEFT; data: PlayerLeftPayload }
+  | { event: typeof QUESTION_REVEALED; data: QuestionRevealedPayload }
+  | { event: typeof ANSWER_RESULT; data: AnswerResultPayload }
+  | { event: typeof LEADERBOARD_UPDATED; data: LeaderboardUpdatedPayload }
+  | { event: "error"; data: WsErrorPayload };
 
-export interface NotificationSocketEvent {
-  event: NotificationEventName;
-  data: NotificationEventPayload | WsErrorPayload;
-}
+export type NotificationSocketEvent =
+  | { event: typeof NOTIFICATION_SENT; data: NotificationSentPayload }
+  | { event: typeof NOTIFICATION_DELETED; data: NotificationDeletedPayload }
+  | { event: typeof NOTIFICATION_READ; data: NotificationReadPayload }
+  | { event: "error"; data: WsErrorPayload };
 
 export const INSTANCE_EVENT_NAMES = [
   INSTANCE_JOINED,

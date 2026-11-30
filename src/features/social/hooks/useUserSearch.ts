@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { ApiError, useCursorPaginated } from "@/lib/api";
 import type { OffsetFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
 
-import { getAuthToken } from "@/features/auth/utils/auth-cookies";
+import { getAuthToken } from "@/lib/auth/auth-cookies";
 
 import { searchUsers } from "@/features/social/services/search.service";
 import {

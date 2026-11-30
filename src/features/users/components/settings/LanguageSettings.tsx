@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   dateFormats,

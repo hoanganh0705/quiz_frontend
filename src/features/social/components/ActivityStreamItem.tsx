@@ -17,7 +17,7 @@ import {
   EPIC_6_4_BREADCRUMB_CATEGORY,
   SOCIAL_EPIC_6_4_VERSION,
   SOCIAL_6_4_ROUTES,
-} from "@/lib/social/social-mutuals-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 export { EPIC_6_4_BREADCRUMB_CATEGORY };
 

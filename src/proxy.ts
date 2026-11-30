@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { hasUsableSession } from "@/features/auth/utils/auth-cookies";
+import {
+  hasRefreshableSession,
+  hasUsableSession,
+} from "@/lib/auth/auth-cookies";
 
 import {
   LOGIN_ROUTE,
@@ -18,9 +21,10 @@ export function proxy(request: NextRequest) {
   }
 
   const isAuthenticated = hasUsableSession(request);
+  const canAttemptProtectedSession = hasRefreshableSession(request);
   const fullPath = `${pathname}${search}`;
 
-  if (isProtectedRoute(pathname) && !isAuthenticated) {
+  if (isProtectedRoute(pathname) && !canAttemptProtectedSession) {
     const loginUrl = new URL(LOGIN_ROUTE, request.url);
     loginUrl.searchParams.set("redirect", fullPath);
     return NextResponse.redirect(loginUrl);

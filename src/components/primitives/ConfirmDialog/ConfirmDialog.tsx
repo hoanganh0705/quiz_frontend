@@ -12,15 +12,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
-import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
-import {
-  CONFIRM_COPY,
-  type ConfirmCopy,
-  type ConfirmKind,
-} from "./confirm-copy";
+import { CONFIRM_COPY } from "./confirm-copy";
+
+import type { ConfirmCopy, ConfirmKind } from "./confirm-copy";
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -176,6 +175,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           >
             <Button
               type="button"
+              variant={copy.tone === "danger" ? "destructive" : "default"}
               disabled={!matchesTyped || !!loading}
               aria-busy={loading || undefined}
               data-testid={`${testId}-confirm`}

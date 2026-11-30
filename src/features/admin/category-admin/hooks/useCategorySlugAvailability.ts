@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { isValidSlug } from "@/lib/forms/regex";
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 import { isCategorySlugTaken } from "../category-validation";
 import type { CategoryAdminListItem } from "../category-types";

@@ -1,14 +1,17 @@
 "use client";
 
-import { Award, Lock, Sparkles, Users } from "lucide-react";
+import { createElement } from "react";
+
+import { Award, CheckCircle2, Clock, Lock, Sparkles, Users } from "lucide-react";
 
 import {
-  BadgeDetailSkeleton,
   AchievementErrorState,
-  TIER_CONFIG,
+  BadgeDetailSkeleton,
   getBadgeIconComponent,
+  TIER_CONFIG,
 } from "@/features/achievements/components/shared/AchievementShared";
 import { useBadge } from "@/features/achievements/hooks";
+
 import type { BadgeTier } from "@/features/achievements/types";
 
 interface BadgeDetailProps {
@@ -20,9 +23,6 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
   const isCodeEmpty = typeof code !== "string" || code.length === 0;
   const effectiveCode = isCodeEmpty ? null : code;
   const { badge, isLoading, error, retry, isPrivate } = useBadge(effectiveCode);
-
-  const errorCode = String(error?.code ?? "");
-  const isDeferred = errorCode === "BADGE_DEFERRED";
 
   if (isCodeEmpty) return null;
 
@@ -43,7 +43,8 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
           </div>
           <h2 className="text-base font-bold tracking-tight">Badge hidden</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            This badge is no longer available. It may have been retired or removed from the catalog.
+            This badge is no longer available. It may have been retired or
+            removed from the catalog.
           </p>
         </section>
       );
@@ -71,7 +72,9 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
         <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
           <Award aria-hidden="true" className="h-7 w-7" />
         </div>
-        <h2 className="text-base font-bold tracking-tight">This badge has been retired</h2>
+        <h2 className="text-base font-bold tracking-tight">
+          This badge has been retired
+        </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           The &ldquo;{badge.name}&rdquo; badge is no longer awarded. Existing
           earners retain their achievement.
@@ -81,7 +84,13 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
   }
 
   const tierCfg = TIER_CONFIG[badge.tier as BadgeTier] ?? TIER_CONFIG.BRONZE;
-  const BadgeIcon = getBadgeIconComponent(badge.name, badge.description, badge.code);
+  const badgeIcon = getBadgeIconComponent(
+    badge.name,
+    badge.description,
+    badge.code,
+  );
+  const earnConditions = badge.earnConditions ?? [];
+  const isDeferredSchedule = badge.evaluationMode === "deferred";
 
   return (
     <article
@@ -93,7 +102,10 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
         <div
           className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-transform ${tierCfg.iconBg}`}
         >
-          <BadgeIcon aria-hidden="true" className="h-10 w-10" />
+          {createElement(badgeIcon, {
+            "aria-hidden": true,
+            className: "h-10 w-10",
+          })}
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -127,13 +139,40 @@ export function BadgeDetail({ code, className }: BadgeDetailProps) {
         </div>
       ) : null}
 
-      {isDeferred ? (
-        <p
-          role="note"
-          className="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 p-4 text-xs text-amber-700 dark:text-amber-400"
+      {earnConditions.length > 0 || isDeferredSchedule ? (
+        <section
+          aria-label="Earn conditions"
+          data-testid="badge-earn-conditions"
+          className="rounded-xl border border-border/60 bg-card/60 p-4 space-y-2.5"
         >
-          This badge is not yet available. Earn conditions are coming soon.
-        </p>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              How to earn
+            </h3>
+            {isDeferredSchedule ? (
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                Evaluated on schedule
+              </span>
+            ) : null}
+          </div>
+          {earnConditions.length > 0 ? (
+            <ul className="space-y-1.5 list-none">
+              {earnConditions.map((condition, idx) => (
+                <li
+                  key={`${condition.ruleType}-${condition.metric ?? idx}`}
+                  className="flex items-center gap-2 text-sm text-foreground"
+                >
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-emerald-500"
+                    aria-hidden="true"
+                  />
+                  <span>{condition.description}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
       ) : null}
     </article>
   );

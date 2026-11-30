@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
 
+import { coerceToApiError } from "@/lib/api";
+import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
+
+import { Button } from "@/components/ui/Button";
 
 import { useAdminAuditLog } from "../hooks/useAdminAuditLog";
 import { useAuditLogFilters } from "../hooks/useAuditLogFilters";
@@ -10,17 +13,21 @@ import {
   AUDIT_LOG_DEFAULT_PAGE_SIZE,
   useOffsetPaginatedAuditLogs,
 } from "../hooks/useOffsetPaginatedAuditLogs";
-
-import type { AuditLogEntryDto } from "../types";
+import { exportAuditLog } from "../services";
 
 import { AuditLogDetailPanel } from "./AuditLogDetailPanel";
 import { AuditLogEmptyState } from "./AuditLogEmptyState";
 import { AuditLogErrorState } from "./AuditLogErrorState";
-import { AuditLogExportButton } from "./AuditLogExportButton";
+import {
+  AuditLogExportButton,
+  type AuditExportFormat,
+} from "./AuditLogExportButton";
 import { AuditLogFilters } from "./AuditLogFilters";
 import { AuditLogList } from "./AuditLogList";
 import { AuditLogNotExposedNotice } from "./AuditLogNotExposedNotice";
 import { AuditLogSkeleton } from "./AuditLogSkeleton";
+
+import type { AuditLogEntryDto, AuditLogFilters as AuditLogFiltersType } from "../types";
 
 
 export function AuditLogPage(): React.ReactElement {
@@ -29,6 +36,7 @@ export function AuditLogPage(): React.ReactElement {
 }
 
 function AuditLogPageContent(): React.ReactElement {
+  const toast = useToast();
   const { filters, hasActiveFilters, resetFilters } = useAuditLogFilters();
   const [knownTotal, setKnownTotal] = useState(0);
 
@@ -85,6 +93,39 @@ function AuditLogPageContent(): React.ReactElement {
     void mutate();
   }, [mutate]);
 
+  const handleExport = useCallback(
+    async (
+      format: AuditExportFormat,
+      activeFilters: AuditLogFiltersType,
+    ): Promise<void> => {
+      try {
+        const { blob, filename } = await exportAuditLog(format, activeFilters);
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(objectUrl);
+
+        toast.push({
+          title: "Audit log exported",
+          body: `Downloaded ${filename}`,
+          durationMs: DEFAULT_TOAST_DURATION_MS,
+        });
+      } catch (err) {
+        const apiError = coerceToApiError(err);
+        toast.push({
+          title: "Export failed",
+          body: apiError.message || "Unable to export audit log.",
+          durationMs: DEFAULT_TOAST_DURATION_MS,
+        });
+      }
+    },
+    [toast],
+  );
+
   if (isNotExposed) {
     return (
       <div
@@ -125,7 +166,7 @@ function AuditLogPageContent(): React.ReactElement {
             Real-time administrative operations, security events, and platform activity trail.
           </p>
         </div>
-        <AuditLogExportButton filters={filters} exportSupported={false} />
+        <AuditLogExportButton filters={filters} onExport={handleExport} />
       </div>
 
       {/* Filters */}

@@ -90,8 +90,6 @@ export type { FeedErrorStateProps } from "./FeedErrorState";
 export { FeedStaleMarker } from "./FeedStaleMarker";
 export type { FeedStaleMarkerProps } from "./FeedStaleMarker";
 
-export { FeedGlobalNotice } from "./FeedGlobalNotice";
-
 export { FeedLoadMore } from "./FeedLoadMore";
 export type { FeedLoadMoreProps } from "./FeedLoadMore";
 

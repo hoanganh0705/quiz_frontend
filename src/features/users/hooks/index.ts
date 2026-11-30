@@ -1,5 +1,4 @@
 export * from "./use-public-profile-page";
-export * from "./use-user";
 
 export { useUpdateMyProfile } from "./useUpdateMyProfile";
 export type {
@@ -20,15 +19,14 @@ export type { UseMyProfileReturn } from "./useMyProfile";
 export { useMyActivity } from "./useMyActivity";
 export type { UseMyActivityParams, UseMyActivityResult } from "./useMyActivity";
 
-export { useMyBadges } from "./useMyBadges";
-export type { UseMyBadgesReturn } from "./useMyBadges";
-
 export { useMyRanking } from "./useMyRanking";
 export type { UseMyRankingReturn } from "./useMyRanking";
 
 export { useMyAnalytics } from "./useMyAnalytics";
 export type { UseMyAnalyticsReturn } from "./useMyAnalytics";
 
+export { useUserByUsername } from "./useUserByUsername";
+export type { UseUserByUsernameResult } from "./useUserByUsername";
 export { useUserQuizAnalytics } from "./useUserQuizAnalytics";
 export type { UseUserQuizAnalyticsResult } from "./useUserQuizAnalytics";
 export { useUserQuizzes } from "./useUserQuizzes";

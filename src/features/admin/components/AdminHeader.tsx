@@ -11,7 +11,7 @@ import { useLogout } from "@/features/auth/hooks/use-logout";
 import { Button } from "@/components/ui/Button";
 import { SidebarTrigger } from "@/components/ui/Sidebar";
 
-import { ModeToggle } from "@/shared/layout/components/ModeToggle";
+import { ModeToggle } from "@/components/shell/ModeToggle";
 
 function formatRoleBadge(role: string | null): string {
   if (role === "super_admin") return "Super Admin";

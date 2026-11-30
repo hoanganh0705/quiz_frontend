@@ -68,6 +68,19 @@ function mapAuditRowToEntry(row: RawAdminAuditRow): AuditLogEntryDto {
   };
 }
 
+function buildAuditFilterParams(
+  filters: AuditLogFilters,
+): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  if (filters.actorId) params["actorId"] = filters.actorId;
+  if (filters.action) params["action"] = filters.action;
+  if (filters.targetType) params["domain"] = filters.targetType;
+  if (filters.targetId) params["userId"] = filters.targetId;
+  if (filters.from) params["from"] = filters.from;
+  if (filters.to) params["to"] = filters.to;
+  return params;
+}
+
 export async function listAuditLog(
   options: ListAuditLogOptions = {},
 ): Promise<AuditLogListDto> {
@@ -80,14 +93,8 @@ export async function listAuditLog(
   const params: Record<string, string | number> = {
     page,
     limit,
+    ...buildAuditFilterParams(filters),
   };
-
-  if (filters.actorId) params["actorId"] = filters.actorId;
-  if (filters.action) params["action"] = filters.action;
-  if (filters.targetType) params["domain"] = filters.targetType;
-  if (filters.targetId) params["userId"] = filters.targetId;
-  if (filters.from) params["from"] = filters.from;
-  if (filters.to) params["to"] = filters.to;
 
   try {
     const response = await orvalCustomInstance<RawAuditSearchResponse>({
@@ -122,6 +129,45 @@ export async function listAuditLog(
     }
     throw err;
   }
+}
+
+export interface ExportAuditLogResult {
+  readonly blob: Blob;
+  readonly filename: string;
+}
+
+export async function exportAuditLog(
+  format: "csv" | "json",
+  filters: AuditLogFilters = {},
+): Promise<ExportAuditLogResult> {
+  const params: Record<string, string | number> = {
+    format,
+    ...buildAuditFilterParams(filters),
+  };
+  const payload = await orvalCustomInstance<Blob | string | unknown>({
+    url: "/api/v1/admin/audit/export",
+    method: "GET",
+    params,
+    responseType: "blob",
+  });
+
+  const mimeType =
+    format === "json"
+      ? "application/json;charset=utf-8"
+      : "text/csv;charset=utf-8";
+  const blob =
+    payload instanceof Blob
+      ? payload
+      : new Blob(
+          [typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)],
+          { type: mimeType },
+        );
+
+  const dateSlug = new Date().toISOString().slice(0, 10);
+  return {
+    blob,
+    filename: `audit-log-${dateSlug}.${format}`,
+  };
 }
 
 export async function getAuditLogEntry(

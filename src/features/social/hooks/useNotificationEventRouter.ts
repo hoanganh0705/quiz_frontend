@@ -9,7 +9,7 @@ import {
   useRealtimeEvent,
 } from "@/lib/realtime";
 import { mutateCarefully } from "@/lib/api/mutate-carefully";
-import { addSocialRealtimeBreadcrumb } from "@/lib/social/social-realtime-sentry";
+import { addSocialRealtimeBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { SOCIAL_CACHE_KEYS } from "@/features/social/types/relationship";
 

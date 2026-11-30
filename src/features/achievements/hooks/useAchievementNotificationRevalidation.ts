@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
+import {
+  emitRealtimeCrossTabInvalidation,
+  NOTIFICATION_SENT,
+  NOTIFICATIONS_NAMESPACE,
+  useSocket,
+} from "@/lib/realtime";
+import { useRealtimeEvent } from "@/lib/realtime/useRealtimeEvent";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { useRealtimeEvent } from "@/lib/realtime/useRealtimeEvent";
-import {
-  NOTIFICATIONS_NAMESPACE,
-  NOTIFICATION_SENT,
-  useSocket,
-  emitRealtimeCrossTabInvalidation,
-} from "@/lib/realtime";
+import { makeAchievementInvalidationKeys } from "@/features/achievements/query-keys";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+
 import type { UseSocketReturn } from "@/lib/realtime";
 import type { NotificationSentPayload } from "@/lib/realtime/events";
-
-import { makeAchievementInvalidationKeys } from "@/features/achievements/types";
 
 const ACHIEVEMENT_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
   "achievement",
@@ -24,7 +26,8 @@ const ACHIEVEMENT_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
 const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 export function useAchievementNotificationRevalidation(): void {
-  const enabled = true;
+  const { isAuthenticated } = useAuthSession();
+  const enabled = isAuthenticated;
 
   const { socket, connectionState }: UseSocketReturn = useSocket(
     NOTIFICATIONS_NAMESPACE,
@@ -101,9 +104,9 @@ export function useAchievementNotificationRevalidation(): void {
         emitRealtimeCrossTabInvalidation({
           type: "achievement",
           badgeId,
-        } as never);
+        });
       } else {
-        emitRealtimeCrossTabInvalidation({ type: "achievement" } as never);
+        emitRealtimeCrossTabInvalidation({ type: "achievement" });
       }
     },
     { enabled: enabled && connectionState === "connected" },

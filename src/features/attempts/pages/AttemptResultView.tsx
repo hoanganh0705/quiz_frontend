@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { getUserCopy } from "@/lib/api/error-codes";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 

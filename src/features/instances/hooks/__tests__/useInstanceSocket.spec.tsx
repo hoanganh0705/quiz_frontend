@@ -307,7 +307,7 @@ describe("useInstanceSocket", () => {
         reconnect: vi.fn(),
         disconnect: mockDisconnect,
       });
-      let captured: ((event: InstanceSocketEvent) => void) | null = null;
+      let captured: ((raw: unknown) => void) | null = null;
       mockUseRealtimeEvent.mockImplementation(
         (
           _socket: unknown,
@@ -315,7 +315,7 @@ describe("useInstanceSocket", () => {
           handler: (raw: unknown) => void,
         ) => {
           if (eventName === "player:joined") {
-            captured = handler as (event: InstanceSocketEvent) => void;
+            captured = handler;
           }
         },
       );
@@ -353,7 +353,7 @@ describe("useInstanceSocket", () => {
         reconnect: vi.fn(),
         disconnect: mockDisconnect,
       });
-      let captured: ((event: InstanceSocketEvent) => void) | null = null;
+      let captured: ((raw: unknown) => void) | null = null;
       mockUseRealtimeEvent.mockImplementation(
         (
           _socket: unknown,
@@ -361,7 +361,7 @@ describe("useInstanceSocket", () => {
           handler: (raw: unknown) => void,
         ) => {
           if (eventName === "player:joined") {
-            captured = handler as (event: InstanceSocketEvent) => void;
+            captured = handler;
           }
         },
       );
@@ -399,7 +399,7 @@ describe("useInstanceSocket", () => {
         reconnect: vi.fn(),
         disconnect: mockDisconnect,
       });
-      let captured: ((event: InstanceSocketEvent) => void) | null = null;
+      let captured: ((raw: unknown) => void) | null = null;
       mockUseRealtimeEvent.mockImplementation(
         (
           _socket: unknown,
@@ -407,7 +407,7 @@ describe("useInstanceSocket", () => {
           handler: (raw: unknown) => void,
         ) => {
           if (eventName === "player:joined") {
-            captured = handler as (event: InstanceSocketEvent) => void;
+            captured = handler;
           }
         },
       );

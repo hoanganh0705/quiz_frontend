@@ -312,7 +312,7 @@ describe("instanceRealtime.store", () => {
       useInstanceRealtimeStore.getState().applyLifecycleEvent(
         makeLifecycleEvent({
           type: "instance_cancelled",
-          status: "cancelled",
+          status: "cancelled" as unknown as InstanceLifecycleEvent["status"],
           at: "2026-02-01T00:00:00Z",
         }),
       );

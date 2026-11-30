@@ -1,7 +1,7 @@
 import {
   clearAuthToken,
   type ClearAuthTokenFn,
-} from "@/features/auth/utils/auth-cookies";
+} from "@/lib/auth/auth-cookies";
 import type { LoginFormValues } from "./schemas/login.schema";
 import { toLoginDto } from "./schemas/login.schema";
 import {

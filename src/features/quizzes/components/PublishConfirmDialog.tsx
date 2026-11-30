@@ -13,7 +13,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
 import { Button } from "@/components/ui/Button";
-import { getConfirmKind } from "@/features/shared/confirmActionCopyMap";
 
 export interface PublishConfirmDialogProps {
   open: boolean;
@@ -37,8 +36,6 @@ export const PublishConfirmDialog = memo(function PublishConfirmDialog({
   loading = false,
   className,
 }: PublishConfirmDialogProps) {
-  const _kind = getConfirmKind("quiz.publish");
-
   const title = "Publish this quiz?";
 
   const body = quizTitle

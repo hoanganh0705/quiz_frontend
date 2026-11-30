@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api";
 import {
   addRankingAdminBreadcrumb,
   addAdminAuditBreadcrumb,
-} from "@/lib/admin/admin_live_sentry";
+} from "@/lib/observability/admin-telemetry";
 
 import {
   resetRankingPeriod,

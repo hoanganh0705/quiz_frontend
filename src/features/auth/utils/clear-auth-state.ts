@@ -1,8 +1,8 @@
 import { broadcastAuthEvent } from "@/lib/api/core/broadcast-channel";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { clearAuthToken } from "@/features/auth/utils/auth-cookies";
-import { clearVerificationFlags } from "@/features/auth/utils/verification-flag";
+import { clearAuthToken } from "@/lib/auth/auth-cookies";
+import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 
 import { isSafeRedirectTarget } from "@/shared/config/routes";
 

@@ -1,5 +1,3 @@
 export { GoBackButton } from "./GoBackButton";
-export { PwaServiceWorker } from "./PwaServiceWorker";
-export { QuickSearch } from "./QuickSearch";
-export { ShortcutsHelpModal } from "./ShortcutsHelpModal";
-export { ShareModal } from "./ShareModal";
+export { QrCodeSvg } from "./QrCodeSvg";
+export type { QrCodeSvgProps } from "./QrCodeSvg";

@@ -82,11 +82,23 @@ describe("InstancesPage integration", () => {
     expect(screen.getByText("Ocean Biology")).toBeInTheDocument();
   });
 
-  it("calls refresh when refresh button is clicked", async () => {
-    render(<InstancesPage />);
+  it("does not render a redundant header refresh button and retries via error banner", async () => {
+    const { rerender } = render(<InstancesPage />);
 
-    const refreshBtn = screen.getByTestId("refresh-instances-button");
-    fireEvent.click(refreshBtn);
+    expect(
+      screen.queryByTestId("refresh-instances-button"),
+    ).not.toBeInTheDocument();
+
+    mockUseListInstances.mockReturnValueOnce({
+      instances: [],
+      isLoading: false,
+      error: new Error("Network error"),
+      refresh: mockRefresh,
+    });
+    rerender(<InstancesPage />);
+
+    const retryBtn = screen.getByRole("button", { name: "Try Again" });
+    fireEvent.click(retryBtn);
 
     await waitFor(() => {
       expect(mockRefresh).toHaveBeenCalledTimes(1);

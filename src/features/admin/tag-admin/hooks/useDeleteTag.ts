@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { ApiError } from "@/lib/api";
-import { addTagAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addTagAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { deleteTag } from "@/features/admin/services/tag-admin.service";
 import { TAG_KEYS } from "@/features/tags/query-keys";

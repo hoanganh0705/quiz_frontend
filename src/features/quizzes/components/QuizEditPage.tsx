@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 
 import { getUserCopy } from "@/lib/api/error-codes";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   useCreateVersion,
@@ -18,7 +18,7 @@ import {
 
 import { Skeleton } from "@/components/ui/Skeleton";
 
-import { addSentryBreadcrumb } from "@/shared/sentry/add-sentry-breadcrumb";
+import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
 import { EditPublishedQuizCTA } from "./EditPublishedQuizCTA";
 import { PublishConfirmDialog } from "./PublishConfirmDialog";

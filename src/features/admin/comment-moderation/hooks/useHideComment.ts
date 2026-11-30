@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { ApiError } from "@/lib/api";
-import { addCommentModerationBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addCommentModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import {
   hideComment,

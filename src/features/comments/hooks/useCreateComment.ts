@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { isApiError, type ApiError } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 import { getUserCopy, type UserCopyEntry } from "@/lib/api/error-codes";
 
 import { useCooldownTimer } from "@/shared/hooks/use-cooldown-timer";

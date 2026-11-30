@@ -21,7 +21,7 @@ import {
 import {
   isRecentlyVerified,
   markRecentlyVerified,
-} from "@/features/auth/utils/verification-flag";
+} from "@/lib/auth/verification-flag";
 
 import {
   AlertDialog,

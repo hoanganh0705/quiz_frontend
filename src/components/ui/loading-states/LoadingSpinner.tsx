@@ -1,6 +1,5 @@
-"use client";
+import { Loader2 } from "lucide-react";
 
-import { Loader2, RefreshCw } from "lucide-react";
 import { cn } from "@/shared/utils/merge-class-names";
 
 interface LoadingSpinnerProps {
@@ -65,84 +64,4 @@ export function LoadingSpinner({
   }
 
   return content;
-}
-
-interface RefreshSpinnerProps {
-  isRefreshing?: boolean;
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}
-
-export function RefreshSpinner({
-  isRefreshing = false,
-  size = "md",
-  className,
-}: RefreshSpinnerProps) {
-  return (
-    <RefreshCw
-      className={cn(
-        sizeMap[size],
-        "text-foreground-secondary transition-transform",
-        isRefreshing && "animate-spin",
-        className,
-      )}
-    />
-  );
-}
-
-// Inline loading for buttons
-interface ButtonLoadingProps {
-  isLoading?: boolean;
-  children: React.ReactNode;
-  loadingText?: string;
-  className?: string;
-}
-
-export function ButtonLoading({
-  isLoading = false,
-  children,
-  loadingText,
-  className,
-}: ButtonLoadingProps) {
-  if (isLoading) {
-    return (
-      <span className={cn("inline-flex items-center gap-2", className)}>
-        <Loader2 className="w-4 h-4 animate-spin" />
-        {loadingText || "Loading..."}
-      </span>
-    );
-  }
-
-  return <>{children}</>;
-}
-
-// Dots loading animation
-interface DotsLoadingProps {
-  className?: string;
-}
-
-export function DotsLoading({ className }: DotsLoadingProps) {
-  return (
-    <div className={cn("flex items-center gap-1.5", className)}>
-      <span className="w-2 h-2 rounded-full bg-default animate-pulse motion-reduce:animate-none [animation-delay:-0.3s]" />
-      <span className="w-2 h-2 rounded-full bg-default animate-pulse motion-reduce:animate-none [animation-delay:-0.15s]" />
-      <span className="w-2 h-2 rounded-full bg-default animate-pulse motion-reduce:animate-none" />
-    </div>
-  );
-}
-
-// Pulse loading
-interface PulseLoadingProps {
-  className?: string;
-}
-
-export function PulseLoading({ className }: PulseLoadingProps) {
-  return (
-    <div className={cn("flex items-center justify-center", className)}>
-      <div className="relative">
-        <div className="w-8 h-8 rounded-full bg-default/30 animate-ping absolute" />
-        <div className="w-8 h-8 rounded-full bg-default" />
-      </div>
-    </div>
-  );
 }

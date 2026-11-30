@@ -12,7 +12,7 @@ import {
   type ValidationResult,
 } from "./validate-social-payload";
 
-import { addSocialRealtimeBreadcrumb } from "@/lib/social/social-realtime-sentry";
+import { addSocialRealtimeBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import type { SocialEventKind } from "./social-event-payloads";
 

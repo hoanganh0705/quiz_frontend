@@ -2,13 +2,13 @@
 
 import { useCallback } from "react";
 
-import { cn } from "@/shared/utils/merge-class-names";
-
 import {
   FollowButton,
   FollowButtonSkeleton,
   type FollowButtonProps,
 } from "@/components/primitives";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 export interface EntityFollowButtonSlotProps {
   entityId: string | null;

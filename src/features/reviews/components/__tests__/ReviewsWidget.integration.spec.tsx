@@ -66,7 +66,7 @@ const SELF_USER: CurrentUserResponseDto = {
   userId: "0192f4d8-cccc-7000-8000-00000000000d",
   username: "self",
   email: "self@example.test",
-  role: "user",
+  role: { name: "user" },
   isVerified: true,
 };
 

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AchievementsPage } from "@/features/achievements/components/AchievementsPage";
 
@@ -11,7 +11,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/achievements",
 }));
 
-const mockGetFeatureFlagValue = vi.fn();
+vi.mock("@/features/auth/hooks/use-auth-session", () => ({
+  useAuthSession: () => ({
+    isAuthenticated: false,
+    bootstrapState: "unauthenticated",
+  }),
+}));
 
 vi.mock("@/features/achievements/components/BadgeGallery", () => ({
   BadgeGallery: () => <div data-testid="badge-gallery-stub" />,
@@ -21,11 +26,6 @@ vi.mock("@/features/achievements/components/EarnedBadgeList", () => ({
 }));
 vi.mock("@/features/achievements/components/AchievementHistory", () => ({
   AchievementHistory: () => <div data-testid="achievement-history-stub" />,
-}));
-vi.mock("@/features/rankings/components/shared/Placeholder", () => ({
-  AchievementsPlaceholder: () => (
-    <div data-testid="achievements-placeholder-stub">coming soon</div>
-  ),
 }));
 
 const mockUseAchievementNotificationRevalidation = vi.fn();
@@ -55,27 +55,7 @@ describe("AchievementsPage", () => {
     vi.restoreAllMocks();
   });
 
-  it.skip("renders the placeholder view when the achievement surface flag is off", () => {
-    mockGetFeatureFlagValue.mockReturnValue("placeholder");
-
-    render(<AchievementsPage />);
-
-    expect(
-      screen.getByTestId("achievements-page-placeholder"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByTestId("achievements-placeholder-stub"),
-    ).toBeInTheDocument();
-
-    expect(screen.queryByTestId("badge-gallery-stub")).not.toBeInTheDocument();
-
-    expect(mockUseAchievementNotificationRevalidation).not.toHaveBeenCalled();
-    expect(mockUseAchievementFocusRevalidation).not.toHaveBeenCalled();
-  });
-
-  it("renders the live composition when the achievement surface flag is live", () => {
-    mockGetFeatureFlagValue.mockReturnValue("live");
-
+  it("renders the live composition with catalog, earned, and history panels", () => {
     render(<AchievementsPage />);
 
     expect(screen.getByTestId("achievements-page")).toBeInTheDocument();
@@ -84,9 +64,7 @@ describe("AchievementsPage", () => {
     expect(screen.getByTestId("achievement-history-stub")).toBeInTheDocument();
   });
 
-  it("mounts both revalidation bridges when the flag is live", () => {
-    mockGetFeatureFlagValue.mockReturnValue("live");
-
+  it("mounts both revalidation bridges", () => {
     render(<AchievementsPage />);
 
     expect(mockUseAchievementNotificationRevalidation).toHaveBeenCalledTimes(1);
@@ -94,8 +72,6 @@ describe("AchievementsPage", () => {
   });
 
   it("renders tab triggers and allows tab switching", () => {
-    mockGetFeatureFlagValue.mockReturnValue("live");
-
     render(<AchievementsPage />);
 
     const catalogTab = screen.getByRole("tab", { name: /Badge Catalog/i });

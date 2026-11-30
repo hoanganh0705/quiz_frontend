@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
+
 import { AlertCircle, X } from "lucide-react";
 
+import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
+
 import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
-import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/lib/forms/useToast";
 
 export interface FormErrorBannerProps {
   lastError: {

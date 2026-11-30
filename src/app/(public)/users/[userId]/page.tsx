@@ -1,22 +1,34 @@
-"use client";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import ProfilePage from "@/app/(public)/profile/[name]/page";
+import { PublicProfilePage } from "@/features/users/pages/PublicProfilePage";
 
-export default function UserProfileRoute() {
-  const params = useParams<{ userId: string }>();
-  const router = useRouter();
+import { buildMetadata } from "@/shared/lib/seo";
 
-  useEffect(() => {
-    if (params?.userId === "me") {
-      router.replace("/my-profile");
-    }
-  }, [params?.userId, router]);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}): Promise<Metadata> {
+  const { userId } = await params;
 
-  if (params?.userId === "me") {
-    return null;
+  return buildMetadata({
+    title: "User Profile | QuizHub",
+    description: "View user profile, achievements, and quizzes on QuizHub.",
+    path: `/users/${userId}`,
+  });
+}
+
+export default async function UserProfileRoute({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}) {
+  const { userId } = await params;
+
+  if (userId === "me") {
+    redirect("/my-profile");
   }
 
-  return <ProfilePage />;
+  return <PublicProfilePage identifier={userId} />;
 }

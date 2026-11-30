@@ -1,20 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer } from "react";
-import { Loader2, Check, AlertCircle } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Switch } from "@/components/ui/Switch";
-import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
-import { cn } from "@/shared/utils/merge-class-names";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
 
-import { useNotificationPreferences } from "@/features/notifications/hooks";
-import type { NotificationPreferences } from "@/features/notifications/types/notification.types";
-import type { UpdatePreferencesDto } from "@/lib/api/generated/schemas";
 import { getUserCopy } from "@/lib/api/error-codes";
 
-import { NotificationErrorState, NotificationEmptyState } from "./shared";
+import { useNotificationPreferences } from "@/features/notifications/hooks";
+
+import { TimeInput } from "@/components/primitives";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/Label";
+import { Switch } from "@/components/ui/Switch";
+
+import { cn } from "@/shared/utils/merge-class-names";
+
+import { NotificationEmptyState, NotificationErrorState } from "./shared";
+
+import type { NotificationPreferences } from "@/features/notifications/types/notification.types";
+import type { UpdatePreferencesDto } from "@/lib/api/generated/schemas";
 
 interface CategoryRowProps {
   title: string;
@@ -124,13 +129,12 @@ function TimeRow({
         <Label className="text-sm font-medium text-foreground">{title}</Label>
         <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
       </div>
-      <Input
-        type="time"
+      <TimeInput
         value={safeValue}
         disabled={disabled || isPending}
-        onChange={(e) => onValueChange(e.target.value)}
+        onChange={onValueChange}
+        ariaLabel={title}
         className="w-32 sm:w-36"
-        aria-label={title}
       />
     </div>
   );

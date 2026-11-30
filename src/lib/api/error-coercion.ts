@@ -1,5 +1,4 @@
-import { ApiError } from "@/lib/api/core/ApiError";
-import type { ApiErrorInput } from "@/lib/api/error-types";
+import { ApiError, looksLikeApiErrorInput } from "@/lib/api/core/ApiError";
 
 export type { ApiErrorInput } from "@/lib/api/error-types";
 
@@ -41,14 +40,4 @@ export function coerceToApiError(caught: unknown): ApiError {
     message: String(caught),
     requestId: "client-unknown",
   });
-}
-
-function looksLikeApiErrorInput(value: unknown): value is ApiErrorInput {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.code === "string" ||
-    typeof v.status === "number" ||
-    typeof v.message === "string"
-  );
 }

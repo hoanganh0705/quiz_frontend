@@ -11,7 +11,7 @@ import {
   type SocialErrorCode,
 } from "@/features/social/types";
 import { useSocialPermissions } from "@/features/social/hooks/useSocialPermissions";
-import { publishSocialRelationshipInvalidation } from "@/lib/social/relationship-broadcast-channel";
+import { postRelationshipInvalidation } from "@/lib/realtime/cross-tab-invalidation";
 
 export type UnfollowErrorCode = SocialErrorCode | "GLOBAL_INTERNAL_ERROR";
 
@@ -116,20 +116,14 @@ export function useUnfollow(
             ) {
               setAlreadyNotFollowing(true);
               await revalidate(targetUserId);
-              publishSocialRelationshipInvalidation({
-                kind: "follow.changed",
-                userId: targetUserId,
-              });
+              postRelationshipInvalidation(targetUserId);
               return undefined;
             }
             throw cause;
           }
           await revalidate(targetUserId);
 
-          publishSocialRelationshipInvalidation({
-            kind: "follow.changed",
-            userId: targetUserId,
-          });
+          postRelationshipInvalidation(targetUserId);
         },
         cooldownMs: COOLDOWN_MS,
       });

@@ -1,18 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { useController, type FieldValues, type Path } from "react-hook-form";
-import type { z } from "zod";
+
 import { X } from "lucide-react";
+import { useController, type FieldValues, type Path } from "react-hook-form";
+
+import { TAG_SLUG_INVALID_COPY, TAG_SLUG_REGEX } from "@/lib/forms/regex";
 
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
-import { cn } from "@/shared/utils/merge-class-names";
-import { TAG_SLUG_REGEX, TAG_SLUG_INVALID_COPY } from "@/lib/forms/regex";
 
-export interface TagMultiSelectProps<
-  T extends z.ZodType<FieldValues, any, any>,
-> {
+import { cn } from "@/shared/utils/merge-class-names";
+
+import type { z } from "zod";
+
+export interface TagMultiSelectProps<T extends z.ZodType<FieldValues>> {
   name: Path<z.infer<T>>;
   label: string;
   description?: string;
@@ -29,7 +31,7 @@ export interface TagMultiSelectProps<
 
 const DEFAULT_MAX = Infinity;
 
-export function TagMultiSelect<T extends z.ZodType<FieldValues, any, any>>(
+export function TagMultiSelect<T extends z.ZodType<FieldValues>>(
   props: TagMultiSelectProps<T>,
 ): React.ReactElement {
   const {

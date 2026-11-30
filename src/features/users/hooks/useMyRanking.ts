@@ -1,10 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { myRankingKey } from "@/features/users/types/user-analytics.types";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { USERS_KEYS } from "@/features/users/query-keys";
 import { getMyRanking } from "@/features/users/services/users.profile.service";
+
 import type { UserRankingResponseDto } from "@/lib/api/generated/schemas";
 
 export interface UseMyRankingReturn {
@@ -14,15 +15,23 @@ export interface UseMyRankingReturn {
 }
 
 export function useMyRanking(refreshInterval?: number): UseMyRankingReturn {
-  const { data, error, isLoading } = useQuery(
-    {
-      queryKey: myRankingKey(),
-      queryFn: () => getMyRanking(),
-      refetchOnWindowFocus: true,
-      refetchInterval: refreshInterval,
-    },
-    getQueryClient(),
-  );
+  const { isAuthenticated } = useAuthSession();
+
+  const { data, error, isLoading } = useQuery({
+    queryKey: USERS_KEYS.myRanking(),
+    queryFn: () => getMyRanking(),
+    enabled: isAuthenticated,
+    refetchOnWindowFocus: true,
+    refetchInterval: isAuthenticated ? refreshInterval : false,
+  });
+
+  if (!isAuthenticated) {
+    return {
+      ranking: null,
+      isLoading: false,
+      error: null,
+    };
+  }
 
   return {
     ranking: data ?? null,

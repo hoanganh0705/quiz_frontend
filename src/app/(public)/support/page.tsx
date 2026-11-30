@@ -1,6 +1,6 @@
-import { buildMetadata } from "@/shared/lib/seo";
-
 import { SupportCenter } from "@/features/support";
+
+import { buildMetadata } from "@/shared/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Support Center | QuizHub",
@@ -8,10 +8,6 @@ export const metadata = buildMetadata({
   path: "/support",
 });
 
-export default function Support() {
-  return (
-    <div className="min-h-screen bg-transparent">
-      <SupportCenter />
-    </div>
-  );
+export default function SupportPage() {
+  return <SupportCenter />;
 }

@@ -17,7 +17,9 @@ import {
 
 export type CrossTabBroadcastMessage = AttemptsChangedEvent | ProfileUpdatedEvent;
 
-export type CrossTabBroadcastBareMessage = CrossTabBroadcastMessage;
+export type CrossTabBroadcastBareMessage =
+  | Omit<AttemptsChangedEvent, "tabId" | "timestamp">
+  | Omit<ProfileUpdatedEvent, "tabId" | "timestamp">;
 
 export type CrossTabBroadcastEnvelope = {
   [K in CrossTabBroadcastMessage as K["type"]]: K;
@@ -45,7 +47,9 @@ export type {
   ProfileUpdatedEvent,
 };
 
-export function emitCrossTabBroadcast(env: CrossTabBroadcastMessage): void {
+export function emitCrossTabBroadcast(
+  env: CrossTabBroadcastBareMessage | CrossTabBroadcastMessage,
+): void {
   switch (env.type) {
     case "attempts/changed":
       broadcastAttemptsChanged({

@@ -19,6 +19,8 @@ import {
 import { useMyAttemptsWithFilters } from "@/features/attempts";
 import { DEFAULT_ATTEMPT_HISTORY_FILTERS } from "@/features/attempts/types/attempt-history.types";
 
+import { formatShortDate } from "@/shared/utils/date-utils";
+
 const SKELETON_COUNT = 8;
 
 function AttemptSkeleton() {
@@ -40,12 +42,7 @@ function AttemptSkeleton() {
 }
 
 function formatDate(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return formatShortDate(isoString);
 }
 
 function getStatusDisplay(status: string): {

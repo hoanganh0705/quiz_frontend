@@ -1,12 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
-import { getLeaderboards } from "@/lib/api/generated/leaderboards/leaderboards";
+import { useQuery } from "@tanstack/react-query";
+
+import { ApiError, coerceToApiError } from "@/lib/api";
+
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import {
+  getUserRank,
+  getUserRankingHistory,
+  type LeaderboardPeriod,
+} from "@/features/leaderboard/services/leaderboard.service";
 
 import type { RankingHistoryPoint } from "./useMyRankInsights";
-import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderboard.service";
 import type {
   PublicRankingHistoryResponseDto,
   UserRankResponseDto,
@@ -37,92 +44,79 @@ export interface UsePlayerDossierResult {
   readonly retry: () => Promise<void>;
 }
 
+const EMPTY_HISTORY: readonly RankingHistoryPoint[] = [];
+
 export function usePlayerDossier(
   player: SelectedPlayerPreview | null,
   period: LeaderboardPeriod,
 ): UsePlayerDossierResult {
   const userId = player?.userId ?? null;
 
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!userId) return null;
-    return ["leaderboard", "dossier", userId, period] as const;
-  }, [period, userId]);
+  const query = useQuery<PlayerDossierData>({
+    queryKey: userId
+      ? LEADERBOARD_KEYS.dossier(userId, period)
+      : [...LEADERBOARD_KEYS.all, "dossier", "disabled"],
+    queryFn: async () => {
+      if (!userId) {
+        return { profileRank: null, history: [], resolvedUsername: null };
+      }
 
-  const fetcher = useMemo(
-    () =>
-      async ({
-        signal,
-      }: {
-        signal: AbortSignal;
-      }): Promise<PlayerDossierData> => {
-        if (!userId) {
-          return { profileRank: null, history: [], resolvedUsername: null };
+      const [rankOutcome, historyOutcome] = await Promise.allSettled([
+        getUserRank(userId),
+        getUserRankingHistory(userId, { period }),
+      ]);
+
+      const profileRank: UserRankResponseDto | null =
+        rankOutcome.status === "fulfilled" ? (rankOutcome.value ?? null) : null;
+
+      let history: readonly RankingHistoryPoint[] = [];
+      let resolvedUsername: string | null = null;
+      if (historyOutcome.status === "fulfilled" && historyOutcome.value) {
+        const payload = historyOutcome.value as PublicRankingHistoryResponseDto;
+        if (typeof payload.username === "string") {
+          resolvedUsername = payload.username;
         }
-        const sdk = getLeaderboards();
-        const [rankOutcome, historyOutcome] = await Promise.allSettled([
-          sdk.rankingControllerGetUserRank(userId),
-          sdk.rankingControllerGetUserRankingHistory(userId, { period }),
-        ]);
-
-        if (signal.aborted) {
-          throw new DOMException("aborted", "AbortError");
+        if (Array.isArray(payload.history)) {
+          history = payload.history
+            .map((item) => ({
+              date: String(item.date),
+              rank: Number(item.rank),
+            }))
+            .filter((item) => !Number.isNaN(item.rank) && item.rank > 0);
         }
+      }
 
-        let profileRank: UserRankResponseDto | null = null;
-        if (rankOutcome.status === "fulfilled") {
-          const wire = rankOutcome.value as unknown as {
-            data?: UserRankResponseDto;
-          };
-          profileRank = wire?.data ?? null;
-        }
-
-        let history: readonly RankingHistoryPoint[] = [];
-        let resolvedUsername: string | null = null;
-        if (historyOutcome.status === "fulfilled") {
-          const wire = historyOutcome.value as unknown as {
-            data?: PublicRankingHistoryResponseDto;
-          };
-          const payload = wire?.data;
-          if (typeof payload?.username === "string") {
-            resolvedUsername = payload.username;
-          }
-          if (Array.isArray(payload?.history)) {
-            history = payload.history
-              .map((item) => ({
-                date: String(item.date),
-                rank: Number(item.rank),
-              }))
-              .filter((item) => !Number.isNaN(item.rank) && item.rank > 0);
-          }
-        }
-
-        return { profileRank, history, resolvedUsername };
-      },
-    [period, userId],
-  );
-
-  const single = useSingleWithRetry<PlayerDossierData>({
-    key,
-    fetcher,
+      return { profileRank, history, resolvedUsername };
+    },
+    enabled: Boolean(userId),
   });
+
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+  const retry = useCallback(async () => {
+    if (!userId) return;
+    await query.refetch();
+  }, [query, userId]);
 
   if (!userId) {
     return {
       profileRank: null,
-      history: [],
+      history: EMPTY_HISTORY,
       resolvedUsername: null,
       isLoading: false,
       error: null,
-      retry: () => Promise.resolve(),
+      retry,
     };
   }
 
   return {
-    profileRank: single.data?.profileRank ?? null,
-    history: single.data?.history ?? [],
-    resolvedUsername: single.data?.resolvedUsername ?? null,
-    isLoading: single.isLoading,
-    error: single.error,
-    retry: single.retry,
+    profileRank: query.data?.profileRank ?? null,
+    history: query.data?.history ?? EMPTY_HISTORY,
+    resolvedUsername: query.data?.resolvedUsername ?? null,
+    isLoading: query.isLoading,
+    error,
+    retry,
   };
 }

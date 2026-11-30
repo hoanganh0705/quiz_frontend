@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import { BookOpen, Target, TrendingUp, Trophy, Zap } from "lucide-react";
+import { Target, TrendingUp, Trophy, Zap } from "lucide-react";
 
 import { useMyAnalytics, useMyRanking } from "@/features/users/hooks";
 
@@ -78,17 +78,6 @@ export const QuickStatsSidebar = memo(function QuickStatsSidebar({
             </span>
             <span className="text-sm font-bold font-mono tabular-nums text-foreground">
               {formatRank(ranking?.globalRank)}
-            </span>
-          </div>
-
-          {/* Quizzes Completed */}
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-brand" aria-hidden="true" />
-              Quizzes
-            </span>
-            <span className="text-sm font-bold font-mono tabular-nums text-foreground">
-              {analytics?.quizzesCompleted ?? 0}
             </span>
           </div>
 

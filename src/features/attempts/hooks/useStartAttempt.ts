@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { ApiError, isApiError } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import { ATTEMPT_KEYS } from "@/features/attempts/query-keys";
 import { startAttempt } from "@/features/attempts/services/attempts.service";

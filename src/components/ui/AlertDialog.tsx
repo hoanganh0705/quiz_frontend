@@ -2,8 +2,9 @@
 
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
-import { cn } from "@/shared/utils/merge-class-names";
 import { buttonVariants } from "@/components/ui/Button";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 function AlertDialog({
   ...props

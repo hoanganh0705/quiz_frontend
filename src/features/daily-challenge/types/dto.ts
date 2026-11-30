@@ -14,6 +14,7 @@ export interface DailyChallengeView {
   status: "pending" | "completed" | "expired";
   scorePercent: number | null;
   rank: number | null;
+  streak?: number | null;
 }
 
 export interface DailyChallengeHistoryItemView {

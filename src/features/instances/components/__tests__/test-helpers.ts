@@ -8,7 +8,6 @@ import type {
   InstanceLifecycleErrorCode,
   InstanceLifecycleMutationState,
   InstanceStatus,
-  NOTIFICATION_CACHE_KEYS_PLACEHOLDER,
 } from "@/features/instances/types/instance.types";
 import { INSTANCE_LIFECYCLE_ERROR_CODES } from "@/features/instances/types/instance.types";
 
@@ -23,8 +22,6 @@ export type _Refs = {
 };
 
 void INSTANCE_LIFECYCLE_ERROR_CODES;
-
-void (0 as unknown as NOTIFICATION_CACHE_KEYS_PLACEHOLDER);
 
 export function makeInstanceDetail(
   overrides: Partial<InstanceDetail> = {},
@@ -85,7 +82,7 @@ export const GUEST_PERMISSIONS: InstancePermissions = {
   canStart: false,
   canCancel: false,
   canClose: false,
-  role: "guest",
+  role: null,
   isAuthenticated: false,
 };
 

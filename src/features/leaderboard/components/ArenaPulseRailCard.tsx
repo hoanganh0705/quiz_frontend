@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useState } from "react";
 
 import {
   BarChart3,
@@ -17,6 +17,7 @@ import { getRankColor } from "@/features/leaderboard/lib/leaderboard-presentatio
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
 import { cn } from "@/shared/utils/merge-class-names";
 
@@ -54,7 +55,6 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
   onSelectPlayer,
 }: ArenaPulseRailCardProps) {
   const [activeTab, setActiveTab] = useState<PulseTab>("climbers");
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const moversPeriod = resolveMoversPeriod(period);
   const { movers, isLoading: isMoversLoading } = useTopMovers(moversPeriod);
@@ -63,32 +63,6 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
     activeTab === "pyramid",
   );
   const liveWinners = useLiveWinners(activeTab === "champions");
-
-  const handleTabKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        const next = (index + 1) % PULSE_TABS.length;
-        setActiveTab(PULSE_TABS[next]!.id);
-        tabRefs.current[next]?.focus();
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        const prev = (index - 1 + PULSE_TABS.length) % PULSE_TABS.length;
-        setActiveTab(PULSE_TABS[prev]!.id);
-        tabRefs.current[prev]?.focus();
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        setActiveTab(PULSE_TABS[0]!.id);
-        tabRefs.current[0]?.focus();
-      } else if (e.key === "End") {
-        e.preventDefault();
-        const last = PULSE_TABS.length - 1;
-        setActiveTab(PULSE_TABS[last]!.id);
-        tabRefs.current[last]?.focus();
-      }
-    },
-    [],
-  );
 
   return (
     <section
@@ -125,50 +99,28 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Arena pulse sections"
-        className="grid grid-cols-3 gap-1 rounded-md border border-border/70 bg-muted/60 p-1"
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as PulseTab)}
+        className="space-y-4"
       >
-        {PULSE_TABS.map((tab, index) => {
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
+        <TabsList
+          aria-label="Arena pulse sections"
+          className="grid w-full grid-cols-3 gap-1 rounded-md border border-border/70 bg-muted/60 p-1 h-auto"
+        >
+          {PULSE_TABS.map((tab) => (
+            <TabsTrigger
               key={tab.id}
-              ref={(el) => {
-                tabRefs.current[index] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`pulse-tab-${tab.id}`}
-              aria-selected={isSelected}
-              aria-controls={`pulse-panel-${tab.id}`}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, index)}
-              className={cn(
-                "h-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                isSelected
-                  ? "bg-background text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              value={tab.id}
+              className="h-8 rounded-md px-2 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:font-semibold"
             >
               {tab.label}
-            </button>
-          );
-        })}
-      </div>
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <div
-        role="tabpanel"
-        id={`pulse-panel-${activeTab}`}
-        aria-labelledby={`pulse-tab-${activeTab}`}
-        tabIndex={0}
-        className="focus:outline-none"
-      >
-        {activeTab === "climbers" ? (
-          isMoversLoading ? (
+        <TabsContent value="climbers" className="mt-0">
+          {isMoversLoading ? (
             <div className="space-y-2" aria-busy="true">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-11 w-full rounded-lg" />
@@ -238,11 +190,11 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
                 );
               })}
             </ul>
-          )
-        ) : null}
+          )}
+        </TabsContent>
 
-        {activeTab === "pyramid" ? (
-          distribution.isLoading ? (
+        <TabsContent value="pyramid" className="mt-0">
+          {distribution.isLoading ? (
             <div className="space-y-2.5" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-12 w-full rounded-lg" />
@@ -348,11 +300,11 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
                 </p>
               ) : null}
             </div>
-          )
-        ) : null}
+          )}
+        </TabsContent>
 
-        {activeTab === "champions" ? (
-          liveWinners.isLoading ? (
+        <TabsContent value="champions" className="mt-0">
+          {liveWinners.isLoading ? (
             <div className="space-y-2" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-12 w-full rounded-lg" />
@@ -413,9 +365,9 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
                 );
               })}
             </ul>
-          )
-        ) : null}
-      </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </section>
   );
 });

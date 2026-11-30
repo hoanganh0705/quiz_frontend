@@ -8,7 +8,7 @@ import type {
 import {
   addSocialMutualBreadcrumb,
   type MutualSurface,
-} from "@/lib/social/social-mutuals-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 import { MUTUAL_TOTAL_HARD_CAP } from "@/features/social/mutual-count-invariants";
 import { toMutual } from "@/features/social/dto-adapters";

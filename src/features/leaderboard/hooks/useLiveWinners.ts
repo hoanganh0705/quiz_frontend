@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { getLeaderboards, useSingleWithRetry } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
-import type { SingleFetcher } from "@/lib/api";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import { getRecentWinners } from "@/features/leaderboard/services/leaderboard.service";
 
 export interface WinnerSummary {
   readonly userId: string;
@@ -31,44 +32,33 @@ export interface UseLiveWinnersResult {
   readonly isRetrying: boolean;
 }
 
-const QUERY_KEY = ["leaderboard", "recent-winners"] as const;
+const EMPTY_WINNERS: readonly WinnerSummary[] = [];
 
 export function useLiveWinners(enabled = true): UseLiveWinnersResult {
-  const key = useMemo<readonly unknown[] | null>(
-    () => (enabled ? QUERY_KEY : null),
-    [enabled],
-  );
-
-  const fetcher = useMemo<SingleFetcher<RecentWinnersResponse | null>>(
-    () => async () => {
+  const query = useQuery<RecentWinnersResponse | null>({
+    queryKey: LEADERBOARD_KEYS.liveWinners(),
+    queryFn: async () => {
       try {
-        const envelope =
-          await getLeaderboards().rankingControllerGetRecentWinners();
-        const payload = envelope?.data ?? null;
-        return payload as RecentWinnersResponse | null;
+        const payload = await getRecentWinners();
+        return (payload as RecentWinnersResponse | null) ?? null;
       } catch {
         return null;
       }
     },
-    [],
-  );
-
-  const { data, isLoading, error, retry, isRetrying } =
-    useSingleWithRetry<RecentWinnersResponse | null>({
-      key,
-      fetcher,
-    });
+    enabled,
+  });
 
   const refresh = useCallback(async (): Promise<void> => {
-    await retry();
-  }, [retry]);
+    if (!enabled) return;
+    await query.refetch();
+  }, [enabled, query]);
 
   return {
-    winners: enabled ? (data?.winners ?? []) : [],
-    lastUpdated: enabled ? (data?.lastUpdated ?? null) : null,
-    isLoading: enabled ? isLoading : false,
-    error: enabled ? error : null,
+    winners: enabled ? (query.data?.winners ?? EMPTY_WINNERS) : EMPTY_WINNERS,
+    lastUpdated: enabled ? (query.data?.lastUpdated ?? null) : null,
+    isLoading: enabled ? query.isLoading : false,
+    error: enabled ? query.error : null,
     refresh,
-    isRetrying: enabled ? isRetrying : false,
+    isRetrying: enabled ? query.isFetching : false,
   };
 }

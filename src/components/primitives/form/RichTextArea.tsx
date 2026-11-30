@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useController, type FieldValues, type Path } from "react-hook-form";
-import type { z } from "zod";
-import { Eye, EyeOff } from "lucide-react";
 
-import { Textarea } from "@/components/ui/Textarea";
+import { Eye, EyeOff } from "lucide-react";
+import { useController, type FieldValues, type Path } from "react-hook-form";
+
 import { Label } from "@/components/ui/Label";
+import { Textarea } from "@/components/ui/Textarea";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
-export interface RichTextAreaProps<T extends z.ZodType<FieldValues, any, any>> {
+import type { z } from "zod";
+
+export interface RichTextAreaProps<T extends z.ZodType<FieldValues>> {
   name: Path<z.infer<T>>;
   label: string;
   description?: string;
@@ -26,7 +29,7 @@ export interface RichTextAreaProps<T extends z.ZodType<FieldValues, any, any>> {
   testId?: string;
 }
 
-export function RichTextArea<T extends z.ZodType<FieldValues, any, any>>(
+export function RichTextArea<T extends z.ZodType<FieldValues>>(
   props: RichTextAreaProps<T>,
 ): React.ReactElement {
   const {
@@ -124,7 +127,7 @@ export function RichTextArea<T extends z.ZodType<FieldValues, any, any>>(
         {maxLength ? (
           <span
             className={cn(
-              "text-xs",
+              "font-mono tabular-nums text-xs",
               currentLength >= maxLength
                 ? "text-destructive"
                 : "text-muted-foreground",

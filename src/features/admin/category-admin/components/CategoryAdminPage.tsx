@@ -6,9 +6,9 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { usePermission } from "@/features/admin/hooks";
-import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/lib/forms/useToast";
+import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
-import { addCategoryAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addCategoryAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { CategoryAdminList } from "./CategoryAdminList";
 import { CategoryCreateDialog } from "./CategoryCreateDialog";

@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
-import { getLeaderboards } from "@/lib/api/generated/leaderboards/leaderboards";
+import { useQuery } from "@tanstack/react-query";
 
-import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderboard.service";
-import type { LeaderboardDistributionResponseDto } from "@/lib/api/generated/schemas";
+import { ApiError, coerceToApiError } from "@/lib/api";
+
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import {
+  getLeaderboardDistribution,
+  type LeaderboardPeriod,
+} from "@/features/leaderboard/services/leaderboard.service";
 
 export interface DistributionBucket {
   readonly label: string;
@@ -28,62 +32,49 @@ interface NormalizedDistribution {
   readonly buckets: readonly DistributionBucket[];
 }
 
+const EMPTY_BUCKETS: readonly DistributionBucket[] = [];
+
 export function useLeaderboardDistribution(
   period: LeaderboardPeriod,
   enabled = true,
 ): UseLeaderboardDistributionResult {
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!enabled) return null;
-    return ["leaderboard", "distribution", period] as const;
-  }, [enabled, period]);
-
-  const fetcher = useMemo(
-    () =>
-      async ({
-        signal,
-      }: {
-        signal: AbortSignal;
-      }): Promise<NormalizedDistribution> => {
-        const sdk = getLeaderboards();
-        const result = await sdk.rankingControllerGetLeaderboardDistribution({
-          period,
-        });
-        if (signal.aborted) {
-          throw new DOMException("aborted", "AbortError");
-        }
-        const wire = result as unknown as {
-          data?: LeaderboardDistributionResponseDto;
-        };
-        const payload = wire.data;
-        if (!payload) {
-          return { totalUsers: 0, remainingUsers: 0, buckets: [] };
-        }
-        const buckets = Array.isArray(payload.buckets)
-          ? payload.buckets.map((bucket) => ({
-              label: String(bucket.label),
-              count: Number(bucket.count ?? 0),
-            }))
-          : [];
-        return {
-          totalUsers: Number(payload.totalUsers ?? 0),
-          remainingUsers: Number(payload.remainingUsers ?? 0),
-          buckets,
-        };
-      },
-    [period],
-  );
-
-  const single = useSingleWithRetry<NormalizedDistribution>({
-    key,
-    fetcher,
+  const query = useQuery<NormalizedDistribution>({
+    queryKey: LEADERBOARD_KEYS.distribution(period),
+    queryFn: async () => {
+      const payload = await getLeaderboardDistribution({ period });
+      if (!payload) {
+        return { totalUsers: 0, remainingUsers: 0, buckets: [] };
+      }
+      const buckets = Array.isArray(payload.buckets)
+        ? payload.buckets.map((bucket) => ({
+            label: String(bucket.label),
+            count: Number(bucket.count ?? 0),
+          }))
+        : [];
+      return {
+        totalUsers: Number(payload.totalUsers ?? 0),
+        remainingUsers: Number(payload.remainingUsers ?? 0),
+        buckets,
+      };
+    },
+    enabled,
   });
 
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+  const retry = useCallback(async () => {
+    if (!enabled) return;
+    await query.refetch();
+  }, [enabled, query]);
+
   return {
-    totalUsers: single.data?.totalUsers ?? 0,
-    remainingUsers: single.data?.remainingUsers ?? 0,
-    buckets: single.data?.buckets ?? [],
-    isLoading: enabled ? single.isLoading : false,
-    error: enabled ? single.error : null,
-    retry: single.retry,
+    totalUsers: enabled ? (query.data?.totalUsers ?? 0) : 0,
+    remainingUsers: enabled ? (query.data?.remainingUsers ?? 0) : 0,
+    buckets: enabled ? (query.data?.buckets ?? EMPTY_BUCKETS) : EMPTY_BUCKETS,
+    isLoading: enabled ? query.isLoading : false,
+    error: enabled ? error : null,
+    retry,
   };
 }

@@ -7,8 +7,8 @@ import type {
   UseCursorPaginatedResult,
 } from "@/lib/api/use-cursor-paginated.types";
 
+import { USERS_KEYS } from "@/features/users/query-keys";
 import { listMyActivity } from "@/features/users/services/users.profile.service";
-import { myActivityKey } from "@/features/users/types/activity.types";
 import type { UserActivityItemDto } from "@/features/users/types";
 
 export interface UseMyActivityParams {
@@ -36,7 +36,7 @@ export function useMyActivity(
     (): ((
       args: CursorFetcherArgs<UseMyActivityParams>,
     ) => Promise<CursorPage<UserActivityItemDto>>) =>
-      async ({ cursor, signal }) => {
+      async ({ cursor }) => {
         try {
           const result = (await listMyActivity({
             ...(cursor ? { cursor } : {}),
@@ -71,7 +71,7 @@ export function useMyActivity(
   );
 
   return useCursorPaginated<UserActivityItemDto, UseMyActivityParams>({
-    key: myActivityKey(),
+    key: USERS_KEYS.myActivity(),
     fetcher,
     params: params ?? {},
     paginationKind: "cursor",

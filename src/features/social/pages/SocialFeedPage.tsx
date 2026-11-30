@@ -9,7 +9,6 @@ import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { ConnectionStatusBadge } from "@/features/social/components/ConnectionStatusBadge";
 import { FeedEmptyState } from "@/features/social/components/FeedEmptyState";
 import { FeedErrorState } from "@/features/social/components/FeedErrorState";
-import { FeedGlobalNotice } from "@/features/social/components/FeedGlobalNotice";
 import { FeedLoadMore } from "@/features/social/components/FeedLoadMore";
 import { FeedSkeleton } from "@/features/social/components/FeedSkeleton";
 import { FeedStaleMarker } from "@/features/social/components/FeedStaleMarker";
@@ -28,11 +27,12 @@ function SocialFeedHeader(): ReactElement {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
       <div className="space-y-1">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Sparkles className="h-6 w-6 text-brand shrink-0" aria-hidden="true" />
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Social Feed
           </h1>
+          <ConnectionStatusBadge />
         </div>
         <p className="text-sm sm:text-base text-muted-foreground">
           Live quiz completions, badges, and milestones from players you follow.
@@ -132,8 +132,6 @@ export function SocialFeedPage(): ReactElement {
         className={`${PAGE_CONTAINER_CLASS} space-y-6`}
       >
         <SocialFeedHeader />
-        <ConnectionStatusBadge />
-        <FeedGlobalNotice />
         <FeedErrorState
           error={error}
           onRetry={() => {
@@ -151,8 +149,6 @@ export function SocialFeedPage(): ReactElement {
         className={`${PAGE_CONTAINER_CLASS} space-y-6`}
       >
         <SocialFeedHeader />
-        <ConnectionStatusBadge />
-        <FeedGlobalNotice />
         <FeedSkeleton rowCount={5} />
       </div>
     );
@@ -165,8 +161,6 @@ export function SocialFeedPage(): ReactElement {
         className={`${PAGE_CONTAINER_CLASS} space-y-6`}
       >
         <SocialFeedHeader />
-        <ConnectionStatusBadge />
-        <FeedGlobalNotice />
         <FeedEmptyState kind="empty" />
       </div>
     );
@@ -179,8 +173,6 @@ export function SocialFeedPage(): ReactElement {
         className={`${PAGE_CONTAINER_CLASS} space-y-6`}
       >
         <SocialFeedHeader />
-        <ConnectionStatusBadge />
-        <FeedGlobalNotice />
         <FeedErrorState
           error={error}
           onRetry={() => {
@@ -197,8 +189,6 @@ export function SocialFeedPage(): ReactElement {
       className={`${PAGE_CONTAINER_CLASS} space-y-6`}
     >
       <SocialFeedHeader />
-      <ConnectionStatusBadge />
-      <FeedGlobalNotice />
       {staleness === "stale" ? <FeedStaleMarker isStale={true} /> : null}
       <ul
         role="list"

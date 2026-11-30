@@ -1,7 +1,7 @@
 export type {
-  UserMeResponseDto,
   UpdateMeDto,
   UpdateMeSettingsDto,
+  UserMeResponseDto,
 } from "@/lib/api/generated/schemas";
 
 export type {
@@ -11,19 +11,12 @@ export type {
 } from "@/lib/api/generated/users/users";
 
 export type {
-  CurrentUserResponse,
-  EditProfileRequest,
-  EditSettingsRequest,
-  Player,
-  NotificationPreferences,
-  UserSettings,
   ConnectedAccount,
+  CurrentUserResponse,
+  Player,
+  UserSettings,
   UserSettingsTabId,
-  Winner,
-  Testimonial,
 } from "./user-backend";
 
 export * from "./activity.types";
-export * from "./badge.types";
-export * from "./tournament.types";
 export * from "./user-analytics.types";

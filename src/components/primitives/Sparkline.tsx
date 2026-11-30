@@ -34,12 +34,15 @@ export function Sparkline({
 
   if (range === 0) {
     const y = yOffset + innerHeight / 2;
-    const points = safeValues
-      .map((_, i) => {
-        const x = (i / Math.max(1, safeValues.length - 1)) * width;
-        return `${x},${y}`;
-      })
-      .join(" ");
+    const points =
+      safeValues.length === 1
+        ? `0,${y} ${width},${y}`
+        : safeValues
+            .map((_, i) => {
+              const x = (i / Math.max(1, safeValues.length - 1)) * width;
+              return `${x},${y}`;
+            })
+            .join(" ");
     return (
       <svg
         width={width}
@@ -60,6 +63,9 @@ export function Sparkline({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        {safeValues.length === 1 ? (
+          <circle cx={width / 2} cy={y} r={2} fill={stroke} />
+        ) : null}
       </svg>
     );
   }

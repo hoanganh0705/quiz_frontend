@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
+import { env } from "@/shared/config/env";
 
-const DEFAULT_SITE_URL = "https://quizhub.example.com";
+import type { Metadata } from "next";
 
 export const siteConfig = {
   name: "QuizHub",
   description:
     "Play quizzes, challenge friends, and improve your knowledge every day.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
+  get url(): string {
+    return env.siteUrl;
+  },
 };
 
 interface BuildMetadataInput {

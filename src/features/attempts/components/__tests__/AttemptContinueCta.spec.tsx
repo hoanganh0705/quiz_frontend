@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: routerPush, replace: vi.fn() }),
 }));
 
-vi.mock("@/lib/forms/useToast", () => ({
+vi.mock("@/providers/ToastProvider", () => ({
   useToast: () => ({ push: vi.fn(), dismiss: vi.fn() }),
 }));
 

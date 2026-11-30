@@ -5,66 +5,39 @@ import { useCallback, useMemo, useState } from "react";
 
 import { Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/Select";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { Textarea } from "@/components/ui/Textarea";
 import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 import { useTournament } from "@/features/admin/tournament-admin/hooks/useTournament";
 import { useUpdateTournament } from "@/features/admin/tournament-admin/hooks/useUpdateTournament";
 import { isTournamentStartedForEdit } from "@/features/admin/tournament-admin/tournament-id-validation";
-import { getUserCopy } from "@/lib/api/error-codes";
 
+import { formatDateTimeInput, parseDateTimeInput } from "@/components/primitives";
+import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+import { TournamentFormFields } from "./TournamentFormFields";
+import {
+  ONE_DAY_MS,
+  buildTournamentUpdatePayload,
+  indexIssuesByField,
+  resolveTournamentInlineError,
+  validateTournamentForm,
+} from "./tournament-form-shared";
+
+import type { TournamentDto } from "../admin-tournament-types";
 import type {
-  TournamentDto,
-  TournamentUpdateDto,
-} from "../admin-tournament-types";
+  TournamentFormState,
+  TournamentValidationIssue,
+} from "./tournament-form-shared";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function isoToDateTimeLocal(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function dateTimeLocalToIso(value: string): string | null {
-  if (value.length === 0) return null;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toISOString();
-}
-
-interface FormState {
-  title: string;
-  description: string;
-  difficulty: "easy" | "medium" | "hard";
-  prize: string;
-  startAt: string;
-  endAt: string;
-  maxParticipants: string;
-  categoryId: string;
-}
-
-function initialFormState(tournament: TournamentDto): FormState {
+function initialFormState(tournament: TournamentDto): TournamentFormState {
   return {
     title: tournament.title,
     description: tournament.description ?? "",
     difficulty: tournament.difficulty,
     prize: tournament.prize ?? "",
-    startAt: isoToDateTimeLocal(tournament.startAt),
-    endAt: isoToDateTimeLocal(tournament.endAt),
+    startAt: formatDateTimeInput(tournament.startAt),
+    endAt: formatDateTimeInput(tournament.endAt),
     maxParticipants:
       tournament.maxParticipants !== null &&
       tournament.maxParticipants !== undefined
@@ -74,7 +47,10 @@ function initialFormState(tournament: TournamentDto): FormState {
   };
 }
 
-function isFormStateEqual(a: FormState, b: FormState): boolean {
+function isFormStateEqual(
+  a: TournamentFormState,
+  b: TournamentFormState,
+): boolean {
   return (
     a.title === b.title &&
     a.description === b.description &&
@@ -85,140 +61,6 @@ function isFormStateEqual(a: FormState, b: FormState): boolean {
     a.maxParticipants === b.maxParticipants &&
     a.categoryId === b.categoryId
   );
-}
-
-interface ValidationIssue {
-  readonly field: keyof FormState;
-  readonly message: string;
-}
-
-function validateForm(
-  state: FormState,
-  nowMs: number,
-): ReadonlyArray<ValidationIssue> {
-  const issues: ValidationIssue[] = [];
-
-  if (state.title.trim().length === 0) {
-    issues.push({ field: "title", message: "Title is required." });
-  } else if (state.title.trim().length > 255) {
-    issues.push({
-      field: "title",
-      message: "Title must be 255 characters or fewer.",
-    });
-  }
-
-  if (state.description.length > 2000) {
-    issues.push({
-      field: "description",
-      message: "Description must be 2000 characters or fewer.",
-    });
-  }
-
-  if (state.prize.length > 1000) {
-    issues.push({
-      field: "prize",
-      message: "Prize description must be 1000 characters or fewer.",
-    });
-  }
-
-  const startAt = dateTimeLocalToIso(state.startAt);
-  if (startAt === null) {
-    issues.push({
-      field: "startAt",
-      message: "Start time is required.",
-    });
-  } else if (new Date(startAt).getTime() <= nowMs) {
-    issues.push({
-      field: "startAt",
-      message: "Start time must be in the future.",
-    });
-  }
-
-  const endAt = dateTimeLocalToIso(state.endAt);
-  if (endAt === null) {
-    issues.push({
-      field: "endAt",
-      message: "End time is required.",
-    });
-  } else if (
-    startAt !== null &&
-    new Date(endAt).getTime() <= new Date(startAt).getTime()
-  ) {
-    issues.push({
-      field: "endAt",
-      message: "End time must be after start time.",
-    });
-  }
-
-  if (state.maxParticipants.length > 0) {
-    const parsed = Number.parseInt(state.maxParticipants, 10);
-    if (Number.isNaN(parsed) || parsed < 2) {
-      issues.push({
-        field: "maxParticipants",
-        message: "Maximum participants must be a number ≥ 2.",
-      });
-    }
-  }
-
-  if (state.categoryId.length > 0 && !UUID_RE.test(state.categoryId)) {
-    issues.push({
-      field: "categoryId",
-      message: "Category UUID is invalid.",
-    });
-  }
-
-  return issues;
-}
-
-function buildPayload(state: FormState): TournamentUpdateDto | null {
-  const title = state.title.trim();
-  if (title.length === 0) return null;
-  const startAt = dateTimeLocalToIso(state.startAt);
-  const endAt = dateTimeLocalToIso(state.endAt);
-  if (startAt === null || endAt === null) return null;
-  if (new Date(startAt).getTime() >= new Date(endAt).getTime()) return null;
-
-  const payload: TournamentUpdateDto = {
-    title,
-    difficulty: state.difficulty,
-    startAt,
-    endAt,
-  };
-
-  if (state.description.length > 0) {
-    payload.description =
-      state.description as unknown as TournamentUpdateDto["description"];
-  }
-  if (state.prize.length > 0) {
-    payload.prize = state.prize as unknown as TournamentUpdateDto["prize"];
-  }
-  if (state.maxParticipants.length > 0) {
-    const parsed = Number.parseInt(state.maxParticipants, 10);
-    if (!Number.isNaN(parsed) && parsed >= 2) {
-      payload.maxParticipants = parsed;
-    }
-  }
-  if (state.categoryId.length > 0 && UUID_RE.test(state.categoryId)) {
-    payload.categoryId = state.categoryId;
-  }
-
-  return payload;
-}
-
-const DIFFICULTY_OPTIONS: ReadonlyArray<{
-  value: "easy" | "medium" | "hard";
-  label: string;
-}> = [
-  { value: "easy", label: "Easy" },
-  { value: "medium", label: "Medium" },
-  { value: "hard", label: "Hard" },
-];
-
-function resolveInlineErrorMessage(code: string): string | null {
-  if (code === "TOURNAMENT_VALIDATION") {
-    return getUserCopy("TOURNAMENT_VALIDATION").body;
-  }
-  return null;
 }
 
 export interface TournamentEditFormProps {
@@ -242,28 +84,39 @@ export function TournamentEditForm({
   const { update, error, isPending } = useUpdateTournament();
 
   const [referenceNowMs] = useState<number>(() => Date.now());
-  const baseState = useMemo<FormState | null>(
+  const baseState = useMemo<TournamentFormState | null>(
     () => (tournament !== null ? initialFormState(tournament) : null),
     [tournament],
   );
-  const [draft, setDraft] = useState<FormState | null>(null);
+  const [draft, setDraft] = useState<TournamentFormState | null>(null);
   const state = draft ?? baseState;
   const [touched, setTouched] = useState<boolean>(false);
   const [successHandled, setSuccessHandled] = useState<boolean>(false);
 
-  const issues = useMemo<ReadonlyArray<ValidationIssue>>(
-    () => (state !== null ? validateForm(state, referenceNowMs) : []),
-    [state, referenceNowMs],
+  const startAtChanged =
+    state !== null && baseState !== null && state.startAt !== baseState.startAt;
+
+  const minStartDateTime = useMemo(
+    () => new Date(referenceNowMs + (startAtChanged ? ONE_DAY_MS : 0)),
+    [referenceNowMs, startAtChanged],
   );
-  const issuesByField = useMemo(() => {
-    const map: Partial<Record<keyof FormState, string>> = {};
-    for (const issue of issues) {
-      if (map[issue.field] === undefined) {
-        map[issue.field] = issue.message;
-      }
-    }
-    return map;
-  }, [issues]);
+
+  const parsedStartAt = useMemo(
+    () => (state !== null ? parseDateTimeInput(state.startAt) : null),
+    [state],
+  );
+
+  const issues = useMemo<ReadonlyArray<TournamentValidationIssue>>(
+    () =>
+      state !== null
+        ? validateTournamentForm(state, {
+            nowMs: referenceNowMs,
+            requireStartLeadTime: startAtChanged,
+          })
+        : [],
+    [state, referenceNowMs, startAtChanged],
+  );
+  const issuesByField = useMemo(() => indexIssuesByField(issues), [issues]);
 
   const isValid = state !== null && issues.length === 0;
   const isDirty =
@@ -271,7 +124,10 @@ export function TournamentEditForm({
   const started = tournament !== null && isTournamentStartedForEdit(tournament);
 
   const updateField = useCallback(
-    <K extends keyof FormState>(field: K, value: FormState[K]) => {
+    <K extends keyof TournamentFormState>(
+      field: K,
+      value: TournamentFormState[K],
+    ) => {
       setDraft((prev) => {
         const current = prev ?? baseState;
         return current === null ? null : { ...current, [field]: value };
@@ -424,7 +280,7 @@ export function TournamentEditForm({
   }
 
   const inlineErrorMessage =
-    error !== null ? resolveInlineErrorMessage(error.code) : null;
+    error !== null ? resolveTournamentInlineError(error) : null;
   const showRequestIdBanner =
     error !== null &&
     inlineErrorMessage === null &&
@@ -433,6 +289,10 @@ export function TournamentEditForm({
     error.requestId.length > 0;
   const showAlreadyStartedNotice =
     error !== null && error.code === "TOURNAMENT_ALREADY_STARTED";
+  const categoryNameFallback =
+    tournament !== null && "categoryName" in tournament
+      ? ((tournament as { categoryName?: string | null }).categoryName ?? null)
+      : null;
 
   return (
     <AuditActionShell
@@ -444,7 +304,10 @@ export function TournamentEditForm({
           setTouched(true);
           throw new Error("Form is invalid");
         }
-        const payload = buildPayload(state);
+        const payload = buildTournamentUpdatePayload(
+          state,
+          tournament?.categoryId ?? null,
+        );
         if (payload === null) {
           setTouched(true);
           throw new Error("Form is invalid");
@@ -467,293 +330,18 @@ export function TournamentEditForm({
             data-testid="tournament-edit-form"
             noValidate
           >
-            <div className="space-y-1.5">
-              <Label htmlFor="tournament-edit-title">
-                Title
-                <span className="ml-0.5 text-destructive" aria-hidden="true">
-                  *
-                </span>
-              </Label>
-              <Input
-                id="tournament-edit-title"
-                name="title"
-                required
-                value={state.title}
-                onChange={(event) => updateField("title", event.target.value)}
-                maxLength={255}
-                aria-invalid={
-                  touched && issuesByField.title !== undefined
-                    ? "true"
-                    : "false"
-                }
-                aria-describedby={
-                  touched && issuesByField.title !== undefined
-                    ? "tournament-edit-error-title"
-                    : undefined
-                }
-                data-testid="tournament-edit-input-title"
-              />
-              {touched && issuesByField.title !== undefined ? (
-                <p
-                  id="tournament-edit-error-title"
-                  role="alert"
-                  className="text-xs text-destructive"
-                  data-testid="tournament-edit-error-title"
-                >
-                  {issuesByField.title}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="tournament-edit-description">Description</Label>
-              <Textarea
-                id="tournament-edit-description"
-                name="description"
-                value={state.description}
-                onChange={(event) =>
-                  updateField("description", event.target.value)
-                }
-                maxLength={2000}
-                rows={3}
-                aria-invalid={
-                  touched && issuesByField.description !== undefined
-                    ? "true"
-                    : "false"
-                }
-                aria-describedby={
-                  touched && issuesByField.description !== undefined
-                    ? "tournament-edit-error-description"
-                    : undefined
-                }
-                data-testid="tournament-edit-input-description"
-              />
-              {touched && issuesByField.description !== undefined ? (
-                <p
-                  id="tournament-edit-error-description"
-                  role="alert"
-                  className="text-xs text-destructive"
-                  data-testid="tournament-edit-error-description"
-                >
-                  {issuesByField.description}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-difficulty">Difficulty</Label>
-                <Select
-                  value={state.difficulty}
-                  onValueChange={(value) =>
-                    updateField("difficulty", value as FormState["difficulty"])
-                  }
-                >
-                  <SelectTrigger
-                    id="tournament-edit-difficulty"
-                    className="w-full"
-                    data-testid="tournament-edit-input-difficulty"
-                  >
-                    <SelectValue placeholder="Select difficulty" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DIFFICULTY_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-prize">Prize</Label>
-                <Input
-                  id="tournament-edit-prize"
-                  name="prize"
-                  value={state.prize}
-                  onChange={(event) => updateField("prize", event.target.value)}
-                  maxLength={1000}
-                  aria-invalid={
-                    touched && issuesByField.prize !== undefined
-                      ? "true"
-                      : "false"
-                  }
-                  aria-describedby={
-                    touched && issuesByField.prize !== undefined
-                      ? "tournament-edit-error-prize"
-                      : undefined
-                  }
-                  data-testid="tournament-edit-input-prize"
-                />
-                {touched && issuesByField.prize !== undefined ? (
-                  <p
-                    id="tournament-edit-error-prize"
-                    role="alert"
-                    className="text-xs text-destructive"
-                    data-testid="tournament-edit-error-prize"
-                  >
-                    {issuesByField.prize}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-startAt">
-                  Start time
-                  <span className="ml-0.5 text-destructive" aria-hidden="true">
-                    *
-                  </span>
-                </Label>
-                <Input
-                  id="tournament-edit-startAt"
-                  name="startAt"
-                  type="datetime-local"
-                  required
-                  value={state.startAt}
-                  onChange={(event) =>
-                    updateField("startAt", event.target.value)
-                  }
-                  aria-invalid={
-                    touched && issuesByField.startAt !== undefined
-                      ? "true"
-                      : "false"
-                  }
-                  aria-describedby={
-                    touched && issuesByField.startAt !== undefined
-                      ? "tournament-edit-error-startAt"
-                      : undefined
-                  }
-                  data-testid="tournament-edit-input-startAt"
-                />
-                {touched && issuesByField.startAt !== undefined ? (
-                  <p
-                    id="tournament-edit-error-startAt"
-                    role="alert"
-                    className="text-xs text-destructive"
-                    data-testid="tournament-edit-error-startAt"
-                  >
-                    {issuesByField.startAt}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-endAt">
-                  End time
-                  <span className="ml-0.5 text-destructive" aria-hidden="true">
-                    *
-                  </span>
-                </Label>
-                <Input
-                  id="tournament-edit-endAt"
-                  name="endAt"
-                  type="datetime-local"
-                  required
-                  value={state.endAt}
-                  onChange={(event) => updateField("endAt", event.target.value)}
-                  aria-invalid={
-                    touched && issuesByField.endAt !== undefined
-                      ? "true"
-                      : "false"
-                  }
-                  aria-describedby={
-                    touched && issuesByField.endAt !== undefined
-                      ? "tournament-edit-error-endAt"
-                      : undefined
-                  }
-                  data-testid="tournament-edit-input-endAt"
-                />
-                {touched && issuesByField.endAt !== undefined ? (
-                  <p
-                    id="tournament-edit-error-endAt"
-                    role="alert"
-                    className="text-xs text-destructive"
-                    data-testid="tournament-edit-error-endAt"
-                  >
-                    {issuesByField.endAt}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-maxParticipants">
-                  Max participants
-                </Label>
-                <Input
-                  id="tournament-edit-maxParticipants"
-                  name="maxParticipants"
-                  type="number"
-                  min={2}
-                  value={state.maxParticipants}
-                  onChange={(event) =>
-                    updateField("maxParticipants", event.target.value)
-                  }
-                  placeholder="Unlimited"
-                  aria-invalid={
-                    touched && issuesByField.maxParticipants !== undefined
-                      ? "true"
-                      : "false"
-                  }
-                  aria-describedby={
-                    touched && issuesByField.maxParticipants !== undefined
-                      ? "tournament-edit-error-maxParticipants"
-                      : undefined
-                  }
-                  data-testid="tournament-edit-input-maxParticipants"
-                />
-                {touched && issuesByField.maxParticipants !== undefined ? (
-                  <p
-                    id="tournament-edit-error-maxParticipants"
-                    role="alert"
-                    className="text-xs text-destructive"
-                    data-testid="tournament-edit-error-maxParticipants"
-                  >
-                    {issuesByField.maxParticipants}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="tournament-edit-categoryId">
-                  Category UUID
-                </Label>
-                <Input
-                  id="tournament-edit-categoryId"
-                  name="categoryId"
-                  value={state.categoryId}
-                  onChange={(event) =>
-                    updateField("categoryId", event.target.value)
-                  }
-                  placeholder="Optional"
-                  aria-invalid={
-                    touched && issuesByField.categoryId !== undefined
-                      ? "true"
-                      : "false"
-                  }
-                  aria-describedby={
-                    touched && issuesByField.categoryId !== undefined
-                      ? "tournament-edit-error-categoryId"
-                      : undefined
-                  }
-                  data-testid="tournament-edit-input-categoryId"
-                />
-                {touched && issuesByField.categoryId !== undefined ? (
-                  <p
-                    id="tournament-edit-error-categoryId"
-                    role="alert"
-                    className="text-xs text-destructive"
-                    data-testid="tournament-edit-error-categoryId"
-                  >
-                    {issuesByField.categoryId}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+            <TournamentFormFields
+              mode="edit"
+              state={state}
+              touched={touched}
+              issuesByField={issuesByField}
+              submitting={submitting}
+              minStartDateTime={minStartDateTime}
+              parsedStartAt={parsedStartAt}
+              startAtHint="Format: YYYY-MM-DD HH:mm (rescheduling requires ≥ 1 day lead time)."
+              fallbackCategoryName={categoryNameFallback}
+              onFieldChange={updateField}
+            />
 
             {inlineErrorMessage !== null ? (
               <div

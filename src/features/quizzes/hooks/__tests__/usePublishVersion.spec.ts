@@ -195,7 +195,9 @@ describe("usePublishVersion service contract", () => {
     let caughtError: unknown;
     try {
       const response = await mockPublishQuizVersion(quizId, versionId);
-      const version = (response as { data?: typeof mockVersion }).data;
+      const version = (
+        response as { data?: ReturnType<typeof makeVersionSummary> }
+      ).data;
       if (!version) {
         throw new Error("Unexpected response shape");
       }

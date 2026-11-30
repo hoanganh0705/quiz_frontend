@@ -4,7 +4,7 @@ import {
   CAPTURE_REASONS,
   CAPTURE_SURFACES,
   captureException,
-} from "@/lib/observability/sentry-capture";
+} from "@/lib/observability/telemetry";
 
 export type PlayerAnswerOption = QuizAnswerOptionPlayerDto;
 

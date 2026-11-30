@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 import { cn } from "@/shared/utils/merge-class-names";
 

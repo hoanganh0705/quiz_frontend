@@ -36,8 +36,19 @@ function gateStateOf(kind: ReviewGateState["kind"]): ReviewGateState {
     case "existing-review":
       return {
         kind: "existing-review",
-
-        review: { reviewId: "r1" },
+        review: {
+          id: "r1",
+          reviewId: "r1",
+          quizId: "q1",
+          quizTitle: "Sample Quiz",
+          userId: "u1",
+          username: "tester",
+          rating: 5,
+          comment: "Great quiz",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          helpfulCount: 0,
+        },
       };
     case "error":
       return { kind: "error", error: new Error("boom") };

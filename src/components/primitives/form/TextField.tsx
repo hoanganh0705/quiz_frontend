@@ -1,14 +1,17 @@
 "use client";
 
 import * as React from "react";
+
 import { useController, type FieldValues, type Path } from "react-hook-form";
-import type { z } from "zod";
 
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
-export interface TextFieldProps<T extends z.ZodType<FieldValues, any, any>> {
+import type { z } from "zod";
+
+export interface TextFieldProps<T extends z.ZodType<FieldValues>> {
   name: Path<z.infer<T>>;
 
   label: string;
@@ -28,7 +31,7 @@ export interface TextFieldProps<T extends z.ZodType<FieldValues, any, any>> {
   testId?: string;
 }
 
-export function TextField<T extends z.ZodType<FieldValues, any, any>>(
+export function TextField<T extends z.ZodType<FieldValues>>(
   props: TextFieldProps<T>,
 ): React.ReactElement {
   const {

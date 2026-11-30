@@ -1,19 +1,13 @@
 "use client";
 
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
-import {
-  type AnalyticsWidgetId,
-  isZeroWidget,
-} from "@/features/social/analytics-zero-widget-catalog";
+import type { AnalyticsWidgetId } from "@/features/social/types/analytics";
 
 export interface AnalyticsWidget {
   id: AnalyticsWidgetId;
-
   value: number;
-
   label: string;
-
   description?: string;
 }
 
@@ -23,11 +17,7 @@ interface AnalyticsChartProps {
 
 export function AnalyticsChart({
   widget,
-}: AnalyticsChartProps): ReactElement | null {
-  if (isZeroWidget(widget.id)) {
-    return null;
-  }
-
+}: AnalyticsChartProps): ReactElement {
   const { id, value, label, description } = widget;
   return (
     <figure
@@ -35,12 +25,14 @@ export function AnalyticsChart({
       data-testid={`analytics-chart-${id}`}
       aria-label={label}
       aria-describedby={description ? `analytics-chart-${id}-desc` : undefined}
-      className="flex flex-col gap-1 p-3 rounded-md border border-border"
+      className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4"
     >
       <dt className="text-xs uppercase tracking-wide text-muted-foreground">
         {label}
       </dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="font-mono text-2xl font-semibold tabular-nums">
+        {value.toLocaleString()}
+      </dd>
       {description ? (
         <p
           id={`analytics-chart-${id}-desc`}

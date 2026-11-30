@@ -14,7 +14,6 @@ import {
   DailyChallengeHistorySkeleton,
   DailyChallengePlaceholder,
   DailyChallengePlaySurface,
-  DailyChallengeStreakIndicator,
   InfoCard,
 } from "@/features/daily-challenge/components";
 
@@ -49,7 +48,9 @@ export function DailyChallengePage({
     error: historyError,
   } = useDailyChallengeHistory();
 
-  const { streak, isAuthenticated } = useDailyChallengeStreakView();
+  const { streak, isAuthenticated } = useDailyChallengeStreakView(
+    challenge?.streak,
+  );
 
   const rootClassName = cn("space-y-6", className);
   const shouldRenderPlaceholder =
@@ -163,17 +164,11 @@ export function DailyChallengePage({
       />
 
       {/* 2. Today's Featured Challenge */}
-      <div className="space-y-3">
-        {isAuthenticated && streak !== null ? (
-          <div className="flex justify-end">
-            <DailyChallengeStreakIndicator streak={streak} />
-          </div>
-        ) : null}
-        <DailyChallengeCard
-          challenge={challenge}
-          isAuthenticated={isAuthenticated}
-        />
-      </div>
+      <DailyChallengeCard
+        challenge={challenge}
+        isAuthenticated={isAuthenticated}
+        showReward={false}
+      />
 
       {/* 3. Interactive Play Surface (directly below the challenge card!) */}
       {challenge.status === "pending" && isAuthenticated ? (
@@ -181,6 +176,7 @@ export function DailyChallengePage({
           quizId={challenge.quizId}
           totalQuestions={challenge.totalQuestions}
           rewardXp={challenge.rewardXp}
+          showReward={false}
           onTodayRefresh={refreshToday}
         />
       ) : null}

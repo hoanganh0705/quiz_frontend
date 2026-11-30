@@ -1,6 +1,18 @@
 "use client";
 
-import type React from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2, Send } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import {
+  isSupportCategoryId,
+  SUPPORT_CATEGORIES,
+  SUPPORT_CATEGORY_IDS,
+} from "@/features/support/constants/categories";
+import { useSubmitContactForm } from "@/features/support/hooks/useSubmitContactForm";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -13,16 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
-import { Loader2, Send } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { useAsyncAction } from "@/shared/hooks";
-import { submitContactForm } from "@/features/support/api/support";
-import type { ContactCategory } from "@/features/support/api/support";
 
-// Validation schema
 const contactFormSchema = z.object({
   name: z
     .string()
@@ -33,7 +36,9 @@ const contactFormSchema = z.object({
     .string()
     .min(5, "Subject must be at least 5 characters")
     .max(200, "Subject must be less than 200 characters"),
-  category: z.string().min(1, "Please select a category"),
+  category: z.enum(SUPPORT_CATEGORY_IDS, {
+    message: "Please select a category",
+  }),
   message: z
     .string()
     .min(20, "Message must be at least 20 characters")
@@ -44,6 +49,7 @@ type ContactFormData = z.infer<typeof contactFormSchema>;
 
 export function ContactForm({ category }: { category?: string } = {}) {
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     register,
@@ -58,7 +64,6 @@ export function ContactForm({ category }: { category?: string } = {}) {
       name: "",
       email: "",
       subject: "",
-      category: "",
       message: "",
     },
   });
@@ -67,29 +72,49 @@ export function ContactForm({ category }: { category?: string } = {}) {
   const messageText = watch("message") || "";
 
   useEffect(() => {
-    if (category && category !== "all") {
+    if (category && isSupportCategoryId(category)) {
       setValue("category", category, { shouldValidate: true });
     }
   }, [category, setValue]);
 
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current !== null) {
+        clearTimeout(successTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const {
-    execute: onSubmit,
-    isLoading: isSubmitting,
+    mutateAsync: submitMutation,
+    isPending: isSubmitting,
     error: submitError,
-  } = useAsyncAction(async (data: ContactFormData) => {
-    await submitContactForm({
-      name: data.name,
-      email: data.email,
-      subject: data.subject,
-      category: data.category as ContactCategory,
-      message: data.message,
-    });
+  } = useSubmitContactForm();
 
-    setSubmitSuccess(true);
-    reset();
+  const onSubmit = async (data: ContactFormData) => {
+    try {
+      await submitMutation({
+        name: data.name,
+        email: data.email,
+        subject: data.subject,
+        category: data.category,
+        message: data.message,
+      });
 
-    setTimeout(() => setSubmitSuccess(false), 5000);
-  });
+      setSubmitSuccess(true);
+      reset();
+
+      if (successTimeoutRef.current !== null) {
+        clearTimeout(successTimeoutRef.current);
+      }
+      successTimeoutRef.current = setTimeout(() => {
+        setSubmitSuccess(false);
+        successTimeoutRef.current = null;
+      }, 5000);
+    } catch {
+      setSubmitSuccess(false);
+    }
+  };
 
   return (
     <div className="space-y-8 rounded-xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
@@ -98,7 +123,6 @@ export function ContactForm({ category }: { category?: string } = {}) {
       </div>
 
       <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
-        {/* Name and Email row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="name" className="text-foreground font-medium">
@@ -116,11 +140,15 @@ export function ContactForm({ category }: { category?: string } = {}) {
                   : "border-border"
               }`}
             />
-            {errors.name && (
-              <p id="name-error" className="text-destructive text-sm" role="alert">
+            {errors.name ? (
+              <p
+                id="name-error"
+                className="text-destructive text-sm"
+                role="alert"
+              >
                 {errors.name.message}
               </p>
-            )}
+            ) : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="email" className="text-foreground font-medium">
@@ -139,15 +167,18 @@ export function ContactForm({ category }: { category?: string } = {}) {
                   : "border-border"
               }`}
             />
-            {errors.email && (
-              <p id="email-error" className="text-destructive text-sm" role="alert">
+            {errors.email ? (
+              <p
+                id="email-error"
+                className="text-destructive text-sm"
+                role="alert"
+              >
                 {errors.email.message}
               </p>
-            )}
+            ) : null}
           </div>
         </div>
 
-        {/* Subject and Category row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="subject" className="text-foreground font-medium">
@@ -165,11 +196,15 @@ export function ContactForm({ category }: { category?: string } = {}) {
                   : "border-border"
               }`}
             />
-            {errors.subject && (
-              <p id="subject-error" className="text-destructive text-sm" role="alert">
+            {errors.subject ? (
+              <p
+                id="subject-error"
+                className="text-destructive text-sm"
+                role="alert"
+              >
                 {errors.subject.message}
               </p>
-            )}
+            ) : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="category" className="text-foreground font-medium">
@@ -177,14 +212,18 @@ export function ContactForm({ category }: { category?: string } = {}) {
             </Label>
             <Select
               value={selectedCategory || undefined}
-              onValueChange={(value) =>
-                setValue("category", value, { shouldValidate: true })
-              }
+              onValueChange={(value) => {
+                if (isSupportCategoryId(value)) {
+                  setValue("category", value, { shouldValidate: true });
+                }
+              }}
             >
               <SelectTrigger
                 id="category"
                 aria-invalid={Boolean(errors.category)}
-                aria-describedby={errors.category ? "category-error" : undefined}
+                aria-describedby={
+                  errors.category ? "category-error" : undefined
+                }
                 className={`w-full bg-transparent text-foreground ${
                   errors.category
                     ? "border-destructive focus-visible:border-destructive"
@@ -194,16 +233,14 @@ export function ContactForm({ category }: { category?: string } = {}) {
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border">
-                <SelectItem value="general">General</SelectItem>
-                <SelectItem value="account">Account</SelectItem>
-                <SelectItem value="billing">Billing</SelectItem>
-                <SelectItem value="quiz-creation">Quiz Creation</SelectItem>
-                <SelectItem value="tournaments">Tournaments</SelectItem>
-                <SelectItem value="privacy">Privacy</SelectItem>
-                <SelectItem value="technical">Technical Issues</SelectItem>
+                {SUPPORT_CATEGORIES.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-            {errors.category && (
+            {errors.category ? (
               <p
                 id="category-error"
                 className="text-destructive text-sm"
@@ -211,17 +248,19 @@ export function ContactForm({ category }: { category?: string } = {}) {
               >
                 {errors.category.message}
               </p>
-            )}
+            ) : null}
           </div>
         </div>
 
-        {/* Message field */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="message" className="text-foreground font-medium">
               Message <span className="text-destructive">*</span>
             </Label>
-            <span id="message-help" className="font-mono text-xs text-muted-foreground">
+            <span
+              id="message-help"
+              className="font-mono tabular-nums text-xs text-muted-foreground"
+            >
               {messageText.length} / 2000 (min. 20)
             </span>
           </div>
@@ -240,15 +279,18 @@ export function ContactForm({ category }: { category?: string } = {}) {
                 : "border-border"
             }`}
           />
-          {errors.message && (
-            <p id="message-error" className="text-destructive text-sm" role="alert">
+          {errors.message ? (
+            <p
+              id="message-error"
+              className="text-destructive text-sm"
+              role="alert"
+            >
               {errors.message.message}
             </p>
-          )}
+          ) : null}
         </div>
 
-        {/* Submit button */}
-        {submitSuccess && (
+        {submitSuccess ? (
           <div
             className="p-4 bg-success/10 border border-success/20 rounded-lg"
             role="status"
@@ -259,9 +301,9 @@ export function ContactForm({ category }: { category?: string } = {}) {
               to you soon.
             </p>
           </div>
-        )}
+        ) : null}
 
-        {submitError && (
+        {submitError ? (
           <div
             className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg"
             role="alert"
@@ -272,7 +314,7 @@ export function ContactForm({ category }: { category?: string } = {}) {
               directly at support@quizhub.com.
             </p>
           </div>
-        )}
+        ) : null}
 
         <Button
           type="submit"

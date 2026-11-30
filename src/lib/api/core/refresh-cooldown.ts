@@ -10,11 +10,16 @@ export function isInCooldown(): boolean {
   const now = Date.now();
   const elapsed = now - cooldownStartedAt;
 
-  return elapsed < COOLDOWN_DURATION_MS;
+  if (elapsed >= COOLDOWN_DURATION_MS) {
+    cooldownStartedAt = null;
+    return false;
+  }
+
+  return true;
 }
 
 export function startCooldown(): void {
-  if (cooldownStartedAt === null) {
+  if (!isInCooldown()) {
     cooldownStartedAt = Date.now();
   }
 }

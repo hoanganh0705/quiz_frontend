@@ -11,8 +11,6 @@ export interface OverviewTabProps {
   nextLevelXP?: number;
 
   levelProgress?: number;
-
-  totalXP?: number;
 }
 
 function formatXP(xp: number): string {
@@ -24,7 +22,6 @@ export const OverviewTab = memo(function OverviewTab({
   currentLevelXP = 0,
   nextLevelXP = 100,
   levelProgress = 0,
-  totalXP = 0,
 }: OverviewTabProps) {
   const xpToNextLevel = Math.max(0, nextLevelXP - currentLevelXP);
 
@@ -53,43 +50,6 @@ export const OverviewTab = memo(function OverviewTab({
             <p className="text-xs text-muted-foreground">
               {formatXP(xpToNextLevel)} XP to reach Level {level + 1}
             </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Stats */}
-      <Card className="p-4">
-        <CardHeader>
-          <CardTitle className="text-base flex items-center justify-between">
-            Quick Stats
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div>
-              <p className="font-mono tabular-nums text-2xl font-bold text-foreground">
-                {formatXP(totalXP)}
-              </p>
-              <p className="text-xs text-muted-foreground">Total XP</p>
-            </div>
-            <div>
-              <p className="font-mono tabular-nums text-2xl font-bold text-foreground">
-                {level}
-              </p>
-              <p className="text-xs text-muted-foreground">Level</p>
-            </div>
-            <div>
-              <p className="font-mono tabular-nums text-2xl font-bold text-foreground">
-                -
-              </p>
-              <p className="text-xs text-muted-foreground">Badges</p>
-            </div>
-            <div>
-              <p className="font-mono tabular-nums text-2xl font-bold text-foreground">
-                -
-              </p>
-              <p className="text-xs text-muted-foreground">Rank</p>
-            </div>
           </div>
         </CardContent>
       </Card>

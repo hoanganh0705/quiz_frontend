@@ -1,20 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, projectWithId, useCursorPaginated } from "@/lib/api";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
+import { ApiError, appendUniqueById, coerceToApiError, projectWithId } from "@/lib/api";
+
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
 import {
   getLeaderboardWithPagination,
   type LeaderboardPeriod,
 } from "@/features/leaderboard/services/leaderboard.service";
 
 import type { LeaderboardEntryDto } from "@/lib/api/generated/schemas";
-import type { OffsetPage } from "@/lib/api/use-cursor-paginated.types";
 
 export const LEADERBOARD_PAGE_LIMIT = 20;
 
 export type LeaderboardEntryWithId = LeaderboardEntryDto & { id: string };
+
+interface LeaderboardPageData {
+  readonly items: readonly LeaderboardEntryWithId[];
+  readonly page: number;
+  readonly hasMore: boolean;
+  readonly totalParticipants: number | null;
+  readonly resetInSeconds: number | null;
+}
 
 export interface UseLeaderboardResult {
   entries: readonly LeaderboardEntryWithId[];
@@ -27,13 +37,7 @@ export interface UseLeaderboardResult {
   error: ApiError | null;
   refresh: () => Promise<void>;
   retryBannerVisible: boolean;
-}
-
-interface PeriodMetaMap {
-  [period: string]: {
-    totalParticipants: number | null;
-    resetInSeconds: number | null;
-  };
+  isStale?: boolean;
 }
 
 export interface UseLeaderboardOptions {
@@ -45,115 +49,92 @@ export function useLeaderboard(
   options?: UseLeaderboardOptions,
 ): UseLeaderboardResult {
   const enabled = options?.enabled ?? true;
-  const [metaByPeriod, setMetaByPeriod] = useState<PeriodMetaMap>({});
 
-  const fetcher = useMemo(
-    () =>
-      async ({
+  const query = useInfiniteQuery<LeaderboardPageData, unknown>({
+    queryKey: LEADERBOARD_KEYS.list(period, LEADERBOARD_PAGE_LIMIT),
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const page = typeof pageParam === "number" ? pageParam : 1;
+      const offset = (page - 1) * LEADERBOARD_PAGE_LIMIT;
+      const payload = await getLeaderboardWithPagination(period, {
+        limit: LEADERBOARD_PAGE_LIMIT,
+        offset,
+      });
+
+      const rawEntries = payload?.entries ?? [];
+      const normalized = rawEntries.map((entry) => ({
+        ...entry,
+        rank: Number(entry.rank),
+        denseRank: Number(entry.denseRank),
+        xp: Number(entry.xp),
+      }));
+      const items = projectWithId(normalized, "userId");
+
+      const totalParticipants =
+        typeof payload?.totalParticipants === "number"
+          ? payload.totalParticipants
+          : null;
+      const resetInSeconds =
+        typeof payload?.period?.resetInSeconds === "number"
+          ? payload.period.resetInSeconds
+          : null;
+
+      return {
+        items,
         page,
-        params,
-      }: {
-        page: number;
-        params: { period: LeaderboardPeriod; limit: number };
-        signal?: AbortSignal;
-      }): Promise<OffsetPage<LeaderboardEntryWithId>> => {
-        const offset = (page - 1) * params.limit;
-        const result = await getLeaderboardWithPagination(params.period, {
-          limit: params.limit,
-          offset,
-        });
-
-        const data = (
-          result as {
-            data?: {
-              entries?: LeaderboardEntryDto[];
-              totalParticipants?: number | null;
-              period?: { resetInSeconds?: number | null } | null;
-              pagination?: { hasMore?: boolean; limit?: number };
-            };
-          }
-        ).data;
-
-        if (page === 1 && data) {
-          const nextParticipants =
-            typeof data.totalParticipants === "number"
-              ? data.totalParticipants
-              : null;
-          const nextReset =
-            typeof data.period?.resetInSeconds === "number"
-              ? data.period.resetInSeconds
-              : null;
-          setMetaByPeriod((prev) => {
-            const existing = prev[params.period];
-            if (
-              existing &&
-              existing.totalParticipants === nextParticipants &&
-              existing.resetInSeconds === nextReset
-            ) {
-              return prev;
-            }
-            return {
-              ...prev,
-              [params.period]: {
-                totalParticipants: nextParticipants,
-                resetInSeconds: nextReset,
-              },
-            };
-          });
-        }
-
-        const rawEntries = (data?.entries ?? []) as Array<LeaderboardEntryWithId>;
-        const entries = rawEntries.map((entry) => ({
-          ...entry,
-          rank: Number(entry.rank),
-          denseRank: Number(entry.denseRank),
-          xp: Number(entry.xp),
-        }));
-
-        const itemsWithId = projectWithId(
-          entries as unknown as readonly Record<string, unknown>[],
-          "userId",
-        ) as unknown as Array<LeaderboardEntryWithId>;
-
-        const pagination = (
-          result as {
-            data?: { pagination?: { hasMore?: boolean; limit?: number } };
-          }
-        ).data?.pagination;
-        return {
-          items: itemsWithId,
-          page,
-          total: itemsWithId.length,
-          hasMore: pagination?.hasMore ?? false,
-          limit: pagination?.limit ?? itemsWithId.length,
-        };
-      },
-    [],
-  );
-
-  const result = useCursorPaginated<
-    LeaderboardEntryWithId,
-    { period: LeaderboardPeriod; limit: number }
-  >({
-    key: ["leaderboard", period, { limit: LEADERBOARD_PAGE_LIMIT }],
-    fetcher,
-    params: { period, limit: LEADERBOARD_PAGE_LIMIT },
-    paginationKind: "offset",
+        hasMore: payload?.pagination?.hasMore ?? false,
+        totalParticipants,
+        resetInSeconds,
+      };
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.page + 1 : undefined,
     enabled,
+    retry: false,
+    refetchOnWindowFocus: true,
   });
 
-  const activeMeta = metaByPeriod[period];
+  const entries = useMemo<readonly LeaderboardEntryWithId[]>(() => {
+    const pages = query.data?.pages;
+    if (!pages || pages.length === 0) return [];
+    const combined: LeaderboardEntryWithId[] = [];
+    for (const page of pages) {
+      for (const item of page.items) {
+        combined.push(item);
+      }
+    }
+    return appendUniqueById([], combined);
+  }, [query.data?.pages]);
+
+  const firstPage = query.data?.pages[0];
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+
+  const loadMore = useCallback(() => {
+    if (!query.hasNextPage || query.isFetchingNextPage) return;
+    void query.fetchNextPage();
+  }, [query]);
+
+  const refresh = useCallback(async (): Promise<void> => {
+    await query.refetch();
+  }, [query]);
+
+  const retryBannerVisible = error !== null && error.status >= 500;
+  const isStale = entries.length > 0 && query.isFetching && !query.isFetchingNextPage;
 
   return {
-    entries: result.items,
-    totalParticipants: activeMeta?.totalParticipants ?? null,
-    resetInSeconds: activeMeta?.resetInSeconds ?? null,
-    isLoading: result.isLoading,
-    isLoadingMore: result.isLoadingMore,
-    hasMore: result.hasMore,
-    loadMore: result.loadMore,
-    error: result.error,
-    refresh: result.refresh,
-    retryBannerVisible: result.retryBannerVisible ?? false,
+    entries,
+    totalParticipants: firstPage?.totalParticipants ?? null,
+    resetInSeconds: firstPage?.resetInSeconds ?? null,
+    isLoading: enabled ? query.isLoading : false,
+    isLoadingMore: query.isFetchingNextPage,
+    hasMore: Boolean(query.hasNextPage),
+    loadMore,
+    error,
+    refresh,
+    retryBannerVisible,
+    isStale,
   };
 }

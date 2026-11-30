@@ -146,18 +146,13 @@ export function LeaderboardEntryRow({
               Leader
             </span>
           ) : null}
-          {entry.isTied ? (
-            <span className="shrink-0 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
-              Tied
-            </span>
-          ) : null}
         </div>
       </div>
 
       {pacePercent !== null ? (
         <div className="hidden @lg:flex w-28 @2xl:w-36 shrink-0 flex-col gap-1">
           <span className="font-mono text-xs tabular-nums text-muted-foreground text-right leading-none">
-            {xpGap !== null ? `-${xpGap.toLocaleString()} XP` : "100% pace"}
+            {xpGap !== null ? `${xpGap.toLocaleString()} XP behind` : "100% pace"}
           </span>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <svg

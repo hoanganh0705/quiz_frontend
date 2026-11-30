@@ -1,16 +1,12 @@
 import type {
-  UserMeResponseDto,
   UpdateMeDto,
   UpdateMeSettingsDto,
+  UserMeResponseDto,
 } from "@/lib/api/generated/schemas";
 
-export type { UserMeResponseDto, UpdateMeDto, UpdateMeSettingsDto };
+export type { UpdateMeDto, UpdateMeSettingsDto, UserMeResponseDto };
 
 export type CurrentUserResponse = UserMeResponseDto;
-
-export type EditProfileRequest = UpdateMeDto;
-
-export type EditSettingsRequest = UpdateMeSettingsDto;
 
 export interface Player {
   id: string;
@@ -25,15 +21,6 @@ export interface Player {
   earned?: number;
   followers?: string | number;
   following?: string | number;
-}
-
-export interface NotificationPreferences {
-  emailNotifications: boolean;
-  pushNotifications: boolean;
-  quizReminders: boolean;
-  friendActivity: boolean;
-  leaderboardUpdates: boolean;
-  weeklyDigest: boolean;
 }
 
 export interface UserSettings {
@@ -97,24 +84,3 @@ export type UserSettingsTabId =
   | "connected"
   | "connections"
   | "danger";
-
-export interface Winner {
-  id: string;
-  name: string;
-  avatarUrl: string;
-  timeAgo: string;
-  amountWon: string;
-  game: string;
-}
-
-export interface Testimonial {
-  id: string | number;
-  name: string;
-  role: string;
-  avatar: string;
-  quote: string;
-  earnings?: string;
-  quizzes?: string;
-  followers?: string;
-  rating: number;
-}

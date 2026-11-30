@@ -1,8 +1,21 @@
+import type { ReactNode } from "react";
+import { createElement } from "react";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api/core/ApiError";
 import { useMyProfileBundle } from "../use-my-profile-bundle";
+
+function createWrapper() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client }, children);
+  };
+}
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>();
@@ -114,7 +127,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
       userControllerGetMyProfileBundle: sdkCall,
     } as unknown as ReturnType<typeof getUsers>);
 
-    const { result } = renderHook(() => useMyProfileBundle());
+    const { result } = renderHook(() => useMyProfileBundle(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -134,7 +149,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
         .mockRejectedValue(makeApiError(404, "GLOBAL_NOT_FOUND")),
     } as unknown as ReturnType<typeof getUsers>);
 
-    const { result } = renderHook(() => useMyProfileBundle());
+    const { result } = renderHook(() => useMyProfileBundle(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -151,7 +168,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
         .mockRejectedValue(makeApiError(500, "GLOBAL_INTERNAL_ERROR")),
     } as unknown as ReturnType<typeof getUsers>);
 
-    const { result } = renderHook(() => useMyProfileBundle());
+    const { result } = renderHook(() => useMyProfileBundle(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -169,7 +188,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
       userControllerGetMyProfileBundle: sdkCall,
     } as unknown as ReturnType<typeof getUsers>);
 
-    const { result } = renderHook(() => useMyProfileBundle());
+    const { result } = renderHook(() => useMyProfileBundle(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
 

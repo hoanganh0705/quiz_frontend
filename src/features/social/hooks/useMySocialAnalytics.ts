@@ -44,9 +44,9 @@ export function useMySocialAnalytics(
   }, [isAuthenticated, period]);
 
   const fetcher = useCallback(async (): Promise<SocialMyAnalyticsDto> => {
-    const envelope = await getMySocialAnalytics();
+    const envelope = await getMySocialAnalytics(period);
     return toSocialMyAnalyticsFromEnvelope(envelope);
-  }, []);
+  }, [period]);
 
   const result = useEventuallyConsistentQuery<SocialMyAnalyticsDto>(
     key,

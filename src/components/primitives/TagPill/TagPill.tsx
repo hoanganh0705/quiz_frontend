@@ -1,7 +1,6 @@
-"use client";
-
 import Link from "next/link";
 
+import { swatchClassFromTagId } from "@/shared/utils/entity-decoration";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type { TagResponseDto } from "@/lib/api/generated/schemas";
@@ -25,24 +24,6 @@ export interface TagPillProps {
   className?: string;
 }
 
-// Five swatches drawn from --tag-swatch-1..5 in globals.css.
-const SWATCH_TOKEN_CLASSES = [
-  "bg-tag-swatch-1",
-  "bg-tag-swatch-2",
-  "bg-tag-swatch-3",
-  "bg-tag-swatch-4",
-  "bg-tag-swatch-5",
-] as const;
-
-function swatchClassFromTag(tag: TagPillTag): string {
-  let hash = 0;
-  for (let i = 0; i < tag.tagId.length; i += 1) {
-    hash = (hash * 31 + tag.tagId.charCodeAt(i)) >>> 0;
-  }
-  const idx = hash % SWATCH_TOKEN_CLASSES.length;
-  return SWATCH_TOKEN_CLASSES[idx]!;
-}
-
 export function TagPill({
   tag,
   variant = "default",
@@ -50,7 +31,7 @@ export function TagPill({
   countLabel,
   className,
 }: TagPillProps) {
-  const swatchClass = swatchClassFromTag(tag);
+  const swatchClass = swatchClassFromTagId(tag.tagId);
 
   const fullLabelTitle = tag.name.length > 18 ? tag.name : undefined;
 

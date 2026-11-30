@@ -1,5 +1,3 @@
-"use client";
-
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/shared/utils/merge-class-names";
 

@@ -1,9 +1,7 @@
-"use client";
-
 import {
   BookmarkButtonSlot,
   type BookmarkButtonSlotProps,
-} from "@/components/primitives/BookmarkButton";
+} from "@/features/bookmarks/components/BookmarkButton";
 import { EntityCard } from "@/components/primitives/EntityCard";
 
 import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";

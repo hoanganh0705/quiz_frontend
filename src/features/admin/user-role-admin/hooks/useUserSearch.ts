@@ -1,17 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
+
 import { useQuery } from "@tanstack/react-query";
+
+import { ApiError } from "@/lib/api/core/ApiError";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import {
   listAdminUsers,
   type AdminUserDto,
 } from "@/features/admin/services/user-admin.service";
-import { ApiError } from "@/lib/api/core/ApiError";
+
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+
+import { userRoleAdminSearchKey } from "../user-role-admin-cache";
 
 import type { UserSearchResultDto } from "../user-role-admin-types";
-import { userRoleAdminSearchKey } from "../user-role-admin-cache";
 
 export const USER_SEARCH_DEBOUNCE_MS = 300;
 
@@ -20,22 +25,6 @@ export const USER_SEARCH_MIN_QUERY_LENGTH = 2;
 interface SearchUsersResponse {
   users: UserSearchResultDto[];
   total: number;
-}
-
-function useDebouncedValue(value: string, delay: number): string {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
-
-  return debouncedValue;
 }
 
 export interface UseUserSearchResult {
@@ -63,7 +52,7 @@ const FALLBACK_RESULT: UseUserSearchResult = Object.freeze({
 export function useUserSearch(query: string): UseUserSearchResult {
   const normalizedQuery = query.trim().toLowerCase();
 
-  const debouncedQuery = useDebouncedValue(
+  const { debouncedValue: debouncedQuery } = useDebouncedValue(
     normalizedQuery,
     USER_SEARCH_DEBOUNCE_MS,
   );

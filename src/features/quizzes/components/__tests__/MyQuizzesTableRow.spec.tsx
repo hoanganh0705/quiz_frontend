@@ -11,15 +11,23 @@ function makeQuiz(
     title: string;
     slug: string;
     isHidden: boolean;
-    publishedVersion: { questionCount: number; status: string };
+    publishedVersion: {
+      questionCount: number;
+      status: "draft" | "published" | "archived";
+    };
     updatedAt: string;
   }> = {},
 ): MyQuizListItem {
+  const quizId = overrides.quizId ?? "quiz-1";
+  const questionCount = overrides.publishedVersion?.questionCount ?? 10;
+  const status = overrides.publishedVersion?.status ?? "published";
   return {
-    quizId: overrides.quizId ?? "quiz-1",
+    id: quizId,
+    quizId,
     title: overrides.title ?? "My Quiz Title",
     slug: overrides.slug ?? "my-quiz",
     creatorId: "user-1",
+    creator: null,
     description: "A test quiz",
     requirements: null,
     imageUrl: null,
@@ -29,9 +37,23 @@ function makeQuiz(
     publishedVersionId: null,
     createdAt: "2025-01-01T00:00:00.000Z",
     updatedAt: overrides.updatedAt ?? "2025-01-15T00:00:00.000Z",
-    publishedVersion: overrides.publishedVersion ?? {
-      questionCount: 10,
-      status: "published",
+    questionCount,
+    averageRating: 0,
+    reviewCount: 0,
+    attemptCount: 0,
+    tags: [],
+    publishedVersion: {
+      quizVersionId: `v-${quizId}`,
+      quizId,
+      versionNumber: 1,
+      status,
+      difficulty: "medium",
+      durationMs: 60_000,
+      passingScorePercent: 60,
+      rewardXp: 100,
+      questionCount,
+      createdAt: "2025-01-01T00:00:00.000Z",
+      updatedAt: overrides.updatedAt ?? "2025-01-15T00:00:00.000Z",
     },
   };
 }

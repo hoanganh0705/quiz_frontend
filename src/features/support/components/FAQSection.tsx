@@ -1,54 +1,29 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useState } from "react";
+
 import { Search, X } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { TextSkeleton } from "@/components/ui/loading-states/Skeletons";
+
+import { isSupportCategoryId } from "@/features/support/constants/categories";
+import { useSupportFaqs } from "@/features/support/hooks/useSupportFaqs";
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/Accordion";
-import { useAsyncAction } from "@/shared/hooks";
-import { getFAQs } from "@/features/support/api";
-import type { FAQCategory } from "@/features/support/api";
-
-const CATEGORY_ID_MAP: Record<string, string> = {
-  all: "",
-  general: "general",
-  account: "account",
-  billing: "billing",
-  "quiz-creation": "quiz-creation",
-  tournaments: "tournaments",
-  privacy: "privacy",
-  technical: "technical",
-};
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { TextSkeleton } from "@/components/ui/loading-states/Skeletons";
 
 export function FAQSection({ category }: { category?: string }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [categories, setCategories] = useState<FAQCategory[]>([]);
-
-  const {
-    execute: loadFAQs,
-    isLoading,
-    error,
-  } = useAsyncAction(async () => {
-    return await getFAQs();
-  });
-
-  useEffect(() => {
-    if (categories.length === 0 && !isLoading && !error) {
-      loadFAQs().then((result) => {
-        if (result) setCategories(result);
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { data: categories = [], isLoading, error, refetch } = useSupportFaqs();
 
   const filteredFaqs = useMemo(() => {
-    const targetCategory = CATEGORY_ID_MAP[category ?? "all"] ?? "";
+    const targetCategory =
+      category && isSupportCategoryId(category) ? category : "";
 
     const byCategory = targetCategory
       ? categories.filter((c) => c.id === targetCategory).flatMap((c) => c.faqs)
@@ -74,7 +49,10 @@ export function FAQSection({ category }: { category?: string }) {
           <label htmlFor="faq-search" className="sr-only">
             Search FAQs
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4"
+            aria-hidden="true"
+          />
           <Input
             id="faq-search"
             aria-label="Search FAQs"
@@ -83,20 +61,20 @@ export function FAQSection({ category }: { category?: string }) {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="border-border bg-transparent pl-10 pr-9 text-foreground placeholder:text-muted-foreground"
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 
-      {isLoading && (
+      {isLoading ? (
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -108,9 +86,9 @@ export function FAQSection({ category }: { category?: string }) {
             </div>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {error && (
+      {error ? (
         <div className="space-y-4 py-12 text-center" role="alert">
           <p className="text-destructive text-sm font-medium">
             Failed to load FAQs. Please try again.
@@ -119,18 +97,14 @@ export function FAQSection({ category }: { category?: string }) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => {
-              loadFAQs().then((result) => {
-                if (result) setCategories(result);
-              });
-            }}
+            onClick={() => void refetch()}
           >
             Retry
           </Button>
         </div>
-      )}
+      ) : null}
 
-      {!isLoading && !error && filteredFaqs.length > 0 && (
+      {!isLoading && !error && filteredFaqs.length > 0 ? (
         <Accordion type="single" collapsible className="space-y-4">
           {filteredFaqs.map((faq) => (
             <AccordionItem
@@ -149,15 +123,15 @@ export function FAQSection({ category }: { category?: string }) {
             </AccordionItem>
           ))}
         </Accordion>
-      )}
+      ) : null}
 
-      {!isLoading && !error && filteredFaqs.length === 0 && (
+      {!isLoading && !error && filteredFaqs.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground text-sm">
             No FAQs found matching your search.
           </p>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

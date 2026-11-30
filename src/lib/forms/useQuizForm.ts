@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useForm,
+  type DefaultValues,
   type FieldErrors,
   type FieldValues,
   type UseFormReturn,
 } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { z } from "zod";
 
 import { isApiError } from "@/lib/api";
 import {
@@ -16,8 +17,11 @@ import {
   type ErrorCode as ApiErrorCode,
   type UserCopyEntry,
 } from "@/lib/api/error-codes";
+import { addBreadcrumb } from "@/lib/observability/telemetry";
 
 import { TAG_SLUG_INVALID_COPY } from "./regex";
+
+import type { z } from "zod";
 
 export type UseQuizFormMode = "single" | "bulk" | "readonly";
 
@@ -36,9 +40,7 @@ export interface BulkError {
 
 export type ErrorCode = ApiErrorCode | "GLOBAL_UNKNOWN";
 
-export interface UseQuizFormOptions<
-  T extends z.ZodType<FieldValues, any, any>,
-> {
+export interface UseQuizFormOptions<T extends z.ZodType<FieldValues>> {
   schema: T;
   defaultValues: z.infer<T>;
   mode?: UseQuizFormMode;
@@ -51,7 +53,7 @@ export interface UseQuizFormOptions<
   ) => Promise<{ ok: boolean; results: BulkError[] }>;
 }
 
-export interface UseQuizFormReturn<T extends z.ZodType<FieldValues, any, any>> {
+export interface UseQuizFormReturn<T extends z.ZodType<FieldValues>> {
   form: UseFormReturn<z.infer<T>>;
 
   errors: FieldErrors<z.infer<T>>;
@@ -88,22 +90,10 @@ function emitBreadcrumb(data: {
   code?: string;
   bulkErrorCount?: number;
 }): void {
-  try {
-    const sentry = (
-      typeof require !== "undefined" ? require("@sentry/nextjs") : null
-    ) as {
-      addBreadcrumb?: (crumb: {
-        category: string;
-        data: Record<string, unknown>;
-      }) => void;
-    } | null;
-    sentry?.addBreadcrumb?.({
-      category: "quizzes:form",
-      data: { ...data },
-    });
-  } catch {
-    // Telemetry is best-effort; never let Sentry failure break the form.
-  }
+  addBreadcrumb({
+    category: "quizzes:form",
+    data: { ...data },
+  });
 }
 
 function zodIssueToBulkError(
@@ -124,7 +114,7 @@ function zodIssueToBulkError(
   };
 }
 
-export function useQuizForm<T extends z.ZodType<FieldValues, any, any>>(
+export function useQuizForm<T extends z.ZodType<FieldValues>>(
   opts: UseQuizFormOptions<T>,
 ): UseQuizFormReturn<T> {
   const {
@@ -138,7 +128,7 @@ export function useQuizForm<T extends z.ZodType<FieldValues, any, any>>(
 
   const form = useForm<z.infer<T>, unknown, z.infer<T>>({
     resolver: zodResolver(schema as never) as never,
-    defaultValues,
+    defaultValues: defaultValues as DefaultValues<z.infer<T>>,
     mode: "onSubmit",
     reValidateMode: "onChange",
   });

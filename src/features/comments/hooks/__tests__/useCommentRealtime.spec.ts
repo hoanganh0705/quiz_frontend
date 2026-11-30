@@ -17,10 +17,10 @@ vi.mock("@/lib/realtime/socket-adapter", async () => {
   };
 });
 
-vi.mock("@/features/auth/utils/auth-cookies", async () => {
+vi.mock("@/lib/auth/auth-cookies", async () => {
   const actual = await vi.importActual<
-    typeof import("@/features/auth/utils/auth-cookies")
-  >("@/features/auth/utils/auth-cookies");
+    typeof import("@/lib/auth/auth-cookies")
+  >("@/lib/auth/auth-cookies");
   return {
     ...actual,
     getAuthToken: () => getAuthTokenMock(),

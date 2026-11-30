@@ -11,7 +11,7 @@ import type { ApiError } from "@/lib/api/core/ApiError";
 import type { RegistrationErrorCode } from "@/features/tournaments/types";
 
 export interface RegistrationErrorBannerProps {
-  error: ApiError | null;
+  error: ApiError | null | undefined;
 
   onDismiss?: () => void;
 

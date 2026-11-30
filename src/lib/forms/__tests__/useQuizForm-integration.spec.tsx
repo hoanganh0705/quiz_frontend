@@ -4,17 +4,60 @@ import { z } from "zod";
 import { FormProvider } from "react-hook-form";
 
 import { useQuizForm, type BulkError } from "@/lib/forms/useQuizForm";
-import { ToastProvider } from "@/lib/forms/useToast";
+import { ToastProvider } from "@/providers/ToastProvider";
 import { useDraftAutoSave } from "@/lib/forms/useDraftAutoSave";
 import { TextField } from "@/components/primitives/form/TextField";
 import { DifficultySelect } from "@/components/primitives/form/DifficultySelect";
 import { TagMultiSelect } from "@/components/primitives/form/TagMultiSelect";
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
 import { DraftBanner } from "@/components/primitives/form/DraftBanner";
-import { BulkErrorList } from "@/components/primitives/form/BulkErrorList";
-import { ReadOnlyBanner } from "@/components/primitives/form/ReadOnlyBanner";
 import { ApiError } from "@/lib/api";
 import { CreateInitialQuizVersionDtoDifficulty } from "@/lib/api/generated/schemas/createInitialQuizVersionDtoDifficulty";
+
+function TestReadOnlyBanner({ reason }: { reason?: string }) {
+  return (
+    <div role="status" data-testid="read-only-banner" data-reason={reason}>
+      Read-only
+    </div>
+  );
+}
+
+function TestBulkErrorList({
+  bulkError,
+  onReSubmitFailed,
+  onDismiss,
+}: {
+  bulkError: readonly BulkError[] | null;
+  onReSubmitFailed?: () => void;
+  onDismiss?: () => void;
+}) {
+  if (!bulkError || bulkError.length === 0) return null;
+  return (
+    <div data-testid="bulk-error-list">
+      <ul>
+        {bulkError.map((err) => (
+          <li key={err.index} data-testid={`bulk-error-list-item-${err.index}`}>
+            {err.message}
+          </li>
+        ))}
+      </ul>
+      {onReSubmitFailed ? (
+        <button
+          type="button"
+          data-testid="bulk-error-list-resubmit-failed"
+          onClick={onReSubmitFailed}
+        >
+          Re-submit failed
+        </button>
+      ) : null}
+      {onDismiss ? (
+        <button type="button" onClick={onDismiss}>
+          Dismiss
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
 const integrationSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -119,7 +162,7 @@ function Harness(props: HarnessProps): React.ReactElement {
         {...(formState.form as unknown as Parameters<typeof FormProvider>[0])}
       >
         {showReadOnlyBanner && mode === "readonly" ? (
-          <ReadOnlyBanner reason="quiz-deleted" />
+          <TestReadOnlyBanner reason="quiz-deleted" />
         ) : null}
         <FormErrorBanner
           lastError={formState.lastError}
@@ -138,7 +181,7 @@ function Harness(props: HarnessProps): React.ReactElement {
           testId="tag-multi-select-input-tags"
         />
         {renderBulkErrorList ? (
-          <BulkErrorList
+          <TestBulkErrorList
             bulkError={formState.bulkError}
             onReSubmitFailed={() => onReSubmitFailed?.()}
             onDismiss={handleDismiss}
@@ -295,7 +338,7 @@ describe("useQuizForm — integration smoke", () => {
               lastError={formState.lastError}
               onDismiss={() => formState.reset()}
             />
-            <BulkErrorList
+            <TestBulkErrorList
               bulkError={formState.bulkError}
               onReSubmitFailed={() => {
                 onReSubmitFailed();

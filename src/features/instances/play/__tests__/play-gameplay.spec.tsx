@@ -36,16 +36,18 @@ const mockQuestions: QuizQuestionAuthorDto[] = [
     updatedAt: "2026-01-01T00:00:00Z",
     answerOptions: [
       {
-        answerOptionId: "opt-1",
-        questionId: "q-1",
+        optionId: "opt-1",
         position: 1,
-        optionText: "Paris",
+        value: "Paris",
+        isCorrect: true,
+        createdAt: "2026-01-01T00:00:00Z",
       },
       {
-        answerOptionId: "opt-2",
-        questionId: "q-1",
+        optionId: "opt-2",
         position: 2,
-        optionText: "London",
+        value: "London",
+        isCorrect: false,
+        createdAt: "2026-01-01T00:00:00Z",
       },
     ],
   },
@@ -59,16 +61,18 @@ const mockQuestions: QuizQuestionAuthorDto[] = [
     updatedAt: "2026-01-01T00:00:00Z",
     answerOptions: [
       {
-        answerOptionId: "opt-3",
-        questionId: "q-2",
+        optionId: "opt-3",
         position: 1,
-        optionText: "4",
+        value: "4",
+        isCorrect: true,
+        createdAt: "2026-01-01T00:00:00Z",
       },
       {
-        answerOptionId: "opt-4",
-        questionId: "q-2",
+        optionId: "opt-4",
         position: 2,
-        optionText: "5",
+        value: "5",
+        isCorrect: false,
+        createdAt: "2026-01-01T00:00:00Z",
       },
     ],
   },
@@ -230,6 +234,7 @@ describe("Live Battle auto-finish on timeout and instant option click", () => {
       status: "running",
       quizId: "quiz-1",
       durationMs: 60000,
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
@@ -307,20 +312,17 @@ describe("InstanceGamePage initialization", () => {
       startedAt: "2026-01-01T00:01:00Z",
       countdownStartedAt: null,
       closedAt: null,
-      cancelledAt: null,
-      playerCount: 1,
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
+          instanceId: mockInstanceId,
           userId: "user-1",
           username: "tester",
           displayName: "Tester",
           avatarUrl: null,
           joinedAt: "2026-01-01T00:00:00Z",
           status: "joined",
-          score: 0,
-          rank: null,
-          lastActivityAt: "2026-01-01T00:00:00Z",
         },
       ],
     };
@@ -393,6 +395,7 @@ describe("InstanceGamePage initialization", () => {
       quizTitle: "World Trivia",
       durationMs: 60000,
       closedAt: "2026-01-01T00:05:00Z",
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
@@ -437,6 +440,7 @@ describe("InstanceGamePage initialization", () => {
       quizTitle: "World Trivia",
       durationMs: 60000,
       startedAt: new Date().toISOString(),
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
@@ -524,6 +528,7 @@ describe("InstanceGamePage initialization", () => {
       quizId: "quiz-1",
       quizTitle: "Algorithms Battle",
       durationMs: 60000,
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
@@ -638,6 +643,7 @@ describe("InstanceGamePage initialization", () => {
       quizId: "quiz-1",
       quizTitle: "Locked Battle",
       durationMs: 60000,
+      updatedAt: "2026-01-01T00:00:00Z",
       players: [
         {
           instancePlayerId: "ip-1",
@@ -647,7 +653,7 @@ describe("InstanceGamePage initialization", () => {
           status: "joined",
         },
       ],
-    } as unknown as InstanceDetailResponseDto);
+    } as unknown as Awaited<ReturnType<typeof instancesService.getInstance>>);
 
     const quizSpy = vi.spyOn(quizzesService, "getQuizByIdOrSlug");
 
@@ -714,7 +720,7 @@ describe("InstanceGamePage initialization", () => {
       quizTitle: "System Design",
       durationMs: 60000,
       players: [],
-    } as unknown as InstanceDetailResponseDto);
+    } as unknown as Awaited<ReturnType<typeof instancesService.getInstance>>);
 
     vi.spyOn(quizzesService, "getQuizByIdOrSlug").mockResolvedValue({
       quizId: "quiz-1",

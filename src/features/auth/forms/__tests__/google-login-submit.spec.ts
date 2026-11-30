@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { googleLoginSubmit } from "../google-login-submit";
 import type { AuthControllerGoogleLoginResult } from "@/lib/api/generated/auth/auth";
 import type { GoogleLoginSubmitDeps } from "../google-login-submit";
-import type { ClearAuthTokenFn } from "@/features/auth/utils/auth-cookies";
+import type { ClearAuthTokenFn } from "@/lib/auth/auth-cookies";
 
 import type { LoginResponseDto } from "@/lib/api/generated/schemas/loginResponseDto";
 
@@ -22,13 +22,13 @@ function makeLoginResponse(
 
 function makeSuccessResult(
   payload: LoginResponseDto = makeLoginResponse(),
-): AuthControllerGoogleLoginResult {
-  return payload as unknown as AuthControllerGoogleLoginResult;
+): LoginResponseDto {
+  return payload;
 }
 
 function makeStubGoogleLogin(
-  result: AuthControllerGoogleLoginResult,
-): (idToken: string) => Promise<AuthControllerGoogleLoginResult> {
+  result: LoginResponseDto,
+): (idToken: string) => Promise<LoginResponseDto> {
   return vi.fn().mockResolvedValue(result);
 }
 
@@ -37,7 +37,7 @@ function makeStubClearAuthToken() {
 }
 
 function asDeps(deps: {
-  googleLogin: (idToken: string) => Promise<AuthControllerGoogleLoginResult>;
+  googleLogin: (idToken: string) => Promise<LoginResponseDto>;
   clearAuthToken: ReturnType<typeof vi.fn>;
 }): GoogleLoginSubmitDeps {
   return {

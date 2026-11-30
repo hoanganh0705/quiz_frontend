@@ -1,8 +1,8 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError, getSocial, type CursorPage } from "@/lib/api";
 
 import type { SocialControllerGetFeedResult } from "@/lib/api/generated/social/social";
 
-import { addSocialFeedBreadcrumb } from "@/lib/social/social-feed-sentry";
+import { addSocialFeedBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { toFeedItem } from "@/features/social/dto-adapters";
 import type { SocialFeedItemDto } from "@/features/social/types";
@@ -85,5 +85,32 @@ export async function getFeed(
     nextCursor: projected.nextCursor,
     hasMore: projected.hasMore,
     visibility: "visible",
+  };
+}
+
+export function createEmptyFeedCursorPage(
+  limit: number,
+): CursorPage<SocialFeedItemDto> {
+  return {
+    items: [],
+    nextCursor: null,
+    hasNextPage: false,
+    limit,
+  };
+}
+
+export async function getFeedCursorPage(params: {
+  readonly cursor?: string | null;
+  readonly limit: number;
+}): Promise<CursorPage<SocialFeedItemDto>> {
+  const result = await getFeed({
+    ...(params.cursor ? { cursor: params.cursor } : {}),
+    limit: params.limit,
+  });
+  return {
+    items: result.items,
+    nextCursor: result.nextCursor,
+    hasNextPage: result.hasMore,
+    limit: params.limit,
   };
 }

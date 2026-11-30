@@ -1,87 +1,24 @@
+"use client";
+
 import { memo } from "react";
 
-import { Award, Trophy, Star, Zap, Flame, Shield } from "lucide-react";
-import { Card } from "@/components/ui/Card";
-import { CardContent } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/Card";
-import { CardTitle } from "@/components/ui/Card";
+import { Award } from "lucide-react";
+
+import {
+  getBadgeIconComponent,
+  TIER_CONFIG,
+} from "@/features/achievements/components/shared/AchievementShared";
+import { useMyBadges } from "@/features/achievements/hooks";
+
 import { Skeleton } from "@/components/ui/Skeleton";
 
-import { useMyBadges } from "@/features/users/hooks";
-
-function getBadgeIcon(
-  rarity: string,
-): React.ComponentType<{ className?: string }> {
-  switch (rarity.toLowerCase()) {
-    case "legendary":
-      return Star;
-    case "epic":
-      return Trophy;
-    case "rare":
-      return Award;
-    case "uncommon":
-      return Zap;
-    case "common":
-      return Shield;
-    default:
-      return Award;
-  }
-}
-
-function getBadgeColors(rarity: string): {
-  bg: string;
-  text: string;
-  border: string;
-} {
-  switch (rarity.toLowerCase()) {
-    case "legendary":
-      return {
-        bg: "bg-yellow-500/20",
-        text: "text-yellow-500",
-        border: "border-yellow-500/30",
-      };
-    case "epic":
-      return {
-        bg: "bg-purple-500/20",
-        text: "text-purple-500",
-        border: "border-purple-500/30",
-      };
-    case "rare":
-      return {
-        bg: "bg-blue-500/20",
-        text: "text-blue-500",
-        border: "border-blue-500/30",
-      };
-    case "uncommon":
-      return {
-        bg: "bg-green-500/20",
-        text: "text-success",
-        border: "border-green-500/30",
-      };
-    case "common":
-    default:
-      return {
-        bg: "bg-gray-500/20",
-        text: "text-gray-500",
-        border: "border-gray-500/30",
-      };
-  }
-}
-
-function formatEarnedDate(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+import { formatShortDate } from "@/shared/utils/date-utils";
 
 const SKELETON_COUNT = 12;
 
 function BadgeSkeletonItem() {
   return (
-    <div className="flex flex-col items-center gap-2 p-4 rounded-lg border bg-card">
+    <div className="flex flex-col items-center gap-2 p-4 rounded-xl border bg-card">
       <Skeleton className="w-12 h-12 rounded-full" />
       <Skeleton className="h-4 w-20" />
       <Skeleton className="h-3 w-16" />
@@ -120,12 +57,8 @@ function BadgeEmptyState() {
   );
 }
 
-export const BadgeGallery = memo(function BadgeGallery({
-  refreshInterval,
-}: {
-  refreshInterval?: number;
-}) {
-  const { badges, isLoading, error } = useMyBadges(refreshInterval);
+export const BadgeGallery = memo(function BadgeGallery() {
+  const { badges, isLoading, error } = useMyBadges();
 
   if (isLoading) {
     return <BadgeGallerySkeleton />;
@@ -141,7 +74,7 @@ export const BadgeGallery = memo(function BadgeGallery({
     );
   }
 
-  if (badges.items.length === 0) {
+  if (badges.length === 0) {
     return <BadgeEmptyState />;
   }
 
@@ -149,47 +82,48 @@ export const BadgeGallery = memo(function BadgeGallery({
     <div
       className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
       role="list"
-      aria-label={`${badges.total} badges earned`}
+      aria-label={`${badges.length} badges earned`}
     >
-      {badges.items.map((badge) => {
-        const Icon = getBadgeIcon(badge.rarity);
-        const colors = getBadgeColors(badge.rarity);
-        const earnedDate = formatEarnedDate(badge.earnedAt);
+      {badges.map((badge) => {
+        const tierCfg = TIER_CONFIG[badge.tier] ?? TIER_CONFIG.BRONZE;
+        const Icon = getBadgeIconComponent(
+          badge.name,
+          badge.description,
+          badge.code,
+        );
+        const earnedDate = formatShortDate(badge.earnedAt);
 
         return (
           <div
             key={badge.id}
-            className={`flex flex-col items-center gap-2 p-4 rounded-lg border ${colors.border} bg-card hover:bg-muted/50 transition-colors ${colors.bg}`}
+            className={`flex flex-col items-center gap-2 p-4 rounded-xl border ${tierCfg.badgeBorder} bg-card hover:bg-muted/50 transition-colors ${tierCfg.badgeBg}`}
             role="listitem"
             title={`${badge.name} - Earned ${earnedDate}`}
           >
-            {/* Badge icon */}
-            <div className={`p-3 rounded-full ${colors.bg}`}>
-              <Icon className={`w-8 h-8 ${colors.text}`} aria-hidden="true" />
+            <div className={`p-3 rounded-full ${tierCfg.iconBg}`}>
+              <Icon className="w-7 h-7" aria-hidden="true" />
             </div>
 
-            {/* Badge name */}
-            <span className={`text-sm font-medium text-center ${colors.text}`}>
+            <span
+              className={`text-sm font-medium text-center ${tierCfg.textColor}`}
+            >
               {badge.name}
             </span>
 
-            {/* Badge description */}
-            {badge.description && (
+            {badge.description ? (
               <span className="text-xs text-muted-foreground text-center line-clamp-2">
                 {badge.description}
               </span>
-            )}
+            ) : null}
 
-            {/* Earned date */}
             <span className="text-xs text-muted-foreground">
               Earned {earnedDate}
             </span>
 
-            {/* Rarity badge */}
             <span
-              className={`text-xs px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}
+              className={`text-xs px-2 py-0.5 rounded-full ${tierCfg.badgeBg} ${tierCfg.textColor}`}
             >
-              {badge.rarity}
+              {tierCfg.label}
             </span>
           </div>
         );

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useSocket, NOTIFICATIONS_NAMESPACE } from "@/lib/realtime";
 import type { SocketConnectionState } from "@/lib/realtime";
 import { mutateCarefully } from "@/lib/api/mutate-carefully";
-import { addReconnectReconciliationBreadcrumb } from "@/lib/social/social-realtime-sentry";
+import { addReconnectReconciliationBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { SOCIAL_CACHE_KEYS } from "@/features/social/types/relationship";
 import { getActiveTargetUserIds } from "@/features/social/hooks/useActiveTargetUserIds";

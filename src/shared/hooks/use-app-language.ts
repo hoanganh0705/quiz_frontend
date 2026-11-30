@@ -1,9 +1,22 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
-import { defaultSettings } from "@/features/users/constants/settings";
-import type { UserSettings } from "@/features/users/types";
+
+interface StoredLocaleSettings {
+  locale?: {
+    language?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+const DEFAULT_LOCALE_SETTINGS: StoredLocaleSettings = {
+  locale: {
+    language: "en",
+  },
+};
 
 type Translations = Record<string, Record<string, string>>;
 
@@ -31,11 +44,11 @@ const translations: Translations = {
 };
 
 export function useAppLanguage() {
-  const [settings, setSettings] = useLocalStorage<UserSettings>(
+  const [settings, setSettings] = useLocalStorage<StoredLocaleSettings>(
     "user_settings",
-    defaultSettings,
+    DEFAULT_LOCALE_SETTINGS,
   );
-  const lang = settings.locale.language;
+  const lang = settings.locale?.language ?? "en";
 
   const language = useMemo(() => (lang in translations ? lang : "en"), [lang]);
 

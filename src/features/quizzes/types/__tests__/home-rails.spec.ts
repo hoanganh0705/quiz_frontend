@@ -55,7 +55,7 @@ describe("HomeRailCategory — negative lock on featuredCategoryId", () => {
   it("(h) does NOT accept a featuredCategoryId field", () => {
     const state: HomeRailCategory = {
       trendingCategoryId: "abc",
-
+      // @ts-expect-error — negative lock: featuredCategoryId must not exist on HomeRailCategory
       featuredCategoryId: "xyz",
     };
     expect(state.trendingCategoryId).toBe("abc");

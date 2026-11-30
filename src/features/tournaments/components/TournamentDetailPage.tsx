@@ -89,7 +89,10 @@ export function TournamentDetailPage({
       <div className="space-y-8">
         {/* Header + lifecycle banner / registration bar */}
         <div className="flex flex-col gap-4">
-          <TournamentHeader tournament={tournament} />
+          <TournamentHeader
+            tournament={tournament}
+            showParticipants={effectiveStatus === "cancelled"}
+          />
 
           {effectiveStatus === "finished" ? (
             <div

@@ -1,11 +1,13 @@
-import { io, type Socket } from "socket.io-client";
-import { getOrCreateSocket, getExistingSocket as getExistingSocketFromRegistry } from "./connection-registry";
+import { io } from "socket.io-client";
 
-const WS_URL =
-  process.env.NEXT_PUBLIC_WS_URL ??
-  (typeof window !== "undefined"
-    ? `${window.location.protocol}//${window.location.host}`
-    : "");
+import { env } from "@/shared/config/env";
+
+import {
+  getExistingSocket as getExistingSocketFromRegistry,
+  getOrCreateSocket,
+} from "./connection-registry";
+
+import type { Socket } from "socket.io-client";
 
 export type { Socket };
 
@@ -22,10 +24,14 @@ function createNoopSocket(): Socket {
 
 export function createSocket(
   url: string,
-  options?: { auth?: Record<string, unknown>; transports?: string[] },
+  options?: {
+    auth?: Record<string, unknown>;
+    transports?: string[];
+    withCredentials?: boolean;
+  },
 ): Socket {
   try {
-    const fullUrl = url.startsWith("/") ? `${WS_URL}${url}` : url;
+    const fullUrl = url.startsWith("/") ? `${env.wsUrl}${url}` : url;
 
     return getOrCreateSocket(fullUrl, () =>
       io(fullUrl, options as Parameters<typeof io>[1]),
@@ -37,7 +43,7 @@ export function createSocket(
 
 export function getExistingSocket(url: string): Socket | null {
   try {
-    const fullUrl = url.startsWith("/") ? `${WS_URL}${url}` : url;
+    const fullUrl = url.startsWith("/") ? `${env.wsUrl}${url}` : url;
     return (getExistingSocketFromRegistry(fullUrl) as Socket) ?? null;
   } catch {
     return null;

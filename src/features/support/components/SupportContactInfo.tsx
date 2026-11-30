@@ -1,11 +1,10 @@
-"use client";
+import type React from "react";
 
-import { Clock, Mail, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
+import { Clock, Mail, ShieldCheck, Sparkles } from "lucide-react";
 
 export function SupportContactInfo(): React.ReactElement {
   return (
     <div className="space-y-6">
-      {/* Primary Channels Card */}
       <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
         <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
           Direct Channels
@@ -14,7 +13,7 @@ export function SupportContactInfo(): React.ReactElement {
         <div className="space-y-3.5">
           <div className="flex items-start gap-3">
             <div className="rounded-lg bg-primary/10 p-2 text-primary shrink-0 mt-0.5">
-              <Mail className="h-4 w-4" />
+              <Mail className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -31,7 +30,7 @@ export function SupportContactInfo(): React.ReactElement {
 
           <div className="flex items-start gap-3">
             <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
-              <Clock className="h-4 w-4" />
+              <Clock className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -48,7 +47,7 @@ export function SupportContactInfo(): React.ReactElement {
 
           <div className="flex items-start gap-3">
             <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
-              <ShieldCheck className="h-4 w-4" />
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -62,14 +61,14 @@ export function SupportContactInfo(): React.ReactElement {
         </div>
       </div>
 
-      {/* Community Card */}
       <div className="rounded-xl border border-border/80 bg-muted/30 p-5 space-y-2">
         <div className="flex items-center gap-2 text-xs font-mono font-medium text-primary uppercase tracking-wider">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Need Instant Help?</span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Most account, coin, and tournament questions are answered instantly in our Frequently Asked Questions section.
+          Most account, coin, and tournament questions are answered instantly in
+          our Frequently Asked Questions section.
         </p>
       </div>
     </div>

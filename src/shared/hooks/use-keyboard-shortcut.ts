@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback, useMemo } from "react";
+import { useEffect, useRef } from "react";
 
 export interface ShortcutOptions {
   meta?: boolean;
@@ -18,8 +18,7 @@ interface CallbackEntry {
 }
 
 const keyCallbacks = new Map<string, Set<CallbackEntry>>();
-let globalListenerAttached = false;
-let globalHandler: ((e: KeyboardEvent) => void) | null = null;
+let totalRegisteredEntries = 0;
 
 function matchesModifiers(e: KeyboardEvent, options: ShortcutOptions): boolean {
   const needsMeta = options.meta ?? false;
@@ -35,89 +34,86 @@ function matchesModifiers(e: KeyboardEvent, options: ShortcutOptions): boolean {
   return true;
 }
 
+function handleGlobalKeyDown(e: KeyboardEvent): void {
+  const target = e.target;
+  if (
+    target instanceof HTMLElement &&
+    (target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.isContentEditable)
+  ) {
+    if (!(e.metaKey || e.ctrlKey)) return;
+  }
+
+  const entries = keyCallbacks.get(e.key.toLowerCase());
+  if (!entries) return;
+
+  entries.forEach((entry) => {
+    if (matchesModifiers(e, entry.options)) {
+      if (entry.options.preventDefault !== false) {
+        e.preventDefault();
+      }
+      entry.callback();
+    }
+  });
+}
+
+function registerShortcutEntry(normalizedKey: string, entry: CallbackEntry): void {
+  let set = keyCallbacks.get(normalizedKey);
+  if (!set) {
+    set = new Set();
+    keyCallbacks.set(normalizedKey, set);
+  }
+  set.add(entry);
+
+  if (totalRegisteredEntries === 0 && typeof window !== "undefined") {
+    window.addEventListener("keydown", handleGlobalKeyDown);
+  }
+  totalRegisteredEntries += 1;
+}
+
+function unregisterShortcutEntry(
+  normalizedKey: string,
+  entry: CallbackEntry,
+): void {
+  const set = keyCallbacks.get(normalizedKey);
+  if (!set || !set.delete(entry)) return;
+
+  if (set.size === 0) {
+    keyCallbacks.delete(normalizedKey);
+  }
+
+  totalRegisteredEntries = Math.max(0, totalRegisteredEntries - 1);
+  if (totalRegisteredEntries === 0 && typeof window !== "undefined") {
+    window.removeEventListener("keydown", handleGlobalKeyDown);
+  }
+}
+
 export function useKeyboardShortcut(
   key: string,
   callback: () => void,
   options: ShortcutOptions = {},
-) {
-  const { enabled = true } = options;
+): void {
+  const { enabled = true, meta, shift, preventDefault } = options;
+  const callbackRef = useRef(callback);
 
-  const stableCallback = useCallback(() => {
-    callback();
+  useEffect(() => {
+    callbackRef.current = callback;
   }, [callback]);
 
-  const optionsKey = useMemo(
-    () =>
-      JSON.stringify({
-        meta: options.meta,
-        shift: options.shift,
-        preventDefault: options.preventDefault,
-      }),
-    [options.meta, options.shift, options.preventDefault],
-  );
-
   useEffect(() => {
     if (!enabled) return;
 
-    const parsedOptions = JSON.parse(optionsKey) as ShortcutOptions;
+    const normalizedKey = key.toLowerCase();
     const entry: CallbackEntry = {
-      callback: stableCallback,
-      options: { ...parsedOptions, enabled },
+      callback: () => callbackRef.current(),
+      options: { meta, shift, preventDefault, enabled },
     };
 
-    if (!keyCallbacks.has(key)) {
-      keyCallbacks.set(key, new Set());
-    }
-    keyCallbacks.get(key)!.add(entry);
+    registerShortcutEntry(normalizedKey, entry);
 
     return () => {
-      const set = keyCallbacks.get(key);
-      if (set) {
-        set.delete(entry);
-        if (set.size === 0) {
-          keyCallbacks.delete(key);
-        }
-      }
+      unregisterShortcutEntry(normalizedKey, entry);
     };
-  }, [key, stableCallback, enabled, optionsKey]);
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    if (globalListenerAttached) return;
-
-    const handler = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable
-      ) {
-        if (!(e.metaKey || e.ctrlKey)) return;
-      }
-
-      const entries = keyCallbacks.get(e.key.toLowerCase());
-      if (entries) {
-        entries.forEach((entry) => {
-          if (matchesModifiers(e, entry.options)) {
-            if (entry.options.preventDefault !== false) {
-              e.preventDefault();
-            }
-            entry.callback();
-          }
-        });
-      }
-    };
-
-    window.addEventListener("keydown", handler);
-    globalListenerAttached = true;
-    globalHandler = handler;
-
-    return () => {
-      window.removeEventListener("keydown", handler);
-      globalListenerAttached = false;
-      globalHandler = null;
-    };
-    // We only want to run this effect once per mount
-  }, [enabled]);
+  }, [key, enabled, meta, shift, preventDefault]);
 }

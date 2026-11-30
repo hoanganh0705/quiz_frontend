@@ -8,7 +8,7 @@ import { useUnblock } from "@/features/social/hooks/useUnblock";
 
 import type { ApiError } from "@/lib/api";
 
-import { addSocialListBreadcrumb } from "@/lib/social/social-search-sentry";
+import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { BlockErrorBanner } from "../components/BlockErrorBanner";
 import { SocialListEmptyState } from "../components/SocialListEmptyState";

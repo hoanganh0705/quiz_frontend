@@ -1,1 +1,1 @@
-export * from "./auth-cookies";
+export * from "@/lib/auth/auth-cookies";

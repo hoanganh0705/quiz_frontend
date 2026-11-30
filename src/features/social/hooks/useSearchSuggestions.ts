@@ -11,7 +11,7 @@ import {
 } from "@/features/social/discovery-invariants";
 import { type SocialSearchSuggestionKind } from "@/features/social/discovery-discriminator";
 
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 export interface UseSearchSuggestionsResult {
   readonly groups: Readonly<

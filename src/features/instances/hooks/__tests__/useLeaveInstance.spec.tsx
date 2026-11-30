@@ -30,7 +30,7 @@ function makeApiError(status: number, code: string) {
     request: undefined,
     toJSON: () => ({}),
   };
-  return new ApiError(err as unknown as Parameters<typeof ApiError>[0]);
+  return new ApiError(err as unknown as ConstructorParameters<typeof ApiError>[0]);
 }
 
 function TestProvider({ children }: { children: React.ReactNode }) {
@@ -195,10 +195,10 @@ describe("useLeaveInstance", () => {
 
   describe("double-click guard", () => {
     it("allows only one mutation call when invoked twice in flight", async () => {
-      let resolveLeave: (value: unknown) => void;
+      let resolveLeave: () => void;
       const emitLeave = vi.fn(
         () =>
-          new Promise<unknown>((resolve) => {
+          new Promise<void>((resolve) => {
             resolveLeave = resolve;
           }),
       );
@@ -214,7 +214,7 @@ describe("useLeaveInstance", () => {
         await result.current.leave();
       });
 
-      resolveLeave!(undefined);
+      resolveLeave!();
       await firstPromise;
 
       expect(emitLeave).toHaveBeenCalledTimes(1);

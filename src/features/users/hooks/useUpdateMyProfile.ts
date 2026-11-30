@@ -8,8 +8,11 @@ import { getUserCopy } from "@/lib/api/error-codes";
 import { useOptimisticMutation } from "@/lib/api/useOptimisticMutation";
 import { getQueryClient } from "@/providers/QueryProvider";
 
+import { USERS_KEYS } from "@/features/users/query-keys";
 import { updateMyProfile } from "@/features/users/services/users.service";
 import { useUserStore } from "@/features/users/store/user-store";
+
+import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type { UserControllerUpdateMeResult } from "@/features/users/services/users.service";
 import type { UserMeResponseDto } from "@/features/users/types/user-backend";
@@ -21,7 +24,6 @@ import type { OptimisticMutationResult } from "@/lib/api/useOptimisticMutation";
 
 export interface UseUpdateMyProfileOptions {
   onSuccess?: (data: UserMeResponseDto) => void;
-
   onError?: (code: string) => void;
 }
 
@@ -29,26 +31,12 @@ export interface UseUpdateMyProfileReturn {
   mutate: (
     payload: UpdateMeDto,
   ) => Promise<OptimisticMutationResult<UserControllerUpdateMeResult>>;
-
   isPending: boolean;
-
   isSuccess: boolean;
-
   isError: boolean;
-
   lastError: UserCopyEntry | null;
-
   lastApiError: ApiError | null;
-
   resetError: () => void;
-}
-
-function emitBreadcrumb(
-  _category: string,
-  _data: { status: string; durationMs: number; code?: string },
-): void {
-  void _category;
-  void _data;
 }
 
 export function useUpdateMyProfile(
@@ -64,16 +52,12 @@ export function useUpdateMyProfile(
   const mutateProfile = useCallback(
     async (payload: UpdateMeDto) => {
       const userId = storeUser?.userId;
-
       const snapshot = storeUser;
-
       const startMs = Date.now();
 
       const result = await mutate({
         key: ["user-profile", userId ?? "anonymous"],
-        optimisticData: (
-          _current: UserMeResponseDto | undefined,
-        ): UserMeResponseDto | undefined => {
+        optimisticData: (): UserMeResponseDto | undefined => {
           if (!snapshot) return undefined;
           return {
             ...snapshot,
@@ -81,18 +65,15 @@ export function useUpdateMyProfile(
             updatedAt: new Date().toISOString(),
           };
         },
-        run: async () => {
-          const sdkResult = await updateMyProfile(payload);
-          return sdkResult;
-        },
+        run: async () => updateMyProfile(payload),
         onSuccess: (updated) => {
           if (updated?.data) {
             setUser(updated.data as UserMeResponseDto);
           }
 
           const qc = getQueryClient();
-          void qc.invalidateQueries({ queryKey: ["users", "me"] });
-          void qc.invalidateQueries({ queryKey: ["my-profile-bundle"] });
+          void qc.invalidateQueries({ queryKey: USERS_KEYS.me() });
+          void qc.invalidateQueries({ queryKey: USERS_KEYS.myProfileBundle() });
 
           if (userId) {
             broadcastProfileUpdated({
@@ -109,17 +90,21 @@ export function useUpdateMyProfile(
         broadcasts: undefined,
       });
 
-      emitBreadcrumb("users:profile", {
-        status: result.status,
-        durationMs: Date.now() - startMs,
-        ...(result.status === "reverted" && isApiError(result.apiError)
-          ? { code: result.apiError.code }
-          : {}),
-      });
+      addSentryBreadcrumb(
+        result.status === "reverted" ? "error" : "user-action",
+        "Update profile",
+        {
+          status: result.status,
+          durationMs: Date.now() - startMs,
+          ...(result.status === "reverted" && isApiError(result.apiError)
+            ? { code: result.apiError.code }
+            : {}),
+        },
+        { categoryPrefix: "users.profile" },
+      );
 
       return result;
     },
-
     [mutate, storeUser, setUser, onSuccess, onError],
   );
 

@@ -35,7 +35,7 @@ function makeApiError(status: number, code: string) {
     request: undefined,
     toJSON: () => ({}),
   };
-  return new ApiError(err as unknown as Parameters<typeof ApiError>[0]);
+  return new ApiError(err as unknown as ConstructorParameters<typeof ApiError>[0]);
 }
 
 function TestProvider({ children }: { children: React.ReactNode }) {

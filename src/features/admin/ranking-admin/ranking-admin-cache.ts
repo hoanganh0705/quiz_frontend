@@ -2,21 +2,14 @@
 
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import {
-  RANKING_CACHE_KEYS,
-  DEFAULT_RANKING_LEADERBOARD_FILTERS,
-} from "@/features/rankings/types/ranking.types";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import { myRankingKey } from "@/features/users/types/user-analytics.types";
 
-export {
-  RANKING_CACHE_KEYS,
-  DEFAULT_RANKING_LEADERBOARD_FILTERS,
-} from "@/features/rankings/types/ranking.types";
+export { LEADERBOARD_KEYS };
 
-export type RankingLeaderboardKey = ReturnType<
-  typeof RANKING_CACHE_KEYS.leaderboard
->;
+export type RankingLeaderboardKey = ReturnType<typeof LEADERBOARD_KEYS.list>;
 
-export type RankingUserKey = ReturnType<typeof RANKING_CACHE_KEYS.user>;
+export type RankingUserKey = ReturnType<typeof LEADERBOARD_KEYS.user>;
 
 export async function invalidateRankingCaches(options?: {
   skipLeaderboard?: boolean;
@@ -28,20 +21,15 @@ export async function invalidateRankingCaches(options?: {
   const invalidations: Promise<void>[] = [];
   if (!skipUserSummary) {
     invalidations.push(
-      qc.invalidateQueries({ queryKey: RANKING_CACHE_KEYS.mySummary() }),
-      qc.invalidateQueries({ queryKey: RANKING_CACHE_KEYS.myHistory() }),
-      qc.invalidateQueries({
-        queryKey: RANKING_CACHE_KEYS.myMilestones(),
-      }),
+      qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.myRank() }),
+      qc.invalidateQueries({ queryKey: [...LEADERBOARD_KEYS.all, "me"] }),
+      qc.invalidateQueries({ queryKey: myRankingKey() }),
     );
   }
   if (!skipLeaderboard) {
     invalidations.push(
-      qc.invalidateQueries({
-        queryKey: RANKING_CACHE_KEYS.leaderboard(
-          DEFAULT_RANKING_LEADERBOARD_FILTERS,
-        ),
-      }),
+      qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.lists() }),
+      qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.all }),
     );
   }
   await Promise.all(invalidations);
@@ -51,5 +39,10 @@ export async function invalidateUserRankingCache(
   userId: string,
 ): Promise<void> {
   const qc = getQueryClient();
-  await qc.invalidateQueries({ queryKey: RANKING_CACHE_KEYS.user(userId) });
+  await Promise.all([
+    qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.user(userId) }),
+    qc.invalidateQueries({
+      queryKey: [...LEADERBOARD_KEYS.all, "dossier", userId],
+    }),
+  ]);
 }

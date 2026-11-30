@@ -12,6 +12,7 @@ import {
   recordCompletionSuccess,
 } from "@/features/attempts/stores/useAttemptsStore";
 import { useAuthSessionId } from "@/features/auth/hooks/use-auth-session-id";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
 import { useUserStore } from "@/features/users/store/user-store";
 import {
   myAnalyticsKey,
@@ -82,8 +83,7 @@ function revalidateAttemptCaches(
     qc.invalidateQueries({ queryKey: ATTEMPT_KEYS.all }),
     qc.invalidateQueries({ queryKey: myRankingKey() }),
     qc.invalidateQueries({ queryKey: myAnalyticsKey() }),
-    qc.invalidateQueries({ queryKey: ["rankings"] }),
-    qc.invalidateQueries({ queryKey: ["leaderboards"] }),
+    qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.all }),
   ];
 
   if (quizId) {

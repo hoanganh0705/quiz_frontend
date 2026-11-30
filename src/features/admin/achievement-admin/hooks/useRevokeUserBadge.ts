@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { ApiError } from "@/lib/api/core/ApiError";
-import { addAchievementAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addAchievementAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import {
   revokeUserBadge,

@@ -1,13 +1,13 @@
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
+import { env } from "@/shared/config/env";
 
 export const GOOGLE_SCOPES = ["openid", "email", "profile"] as const;
 
 export function isGoogleAuthConfigured(): boolean {
-  return GOOGLE_CLIENT_ID.length > 0;
+  return env.googleClientId.length > 0;
 }
 
 export function getGoogleClientId(): string {
-  return GOOGLE_CLIENT_ID;
+  return env.googleClientId;
 }
 
 export function getGoogleAuthRequestConfig(): {
@@ -15,7 +15,7 @@ export function getGoogleAuthRequestConfig(): {
   scope: string;
 } {
   return {
-    client_id: GOOGLE_CLIENT_ID,
+    client_id: env.googleClientId,
     scope: GOOGLE_SCOPES.join(" "),
   };
 }

@@ -6,7 +6,7 @@ import type {
   SocialControllerGetTrendingUsersResult,
 } from "@/lib/api/generated/social/social";
 
-import { addSocialServiceBreadcrumb } from "@/lib/social/social-sentry";
+import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import {
   isSocialSearchSuggestionKind,

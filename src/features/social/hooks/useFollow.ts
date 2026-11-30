@@ -11,7 +11,7 @@ import {
   type SocialErrorCode,
 } from "@/features/social/types";
 import { useSocialPermissions } from "@/features/social/hooks/useSocialPermissions";
-import { publishSocialRelationshipInvalidation } from "@/lib/social/relationship-broadcast-channel";
+import { postRelationshipInvalidation } from "@/lib/realtime/cross-tab-invalidation";
 
 export type FollowErrorCode = SocialErrorCode | "GLOBAL_INTERNAL_ERROR";
 
@@ -97,10 +97,7 @@ export function useFollow(
           await followUser(targetUserId);
           await revalidate(targetUserId);
 
-          publishSocialRelationshipInvalidation({
-            kind: "follow.changed",
-            userId: targetUserId,
-          });
+          postRelationshipInvalidation(targetUserId);
         },
         cooldownMs: COOLDOWN_MS,
       });

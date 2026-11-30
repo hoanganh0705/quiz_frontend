@@ -8,8 +8,9 @@ import type { ErrorCode } from "@/lib/api/error-codes";
 import {
   addAdminAuditBreadcrumb,
   addAdminBreadcrumb,
+  redactValue,
   type AdminBreadcrumbStatus,
-} from "@/lib/admin/admin_live_sentry";
+} from "@/lib/observability/admin-telemetry";
 
 import { RequestIdBanner } from "./RequestIdBanner";
 
@@ -63,33 +64,6 @@ export interface AuditActionShellProps {
   redactFields?: readonly string[];
   onBreadcrumb?: (breadcrumb: AuditActionBreadcrumb) => void;
   children: (state: AuditActionShellState) => ReactNode;
-}
-
-function redactValue(value: unknown, fields: readonly string[]): unknown {
-  if (!fields.length) return value;
-  if (value === null || typeof value !== "object") return value;
-
-  const seen = new WeakSet<object>();
-  const visit = (node: unknown, pathSoFar: readonly string[]): unknown => {
-    if (node === null || typeof node !== "object") return node;
-    if (seen.has(node as object)) return node;
-    seen.add(node as object);
-
-    if (Array.isArray(node)) {
-      return node.map((item) => visit(item, pathSoFar));
-    }
-
-    const out: Record<string, unknown> = {};
-    for (const [key, v] of Object.entries(node as Record<string, unknown>)) {
-      const next = [...pathSoFar, key];
-      const isRedacted = fields.some(
-        (field) => field === next.join(".") || field === key,
-      );
-      out[key] = isRedacted ? "[redacted]" : visit(v, next);
-    }
-    return out;
-  };
-  return visit(value, []);
 }
 
 function nowIso(): string {

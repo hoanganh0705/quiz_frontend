@@ -56,7 +56,7 @@ import {
 import { Label } from "@/components/ui/Label";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 import { useAdminUserList } from "@/features/admin/hooks/useAdminUserList";
 import type { AdminUserDto } from "@/features/admin/services/user-admin.service";
 

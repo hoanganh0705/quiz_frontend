@@ -7,13 +7,15 @@ export interface UseDailyChallengeStreakViewResult {
   isAuthenticated: boolean;
 }
 
-export function useDailyChallengeStreakView(): UseDailyChallengeStreakViewResult {
-  const { isAuthenticated, user } = useAuthSession();
-  if (!isAuthenticated || !user) {
+export function useDailyChallengeStreakView(
+  dailyStreak?: number | null,
+): UseDailyChallengeStreakViewResult {
+  const { isAuthenticated } = useAuthSession();
+  if (!isAuthenticated) {
     return { streak: null, isAuthenticated: false };
   }
   return {
-    streak: user.currentStreak ?? 0,
+    streak: dailyStreak ?? 0,
     isAuthenticated: true,
   };
 }

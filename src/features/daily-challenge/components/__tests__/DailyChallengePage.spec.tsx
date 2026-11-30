@@ -306,7 +306,7 @@ describe("DailyChallengePage — empty state", () => {
 });
 
 describe("DailyChallengePage — live", () => {
-  it("(6) renders the today card + history list + streak indicator when auth is true", () => {
+  it("(6) renders the today card + history list + single InfoCard streak when auth is true", () => {
     useDailyChallengeTodayMock.mockReturnValue({
       challenge: makeChallenge(),
       isLoading: false,
@@ -341,11 +341,12 @@ describe("DailyChallengePage — live", () => {
     expect(
       container.querySelector('[data-testid="daily-challenge-card"]'),
     ).not.toBeNull();
+    expect(screen.getByText("7 Days")).toBeInTheDocument();
     expect(
       container.querySelector(
         '[data-testid="daily-challenge-streak-indicator"]',
       ),
-    ).not.toBeNull();
+    ).toBeNull();
     expect(
       container.querySelector('[data-testid="daily-challenge-history-list"]'),
     ).not.toBeNull();
@@ -414,7 +415,7 @@ describe("DailyChallengePage — live", () => {
     expect(loadMore).toHaveBeenCalledTimes(1);
   });
 
-  it("(8) does NOT render the streak indicator when isAuthenticated is false", () => {
+  it("(8) shows sign-in prompt in InfoCard streak when isAuthenticated is false", () => {
     useDailyChallengeTodayMock.mockReturnValue({
       challenge: makeChallenge(),
       isLoading: false,
@@ -443,6 +444,7 @@ describe("DailyChallengePage — live", () => {
 
     const { container } = render(<DailyChallengePage flagValue="v1" />);
 
+    expect(screen.getByText("Login to track")).toBeInTheDocument();
     expect(
       container.querySelector(
         '[data-testid="daily-challenge-streak-indicator"]',
@@ -648,5 +650,43 @@ describe("DailyChallengePage — play surface", () => {
     expect(
       container.querySelector('[data-testid="daily-challenge-card-signin"]'),
     ).not.toBeNull();
+  });
+
+  it("(12) renders the reward XP once across InfoCard, card, and play surface while pending", () => {
+    useDailyChallengeTodayMock.mockReturnValue({
+      challenge: makeChallenge({
+        status: "pending",
+        scorePercent: null,
+        rank: null,
+        rewardXp: 100,
+      }),
+      isLoading: false,
+      error: null,
+      isMissingEndpoint: false,
+      isNotFound: false,
+      refresh: async () => {},
+      isRetrying: false,
+    });
+    useDailyChallengeHistoryMock.mockReturnValue({
+      items: [],
+      isLoading: false,
+      isLoadingMore: false,
+      hasMore: false,
+      loadMore: () => {},
+      error: null,
+      isMissingEndpoint: false,
+      refresh: async () => {},
+      retryBannerVisible: false,
+      mutate: async () => {},
+    });
+    useDailyChallengeStreakViewMock.mockReturnValue({
+      streak: 1,
+      isAuthenticated: true,
+    });
+
+    render(<DailyChallengePage flagValue="v1" />);
+
+    expect(screen.getAllByText("+100 XP")).toHaveLength(1);
+    expect(screen.queryByText(/Reward:/)).not.toBeInTheDocument();
   });
 });

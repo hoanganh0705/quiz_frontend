@@ -28,7 +28,7 @@ export const AchievementsTab = memo(function AchievementsTab({
           <CardTitle className="text-base">Badges</CardTitle>
         </CardHeader>
         <CardContent>
-          <BadgeGallery refreshInterval={refreshInterval} />
+          <BadgeGallery />
         </CardContent>
       </Card>
     </div>

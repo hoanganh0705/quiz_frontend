@@ -1,6 +1,4 @@
-declare const process: {
-  env: Record<string, string | undefined>;
-};
+import { env } from "@/shared/config/env";
 
 /**
  * Storage `public_id` shape validation + URL derivation.
@@ -54,9 +52,7 @@ export function deriveUrlClient(
   if (publicId.startsWith("http://") || publicId.startsWith("https://")) {
     return publicId;
   }
-  const storagePublicUrl =
-    process.env.NEXT_PUBLIC_STORAGE_PUBLIC_URL ||
-    process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
+  const storagePublicUrl = env.storagePublicUrl;
   if (storagePublicUrl) {
     const base = storagePublicUrl.replace(/\/+$/, "");
     return `${base}/${publicId}`;

@@ -3,95 +3,87 @@
 import { useCallback, useState } from "react";
 
 import { Download } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 
 import type { AuditLogFilters } from "../types";
-import { logger } from "@/shared/log";
 
 const EXPORT_FORMATS = ["csv", "json"] as const;
-type ExportFormat = (typeof EXPORT_FORMATS)[number];
+export type AuditExportFormat = (typeof EXPORT_FORMATS)[number];
 
 export interface AuditLogExportButtonProps {
   filters?: AuditLogFilters;
-
   exportSupported?: boolean;
-
-  onExport?: (format: ExportFormat, filters: AuditLogFilters) => Promise<void>;
+  onExport?: (
+    format: AuditExportFormat,
+    filters: AuditLogFilters,
+  ) => Promise<void>;
 }
 
 export function AuditLogExportButton({
   filters = {},
-  exportSupported = false,
+  exportSupported = true,
   onExport,
 }: AuditLogExportButtonProps): React.ReactElement {
-  const [isExporting, setIsExporting] = useState(false);
+  const [activeFormat, setActiveFormat] = useState<AuditExportFormat | null>(
+    null,
+  );
+  const isExporting = activeFormat !== null;
 
   const handleExport = useCallback(
-    async (format: ExportFormat) => {
-      if (!exportSupported || isExporting) return;
+    async (format: AuditExportFormat) => {
+      if (!exportSupported || isExporting || !onExport) return;
       try {
-        setIsExporting(true);
-        if (onExport) {
-          await onExport(format, filters);
-        } else {
-          logger.warn("admin.audit.export", "Export not yet implemented", {
-            format,
-          });
-        }
+        setActiveFormat(format);
+        await onExport(format, filters);
       } finally {
-        setIsExporting(false);
+        setActiveFormat(null);
       }
     },
     [exportSupported, isExporting, onExport, filters],
   );
 
+  if (!exportSupported) {
+    return (
+      <div
+        className="flex flex-col items-start sm:items-end"
+        data-testid="audit-log-export-button"
+      >
+        <Button
+          variant="outline"
+          size="sm"
+          disabled
+          className="gap-2 h-9 text-xs"
+          data-testid="audit-log-export-trigger"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Export
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="flex flex-col items-start sm:items-end"
+      className="flex items-center gap-2 shrink-0"
       data-testid="audit-log-export-button"
     >
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={!exportSupported || isExporting}
-        className="gap-2 h-9 text-xs"
-        data-testid="audit-log-export-trigger"
-        title={
-          exportSupported
-            ? "Export audit log"
-            : "Export is not yet supported by the backend"
-        }
-      >
-        <Download className="h-4 w-4" aria-hidden="true" />
-        {isExporting ? "Exporting…" : "Export"}
-      </Button>
-
-      {!exportSupported && (
-        <p
-          className="mt-1 text-xs text-muted-foreground text-left sm:text-right"
-          data-testid="audit-log-export-unsupported"
+      {EXPORT_FORMATS.map((format) => (
+        <Button
+          key={format}
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isExporting || !onExport}
+          onClick={() => void handleExport(format)}
+          className="gap-1.5 h-9 px-3 text-xs uppercase"
+          data-testid={`audit-log-export-${format}`}
+          aria-label={`Export audit log as ${format.toUpperCase()}`}
         >
-          Export not yet supported by backend.
-        </p>
-      )}
-
-      {exportSupported && (
-        <div className="mt-2 flex gap-2">
-          {EXPORT_FORMATS.map((format) => (
-            <Button
-              key={format}
-              variant="outline"
-              size="sm"
-              disabled={isExporting}
-              onClick={() => handleExport(format)}
-              className="h-7 px-2.5 text-xs uppercase"
-              data-testid={`audit-log-export-${format}`}
-            >
-              {format}
-            </Button>
-          ))}
-        </div>
-      )}
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          {activeFormat === format ? "Exporting…" : format.toUpperCase()}
+        </Button>
+      ))}
     </div>
   );
 }

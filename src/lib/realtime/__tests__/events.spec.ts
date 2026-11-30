@@ -1,22 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  InstanceEventName,
-  InstanceEventPayload,
-  InstanceSocketEvent,
-  NotificationEventName,
-  NotificationEventPayload,
-  NotificationSocketEvent,
-  WsErrorPayload,
-} from "../events";
-
 import {
   ANSWER_RESULT,
+  INSTANCE_CLOSED,
+  INSTANCE_EVENT_NAMES,
   INSTANCE_JOINED,
   INSTANCE_LEFT,
   INSTANCE_STARTED,
-  INSTANCE_CLOSED,
-  INSTANCE_EVENT_NAMES,
   INSTANCES_NAMESPACE,
   LEADERBOARD_UPDATED,
   NOTIFICATION_DELETED,
@@ -27,6 +17,14 @@ import {
   PLAYER_JOINED,
   PLAYER_LEFT,
   QUESTION_REVEALED,
+} from "../events";
+
+import type {
+  InstanceEventName,
+  InstanceSocketEvent,
+  NotificationEventName,
+  NotificationSocketEvent,
+  WsErrorPayload,
 } from "../events";
 
 describe("events.ts — type-level invariants", () => {
@@ -122,13 +120,13 @@ describe("events.ts — type-level invariants", () => {
 
   it("(3) WsErrorPayload satisfies the error shape of InstanceSocketEvent", () => {
     const errFrame: InstanceSocketEvent = {
-      event: INSTANCE_JOINED,
+      event: "error",
       data: { code: "RATE_LIMITED", message: "Too many requests" },
     };
 
-    if ("code" in errFrame.data) {
-      expect(typeof (errFrame.data as WsErrorPayload).code).toBe("string");
-      expect(typeof (errFrame.data as WsErrorPayload).message).toBe("string");
+    if (errFrame.event === "error") {
+      expect(typeof errFrame.data.code).toBe("string");
+      expect(typeof errFrame.data.message).toBe("string");
     }
   });
 

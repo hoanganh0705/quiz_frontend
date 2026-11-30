@@ -1,12 +1,10 @@
-"use client";
-
 import Link from "next/link";
 
 import { Home, RotateCcw, Search } from "lucide-react";
 
-import { PAGE_GUTTER_CLASS } from "@/shared/layout/constants";
-
 import { Button } from "@/components/ui/Button";
+
+import { PAGE_GUTTER_CLASS } from "@/shared/layout/constants";
 
 export interface EntityDetailNotFoundProps {
   entityTitle: string;

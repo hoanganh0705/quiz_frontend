@@ -11,7 +11,7 @@ import {
   type SocialErrorCode,
 } from "@/features/social/types";
 import { useSocialPermissions } from "@/features/social/hooks/useSocialPermissions";
-import { publishSocialRelationshipInvalidation } from "@/lib/social/relationship-broadcast-channel";
+import { postRelationshipInvalidation } from "@/lib/realtime/cross-tab-invalidation";
 
 export type BlockErrorCode = SocialErrorCode | "GLOBAL_INTERNAL_ERROR";
 
@@ -101,14 +101,7 @@ export function useBlock(
           await blockUser(targetUserId, input);
           await revalidate(targetUserId);
 
-          publishSocialRelationshipInvalidation({
-            kind: "relationship.changed",
-            userId: targetUserId,
-          });
-          publishSocialRelationshipInvalidation({
-            kind: "blocklist.changed",
-            userId: targetUserId,
-          });
+          postRelationshipInvalidation(targetUserId);
         },
         cooldownMs: COOLDOWN_MS,
       });

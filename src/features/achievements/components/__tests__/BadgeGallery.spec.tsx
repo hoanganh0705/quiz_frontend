@@ -3,8 +3,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 
 import { BadgeGallery } from "@/features/achievements/components/BadgeGallery";
 
-const mockGetFeatureFlagValue = vi.fn();
-
 const mockUseBadges = vi.fn();
 vi.mock("@/features/achievements/hooks/useBadges", () => ({
   useBadges: (...args: unknown[]) => mockUseBadges(...args),
@@ -28,7 +26,6 @@ function seedSearchParams(initial?: { tier?: string; category?: string }) {
 describe("BadgeGallery", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetFeatureFlagValue.mockReturnValue("live");
     mockUseBadges.mockReturnValue({
       badges: [],
       isLoading: false,
@@ -40,14 +37,6 @@ describe("BadgeGallery", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  it.skip("renders null when feature flag is placeholder", () => {
-    mockGetFeatureFlagValue.mockReturnValue("placeholder");
-
-    const { container } = render(<BadgeGallery />);
-
-    expect(container.firstChild).toBeNull();
   });
 
   it("renders the skeleton when loading with no cached badges", () => {

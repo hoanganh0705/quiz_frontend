@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { Activity, AlertCircle, ArrowUpRight, Eye } from "lucide-react";
+import { Activity, ArrowUpRight, Eye } from "lucide-react";
 
 import { ADMIN_DASHBOARD_QUICK_LINKS } from "@/features/admin/config/admin-nav-registry";
+import { AdminDashboardStatsGrid } from "@/features/admin/dashboard";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -42,42 +43,8 @@ export default function AdminDashboardPage() {
         </Button>
       </div>
 
-      {/*
-        Honest placeholder banner — surfaces the gap explicitly so
-        admins are not misled by invented numbers. The banner is
-        dismissible visually by being small / non-blocking; it is
-        NOT dismissible (no X button) because the absence of the
-        data is permanent for now.
-      */}
-      <Card
-        role="status"
-        data-testid="admin-dashboard-placeholder-banner"
-        className="rounded-2xl border-border/70 bg-muted/30 backdrop-blur-sm shadow-xs"
-      >
-        <CardContent className="flex items-start gap-3 p-4 sm:p-5">
-          <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <div className="space-y-1 text-sm text-foreground/80">
-            <p className="font-medium text-foreground">
-              Platform-wide aggregate stats are not available yet.
-            </p>
-            <p>
-              Live counts (total quizzes, active users, average score, recent
-              activity) will appear here once the admin analytics endpoint
-              ships. For now, use the{" "}
-              <Link
-                href="/admin/audit"
-                className="font-medium text-brand underline-offset-4 hover:underline hover:text-brand-hover transition-colors"
-              >
-                audit log
-              </Link>{" "}
-              for platform activity, or open one of the management areas below.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Platform Aggregate Stats */}
+      <AdminDashboardStatsGrid />
 
       {/* Quick Actions Card */}
       <Card

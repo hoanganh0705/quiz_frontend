@@ -297,7 +297,7 @@ describe("DailyChallengePage — axe a11y audit", () => {
     ).toHaveLength(0);
   });
 
-  it('(7) streak indicator carries aria-label="Current streak: N day(s)" for both N=1 and N>1', async () => {
+  it("(7) InfoCard streak renders singular/plural labels cleanly without duplicate streak pill", () => {
     useDailyChallengeTodayMock.mockReturnValue({
       challenge: makeChallenge(),
       isLoading: false,
@@ -327,22 +327,23 @@ describe("DailyChallengePage — axe a11y audit", () => {
     const { container, rerender } = render(
       <DailyChallengePage flagValue="v1" />,
     );
-    let indicator = container.querySelector(
-      '[data-testid="daily-challenge-streak-indicator"]',
-    );
-    expect(indicator).not.toBeNull();
-    expect(indicator!.getAttribute("aria-label")).toBe(
-      "Current streak: 7 days",
-    );
+    expect(container.textContent).toContain("7 Days");
+    expect(
+      container.querySelector(
+        '[data-testid="daily-challenge-streak-indicator"]',
+      ),
+    ).toBeNull();
 
     useDailyChallengeStreakViewMock.mockReturnValue({
       streak: 1,
       isAuthenticated: true,
     });
     rerender(<DailyChallengePage flagValue="v1" />);
-    indicator = container.querySelector(
-      '[data-testid="daily-challenge-streak-indicator"]',
-    );
-    expect(indicator!.getAttribute("aria-label")).toBe("Current streak: 1 day");
+    expect(container.textContent).toContain("1 Day");
+    expect(
+      container.querySelector(
+        '[data-testid="daily-challenge-streak-indicator"]',
+      ),
+    ).toBeNull();
   });
 });

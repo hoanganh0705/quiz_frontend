@@ -1,16 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
-import { getLeaderboards } from "@/lib/api/generated/leaderboards/leaderboards";
+import { ApiError, coerceToApiError } from "@/lib/api";
+
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import { getTopMovers } from "@/features/leaderboard/services/leaderboard.service";
+
 import type { TopMoverDto } from "@/lib/api/generated/schemas";
 import type { RankingControllerGetTopMoversPeriod } from "@/lib/api/generated/schemas/rankingControllerGetTopMoversPeriod";
 
 export type TopMoversPeriod = RankingControllerGetTopMoversPeriod;
 
 const DEFAULT_PERIOD: TopMoversPeriod = "weekly";
+const EMPTY_MOVERS: readonly TopMoverDto[] = [];
 
 export interface UseTopMoversResult {
   readonly movers: readonly TopMoverDto[];
@@ -22,41 +27,33 @@ export interface UseTopMoversResult {
 export function useTopMovers(
   period: TopMoversPeriod = DEFAULT_PERIOD,
 ): UseTopMoversResult {
-  const fetcher = useMemo(
-    () =>
-      async ({
-        signal,
-      }: {
-        signal: AbortSignal;
-      }): Promise<readonly TopMoverDto[]> => {
-        const sdk = getLeaderboards();
-        const result = await sdk.rankingControllerGetTopMovers({ period });
-        if (signal.aborted) {
-          throw new DOMException("aborted", "AbortError");
-        }
-        const wire = result as unknown as { data?: TopMoverDto[] };
-        const data = wire.data ?? [];
-        if (!Array.isArray(data)) {
-          throw ApiError.fromInput({
-            status: 502,
-            code: "GLOBAL_INVALID_RESPONSE",
-            message: "Invalid payload from /leaderboard/top-movers",
-          });
-        }
-        return data;
-      },
-    [period],
-  );
-
-  const single = useSingleWithRetry<readonly TopMoverDto[]>({
-    key: ["leaderboard", "top-movers", period] as const,
-    fetcher,
+  const query = useQuery<readonly TopMoverDto[]>({
+    queryKey: LEADERBOARD_KEYS.topMovers(period),
+    queryFn: async () => {
+      const data = await getTopMovers({ period });
+      if (!Array.isArray(data)) {
+        throw ApiError.fromInput({
+          status: 502,
+          code: "GLOBAL_INVALID_RESPONSE",
+          message: "Invalid payload from /leaderboard/top-movers",
+        });
+      }
+      return data;
+    },
   });
 
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+  const retry = useCallback(async () => {
+    await query.refetch();
+  }, [query]);
+
   return {
-    movers: single.data ?? [],
-    isLoading: single.isLoading,
-    error: single.error,
-    retry: single.retry,
+    movers: query.data ?? EMPTY_MOVERS,
+    isLoading: query.isLoading,
+    error,
+    retry,
   };
 }

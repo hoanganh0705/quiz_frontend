@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { ApiError } from "@/lib/api";
-import { addCategoryAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addCategoryAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { restoreCategory } from "@/features/admin/services/category-admin.service";
 import {

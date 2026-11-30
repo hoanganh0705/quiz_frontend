@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
-import {
-  useCursorPaginated,
-  getUsers,
-  type CursorFetcherArgs,
-} from "@/lib/api";
+import { useCallback } from "react";
 
-interface RecentlyPlayedQuiz {
+import { useQuery } from "@tanstack/react-query";
+
+import { getUsers } from "@/lib/api";
+
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { USERS_KEYS } from "@/features/users/query-keys";
+
+export interface RecentlyPlayedQuiz {
   id: string;
   quizId: string;
   quizTitle: string;
@@ -18,105 +20,69 @@ interface RecentlyPlayedQuiz {
   scorePercent: number;
 }
 
-interface RecentlyPlayedQuizzesPage {
-  items: readonly RecentlyPlayedQuiz[];
-  nextCursor: string | null;
-  hasNextPage: boolean;
-  limit: number;
+interface RecentlyPlayedPageWire {
+  items: Array<Omit<RecentlyPlayedQuiz, "id">>;
+  pagination?: {
+    hasNextPage?: boolean;
+  };
 }
 
 const RECENT_LIMIT = 4;
+const EMPTY_ITEMS: readonly RecentlyPlayedQuiz[] = [];
 
 export function useRecentlyPlayedQuizzes() {
-  const key = useMemo<readonly unknown[]>(
-    () =>
-      [
-        "users",
-        "me",
-        "recently-played-quizzes",
-        { limit: RECENT_LIMIT },
-      ] as const,
-    [],
-  );
+  const { isAuthenticated } = useAuthSession();
 
-  const fetcher = useMemo(
-    () =>
-      async ({
-        cursor,
-      }: CursorFetcherArgs<{
-        limit: number;
-      }>): Promise<RecentlyPlayedQuizzesPage> => {
-        try {
-          const envelope =
-            await getUsers().userControllerGetRecentlyPlayedQuizzes({
-              ...(cursor ? { cursor } : {}),
-              limit: RECENT_LIMIT,
-            });
-
-          const pages = (envelope?.data ?? []) as unknown as Array<{
-            items: Array<{
-              quizId: string;
-              quizTitle: string;
-              slug: string;
-              difficulty: "easy" | "medium" | "hard";
-              imageUrl: string | null;
-              playedAt: string;
-              scorePercent: number;
-            }>;
-            pagination?: {
-              kind: string;
-              limit: number;
-              hasNextPage: boolean;
-              nextCursor: string | null;
-            };
-          }>;
-          const firstPage = pages[0];
-          const items = firstPage?.items ?? [];
-          const pagination = firstPage?.pagination;
-
-          return {
-            items: items.map((item) => ({
-              id: item.quizId,
-              quizId: item.quizId,
-              quizTitle: item.quizTitle,
-              slug: item.slug,
-              difficulty: item.difficulty,
-              imageUrl: item.imageUrl,
-              playedAt: item.playedAt,
-              scorePercent: item.scorePercent,
-            })),
-            nextCursor: pagination?.nextCursor ?? null,
-            hasNextPage: pagination?.hasNextPage ?? false,
-            limit: pagination?.limit ?? RECENT_LIMIT,
-          };
-        } catch {
-          return {
-            items: [],
-            nextCursor: null,
-            hasNextPage: false,
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: USERS_KEYS.recentlyPlayed(RECENT_LIMIT),
+    queryFn: async () => {
+      try {
+        const envelope =
+          await getUsers().userControllerGetRecentlyPlayedQuizzes({
             limit: RECENT_LIMIT,
-          };
-        }
-      },
-    [],
-  );
-
-  const result = useCursorPaginated<RecentlyPlayedQuiz, { limit: number }>({
-    key,
-    fetcher,
-    params: { limit: RECENT_LIMIT },
-    paginationKind: "cursor",
+          });
+        const pages = (envelope?.data ?? []) as unknown as RecentlyPlayedPageWire[];
+        const firstPage = pages[0];
+        const items: RecentlyPlayedQuiz[] = (firstPage?.items ?? []).map(
+          (item) => ({
+            id: item.quizId,
+            quizId: item.quizId,
+            quizTitle: item.quizTitle,
+            slug: item.slug,
+            difficulty: item.difficulty,
+            imageUrl: item.imageUrl,
+            playedAt: item.playedAt,
+            scorePercent: item.scorePercent,
+          }),
+        );
+        return {
+          items,
+          hasMore: Boolean(firstPage?.pagination?.hasNextPage),
+        };
+      } catch {
+        return {
+          items: [] as RecentlyPlayedQuiz[],
+          hasMore: false,
+        };
+      }
+    },
+    enabled: isAuthenticated,
   });
 
   const refresh = useCallback(async (): Promise<void> => {
-    await result.refresh();
-  }, [result]);
+    if (!isAuthenticated) return;
+    await refetch();
+  }, [isAuthenticated, refetch]);
+
+  const loadMore = useCallback((): void => {
+    // Recently played rail renders the latest 4 items only.
+  }, []);
 
   return {
-    items: result.items,
-    isLoading: result.isLoading,
-    hasMore: result.hasMore,
+    items: isAuthenticated ? (data?.items ?? EMPTY_ITEMS) : EMPTY_ITEMS,
+    isLoading: isAuthenticated ? isLoading : false,
+    hasMore: isAuthenticated ? (data?.hasMore ?? false) : false,
     refresh,
-    loadMore: result.loadMore,
+    loadMore,
   };
 }

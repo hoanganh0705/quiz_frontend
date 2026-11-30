@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as authCookies from "@/features/auth/utils/auth-cookies";
+import * as authCookies from "@/lib/auth/auth-cookies";
 
-vi.mock("@/features/auth/utils/auth-cookies", () => ({
+vi.mock("@/lib/auth/auth-cookies", () => ({
   getAuthToken: vi.fn(() => null),
   setAuthToken: vi.fn(),
   clearAuthToken: vi.fn(),

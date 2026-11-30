@@ -1,8 +1,14 @@
 import { broadcastAccountDeleted } from "@/lib/api/core/broadcast-channel";
+import { clearAuthToken } from "@/lib/auth/auth-cookies";
+import {
+  _isDeletionTerminalForTesting,
+  clearDeletionTerminal,
+  isDeletionTerminal,
+  markDeletionTerminal,
+} from "@/lib/auth/deletion-bridge";
+import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { clearAuthToken } from "@/features/auth/utils/auth-cookies";
-import { clearVerificationFlags } from "@/features/auth/utils/verification-flag";
 import { useUserStore } from "@/features/users/store/user-store";
 
 import { logger } from "@/shared/log";
@@ -19,7 +25,6 @@ export const AUTH_PERSISTENT_KEYS: ReadonlyArray<string> = Object.freeze([
 ]);
 
 let deletionFinalized = false;
-let deletionTerminal = false;
 
 export function isDeletionFinalized(): boolean {
   return deletionFinalized;
@@ -27,24 +32,15 @@ export function isDeletionFinalized(): boolean {
 
 export function resetDeletionFinalizationForTesting(): void {
   deletionFinalized = false;
-  deletionTerminal = false;
+  clearDeletionTerminal();
 }
 
-export function isDeletionTerminal(): boolean {
-  return deletionTerminal;
-}
-
-export function markDeletionTerminal(): void {
-  deletionTerminal = true;
-}
-
-export function clearDeletionTerminal(): void {
-  deletionTerminal = false;
-}
-
-export function _isDeletionTerminalForTesting(): boolean {
-  return deletionTerminal;
-}
+export {
+  _isDeletionTerminalForTesting,
+  clearDeletionTerminal,
+  isDeletionTerminal,
+  markDeletionTerminal,
+};
 
 export interface DeletionFormSetters {
   setPassword: (value: string) => void;

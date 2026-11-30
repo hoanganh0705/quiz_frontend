@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 
+import { closeRealtimeInvalidationChannel } from "@/lib/realtime/cross-tab-invalidation";
+
 import { useNotificationSocket } from "@/features/notifications/hooks/useNotificationSocket";
 
 const mockGetFeatureFlagValue = vi.fn();
@@ -45,6 +47,7 @@ class MockBroadcastChannel {
 describe("useNotificationSocket", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    closeRealtimeInvalidationChannel();
     MockBroadcastChannel.instances = [];
     mockGetFeatureFlagValue.mockImplementation((key: string) => {
       if (key === "notifications_live") return "live";

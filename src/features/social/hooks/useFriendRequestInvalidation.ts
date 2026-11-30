@@ -5,7 +5,7 @@ import { useCallback, useMemo } from "react";
 import { useSocket } from "@/lib/realtime/useSocket";
 import { NOTIFICATIONS_NAMESPACE } from "@/lib/realtime";
 import { mutateCarefully } from "@/lib/api/mutate-carefully";
-import { addSocialRealtimeBreadcrumb } from "@/lib/social/social-realtime-sentry";
+import { addSocialRealtimeBreadcrumb } from "@/features/social/lib/social-telemetry";
 import { postFriendRequestInvalidation } from "@/lib/realtime/cross-tab-invalidation";
 
 import { useSocialRealtimeEvent } from "@/features/social/realtime";

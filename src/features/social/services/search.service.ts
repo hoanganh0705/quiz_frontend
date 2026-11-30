@@ -2,7 +2,7 @@ import { ApiError, getSocial } from "@/lib/api";
 
 import type { SocialControllerSearchUsersResult } from "@/lib/api/generated/social/social";
 
-import { addSocialServiceBreadcrumb } from "@/lib/social/social-sentry";
+import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { decodeSearchRateLimit } from "@/features/social/discovery-rate-limit";
 import type { SocialListVisibility } from "@/features/social/social-list-visibility";

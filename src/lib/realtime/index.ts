@@ -57,16 +57,7 @@ export {
   type CoinTransactionRecordedPayload,
 } from "./events";
 
-export {
-  normalizeArray,
-  normalizePaginated,
-  normalizeSingle,
-  normalizeBadgeArray,
-  type CursorPaginatedResult,
-  type OffsetPaginatedResult,
-  type NormalizedPaginatedResult,
-  type NormalizedBadge,
-} from "./dto-adapters";
+export type { NormalizedBadge } from "./dto-adapters";
 
 export {
   decodeWsError,
@@ -94,9 +85,3 @@ export {
   useRealtimeEvent,
   type UseRealtimeEventOptions,
 } from "./useRealtimeEvent";
-
-export {
-  useRealtimeQuery,
-  type RealtimeInvalidationRule,
-  type UseRealtimeQueryOptions,
-} from "./useRealtimeQuery";

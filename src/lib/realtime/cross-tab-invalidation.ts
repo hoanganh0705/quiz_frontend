@@ -1,4 +1,5 @@
-import { getCurrentTabId } from "@/lib/api/core/broadcast-channel";
+import { createBroadcastChannel } from "@/lib/broadcast";
+import { getCurrentTabId } from "@/lib/broadcast/tab-id";
 
 export const CROSS_TAB_INVALIDATION_CHANNEL = "realtime/invalidation" as const;
 
@@ -72,21 +73,47 @@ export type RealtimeInvalidationInput = {
   >;
 }[RealtimeInvalidationSource];
 
+const VALID_SOURCES = new Set<string>([
+  "notification",
+  "instance",
+  "tournament",
+  "achievement",
+  "relationship",
+  "friend-request",
+  "coin",
+]);
+
+function validateRealtimeInvalidation(
+  data: unknown,
+): RealtimeInvalidationPayload | null {
+  if (typeof data !== "object" || data === null) return null;
+  const candidate = data as Partial<RealtimeInvalidationPayload>;
+  if (typeof candidate.type !== "string" || !VALID_SOURCES.has(candidate.type)) {
+    return null;
+  }
+  if (typeof candidate.tabId !== "string" || candidate.tabId.length === 0) {
+    return null;
+  }
+  if (typeof candidate.timestamp !== "number") {
+    return null;
+  }
+  return candidate as RealtimeInvalidationPayload;
+}
+
+const realtimeInvalidationChannel =
+  createBroadcastChannel<RealtimeInvalidationPayload>(
+    CROSS_TAB_INVALIDATION_CHANNEL,
+    {
+      validate: validateRealtimeInvalidation,
+      timestampField: "timestamp",
+      getCurrentTabId: () => getCurrentTabId(),
+    },
+  );
+
 export function emitRealtimeCrossTabInvalidation(
   payload: RealtimeInvalidationInput,
 ): void {
-  if (typeof window === "undefined") return;
-
-  const channel = new BroadcastChannel(CROSS_TAB_INVALIDATION_CHANNEL);
-  try {
-    channel.postMessage({
-      ...payload,
-      tabId: getCurrentTabId(),
-      timestamp: Date.now(),
-    } satisfies RealtimeInvalidationPayload);
-  } finally {
-    channel.close();
-  }
+  realtimeInvalidationChannel.publish(payload);
 }
 
 export const emitRealtimeInvalidation = emitRealtimeCrossTabInvalidation;
@@ -106,17 +133,9 @@ export function postFriendRequestInvalidation(detail?: {
 export function subscribeToRealtimeInvalidation(
   handler: (event: RealtimeInvalidationPayload) => void,
 ): () => void {
-  if (typeof window === "undefined") return () => {};
+  return realtimeInvalidationChannel.subscribe(handler);
+}
 
-  const channel = new BroadcastChannel(CROSS_TAB_INVALIDATION_CHANNEL);
-  const listener = (e: MessageEvent<RealtimeInvalidationPayload>) => {
-    if (e.data.tabId === getCurrentTabId()) return;
-    handler(e.data);
-  };
-  channel.addEventListener("message", listener);
-
-  return () => {
-    channel.removeEventListener("message", listener);
-    channel.close();
-  };
+export function closeRealtimeInvalidationChannel(): void {
+  realtimeInvalidationChannel.closeChannel();
 }

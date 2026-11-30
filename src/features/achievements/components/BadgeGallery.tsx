@@ -1,8 +1,19 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
 import { Users } from "lucide-react";
+
+import { BadgeDetail } from "@/features/achievements/components/BadgeDetail";
+import {
+  AchievementEmptyState,
+  AchievementErrorState,
+  BadgeGallerySkeleton,
+  getBadgeIconComponent,
+  TIER_CONFIG,
+} from "@/features/achievements/components/shared/AchievementShared";
+import { useBadges } from "@/features/achievements/hooks";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -12,29 +23,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { BadgeDetail } from "@/features/achievements/components/BadgeDetail";
-import {
-  BadgeGallerySkeleton,
-  AchievementEmptyState,
-  AchievementErrorState,
-  TIER_CONFIG,
-  getBadgeIconComponent,
-} from "@/features/achievements/components/shared/AchievementShared";
-import { useBadges } from "@/features/achievements/hooks";
-import type {
-  BadgeCategory,
-  BadgeSummary,
-  BadgeTier,
-} from "@/features/achievements/types";
+
+import type { BadgeSummary, BadgeTier } from "@/features/achievements/types";
 
 interface BadgeGalleryProps {
   initialTier?: BadgeTier;
-  initialCategory?: BadgeCategory;
   className?: string;
 }
 
 const QUERY_TIER = "tier";
-const QUERY_CATEGORY = "category";
 
 function parseTier(value: string | null): BadgeTier | undefined {
   if (
@@ -49,20 +46,6 @@ function parseTier(value: string | null): BadgeTier | undefined {
   return undefined;
 }
 
-function parseCategory(value: string | null): BadgeCategory | undefined {
-  if (
-    value === "PARTICIPATION" ||
-    value === "PERFORMANCE" ||
-    value === "STREAK" ||
-    value === "TOURNAMENT" ||
-    value === "SOCIAL" ||
-    value === "SPECIAL"
-  ) {
-    return value;
-  }
-  return undefined;
-}
-
 const TIER_LABEL: Record<BadgeTier, string> = {
   BRONZE: "Bronze",
   SILVER: "Silver",
@@ -71,20 +54,15 @@ const TIER_LABEL: Record<BadgeTier, string> = {
   DIAMOND: "Diamond",
 };
 
-export function BadgeGallery({
-  initialTier,
-  initialCategory,
-  className,
-}: BadgeGalleryProps) {
+export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
 
   const [inspectBadgeCode, setInspectBadgeCode] = useState<string | null>(null);
 
-  const tierFilter = parseTier(searchParams?.get(QUERY_TIER) ?? null) ?? initialTier;
-  const categoryFilter =
-    parseCategory(searchParams?.get(QUERY_CATEGORY) ?? null) ?? initialCategory;
+  const tierFilter =
+    parseTier(searchParams?.get(QUERY_TIER) ?? null) ?? initialTier;
 
   const allItems = useBadges();
 
@@ -97,15 +75,15 @@ export function BadgeGallery({
 
   const { isLoading, error, retry } = allItems;
 
-  const setFilter = useCallback(
-    (key: typeof QUERY_TIER | typeof QUERY_CATEGORY, value: string | null) => {
+  const setTierFilter = useCallback(
+    (value: BadgeTier | null) => {
       const params = new URLSearchParams(
         searchParams ? Array.from(searchParams.entries()) : [],
       );
       if (value === null) {
-        params.delete(key);
+        params.delete(QUERY_TIER);
       } else {
-        params.set(key, value);
+        params.set(QUERY_TIER, value);
       }
       const qs = params.toString();
       router.replace(qs.length > 0 ? `${pathname}?${qs}` : pathname, {
@@ -114,7 +92,6 @@ export function BadgeGallery({
     },
     [searchParams, router, pathname],
   );
-
 
   const grouped = useMemo(() => groupByTier(items), [items]);
 
@@ -132,7 +109,7 @@ export function BadgeGallery({
     );
   }
 
-  const hasActiveFilters = Boolean(tierFilter || categoryFilter);
+  const hasActiveFilters = Boolean(tierFilter);
 
   if (items.length === 0 && !hasActiveFilters) {
     return <AchievementEmptyState variant="catalog" className={className} />;
@@ -155,7 +132,7 @@ export function BadgeGallery({
         <TierChip
           label="All"
           active={tierFilter === undefined}
-          onClick={() => setFilter(QUERY_TIER, null)}
+          onClick={() => setTierFilter(null)}
         />
         {(
           ["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND"] as BadgeTier[]
@@ -165,7 +142,7 @@ export function BadgeGallery({
             label={TIER_LABEL[tier]}
             active={tierFilter === tier}
             tier={tier}
-            onClick={() => setFilter(QUERY_TIER, tier)}
+            onClick={() => setTierFilter(tier)}
           />
         ))}
       </div>

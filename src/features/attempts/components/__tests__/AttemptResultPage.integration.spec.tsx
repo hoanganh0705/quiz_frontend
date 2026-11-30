@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-import { ToastProvider } from "@/lib/forms/useToast";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 import {
   AttemptResultView,

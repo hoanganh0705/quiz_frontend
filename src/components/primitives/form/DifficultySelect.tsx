@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useController, type FieldValues, type Path } from "react-hook-form";
-import type { z } from "zod";
 
+import { useController, type FieldValues, type Path } from "react-hook-form";
+
+import { CreateInitialQuizVersionDtoDifficulty } from "@/lib/api/generated/schemas/createInitialQuizVersionDtoDifficulty";
+
+import { Label } from "@/components/ui/Label";
 import {
   Select,
   SelectContent,
@@ -11,13 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
-import { Label } from "@/components/ui/Label";
-import { cn } from "@/shared/utils/merge-class-names";
-import { CreateInitialQuizVersionDtoDifficulty } from "@/lib/api/generated/schemas/createInitialQuizVersionDtoDifficulty";
 
-export interface DifficultySelectProps<
-  T extends z.ZodType<FieldValues, any, any>,
-> {
+import { DIFFICULTY_STYLES } from "@/shared/ui/DifficultyBadge";
+import { cn } from "@/shared/utils/merge-class-names";
+
+import type { z } from "zod";
+
+export interface DifficultySelectProps<T extends z.ZodType<FieldValues>> {
   name: Path<z.infer<T>>;
   label: string;
   description?: string;
@@ -46,7 +49,7 @@ function isValidDifficulty(
   );
 }
 
-export function DifficultySelect<T extends z.ZodType<FieldValues, any, any>>(
+export function DifficultySelect<T extends z.ZodType<FieldValues>>(
   props: DifficultySelectProps<T>,
 ): React.ReactElement {
   const { name, label, description, disabled, className } = props;
@@ -112,7 +115,7 @@ export function DifficultySelect<T extends z.ZodType<FieldValues, any, any>>(
         <SelectContent>
           {DIFFICULTY_VALUES.map((option) => (
             <SelectItem key={option} value={option}>
-              {option.charAt(0).toUpperCase() + option.slice(1)}
+              {DIFFICULTY_STYLES[option].label}
             </SelectItem>
           ))}
         </SelectContent>

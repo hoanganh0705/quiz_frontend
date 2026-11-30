@@ -151,18 +151,29 @@ describe("LeaderboardEntryRow — render basics", () => {
     expect(screen.getByText("B")).toBeInTheDocument();
   });
 
-  it('shows the "Tied" indicator only when `isTied === true`', () => {
-    const entryTied = makeEntry({ isTied: true });
-    const entryNotTied = makeEntry({ userId: "user-2", isTied: false });
+  it("shows the single tie indicator only when `isTied === true` and formats XP behind", () => {
+    const entryTied = makeEntry({ isTied: true, rank: 2, denseRank: 2, xp: 350 });
+    const entryNotTied = makeEntry({ userId: "user-2", isTied: false, rank: 2, denseRank: 2, xp: 350 });
 
     const { rerender } = render(
-      <LeaderboardEntryRow entry={entryTied} isAuthenticated={false} />,
+      <LeaderboardEntryRow
+        entry={entryTied}
+        isAuthenticated={false}
+        leaderXp={370}
+      />,
     );
-    expect(screen.getByText("Tied")).toBeInTheDocument();
+    expect(screen.getByText("Tie #2")).toBeInTheDocument();
+    expect(screen.queryByText("Tied")).not.toBeInTheDocument();
+    expect(screen.getByText("20 XP behind")).toBeInTheDocument();
 
     rerender(
-      <LeaderboardEntryRow entry={entryNotTied} isAuthenticated={false} />,
+      <LeaderboardEntryRow
+        entry={entryNotTied}
+        isAuthenticated={false}
+        leaderXp={370}
+      />,
     );
+    expect(screen.queryByText("Tie #2")).not.toBeInTheDocument();
     expect(screen.queryByText("Tied")).not.toBeInTheDocument();
   });
 });

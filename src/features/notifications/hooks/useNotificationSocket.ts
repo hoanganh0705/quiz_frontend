@@ -3,13 +3,15 @@
 import { useCallback, useEffect } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { NOTIFICATIONS_NAMESPACE, useSocket } from "@/lib/realtime";
 import {
-  NOTIFICATION_SENT,
-  NOTIFICATION_READ,
-  NOTIFICATION_DELETED,
-  useRealtimeEvent,
   emitRealtimeInvalidation,
+  NOTIFICATION_DELETED,
+  NOTIFICATION_READ,
+  NOTIFICATION_SENT,
+  NOTIFICATIONS_NAMESPACE,
+  subscribeToRealtimeInvalidation,
+  useRealtimeEvent,
+  useSocket,
 } from "@/lib/realtime";
 import type { UseSocketReturn } from "@/lib/realtime";
 
@@ -79,24 +81,14 @@ export function useNotificationSocket(): UseNotificationSocketResult {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (typeof BroadcastChannel === "undefined") return;
-
-    const channel = new BroadcastChannel("realtime/invalidation");
-    const listener = (event: MessageEvent) => {
-      const data = event.data as { type?: string };
-      if (data?.type !== "notification") return;
+    return subscribeToRealtimeInvalidation((event) => {
+      if (event.type !== "notification") return;
       const qc = getQueryClient();
       void qc.invalidateQueries({
         queryKey: NOTIFICATION_CACHE_KEYS.unreadCount(),
       });
       void qc.invalidateQueries({ queryKey: ["notifications", "list"] });
-    };
-    channel.addEventListener("message", listener);
-    return () => {
-      channel.removeEventListener("message", listener);
-      channel.close();
-    };
+    });
   }, []);
 
   return {

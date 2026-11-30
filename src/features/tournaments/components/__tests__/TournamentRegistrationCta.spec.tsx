@@ -8,7 +8,12 @@ import { ApiError } from "@/lib/api";
 
 const mockGetFeatureFlagValue = vi.fn(() => "live");
 
-const mockUseAuthSession = vi.fn(() => ({
+const mockUseAuthSession = vi.fn<
+  (...args: unknown[]) => {
+    bootstrapState: string;
+    currentUser: { userId: string; id: string } | null;
+  }
+>(() => ({
   bootstrapState: "authenticated",
   currentUser: { userId: "user-123", id: "user-123" },
 }));

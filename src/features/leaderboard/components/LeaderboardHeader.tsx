@@ -52,21 +52,22 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
     setLiveResetSeconds(resetInSeconds);
   }, [resetInSeconds]);
 
+  const hasCountdown =
+    period !== "all_time" &&
+    resetInSeconds !== null &&
+    resetInSeconds > 0;
+
   useEffect(() => {
-    if (
-      period === "all_time" ||
-      liveResetSeconds === null ||
-      liveResetSeconds <= 0
-    ) {
+    if (!hasCountdown) {
       return;
     }
     const timer = window.setInterval(() => {
       setLiveResetSeconds((prev) =>
-        prev !== null && prev > 0 ? prev - 1 : prev,
+        prev !== null && prev > 0 ? Math.max(0, prev - 60) : prev,
       );
     }, 60_000);
     return () => window.clearInterval(timer);
-  }, [liveResetSeconds, period]);
+  }, [hasCountdown]);
 
   const handleScopeKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
