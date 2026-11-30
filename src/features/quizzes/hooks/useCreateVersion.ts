@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { isApiError, type ApiError } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 import type { CreateQuizVersionDto } from "@/lib/api/generated/schemas";
 
 import { createQuizVersion } from "@/features/quizzes/services/quizzes.service";

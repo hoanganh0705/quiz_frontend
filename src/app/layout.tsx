@@ -1,15 +1,29 @@
-import type React from "react";
-import type { Metadata } from "next";
+import { QueryProvider, ThemeProvider, ToastProvider } from "@/providers";
+
+import { LayoutShell } from "@/components/shell";
+
 import { jetbrainsMono, outfit } from "@/shared/config/fonts";
-import { QueryProvider, ThemeProvider } from "@/providers";
-import { LayoutShell } from "@/shared/layout";
-import { PwaServiceWorker } from "@/shared/ui/PwaServiceWorker";
+import { siteConfig } from "@/shared/lib/seo";
+
+import type { Metadata, Viewport } from "next";
+import type React from "react";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "QuizHub - Play, Share, Earn!",
-  description:
-    "Build engaging quizzes, challenge others, and earn rewards for your knowledge.",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: `${siteConfig.name} — Play, Share, Earn!`,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+  ],
 };
 
 export default function RootLayout({
@@ -23,10 +37,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${outfit.variable} ${jetbrainsMono.variable}`}
     >
-      <body
-        className={`${outfit.className} font-sans antialiased overflow-x-hidden`}
-        suppressHydrationWarning
-      >
+      <body className={`${outfit.className} font-sans antialiased`}>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
@@ -37,8 +48,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-            <PwaServiceWorker />
-            <LayoutShell>{children}</LayoutShell>
+            <ToastProvider>
+              <LayoutShell>{children}</LayoutShell>
+            </ToastProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

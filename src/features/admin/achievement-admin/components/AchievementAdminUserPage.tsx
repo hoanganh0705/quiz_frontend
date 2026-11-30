@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 
 import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { AdminRoleGuard } from "@/features/admin/components/AdminRoleGuard";
-import { addAchievementAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addAchievementAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import {
   AchievementAdminBadgeList,

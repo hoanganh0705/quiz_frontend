@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { isApiError } from "@/lib/api";
-import type { ApiError } from "@/lib/api";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
+
+import { isApiError } from "./core/ApiError";
 import {
   emitCrossTabBroadcast,
   type CrossTabBroadcastBareMessage,
-} from "@/lib/api/core/cross-tab-broadcast";
+} from "./core/cross-tab-broadcast";
+
+import type { ApiError } from "./core/ApiError";
 
 export type OptimisticMutationKey = readonly unknown[];
 
@@ -79,12 +81,13 @@ export const COOLDOWN_RESULT: { status: "cooldown" } = Object.freeze({
 });
 
 export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
+  const queryClient = useResolvedQueryClient();
   const [lastResult, setLastResult] =
     useState<OptimisticMutationResult<unknown> | null>(null);
   const [lastError, setLastError] = useState<ApiError | unknown | null>(null);
   const [isInFlight, setIsInFlight] = useState(false);
 
-  const lastInvocationRef = useRef<number>(0);
+  const lastInvocationRef = useRef<number>(-Infinity);
 
   const reset = useCallback(() => {
     setLastResult(null);
@@ -96,6 +99,14 @@ export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
     async <TData, TResult2>(
       call: OptimisticMutationCall<TData, TResult2>,
     ): Promise<OptimisticMutationResult<TResult2>> => {
+      if (call.confirm) {
+        const pending: OptimisticMutationResult<TResult2> = {
+          status: "pending",
+        };
+        setLastResult(pending);
+        return pending;
+      }
+
       const cooldownMs = call.cooldownMs ?? 500;
 
       const now =
@@ -109,23 +120,15 @@ export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
       }
       lastInvocationRef.current = now;
 
-      if (call.confirm) {
-        const pending: OptimisticMutationResult<TResult2> = {
-          status: "pending",
-        };
-        setLastResult(pending);
-        return pending;
-      }
-
       let snapshot: TData | undefined;
       try {
-        snapshot = getQueryClient().getQueryData<TData>(call.key);
+        snapshot = queryClient.getQueryData<TData>(call.key);
       } catch {
         // ignore
       }
 
       try {
-        getQueryClient().setQueryData(call.key, call.optimisticData(snapshot));
+        queryClient.setQueryData(call.key, call.optimisticData(snapshot));
       } catch {
         // ignore
       }
@@ -138,7 +141,7 @@ export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
         const result = await call.run();
 
         try {
-          void getQueryClient().invalidateQueries({ queryKey: call.key });
+          void queryClient.invalidateQueries({ queryKey: call.key });
         } catch {
           // ignore
         }
@@ -168,7 +171,7 @@ export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
         return success;
       } catch (cause: unknown) {
         try {
-          getQueryClient().setQueryData(call.key, snapshot);
+          queryClient.setQueryData(call.key, snapshot);
         } catch {
           // ignore
         }
@@ -184,7 +187,7 @@ export function useOptimisticMutation(): UseOptimisticMutationResult<unknown> {
         return reverted;
       }
     },
-    [],
+    [queryClient],
   );
 
   return { lastResult, lastError, isInFlight, mutate, reset };

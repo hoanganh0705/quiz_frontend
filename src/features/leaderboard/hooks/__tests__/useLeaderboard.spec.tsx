@@ -80,32 +80,28 @@ describe("useLeaderboard — period switch", () => {
     const monthlyEntries = [makeEntry("user-7", 1, 500)];
     getLeaderboardWithPaginationMock
       .mockResolvedValueOnce({
-        data: {
-          entries: weeklyEntries,
-          totalParticipants: 50,
-          userPosition: null,
-          period: {
-            type: "weekly",
-            start: "2026-08-01T00:00:00.000Z",
-            end: null,
-            resetInSeconds: 604800,
-          },
-          pagination: { limit: 20, offset: 0, hasMore: false },
+        entries: weeklyEntries,
+        totalParticipants: 50,
+        userPosition: null,
+        period: {
+          type: "weekly",
+          start: "2026-08-01T00:00:00.000Z",
+          end: null,
+          resetInSeconds: 604800,
         },
+        pagination: { limit: 20, offset: 0, hasMore: false },
       })
       .mockResolvedValueOnce({
-        data: {
-          entries: monthlyEntries,
-          totalParticipants: 200,
-          userPosition: null,
-          period: {
-            type: "monthly",
-            start: "2026-08-01T00:00:00.000Z",
-            end: null,
-            resetInSeconds: 2592000,
-          },
-          pagination: { limit: 20, offset: 0, hasMore: false },
+        entries: monthlyEntries,
+        totalParticipants: 200,
+        userPosition: null,
+        period: {
+          type: "monthly",
+          start: "2026-08-01T00:00:00.000Z",
+          end: null,
+          resetInSeconds: 2592000,
         },
+        pagination: { limit: 20, offset: 0, hasMore: false },
       });
 
     function PeriodProbe({ period }: { period: "weekly" | "monthly" }) {
@@ -161,18 +157,16 @@ describe("useLeaderboard — period switch", () => {
 describe("useLeaderboard — empty state", () => {
   it("returns `{ entries: [], hasMore: false, error: null }` when server returns no entries", async () => {
     getLeaderboardWithPaginationMock.mockResolvedValue({
-      data: {
-        entries: [],
-        totalParticipants: 0,
-        userPosition: null,
-        period: {
-          type: "weekly",
-          start: "2026-08-01T00:00:00.000Z",
-          end: null,
-          resetInSeconds: 604800,
-        },
-        pagination: { limit: 20, offset: 0, hasMore: false },
+      entries: [],
+      totalParticipants: 0,
+      userPosition: null,
+      period: {
+        type: "weekly",
+        start: "2026-08-01T00:00:00.000Z",
+        end: null,
+        resetInSeconds: 604800,
       },
+      pagination: { limit: 20, offset: 0, hasMore: false },
     });
 
     const { result } = renderHook(() => useLeaderboard("weekly"), {
@@ -211,18 +205,16 @@ describe("useLeaderboard — 5xx error", () => {
 describe("useLeaderboard — key stability", () => {
   it("two renders with the same period produce one network call", async () => {
     getLeaderboardWithPaginationMock.mockResolvedValue({
-      data: {
-        entries: [makeEntry("user-1", 1, 100)],
-        totalParticipants: 50,
-        userPosition: null,
-        period: {
-          type: "weekly",
-          start: "2026-08-01T00:00:00.000Z",
-          end: null,
-          resetInSeconds: 604800,
-        },
-        pagination: { limit: 20, offset: 0, hasMore: false },
+      entries: [makeEntry("user-1", 1, 100)],
+      totalParticipants: 50,
+      userPosition: null,
+      period: {
+        type: "weekly",
+        start: "2026-08-01T00:00:00.000Z",
+        end: null,
+        resetInSeconds: 604800,
       },
+      pagination: { limit: 20, offset: 0, hasMore: false },
     });
 
     function StableProbe({ period }: { period: "weekly" | "monthly" }) {
@@ -267,32 +259,28 @@ describe("useLeaderboard — offset-only payload", () => {
     const page2 = [makeEntry("user-3", 3, 80), makeEntry("user-4", 4, 70)];
     getLeaderboardWithPaginationMock
       .mockResolvedValueOnce({
-        data: {
-          entries: page1,
-          totalParticipants: 50,
-          userPosition: null,
-          period: {
-            type: "weekly",
-            start: "2026-08-01T00:00:00.000Z",
-            end: null,
-            resetInSeconds: 604800,
-          },
-          pagination: { limit: 2, offset: 0, hasMore: true },
+        entries: page1,
+        totalParticipants: 50,
+        userPosition: null,
+        period: {
+          type: "weekly",
+          start: "2026-08-01T00:00:00.000Z",
+          end: null,
+          resetInSeconds: 604800,
         },
+        pagination: { limit: 2, offset: 0, hasMore: true },
       })
       .mockResolvedValueOnce({
-        data: {
-          entries: page2,
-          totalParticipants: 50,
-          userPosition: null,
-          period: {
-            type: "weekly",
-            start: "2026-08-01T00:00:00.000Z",
-            end: null,
-            resetInSeconds: 604800,
-          },
-          pagination: { limit: 2, offset: 2, hasMore: false },
+        entries: page2,
+        totalParticipants: 50,
+        userPosition: null,
+        period: {
+          type: "weekly",
+          start: "2026-08-01T00:00:00.000Z",
+          end: null,
+          resetInSeconds: 604800,
         },
+        pagination: { limit: 2, offset: 2, hasMore: false },
       });
 
     const { result } = renderHook(() => useLeaderboard("weekly"), {

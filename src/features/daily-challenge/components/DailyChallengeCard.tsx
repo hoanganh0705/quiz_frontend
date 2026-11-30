@@ -52,6 +52,8 @@ export interface DailyChallengeCardProps {
   challenge: DailyChallengeView;
   /** Whether the viewer is authenticated (drives the CTA branch). */
   isAuthenticated?: boolean;
+  /** Whether to render the reward XP chip in the card header (disable when an outer pulse strip already displays Top Prize). */
+  showReward?: boolean;
   className?: string;
 }
 
@@ -123,7 +125,6 @@ function StatusCta({
       className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
       data-testid="daily-challenge-card-cta"
     >
-      <Play className="h-3.5 w-3.5" aria-hidden="true" />
       <span>Start today&apos;s challenge below.</span>
     </p>
   );
@@ -143,6 +144,7 @@ function formatChallengeDate(dateString: string): string {
 export function DailyChallengeCard({
   challenge,
   isAuthenticated = false,
+  showReward = true,
   className,
 }: DailyChallengeCardProps) {
   return (
@@ -179,13 +181,15 @@ export function DailyChallengeCard({
             >
               {DIFFICULTY_LABEL[challenge.difficulty]}
             </Badge>
-            <div
-              className="inline-flex items-center space-x-1 text-muted-foreground text-sm font-mono tabular-nums"
-              aria-label={`Reward: ${challenge.rewardXp} XP`}
-            >
-              <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span className="font-semibold text-foreground">+{challenge.rewardXp} XP</span>
-            </div>
+            {showReward ? (
+              <div
+                className="inline-flex items-center space-x-1 text-muted-foreground text-sm font-mono tabular-nums"
+                aria-label={`Reward: ${challenge.rewardXp} XP`}
+              >
+                <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span className="font-semibold text-foreground">+{challenge.rewardXp} XP</span>
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 text-xs text-foreground-secondary">

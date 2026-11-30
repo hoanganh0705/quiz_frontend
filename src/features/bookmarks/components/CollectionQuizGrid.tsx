@@ -1,14 +1,17 @@
 "use client";
 
-import { memo, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { memo, useCallback, useMemo } from "react";
+
+import { Clock, Play, Plus, Trash2 } from "lucide-react";
+
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Badge } from "@/components/ui/Badge";
-import { ScrollArea } from "@/components/ui/ScrollArea";
-import { Play, Clock, Trash2, Plus } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+
+import { formatRelativeTime } from "@/shared/utils/date-utils";
+
 import type { CollectionQuiz } from "@/features/bookmarks/types";
 
 interface CollectionQuizGridProps {
@@ -222,12 +225,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
 
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
                   <Clock className="h-3 w-3" aria-hidden="true" />
-                  <span>
-                    Added{" "}
-                    {formatDistanceToNow(new Date(quiz.addedAt), {
-                      addSuffix: true,
-                    })}
-                  </span>
+                  <span>Added {formatRelativeTime(quiz.addedAt)}</span>
                 </div>
 
                 <Button asChild size="sm" className="w-full gap-2">

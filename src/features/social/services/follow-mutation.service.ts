@@ -4,10 +4,9 @@ import type { SocialControllerGetUserSocialStatsResult } from "@/lib/api/generat
 
 import {
   addFollowMutationBreadcrumb,
+  addSocialServiceBreadcrumb,
   SOCIAL_6_6_ROUTES,
-} from "@/lib/social/social-follow-mutation-sentry";
-
-import { addSocialServiceBreadcrumb } from "@/lib/social/social-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 import type { SocialUserStatsDto } from "@/features/social/types";
 

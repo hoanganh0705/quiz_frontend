@@ -6,7 +6,7 @@ import {
   AUTH_TOKEN_REUSED,
   isRefreshTerminalError,
   REFRESH_TERMINAL_ERROR_CODES,
-} from "@/features/auth/errors/refresh-error-codes";
+} from "@/lib/auth/refresh-error-codes";
 
 import {
   isInCooldown,
@@ -116,8 +116,7 @@ describe("Auth refresh core module exports", () => {
     const modules = [
       "@/lib/api/core/refresh-cooldown",
       "@/lib/api/core/broadcast-channel",
-      "@/lib/api/core/storage-sync",
-      "@/features/auth/errors/refresh-error-codes",
+      "@/lib/auth/refresh-error-codes",
     ];
     for (const modulePath of modules) {
       const mod = await import(modulePath);
@@ -142,7 +141,7 @@ describe("Auth refresh integration wiring", () => {
   });
 
   it("cookie manager writes storage-sync keys for fallback", async () => {
-    const cookies = await import("@/features/auth/utils/auth-cookies");
+    const cookies = await import("@/lib/auth/auth-cookies");
     expect(typeof cookies.setAuthToken).toBe("function");
     expect(typeof cookies.clearAuthToken).toBe("function");
     expect(typeof cookies.writeLoginSync).toBe("function");

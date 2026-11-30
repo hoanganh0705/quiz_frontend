@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as sentryCapture from "@/lib/observability/sentry-capture";
+import * as sentryCapture from "@/lib/observability/telemetry";
 import {
   CAPTURE_REASONS,
   CAPTURE_SURFACES,
-} from "@/lib/observability/sentry-capture";
+} from "@/lib/observability/telemetry";
 
 import type { QuizResponseDto } from "@/lib/api/generated/schemas/quizResponseDto";
 import { projectQuizToPlayerView } from "@/features/quizzes/lib/quiz-player-view";
@@ -13,6 +13,7 @@ function makeBaseQuizResponse(): QuizResponseDto {
   return {
     quizId: "0192d2b0-7c1a-7abc-9aaa-000000000abc",
     creatorId: "0192d2b0-7c1a-7abc-9aaa-000000000bbb",
+    creator: null,
     title: "World Capitals",
     description: "A short quiz about capitals.",
     slug: "world-capitals",
@@ -32,6 +33,7 @@ function makeBaseQuizResponse(): QuizResponseDto {
       durationMs: 60_000,
       passingScorePercent: 70,
       rewardXp: 50,
+      questionCount: 0,
       creatorId: null,
       createdAt: "2026-01-01T00:00:00.000Z",
       publishedAt: "2026-01-02T00:00:00.000Z",

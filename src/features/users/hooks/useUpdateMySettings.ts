@@ -2,24 +2,25 @@
 
 import { useCallback } from "react";
 
-import {
-  broadcastProfileUpdated,
-  type ProfileUpdateKind,
-} from "@/lib/api/core/profile-broadcast-channel";
+import { isApiError } from "@/lib/api";
+import { broadcastProfileUpdated } from "@/lib/api/core/profile-broadcast-channel";
 import { getUserCopy } from "@/lib/api/error-codes";
-import { isApiError, type ApiError } from "@/lib/api";
-import type { UserCopyEntry } from "@/lib/api/error-codes";
-import {
-  useOptimisticMutation,
-  type OptimisticMutationResult,
-} from "@/lib/api/useOptimisticMutation";
-import type { UserMeResponseDto } from "@/features/users/types/user-backend";
-import {
-  updateMySettings,
-  type UserControllerUpdateMeSettingsResult,
-} from "@/features/users/services/users.service";
+import { useOptimisticMutation } from "@/lib/api/useOptimisticMutation";
+import { getQueryClient } from "@/providers/QueryProvider";
+
+import { USERS_KEYS } from "@/features/users/query-keys";
+import { updateMySettings } from "@/features/users/services/users.service";
 import { useUserStore } from "@/features/users/store/user-store";
+
+import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+
+import type { UserControllerUpdateMeSettingsResult } from "@/features/users/services/users.service";
+import type { UserMeResponseDto } from "@/features/users/types/user-backend";
+import type { ApiError } from "@/lib/api";
+import type { ProfileUpdateKind } from "@/lib/api/core/profile-broadcast-channel";
+import type { UserCopyEntry } from "@/lib/api/error-codes";
 import type { UpdateMeSettingsDto } from "@/lib/api/generated/schemas";
+import type { OptimisticMutationResult } from "@/lib/api/useOptimisticMutation";
 
 export interface UserCopyWithPasswordConfirm extends UserCopyEntry {
   needsPasswordConfirmation: true;
@@ -27,7 +28,6 @@ export interface UserCopyWithPasswordConfirm extends UserCopyEntry {
 
 export interface UseUpdateMySettingsOptions {
   onSuccess?: () => void;
-
   onError?: (code: string) => void;
 }
 
@@ -35,28 +35,51 @@ export interface UseUpdateMySettingsReturn {
   mutate: (
     payload: UpdateMeSettingsDto,
   ) => Promise<OptimisticMutationResult<UserControllerUpdateMeSettingsResult>>;
-
   isPending: boolean;
-
   isSuccess: boolean;
-
   isError: boolean;
-
   lastError: UserCopyEntry | UserCopyWithPasswordConfirm | null;
-
   lastApiError: ApiError | null;
-
   resetError: () => void;
 }
 
-const SENTRY_CATEGORY = "users:settings";
+function mergeUserSettings(
+  existingSettings: UserMeResponseDto["settings"] | undefined,
+  payload: UpdateMeSettingsDto,
+): UserMeResponseDto["settings"] {
+  const currentSettings = (existingSettings ?? {}) as Record<string, unknown>;
+  const nextSettings: Record<string, unknown> = {
+    ...currentSettings,
+  };
 
-function emitBreadcrumb(
-  _category: string,
-  _data: { status: string; durationMs: number; code?: string },
-): void {
-  void _category;
-  void _data;
+  if (payload.preferences) {
+    const existingPrefs = (
+      typeof currentSettings.preferences === "object" &&
+      currentSettings.preferences !== null
+        ? currentSettings.preferences
+        : {}
+    ) as Record<string, unknown>;
+    nextSettings.preferences = {
+      ...existingPrefs,
+      ...payload.preferences,
+    };
+    Object.assign(nextSettings, payload.preferences);
+  }
+
+  if (payload.privacy) {
+    const existingPrivacy = (
+      typeof currentSettings.privacy === "object" &&
+      currentSettings.privacy !== null
+        ? currentSettings.privacy
+        : {}
+    ) as Record<string, unknown>;
+    nextSettings.privacy = {
+      ...existingPrivacy,
+      ...payload.privacy,
+    };
+  }
+
+  return nextSettings as UserMeResponseDto["settings"];
 }
 
 export function useUpdateMySettings(
@@ -67,19 +90,12 @@ export function useUpdateMySettings(
   const storeUser = useUserStore((s) => s.user);
   const setUser = useUserStore((s) => s.setUser);
 
-  const {
-    mutate,
-    lastResult,
-    lastError: rawLastError,
-    isInFlight: _isInflight,
-    reset,
-  } = useOptimisticMutation();
+  const { mutate, lastResult, reset } = useOptimisticMutation();
 
   const mutateSettings = useCallback(
     async (payload: UpdateMeSettingsDto) => {
       const userId = storeUser?.userId;
       const snapshot = storeUser ?? undefined;
-
       const startMs = Date.now();
 
       const result = await mutate({
@@ -88,91 +104,26 @@ export function useUpdateMySettings(
           const base = current ?? snapshot;
           if (!base) return undefined;
 
-          const currentSettings = (base.settings ?? {}) as Record<
-            string,
-            unknown
-          >;
-          const nextSettings: Record<string, unknown> = {
-            ...currentSettings,
-          };
-
-          if (payload.preferences) {
-            const existingPrefs = (
-              typeof currentSettings.preferences === "object" &&
-              currentSettings.preferences !== null
-                ? currentSettings.preferences
-                : {}
-            ) as Record<string, unknown>;
-            nextSettings.preferences = {
-              ...existingPrefs,
-              ...payload.preferences,
-            };
-            Object.assign(nextSettings, payload.preferences);
-          }
-
-          if (payload.privacy) {
-            const existingPrivacy = (
-              typeof currentSettings.privacy === "object" &&
-              currentSettings.privacy !== null
-                ? currentSettings.privacy
-                : {}
-            ) as Record<string, unknown>;
-            nextSettings.privacy = {
-              ...existingPrivacy,
-              ...payload.privacy,
-            };
-          }
-
           return {
             ...base,
-            settings: nextSettings as UserMeResponseDto["settings"],
+            settings: mergeUserSettings(base.settings, payload),
             updatedAt: new Date().toISOString(),
           };
         },
-        run: async () => {
-          const sdkResult = await updateMySettings(payload);
-          return sdkResult;
-        },
+        run: async () => updateMySettings(payload),
         onSuccess: () => {
           if (storeUser) {
-            const currentSettings = (storeUser.settings ?? {}) as Record<
-              string,
-              unknown
-            >;
-            const nextSettings: Record<string, unknown> = {
-              ...currentSettings,
-            };
-            if (payload.preferences) {
-              const existingPrefs = (
-                typeof currentSettings.preferences === "object" &&
-                currentSettings.preferences !== null
-                  ? currentSettings.preferences
-                  : {}
-              ) as Record<string, unknown>;
-              nextSettings.preferences = {
-                ...existingPrefs,
-                ...payload.preferences,
-              };
-              Object.assign(nextSettings, payload.preferences);
-            }
-            if (payload.privacy) {
-              const existingPrivacy = (
-                typeof currentSettings.privacy === "object" &&
-                currentSettings.privacy !== null
-                  ? currentSettings.privacy
-                  : {}
-              ) as Record<string, unknown>;
-              nextSettings.privacy = {
-                ...existingPrivacy,
-                ...payload.privacy,
-              };
-            }
             setUser({
               ...storeUser,
-              settings: nextSettings as UserMeResponseDto["settings"],
+              settings: mergeUserSettings(storeUser.settings, payload),
               updatedAt: new Date().toISOString(),
             });
           }
+
+          const qc = getQueryClient();
+          void qc.invalidateQueries({ queryKey: USERS_KEYS.me() });
+          void qc.invalidateQueries({ queryKey: USERS_KEYS.myProfileBundle() });
+
           if (userId) {
             broadcastProfileUpdated({
               userId,
@@ -188,13 +139,18 @@ export function useUpdateMySettings(
         broadcasts: undefined,
       });
 
-      emitBreadcrumb("users:settings", {
-        status: result.status,
-        durationMs: Date.now() - startMs,
-        ...(result.status === "reverted" && isApiError(result.apiError)
-          ? { code: result.apiError.code }
-          : {}),
-      });
+      addSentryBreadcrumb(
+        result.status === "reverted" ? "error" : "user-action",
+        "Update user settings",
+        {
+          status: result.status,
+          durationMs: Date.now() - startMs,
+          ...(result.status === "reverted" && isApiError(result.apiError)
+            ? { code: result.apiError.code }
+            : {}),
+        },
+        { categoryPrefix: "users.settings" },
+      );
 
       return result;
     },

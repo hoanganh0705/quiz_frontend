@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 import { FormErrorBanner } from "../FormErrorBanner";
-import { ToastProvider } from "@/lib/forms/useToast";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 const inlineError = {
   title: "Quiz not found",

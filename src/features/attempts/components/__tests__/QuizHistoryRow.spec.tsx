@@ -114,6 +114,7 @@ describe("QuizHistoryRow — missing identity", () => {
 
   it("renders nothing when the row has no id or attemptId", () => {
     const { container } = render(
+      // @ts-expect-error — intentionally testing defensive null render for malformed row
       <QuizHistoryRow row={{ quizTitle: "Test" }} />,
     );
     expect(container.firstChild).toBeNull();

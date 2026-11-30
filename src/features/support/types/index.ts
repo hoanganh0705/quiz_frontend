@@ -4,4 +4,4 @@ export interface SupportTicket {
   email?: string;
 }
 
-export type { Article, ArticleIconName } from "./articles";
+export type { ArticleIconName } from "./articles";

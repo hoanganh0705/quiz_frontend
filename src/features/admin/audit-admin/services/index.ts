@@ -1,6 +1,13 @@
-export { listAuditLog, getAuditLogEntry } from "./auditLogService";
+export {
+  exportAuditLog,
+  getAuditLogEntry,
+  listAuditLog,
+} from "./auditLogService";
 
-export type { ListAuditLogOptions } from "./auditLogService";
+export type {
+  ExportAuditLogResult,
+  ListAuditLogOptions,
+} from "./auditLogService";
 
 export type {
   AuditLogEntryDto,

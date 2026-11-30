@@ -1,10 +1,14 @@
 "use client";
 
+import { useId } from "react";
+
 import { Button } from "@/components/ui/Button";
-import type { OptimisticToggleErrorKind } from "@/lib/api";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
 import { FollowErrorNotice } from "./FollowErrorNotice";
+
+import type { OptimisticToggleErrorKind } from "@/lib/api";
 
 const SIGN_IN_TOOLTIP = "Sign in to follow";
 
@@ -112,7 +116,7 @@ export function FollowButton({
     onToggle();
   };
 
-  const tooltipDescriptionId = "follow-button-signin-tooltip-description";
+  const tooltipDescriptionId = useId();
 
   return (
     <div

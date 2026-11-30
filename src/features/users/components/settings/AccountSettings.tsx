@@ -9,13 +9,13 @@ import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { updateMyProfileSchema } from "@/lib/forms";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 import { deriveUrlClient } from "@/lib/storage/public-id-pattern";
 
 import { useUpdateMyProfile } from "@/features/users/hooks/useUpdateMyProfile";
 
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
-import { ImageUploadField } from "@/components/primitives/form/ImageUploadField";
+import { ImageUploadField } from "@/features/uploads/components/ImageUploadField";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import {

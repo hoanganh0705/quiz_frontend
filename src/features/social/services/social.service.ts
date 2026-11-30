@@ -1,5 +1,8 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError, getSocial, orvalCustomInstance } from "@/lib/api";
 
+import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
+
+import type { AnalyticsPeriod } from "@/features/social/types/analytics";
 import type {
   SocialControllerGetBlockedUsersResult,
   SocialControllerGetFriendLeaderboardResult,
@@ -13,8 +16,6 @@ import type {
   SocialControllerGetUserFollowingResult,
   SocialControllerGetUserSocialStatsResult,
 } from "@/lib/api/generated/social/social";
-
-import { addSocialServiceBreadcrumb } from "@/lib/social/social-sentry";
 
 function requireEnvelope<T>(wire: T | null | undefined, message: string): T {
   if (wire === null || wire === undefined) {
@@ -135,11 +136,17 @@ export async function getUserSocialStats(
   );
 }
 
-export async function getMySocialAnalytics(): Promise<SocialControllerGetMySocialAnalyticsResult> {
+export async function getMySocialAnalytics(
+  period?: AnalyticsPeriod,
+): Promise<SocialControllerGetMySocialAnalyticsResult> {
   addSocialServiceBreadcrumb({
     route: "social.getMySocialAnalytics",
   });
-  const wire = await getSocial().socialControllerGetMySocialAnalytics();
+  const wire = await orvalCustomInstance<SocialControllerGetMySocialAnalyticsResult>({
+    url: "/api/v1/social/me/analytics",
+    method: "GET",
+    params: period ? { period } : undefined,
+  });
   return requireEnvelope(
     wire,
     "Get my social analytics response missing envelope",

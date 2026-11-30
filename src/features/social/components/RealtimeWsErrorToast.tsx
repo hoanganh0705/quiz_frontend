@@ -31,12 +31,21 @@ export function RealtimeWsErrorToast(): React.ReactElement | null {
       aria-live="polite"
       data-testid={copy.dataTestid}
       data-persistent={persistent ? "true" : "false"}
-      className="realtime-ws-error-toast"
+      className="realtime-ws-error-toast mx-4 md:mx-8 lg:mx-12 mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground flex flex-wrap items-center justify-between gap-2"
     >
-      <strong className="realtime-ws-error-toast__title">{copy.title}</strong>
-      <p className="realtime-ws-error-toast__description">{copy.description}</p>
+      <div className="space-y-0.5">
+        <strong className="realtime-ws-error-toast__title font-semibold block">
+          {copy.title}
+        </strong>
+        <p className="realtime-ws-error-toast__description text-muted-foreground text-xs sm:text-sm">
+          {copy.description}
+        </p>
+      </div>
       {copy.actionLabel !== undefined ? (
-        <a href={AUTH_REAUTH_HREF} className="realtime-ws-error-toast__action">
+        <a
+          href={AUTH_REAUTH_HREF}
+          className="realtime-ws-error-toast__action text-xs font-medium text-brand hover:underline shrink-0"
+        >
           {copy.actionLabel}
         </a>
       ) : null}

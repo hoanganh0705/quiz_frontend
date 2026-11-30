@@ -1,31 +1,27 @@
-/**
- * Unit tests for `KnowledgeBase`.
- *
- * Specifically asserts that:
- *   - On a successful fetch, the article grid renders the API data.
- *   - On a search, the list filters client-side.
- *   - On an error, the component renders an error state with a
- *     retry button — and **does not** fall back to a static fixture
- *     (this is the F-6 regression guard).
- *   - On retry, the error clears and a fresh fetch is issued.
- *
- * The `getSupportArticles` API is mocked so the tests do not require
- * a running backend.
- */
+import type { ReactNode } from "react";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getSupportArticles } from "@/features/support/api";
+import { getSupportArticles } from "@/features/support/services/support.service";
 
 import { KnowledgeBase } from "../KnowledgeBase";
 
-vi.mock("@/features/support/api", () => ({
+vi.mock("@/features/support/services/support.service", () => ({
   getSupportArticles: vi.fn(),
 }));
 
-
 const mockFetch = getSupportArticles as unknown as ReturnType<typeof vi.fn>;
+
+function renderWithQueryClient(ui: ReactNode) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  return render(
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
+  );
+}
 
 const SAMPLE_ARTICLES = [
   {
@@ -34,6 +30,7 @@ const SAMPLE_ARTICLES = [
     slug: "reset-password",
     category: "Account",
     excerpt: "Step-by-step guide.",
+    content: "",
     icon: "user",
     readTime: "3 min",
   },
@@ -43,6 +40,7 @@ const SAMPLE_ARTICLES = [
     slug: "getting-started",
     category: "Quizzes",
     excerpt: "Build your first quiz in 5 minutes.",
+    content: "",
     icon: "book-open",
     readTime: "5 min",
   },
@@ -59,7 +57,7 @@ describe("KnowledgeBase", () => {
 
   it("renders the article grid on success", async () => {
     mockFetch.mockResolvedValue(SAMPLE_ARTICLES);
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(
         screen.getByText("How to reset your password"),
@@ -72,7 +70,7 @@ describe("KnowledgeBase", () => {
 
   it("filters articles by search query", async () => {
     mockFetch.mockResolvedValue(SAMPLE_ARTICLES);
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(
         screen.getByText("How to reset your password"),
@@ -88,11 +86,10 @@ describe("KnowledgeBase", () => {
 
   it("does NOT render a fallback list of static articles on error (regression guard for F-6)", async () => {
     mockFetch.mockRejectedValue(new Error("Network unreachable"));
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(screen.getByTestId("kb-error")).toBeInTheDocument();
     });
-    // The static articles must not appear.
     expect(
       screen.queryByText("How to reset your password"),
     ).not.toBeInTheDocument();
@@ -104,7 +101,7 @@ describe("KnowledgeBase", () => {
   it("renders a retry button on error that re-issues the fetch", async () => {
     mockFetch.mockRejectedValueOnce(new Error("Network unreachable"));
     mockFetch.mockResolvedValueOnce(SAMPLE_ARTICLES);
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(screen.getByTestId("kb-error")).toBeInTheDocument();
     });
@@ -119,7 +116,7 @@ describe("KnowledgeBase", () => {
 
   it("renders an empty-state when the API returns zero articles", async () => {
     mockFetch.mockResolvedValue([]);
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(
         screen.getByText("No articles found matching your search."),
@@ -134,7 +131,7 @@ describe("KnowledgeBase", () => {
         content: "Detailed password reset guide instructions.",
       },
     ]);
-    render(<KnowledgeBase />);
+    renderWithQueryClient(<KnowledgeBase />);
     await waitFor(() => {
       expect(
         screen.getByText("How to reset your password"),

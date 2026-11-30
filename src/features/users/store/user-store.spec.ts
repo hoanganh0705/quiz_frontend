@@ -11,7 +11,7 @@ vi.mock("@/features/users/services/users.reads.service", () => ({
 vi.mock("@/lib/api/core/profile-broadcast-channel", () => ({
   subscribeToProfileEvents: vi.fn(() => () => {}),
 }));
-vi.mock("@/features/auth/utils/auth-cookies", () => ({
+vi.mock("@/lib/auth/auth-cookies", () => ({
   getAuthToken: vi.fn(() => "mock-auth-token"),
 }));
 

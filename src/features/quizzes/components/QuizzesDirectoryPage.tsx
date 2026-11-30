@@ -55,7 +55,7 @@ import { Flame, Sparkles, TrendingUp, Users } from "lucide-react";
 
 import { QuizCardSkeleton } from "@/components/primitives";
 import { EntityCard } from "@/components/primitives/EntityCard/EntityCard";
-import { FilterBar } from "@/components/primitives/FilterBar";
+import { FilterBar } from "@/features/quizzes/components/FilterBar";
 import { Button } from "@/components/ui/Button";
 
 import { ApiError } from "@/lib/api";

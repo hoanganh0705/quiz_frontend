@@ -1,25 +1,42 @@
 "use client";
 
+import type { ComponentType } from "react";
+
 import {
-  HelpCircle,
-  User,
   CreditCard,
+  HelpCircle,
   PlusCircle,
-  Trophy,
-  Shield,
   Settings,
+  Shield,
+  Trophy,
+  User,
 } from "lucide-react";
 
-const categories = [
+import {
+  SUPPORT_CATEGORIES,
+  type SupportCategoryId,
+} from "@/features/support/constants/categories";
+
+const CATEGORY_ICON_MAP: Readonly<
+  Record<SupportCategoryId, ComponentType<{ className?: string }>>
+> = {
+  account: User,
+  billing: CreditCard,
+  "quiz-creation": PlusCircle,
+  tournaments: Trophy,
+  privacy: Shield,
+  technical: Settings,
+  general: HelpCircle,
+};
+
+const FILTER_ITEMS = [
   { id: "all", label: "All Categories", icon: HelpCircle },
-  { id: "account", label: "Account", icon: User },
-  { id: "billing", label: "Billing", icon: CreditCard },
-  { id: "quiz-creation", label: "Quiz Creation", icon: PlusCircle },
-  { id: "tournaments", label: "Tournaments", icon: Trophy },
-  { id: "privacy", label: "Privacy", icon: Shield },
-  { id: "technical", label: "Technical Issues", icon: Settings },
-  { id: "general", label: "General", icon: HelpCircle },
-];
+  ...SUPPORT_CATEGORIES.map((category) => ({
+    id: category.id,
+    label: category.label,
+    icon: CATEGORY_ICON_MAP[category.id],
+  })),
+] as const;
 
 interface HelpCategoriesProps {
   activeCategory: string;
@@ -40,12 +57,13 @@ export function HelpCategories({
         role="navigation"
         aria-label="Help categories"
       >
-        {categories.map((category) => {
+        {FILTER_ITEMS.map((category) => {
           const Icon = category.icon;
           const isActive = activeCategory === category.id;
           return (
             <button
               key={category.id}
+              type="button"
               onClick={() => onCategoryChange(category.id)}
               aria-pressed={isActive}
               className={`inline-flex shrink-0 items-center gap-2 px-3 py-2 rounded-lg text-left transition-all duration-150 cursor-pointer text-sm whitespace-nowrap active:scale-95 lg:active:scale-100 lg:hover:translate-x-0.5 lg:w-full lg:gap-3 lg:px-3.5 lg:py-2.5 ${

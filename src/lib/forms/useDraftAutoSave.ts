@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   useFormState,
+  type Control,
   type FieldValues,
   type UseFormReturn,
 } from "react-hook-form";
@@ -100,7 +102,9 @@ export function useDraftAutoSave<T extends FieldValues>(
   const snapshotRef = useRef<DraftSnapshot<T> | null>(null);
   const lastWrittenRef = useRef<string | null>(null);
 
-  const { isDirty } = useFormState({ control: form.control as any });
+  const { isDirty } = useFormState({
+    control: form.control as unknown as Control<FieldValues>,
+  });
 
   useEffect(() => {
     const snapshot = readSnapshot(storage, storageKey);

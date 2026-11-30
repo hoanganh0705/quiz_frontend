@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
+
 import { Save } from "lucide-react";
-import type { FieldValues } from "react-hook-form";
 
 import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
+
+import type { FieldValues } from "react-hook-form";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export interface DraftBannerProps<_T extends FieldValues = FieldValues> {
@@ -59,7 +62,9 @@ export function DraftBanner<_T extends FieldValues = FieldValues>(
       <div className="flex-1">
         <p className="font-medium" data-testid={`${testId}-message`}>
           Restore draft from{" "}
-          <span className="font-mono font-semibold">{formatTime(savedAt)}</span>
+          <span className="font-mono tabular-nums font-semibold">
+            {formatTime(savedAt)}
+          </span>
           ?
         </p>
         <p className="text-xs text-muted-foreground">

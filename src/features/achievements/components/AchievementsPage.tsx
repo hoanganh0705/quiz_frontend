@@ -2,17 +2,24 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
 import { Award, History, Sparkles, Trophy } from "lucide-react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { AchievementHistory } from "@/features/achievements/components/AchievementHistory";
 import { BadgeGallery } from "@/features/achievements/components/BadgeGallery";
 import { EarnedBadgeList } from "@/features/achievements/components/EarnedBadgeList";
-import { UnauthenticatedAchievementsCta } from "@/features/achievements/components/shared/AchievementShared";
+import {
+  AchievementHistorySkeleton,
+  BadgeGallerySkeleton,
+  UnauthenticatedAchievementsCta,
+} from "@/features/achievements/components/shared/AchievementShared";
 import { useAchievementFocusRevalidation } from "@/features/achievements/hooks/useAchievementFocusRevalidation";
 import { useAchievementNotificationRevalidation } from "@/features/achievements/hooks/useAchievementNotificationRevalidation";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { AchievementsPlaceholder } from "@/features/rankings/components/shared/Placeholder";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
+
+import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
 interface AchievementsPageProps {
   className?: string;
@@ -33,18 +40,7 @@ function AchievementsTabs() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  let isAuthenticated = false;
-  let bootstrapState: "unauthenticated" | "bootstrapping" | "authenticated" =
-    "unauthenticated";
-
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const auth = useAuthSession();
-    isAuthenticated = auth.isAuthenticated;
-    bootstrapState = auth.bootstrapState;
-  } catch {
-    // Graceful fallback for test or mock environments
-  }
+  const { isAuthenticated, bootstrapState } = useAuthSession();
 
   const showUnauthenticatedCta =
     bootstrapState !== "bootstrapping" && !isAuthenticated;
@@ -109,7 +105,7 @@ function AchievementsTabs() {
         forceMount
         className={activeTab === "catalog" ? "block space-y-4" : "hidden"}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<BadgeGallerySkeleton />}>
           <BadgeGallery />
         </Suspense>
       </TabsContent>
@@ -130,7 +126,7 @@ function AchievementsTabs() {
         forceMount
         className={activeTab === "history" ? "block space-y-4" : "hidden"}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<AchievementHistorySkeleton />}>
           <AchievementHistory />
         </Suspense>
         {showUnauthenticatedCta ? (
@@ -142,30 +138,13 @@ function AchievementsTabs() {
 }
 
 export function AchievementsPage({ className }: AchievementsPageProps) {
-  const isEnabled = true;
-
-  if (!isEnabled) {
-    return (
-      <main
-        data-testid="achievements-page-placeholder"
-        className={`min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-8 ${className ?? ""}`}
-      >
-        <AchievementsPlaceholder />
-      </main>
-    );
-  }
-
-  return <AchievementsPageLive className={className} />;
-}
-
-function AchievementsPageLive({ className }: AchievementsPageProps) {
   useAchievementNotificationRevalidation();
   useAchievementFocusRevalidation();
 
   return (
     <main
       data-testid="achievements-page"
-      className={`min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-8 ${className ?? ""}`}
+      className={`${PAGE_CONTAINER_CLASS} space-y-8 ${className ?? ""}`}
     >
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-border/40">
         <div className="flex items-start gap-3.5">
@@ -184,7 +163,7 @@ function AchievementsPageLive({ className }: AchievementsPageProps) {
         </div>
       </header>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<BadgeGallerySkeleton />}>
         <AchievementsTabs />
       </Suspense>
     </main>

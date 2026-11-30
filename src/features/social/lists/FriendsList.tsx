@@ -9,8 +9,7 @@ import { useSocialListVisibility } from "@/features/social/hooks/useSocialListVi
 
 import type { ApiError } from "@/lib/api";
 
-import { publishSocialListLoaded } from "@/lib/social/social-list-loaded-broadcast-channel";
-import { addSocialListBreadcrumb } from "@/lib/social/social-search-sentry";
+import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { SocialListEmptyState } from "../components/SocialListEmptyState";
 import { SocialListErrorState } from "../components/SocialListErrorState";
@@ -85,12 +84,6 @@ export function FriendsList(props: FriendsListProps): ReactElement {
 
   const handleLoadMore = (): void => {
     loadMore();
-    publishSocialListLoaded({
-      kind: "friends",
-      targetUserId,
-      offset: users.length,
-      limit: urlState.limit,
-    });
   };
 
   if (!visibility.canViewFriends) {

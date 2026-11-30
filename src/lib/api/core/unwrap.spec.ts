@@ -1,19 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { InternalAxiosRequestConfig } from "axios";
 import axios from "axios";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  unwrapEnvelope,
-  unwrapEnvelopeValue,
-  isEnvelopeResult,
-  isNullResult,
-} from "./unwrap";
 import { customInstance } from "./custom-instance";
+import { inspectEnvelope, isEnvelopeResult, isNullResult } from "./unwrap";
 
-describe("unwrapEnvelope — four-case contract", () => {
+import type { InternalAxiosRequestConfig } from "axios";
+
+describe("inspectEnvelope — four-case contract", () => {
   it("case 1: object with data key unwraps to inner value", () => {
     const input = { data: { foo: "bar" }, meta: { requestId: "req-1" } };
-    const result = unwrapEnvelope(input);
+    const result = inspectEnvelope(input);
     expect(result.kind).toBe("envelope");
     if (result.kind === "envelope") {
       expect(result.value).toEqual({ foo: "bar" });
@@ -22,7 +18,7 @@ describe("unwrapEnvelope — four-case contract", () => {
 
   it('case 2: { data: null } unwraps to { kind: "envelope", value: null }', () => {
     const input = { data: null, meta: {} };
-    const result = unwrapEnvelope(input);
+    const result = inspectEnvelope(input);
     expect(result.kind).toBe("envelope");
     if (result.kind === "envelope") {
       expect(result.value).toBeNull();
@@ -34,7 +30,7 @@ describe("unwrapEnvelope — four-case contract", () => {
       data: [1, 2, 3],
       meta: { pagination: { total: 100, page: 1 } },
     };
-    const result = unwrapEnvelope(input);
+    const result = inspectEnvelope(input);
     expect(result.kind).toBe("envelope");
     if (result.kind === "envelope") {
       expect(result.value).toEqual([1, 2, 3]);
@@ -42,22 +38,22 @@ describe("unwrapEnvelope — four-case contract", () => {
   });
 
   it('case 4: non-object payload returns { kind: "primitive", value }', () => {
-    expect(unwrapEnvelope(42)).toEqual({ kind: "primitive", value: 42 });
-    expect(unwrapEnvelope("hello")).toEqual({
+    expect(inspectEnvelope(42)).toEqual({ kind: "primitive", value: 42 });
+    expect(inspectEnvelope("hello")).toEqual({
       kind: "primitive",
       value: "hello",
     });
-    expect(unwrapEnvelope(true)).toEqual({ kind: "primitive", value: true });
-    expect(unwrapEnvelope(false)).toEqual({ kind: "primitive", value: false });
+    expect(inspectEnvelope(true)).toEqual({ kind: "primitive", value: true });
+    expect(inspectEnvelope(false)).toEqual({ kind: "primitive", value: false });
   });
 
   it('case 5: null payload returns { kind: "null" }', () => {
-    expect(unwrapEnvelope(null)).toEqual({ kind: "null" });
+    expect(inspectEnvelope(null)).toEqual({ kind: "null" });
   });
 
   it('case 6: object without data key returns { kind: "passthrough", value }', () => {
     const input = { foo: "bar" };
-    const result = unwrapEnvelope(input);
+    const result = inspectEnvelope(input);
     expect(result.kind).toBe("passthrough");
     if (result.kind === "passthrough") {
       expect(result.value).toEqual({ foo: "bar" });
@@ -65,12 +61,12 @@ describe("unwrapEnvelope — four-case contract", () => {
   });
 
   it('edge: undefined payload returns { kind: "null" }', () => {
-    expect(unwrapEnvelope(undefined)).toEqual({ kind: "null" });
+    expect(inspectEnvelope(undefined)).toEqual({ kind: "null" });
   });
 
   it("edge: nested envelope is unwrapped only one level (does not recurse)", () => {
     const input = { data: { data: "inner" } };
-    const result = unwrapEnvelope(input);
+    const result = inspectEnvelope(input);
     expect(result.kind).toBe("envelope");
     if (result.kind === "envelope") {
       expect(result.value).toEqual({ data: "inner" });
@@ -78,10 +74,10 @@ describe("unwrapEnvelope — four-case contract", () => {
   });
 });
 
-describe("unwrapEnvelope — narrowing guards", () => {
+describe("inspectEnvelope — narrowing guards", () => {
   it("isEnvelopeResult narrows the envelope branch", () => {
     const input = { data: { id: "x" }, meta: {} };
-    const result = unwrapEnvelope<{ id: string }>(input);
+    const result = inspectEnvelope<{ id: string }>(input);
     expect(isEnvelopeResult(result)).toBe(true);
     if (isEnvelopeResult(result)) {
       expect(result.value).toEqual({ id: "x" });
@@ -89,18 +85,18 @@ describe("unwrapEnvelope — narrowing guards", () => {
   });
 
   it("isNullResult narrows the null branch", () => {
-    const result = unwrapEnvelope(null);
+    const result = inspectEnvelope(null);
     expect(isNullResult(result)).toBe(true);
   });
 
   it("isEnvelopeResult is false for non-envelope branches", () => {
-    expect(isEnvelopeResult(unwrapEnvelope(42))).toBe(false);
-    expect(isEnvelopeResult(unwrapEnvelope({ foo: "bar" }))).toBe(false);
-    expect(isEnvelopeResult(unwrapEnvelope(null))).toBe(false);
+    expect(isEnvelopeResult(inspectEnvelope(42))).toBe(false);
+    expect(isEnvelopeResult(inspectEnvelope({ foo: "bar" }))).toBe(false);
+    expect(isEnvelopeResult(inspectEnvelope(null))).toBe(false);
   });
 });
 
-describe("unwrapEnvelope — type narrowing with generic parameter", () => {
+describe("inspectEnvelope — type narrowing with generic parameter", () => {
   it("generic <T> preserves type at the call site", () => {
     interface User {
       id: string;
@@ -108,7 +104,7 @@ describe("unwrapEnvelope — type narrowing with generic parameter", () => {
     }
 
     const input = { data: { id: "user-1", email: "u@example.com" } };
-    const result = unwrapEnvelope<User>(input);
+    const result = inspectEnvelope<User>(input);
     expect(result.kind).toBe("envelope");
     if (result.kind === "envelope") {
       expect(result.value).toEqual({ id: "user-1", email: "u@example.com" });
@@ -116,32 +112,7 @@ describe("unwrapEnvelope — type narrowing with generic parameter", () => {
   });
 });
 
-describe("unwrapEnvelopeValue — flat T | null ergonomics", () => {
-  it("returns the inner payload for an envelope", () => {
-    const input = { data: { id: "x" }, meta: {} };
-    expect(unwrapEnvelopeValue(input)).toEqual({ id: "x" });
-  });
-
-  it("returns null for an envelope whose data is null", () => {
-    expect(unwrapEnvelopeValue({ data: null })).toBeNull();
-  });
-
-  it("throws a descriptive TypeError for a primitive payload", () => {
-    expect(() => unwrapEnvelopeValue(42)).toThrow(/\[unwrapEnvelopeValue\]/);
-  });
-
-  it("throws a descriptive TypeError for a passthrough payload", () => {
-    expect(() => unwrapEnvelopeValue({ foo: "bar" })).toThrow(
-      /\[unwrapEnvelopeValue\]/,
-    );
-  });
-
-  it("returns null for a null payload (preserves the legacy behaviour)", () => {
-    expect(unwrapEnvelopeValue(null)).toBeNull();
-  });
-});
-
-describe("unwrapEnvelope — integration with customInstance", () => {
+describe("inspectEnvelope — integration with customInstance", () => {
   let originalAdapter: unknown;
   let originalAxiosAdapter: unknown;
 

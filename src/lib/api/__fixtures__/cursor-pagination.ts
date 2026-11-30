@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 import type { AxiosError, AxiosResponse } from "axios";
 
-import { ApiError } from "@/lib/api";
+import { ApiError } from "../core/ApiError";
 import type {
   PaginatedResponseMetaDtoPagination,
   PaginationMetaDto,

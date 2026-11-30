@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { Coins } from "lucide-react";
 
-import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/lib/forms/useToast";
+import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/providers/ToastProvider";
 
 import {
   usePendingReward,

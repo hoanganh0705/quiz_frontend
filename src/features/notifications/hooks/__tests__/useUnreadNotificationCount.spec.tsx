@@ -237,9 +237,7 @@ describe("useUnreadNotificationCount", () => {
   });
 
   describe("realtime dedupe (regression: bell stuck at 10)", () => {
-    function setupConnected(): ReturnType<
-      typeof renderHook<undefined, unknown>
-    > {
+    function setupConnected() {
       mockGetUnreadCount.mockResolvedValue({ count: 3 });
       mockUseSocket.mockReturnValue({
         socket: { id: "mock" },

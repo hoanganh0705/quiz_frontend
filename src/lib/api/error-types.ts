@@ -7,6 +7,12 @@ export interface ApiErrorInput {
 
   requestId?: string;
 
+  correlationId?: string;
+
+  retryAfter?: number | null;
+
+  validationMessages?: string[];
+
   title?: string;
 
   instance?: string;

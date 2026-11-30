@@ -1,18 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { makeAchievementInvalidationKeys } from "@/features/achievements/types";
+import { makeAchievementInvalidationKeys } from "@/features/achievements/query-keys";
 
 export function useAchievementFocusRevalidation(): void {
-  const isLive = true;
-
   useEffect(() => {
-    if (!isLive) {
-      return;
-    }
-
     const handleFocus = () => {
       const keys = makeAchievementInvalidationKeys();
 
@@ -22,7 +17,7 @@ export function useAchievementFocusRevalidation(): void {
         void queryClient.invalidateQueries({ queryKey: keys.myBadges });
         void queryClient.invalidateQueries({ queryKey: keys.history });
       } catch {
-        // Fail-open
+        // Fail-open when QueryClient is unavailable
       }
     };
 
@@ -30,5 +25,5 @@ export function useAchievementFocusRevalidation(): void {
     return () => {
       window.removeEventListener("focus", handleFocus);
     };
-  }, [isLive]);
+  }, []);
 }

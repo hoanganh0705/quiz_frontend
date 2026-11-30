@@ -122,19 +122,22 @@ describe("Epic 2.7 Batch 8 edge-case handling", () => {
   describe("signal in params sanitization", () => {
     it("extracts signal from params to config.signal and removes it from params", async () => {
       const controller = new AbortController();
-      const config: Record<string, any> = {
+      const config = {
         url: "/api/v1/quizzes",
         method: "GET",
         params: {
           limit: 20,
           signal: controller.signal,
-        },
+        } as Record<string, unknown>,
+        signal: undefined as AbortSignal | undefined,
       };
 
       // Mock request
-      const requestSpy = vi.spyOn(mod.customInstance, "request").mockResolvedValue({
-        data: { items: [] },
-      } as any);
+      const requestSpy = vi
+        .spyOn(mod.customInstance, "request")
+        .mockResolvedValue({
+          data: { items: [] },
+        } as never);
 
       await mod.orvalCustomInstance(config);
 
@@ -149,9 +152,8 @@ describe("Epic 2.7 Batch 8 edge-case handling", () => {
 
 function vi_resetModulesSafely(): void {
   try {
-    const vitest = require("vitest");
-    if (typeof vitest.resetModules === "function") {
-      vitest.resetModules();
+    if (typeof vi.resetModules === "function") {
+      vi.resetModules();
     }
   } catch {
     // vitest not available in this scope; rely on dynamic import cache

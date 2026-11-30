@@ -13,7 +13,10 @@ import {
 } from "lucide-react";
 
 import { usePlayerDossier } from "@/features/leaderboard/hooks/usePlayerDossier";
-import { getRankColor } from "@/features/leaderboard/lib/leaderboard-presentation";
+import {
+  extractIsoTimestamp,
+  getRankColor,
+} from "@/features/leaderboard/lib/leaderboard-presentation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -27,6 +30,7 @@ import {
 } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 
+import { formatShortDate } from "@/shared/utils/date-utils";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import { RankSparklineChart } from "./RankSparklineChart";
@@ -38,18 +42,6 @@ export interface PlayerDossierSheetProps {
   readonly player: SelectedPlayerPreview | null;
   readonly period: LeaderboardPeriod;
   readonly onClose: () => void;
-}
-
-function extractIsoTimestamp(value: unknown): string | null {
-  if (!value) return null;
-  if (typeof value === "string") return value;
-  if (typeof value === "object") {
-    const obj = value as Record<string, unknown>;
-    if (typeof obj.iso === "string") return obj.iso;
-    if (typeof obj.value === "string") return obj.value;
-    if (typeof obj.date === "string") return obj.date;
-  }
-  return null;
 }
 
 export const PlayerDossierSheet = memo(function PlayerDossierSheet({
@@ -309,11 +301,7 @@ export const PlayerDossierSheet = memo(function PlayerDossierSheet({
                         </div>
                         {peak.date ? (
                           <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
-                            {new Date(peak.date).toLocaleDateString(undefined, {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })}
+                            {formatShortDate(peak.date)}
                           </p>
                         ) : null}
                       </div>
@@ -339,11 +327,7 @@ export const PlayerDossierSheet = memo(function PlayerDossierSheet({
                     Last ranked activity
                   </span>
                   <span className="font-mono tabular-nums text-foreground font-medium">
-                    {new Date(lastActivity).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+                    {formatShortDate(lastActivity)}
                   </span>
                 </div>
               ) : null}

@@ -66,7 +66,7 @@ export const FULL_PREFERENCES: NotificationPreferences = {
 };
 
 export const notificationMocks = {
-  useNotifications: vi.fn(() => ({
+  useNotifications: vi.fn((_opts?: Record<string, unknown>) => ({
     items: [] as Notification[],
     isLoading: false,
     isLoadingMore: false,
@@ -114,7 +114,7 @@ export const notificationMocks = {
     reset: vi.fn(),
   })),
   useNotificationPreferences: vi.fn(() => ({
-    preferences: FULL_PREFERENCES,
+    preferences: FULL_PREFERENCES as NotificationPreferences | null,
     isLoading: false,
     error: null as unknown,
     isUpdating: false,

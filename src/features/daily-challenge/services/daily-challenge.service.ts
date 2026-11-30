@@ -69,6 +69,7 @@ function toTodayView(
     status: dto.status,
     scorePercent: toNumberOrNull(dto.scorePercent),
     rank: toNumberOrNull(dto.rank),
+    streak: toNumberOrNull(dto.streak),
   };
 }
 

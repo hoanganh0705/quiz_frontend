@@ -2,7 +2,7 @@ import {
   broadcastAuth,
   resetPassword as defaultResetPassword,
 } from "@/features/auth/services/auth.service";
-import { clearAuthToken } from "@/features/auth/utils/auth-cookies";
+import { clearAuthToken } from "@/lib/auth/auth-cookies";
 import {
   mapResetPasswordError,
   type ResetPasswordErrorKind,

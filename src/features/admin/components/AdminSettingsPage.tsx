@@ -33,8 +33,9 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/Card";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 import { useSocket, NOTIFICATIONS_NAMESPACE } from "@/lib/realtime";
+import { env } from "@/shared/config/env";
 import { cn } from "@/shared/utils/merge-class-names";
 import { AdminPageHeader } from "./AdminPageHeader";
 
@@ -350,7 +351,7 @@ export default function AdminSettingsPage() {
               <div className="flex items-center justify-between py-2 border-b border-border/50">
                 <span className="text-muted-foreground">API Gateway Base</span>
                 <code className="font-mono font-medium text-foreground bg-muted/50 px-2 py-0.5 rounded">
-                  {process.env.NEXT_PUBLIC_API_URL ?? "/api/v1"}
+                  {env.apiUrl}
                 </code>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-border/50">

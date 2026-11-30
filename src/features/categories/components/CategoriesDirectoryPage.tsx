@@ -49,7 +49,7 @@ import { CategoryCard, CategoryCardSkeleton } from "@/components/primitives";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { useCategoriesRanked } from "@/features/categories/hooks";

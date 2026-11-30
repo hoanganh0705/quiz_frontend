@@ -12,7 +12,7 @@ import { ConsistencyNotice } from "@/features/social/components/ConsistencyNotic
 import { FriendLeaderboardRow } from "@/features/social/components/FriendLeaderboardRow";
 import { FriendLeaderboardSkeleton } from "@/features/social/components/FriendLeaderboardSkeleton";
 
-import { addSocialLeaderboardBreadcrumb } from "@/lib/social/social-block-sentry";
+import { addSocialLeaderboardBreadcrumb } from "@/features/social/lib/social-telemetry";
 import { mapAnalyticsPeriodToLeaderboardPeriod } from "@/features/social/types/analytics";
 
 export function FriendLeaderboardPage(): ReactElement {

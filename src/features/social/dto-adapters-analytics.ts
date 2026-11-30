@@ -40,6 +40,11 @@ export function toSocialMyAnalytics(input: unknown): SocialMyAnalyticsDto {
     followers?: unknown;
     following?: unknown;
     growth30Days?: unknown;
+    quizzesPublished?: unknown;
+    attemptsCompleted?: unknown;
+    achievementsEarned?: unknown;
+    rankingXp?: unknown;
+    socialScore?: unknown;
     staleAt?: unknown;
     isStale?: unknown;
   };
@@ -48,6 +53,14 @@ export function toSocialMyAnalytics(input: unknown): SocialMyAnalyticsDto {
     followers: typeof wire.followers === "number" ? wire.followers : 0,
     following: typeof wire.following === "number" ? wire.following : 0,
     growth30Days: typeof wire.growth30Days === "number" ? wire.growth30Days : 0,
+    quizzesPublished:
+      typeof wire.quizzesPublished === "number" ? wire.quizzesPublished : 0,
+    attemptsCompleted:
+      typeof wire.attemptsCompleted === "number" ? wire.attemptsCompleted : 0,
+    achievementsEarned:
+      typeof wire.achievementsEarned === "number" ? wire.achievementsEarned : 0,
+    rankingXp: typeof wire.rankingXp === "number" ? wire.rankingXp : 0,
+    socialScore: typeof wire.socialScore === "number" ? wire.socialScore : 0,
     ...(typeof wire.staleAt === "string" ? { staleAt: wire.staleAt } : {}),
     ...(typeof wire.isStale === "boolean" ? { isStale: wire.isStale } : {}),
   };

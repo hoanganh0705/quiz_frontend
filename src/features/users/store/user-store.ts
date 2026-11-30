@@ -7,7 +7,7 @@ import {
   subscribeToProfileEvents,
   type ProfileUpdatedEvent,
 } from "@/lib/api/core/profile-broadcast-channel";
-import { getAuthToken } from "@/features/auth/utils/auth-cookies";
+import { getAuthToken } from "@/lib/auth/auth-cookies";
 
 type UserState = {
   user: UserMeResponseDto | null;

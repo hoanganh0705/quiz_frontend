@@ -1,4 +1,3 @@
-export { default as BookmarkButton } from "./BookmarkButton";
 export { default as CollectionCard } from "./CollectionCard";
 export { default as EmptyBookmarks } from "./EmptyBookmarks";
 export { default as CollectionGrid } from "./CollectionGrid";
@@ -26,3 +25,16 @@ export { default as CollectionAddQuizzesDialog } from "./CollectionAddQuizzesDia
 export { default as CollectionRemoveConfirm } from "./CollectionRemoveConfirm";
 export { default as BulkResultList } from "./BulkResultList";
 export { default as CollectionAnalyticsPanel } from "./CollectionAnalyticsPanel";
+
+export {
+  BookmarkButton,
+  BookmarkButtonErrorNotice,
+  BookmarkButtonSlot,
+} from "./BookmarkButton";
+export type {
+  BookmarkButtonErrorNoticeProps,
+  BookmarkButtonProps,
+  BookmarkButtonSlotProps,
+  BookmarkButtonSlotVariant,
+  BookmarkButtonVariant,
+} from "./BookmarkButton";

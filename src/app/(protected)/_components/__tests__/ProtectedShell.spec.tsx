@@ -9,7 +9,7 @@ import { useAuthIdentity } from "@/features/auth/hooks/use-auth-session";
 import {
   clearAuthToken,
   getAuthToken,
-} from "@/features/auth/utils/auth-cookies";
+} from "@/lib/auth/auth-cookies";
 
 import { ProtectedShell } from "@/app/(protected)/_components/ProtectedShell";
 
@@ -17,7 +17,7 @@ vi.mock("@/features/auth/hooks/use-auth-session", () => ({
   useAuthIdentity: vi.fn(),
 }));
 
-vi.mock("@/features/auth/utils/auth-cookies", () => ({
+vi.mock("@/lib/auth/auth-cookies", () => ({
   clearAuthToken: vi.fn(),
   getAuthToken: vi.fn(),
   subscribeToAuthChanges: vi.fn(() => () => {}),

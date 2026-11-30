@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, isApiError } from "@/lib/api";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
+
+import { ApiError, isApiError } from "./core/ApiError";
 
 export type OptimisticToggleKey =
   | string
@@ -72,6 +73,7 @@ export function useOptimisticToggle<ToggleArgs extends unknown[]>({
   cooldownMs = 0,
   keysToInvalidate,
 }: UseOptimisticToggleParams<ToggleArgs>): UseOptimisticToggleResult<ToggleArgs> {
+  const queryClient = useResolvedQueryClient();
   const [status, setStatus] = useState<OptimisticToggleStatus>("idle");
   const [lastError, setLastError] = useState<OptimisticToggleError | null>(null);
 
@@ -93,12 +95,11 @@ export function useOptimisticToggle<ToggleArgs extends unknown[]>({
         await toggle(...args);
 
         try {
-          const qc = getQueryClient();
           for (const key of keysToInvalidate) {
             if (Array.isArray(key)) {
-              void qc.invalidateQueries({ queryKey: key });
+              void queryClient.invalidateQueries({ queryKey: key });
             } else if (typeof key === "string") {
-              void qc.invalidateQueries({ queryKey: [key] });
+              void queryClient.invalidateQueries({ queryKey: [key] });
             }
           }
         } catch {
@@ -112,12 +113,11 @@ export function useOptimisticToggle<ToggleArgs extends unknown[]>({
 
         if (classification.kind === "http_404") {
           try {
-            const qc = getQueryClient();
             for (const key of keysToInvalidate) {
               if (Array.isArray(key)) {
-                void qc.invalidateQueries({ queryKey: key });
+                void queryClient.invalidateQueries({ queryKey: key });
               } else if (typeof key === "string") {
-                void qc.invalidateQueries({ queryKey: [key] });
+                void queryClient.invalidateQueries({ queryKey: [key] });
               }
             }
           } catch {
@@ -129,7 +129,7 @@ export function useOptimisticToggle<ToggleArgs extends unknown[]>({
         setLastError(classification);
       }
     },
-    [toggle, cooldownMs, keysToInvalidate],
+    [toggle, cooldownMs, keysToInvalidate, queryClient],
   );
 
   return {

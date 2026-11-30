@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { ApiError, useSingleWithRetry } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 import type { SingleFetcher } from "@/lib/api/use-single-with-retry";
 
 import { QUIZ_KEYS } from "@/features/quizzes/query-keys";

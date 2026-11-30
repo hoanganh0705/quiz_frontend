@@ -7,12 +7,14 @@ import {
   ApiError,
   useCursorPaginated,
   type CursorFetcher,
-  type CursorPage,
   type UseCursorPaginatedResult,
 } from "@/lib/api";
 
 
-import { getFeed } from "@/features/social/services/feed.service";
+import {
+  createEmptyFeedCursorPage,
+  getFeedCursorPage,
+} from "@/features/social/services/feed.service";
 import type { SocialFeedItemDto } from "@/features/social/types";
 import type { SocialListVisibility } from "@/features/social/social-list-visibility";
 import { SOCIAL_CACHE_KEYS } from "@/features/social/types/relationship";
@@ -82,25 +84,14 @@ export function useFeed(viewerUserId: string | null): UseFeedResult {
     CursorFetcher<SocialFeedItemDto, { readonly limit: number }>
   >(
     () =>
-      async ({ cursor, params, signal }) => {
+      async ({ cursor, params }) => {
         if (!isAuthenticated || viewerUserId === null) {
-          return {
-            items: [] as readonly SocialFeedItemDto[],
-            nextCursor: null,
-            hasNextPage: false,
-            limit: params.limit,
-          };
+          return createEmptyFeedCursorPage(params.limit);
         }
-        const result = await getFeed({
-          ...(cursor ? { cursor } : {}),
+        return getFeedCursorPage({
+          cursor,
           limit: params.limit,
         });
-        return {
-          items: result.items,
-          nextCursor: result.nextCursor,
-          hasNextPage: result.hasMore,
-          limit: params.limit,
-        };
       },
     [isAuthenticated, viewerUserId],
   );
@@ -111,6 +102,7 @@ export function useFeed(viewerUserId: string | null): UseFeedResult {
       fetcher,
       params: { limit: FEED_PAGE_SIZE },
       paginationKind: "cursor",
+      enabled: key !== null,
     });
 
   const code = paginated.error?.code;

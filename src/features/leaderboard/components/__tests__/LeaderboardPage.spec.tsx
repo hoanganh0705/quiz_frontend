@@ -221,8 +221,8 @@ describe("LeaderboardPage — unified #1–#N standings", () => {
     expect(listItems[4]).toHaveAttribute("data-leaderboard-row", "u-5");
 
     expect(screen.getByText("100% pace")).toBeInTheDocument();
-    expect(screen.getByText("-300 XP")).toBeInTheDocument();
-    expect(screen.getByText("-450 XP")).toBeInTheDocument();
+    expect(screen.getByText("300 XP behind")).toBeInTheDocument();
+    expect(screen.getByText("450 XP behind")).toBeInTheDocument();
   });
 
   it("does NOT render the rows list when there are zero entries", () => {

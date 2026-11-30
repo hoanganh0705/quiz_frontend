@@ -1,5 +1,3 @@
-"use client";
-
 import { getUserCopy } from "@/lib/api/error-codes";
 
 import { ErrorState } from "@/components/ui/loading-states/ErrorState";

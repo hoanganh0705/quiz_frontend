@@ -1,5 +1,8 @@
 export type UnwrapEnvelopeKind =
-  "null" | "primitive" | "envelope" | "passthrough";
+  | "null"
+  | "primitive"
+  | "envelope"
+  | "passthrough";
 
 export type UnwrapEnvelopeResult<T> =
   | { readonly kind: "null" }
@@ -7,7 +10,14 @@ export type UnwrapEnvelopeResult<T> =
   | { readonly kind: "envelope"; readonly value: T | null }
   | { readonly kind: "passthrough"; readonly value: unknown };
 
-export function unwrapEnvelope<T = unknown>(
+/**
+ * Non-throwing envelope discriminator for payloads whose shape may vary
+ * (`{ data: T | null }`, `null`, primitive, or raw passthrough object).
+ *
+ * For standard typed Orval endpoints that must always return `{ data: T }`,
+ * use `unwrapEnvelope(envelope, missingMessage)` from `@/lib/api`.
+ */
+export function inspectEnvelope<T = unknown>(
   payload: unknown,
 ): UnwrapEnvelopeResult<T> {
   if (payload === null || payload === undefined) {
@@ -35,15 +45,4 @@ export function isNullResult<T>(
   result: UnwrapEnvelopeResult<T>,
 ): result is { readonly kind: "null" } {
   return result.kind === "null";
-}
-
-export function unwrapEnvelopeValue<T = unknown>(payload: unknown): T | null {
-  const result = unwrapEnvelope<T>(payload);
-  if (result.kind === "envelope") return result.value;
-  if (result.kind === "null") return null;
-  throw new TypeError(
-    `[unwrapEnvelopeValue] expected an envelope-shaped payload ({ data: T | null }) ` +
-      `but received kind="${result.kind}". Use \`unwrapEnvelope\` to discriminate ` +
-      `the four contract cases instead.`,
-  );
 }

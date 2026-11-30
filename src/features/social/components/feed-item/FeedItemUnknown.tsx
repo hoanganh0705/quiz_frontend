@@ -3,7 +3,7 @@ import { type ReactElement } from "react";
 import { FEED_DEFENSIVE_FALLBACK_TESTID } from "@/features/social/feed-discriminator";
 import type { SocialFeedItemDto } from "@/features/social/types/relationship";
 
-import { addFeedBreadcrumb } from "@/lib/social/social-sentry";
+import { addFeedBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 export interface FeedItemUnknownProps {
   readonly item: SocialFeedItemDto;

@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { addTournamentAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addTournamentAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { deleteTournament } from "@/features/admin/services/tournament-admin.service";
 import { ApiError, coerceToApiError } from "@/lib/api";

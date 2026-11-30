@@ -8,7 +8,7 @@ import {
   AttemptStartCta,
 } from "@/features/attempts/components";
 import { useActiveAttempt } from "@/features/attempts/hooks/useActiveAttempt";
-import { BookmarkButtonSlot } from "@/components/primitives/BookmarkButton";
+import { BookmarkButtonSlot } from "@/features/bookmarks/components/BookmarkButton";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/shared/utils/merge-class-names";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";

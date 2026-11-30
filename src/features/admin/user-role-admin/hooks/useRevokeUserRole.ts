@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { ApiError } from "@/lib/api/core/ApiError";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { addRoleGrantBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addRoleGrantBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import {
   revokeUserRole,

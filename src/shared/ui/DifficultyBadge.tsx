@@ -4,8 +4,15 @@ import { cn } from "@/shared/utils/merge-class-names";
 
 export type DifficultyLevel = "easy" | "medium" | "hard";
 
+export const DIFFICULTY_LEVELS: readonly DifficultyLevel[] = [
+  "easy",
+  "medium",
+  "hard",
+] as const;
+
 export interface DifficultyStyleConfig {
   readonly label: string;
+  readonly dot: string;
   readonly soft: string;
   readonly solid: string;
   readonly solidHover: string;
@@ -16,18 +23,21 @@ export const DIFFICULTY_STYLES: Readonly<
 > = {
   easy: {
     label: "Easy",
+    dot: "bg-emerald-500",
     soft: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     solid: "bg-emerald-600 text-white",
     solidHover: "hover:bg-emerald-500",
   },
   medium: {
     label: "Medium",
+    dot: "bg-amber-500",
     soft: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
     solid: "bg-amber-600 text-white",
     solidHover: "hover:bg-amber-500",
   },
   hard: {
     label: "Hard",
+    dot: "bg-rose-500",
     soft: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
     solid: "bg-rose-600 text-white",
     solidHover: "hover:bg-rose-500",
@@ -36,6 +46,7 @@ export const DIFFICULTY_STYLES: Readonly<
 
 const FALLBACK_STYLE: DifficultyStyleConfig = {
   label: "",
+  dot: "bg-muted-foreground",
   soft: "bg-muted text-muted-foreground border-border",
   solid: "bg-muted text-foreground",
   solidHover: "hover:bg-muted/80",

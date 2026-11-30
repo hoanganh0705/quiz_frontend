@@ -6,8 +6,7 @@ import { useFollowers } from "@/features/social/hooks/useFollowers";
 import { useSocialListLifecycleReset } from "@/features/social/hooks/useSocialListLifecycleReset";
 import { useSocialListUrlState } from "@/features/social/hooks/useSocialListUrlState";
 
-import { publishSocialListLoaded } from "@/lib/social/social-list-loaded-broadcast-channel";
-import { addSocialListBreadcrumb } from "@/lib/social/social-search-sentry";
+import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { SocialListEmptyState } from "../components/SocialListEmptyState";
 import { SocialListErrorState } from "../components/SocialListErrorState";
@@ -62,12 +61,6 @@ export function FollowersList(props: FollowersListProps): ReactElement {
 
   const handleLoadMore = (): void => {
     loadMore();
-    publishSocialListLoaded({
-      kind: "followers",
-      targetUserId,
-      offset: users.length,
-      limit: urlState.limit,
-    });
   };
 
   if (isLoading && users.length === 0) {

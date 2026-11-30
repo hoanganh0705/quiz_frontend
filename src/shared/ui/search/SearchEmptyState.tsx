@@ -1,5 +1,3 @@
-"use client";
-
 import { FilterX, Search, SearchX, type LucideIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/ui/EmptyState";

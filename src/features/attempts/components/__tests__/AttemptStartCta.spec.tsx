@@ -35,7 +35,7 @@ vi.mock("@/features/attempts/hooks/useStartAttempt", () => ({
 }));
 
 const toastPush = vi.fn();
-vi.mock("@/lib/forms/useToast", () => ({
+vi.mock("@/providers/ToastProvider", () => ({
   useToast: () => ({ push: toastPush, dismiss: vi.fn() }),
 }));
 

@@ -20,6 +20,13 @@ import { useNearbyRanks } from "@/features/leaderboard/hooks/useNearbyRanks";
 import { usePlayerDossier } from "@/features/leaderboard/hooks/usePlayerDossier";
 import { useTopMovers } from "@/features/leaderboard/hooks/useTopMovers";
 
+const mockRouterReplace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mockRouterReplace }),
+  usePathname: () => "/leaderboard",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -269,6 +276,7 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
         { date: "2026-05-12", rank: 12 },
       ],
       isLoading: false,
+      isStale: false,
       error: null,
       retry: vi.fn(async () => undefined),
     });
@@ -282,6 +290,7 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
         },
       ],
       isLoading: false,
+      isStale: false,
       error: null,
       retry: vi.fn(async () => undefined),
     });
@@ -398,15 +407,24 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
     vi.clearAllMocks();
   });
 
-  it("renders one unified period selector that syncs header telemetry, personal standing, and leaderboard query", () => {
+  it("renders ported Rankings UI (summary, milestones, history) and syncs unified period selector", () => {
     render(
       <TestQueryProvider>
         <LeaderboardArena />
       </TestQueryProvider>,
     );
 
-    expect(screen.getAllByRole("button", { name: "Weekly" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "All-time" })).toHaveLength(1);
     expect(screen.getByText("1,280 players")).toBeInTheDocument();
+    expect(screen.getByTestId("ranking-summary-card")).toBeInTheDocument();
+    expect(screen.getByTestId("milestones-list")).toBeInTheDocument();
+    expect(screen.getByTestId("ranking-history")).toBeInTheDocument();
+    expect(screen.getByText("Your all-time standing")).toBeInTheDocument();
+    expect(screen.getByText("#1 — Leading the pack")).toBeInTheDocument();
+
+    // Switch to Weekly
+    fireEvent.click(screen.getByRole("button", { name: "Weekly" }));
+    expect(useLeaderboardMock).toHaveBeenLastCalledWith("weekly");
     expect(screen.getByText("Your weekly standing")).toBeInTheDocument();
     expect(screen.getAllByText("#12").length).toBeGreaterThanOrEqual(1);
 
@@ -416,12 +434,6 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
     expect(screen.getByText("Your monthly standing")).toBeInTheDocument();
     expect(screen.getByText("Unranked")).toBeInTheDocument();
     expect(screen.getByText("Play a quiz to place")).toBeInTheDocument();
-
-    // Switch to All-time (#1 leader — 100% progress)
-    fireEvent.click(screen.getByRole("button", { name: "All-time" }));
-    expect(useLeaderboardMock).toHaveBeenLastCalledWith("all_time");
-    expect(screen.getByText("Your all-time standing")).toBeInTheDocument();
-    expect(screen.getByText("#1 — Leading the pack")).toBeInTheDocument();
   });
 
   it("orders unified standings #1 -> #2 -> #3 -> #4 in rank order with leader pace and XP gaps", () => {
@@ -440,9 +452,9 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
     expect(items[2]).toHaveAttribute("data-leaderboard-row", "u-3");
     expect(items[3]).toHaveAttribute("data-leaderboard-row", "u-4");
     expect(screen.getByText("100% pace")).toBeInTheDocument();
-    expect(screen.getByText("-500 XP")).toBeInTheDocument();
-    expect(screen.getByText("-1,000 XP")).toBeInTheDocument();
-    expect(screen.getByText("-1,500 XP")).toBeInTheDocument();
+    expect(screen.getByText("500 XP behind")).toBeInTheDocument();
+    expect(screen.getByText("1,000 XP behind")).toBeInTheDocument();
+    expect(screen.getByText("1,500 XP behind")).toBeInTheDocument();
   });
 
   it("switches seamlessly between Global XP and Friends scopes", () => {
@@ -469,18 +481,30 @@ describe("LeaderboardArena — redesigned Competitive Standings Arena", () => {
     expect(screen.getByText("RivalBehind")).toBeInTheDocument();
 
     // Switch to Trajectory
-    fireEvent.click(screen.getByRole("tab", { name: "Trajectory" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Trajectory" }), {
+      button: 0,
+      ctrlKey: false,
+    });
     expect(screen.getByText("All-time best")).toBeInTheDocument();
 
     // Switch to Milestones
-    fireEvent.click(screen.getByRole("tab", { name: "Milestones" }));
-    expect(screen.getByText("Top 100")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Milestones" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    expect(screen.getAllByText("Top 100").length).toBeGreaterThanOrEqual(1);
 
     // Arena Pulse: Climbers -> Tier Pyramid -> Champions
     expect(screen.getByText("RocketQuizzer")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Tier Pyramid" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Tier Pyramid" }), {
+      button: 0,
+      ctrlKey: false,
+    });
     expect(screen.getByText("Your tier")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Champions" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Champions" }), {
+      button: 0,
+      ctrlKey: false,
+    });
     expect(screen.getByText("TourneyChamp")).toBeInTheDocument();
   });
 

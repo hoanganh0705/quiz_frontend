@@ -25,17 +25,10 @@ function TestProvider({ children }: { children: React.ReactNode }) {
 }
 
 function makeApiError(status: number, code = `CODE_${status}`): ApiError {
-  return new ApiError({
-    isAxiosError: true,
-    name: "AxiosError",
-    message: `Mock ${status}`,
+  return ApiError.fromInput({
+    status,
     code,
-    config: undefined,
-    request: undefined,
-    response: {
-      status,
-      data: { code, detail: "fixture" },
-    },
+    message: `Mock ${status}`,
   });
 }
 

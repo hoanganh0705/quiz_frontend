@@ -1,20 +1,35 @@
 "use client";
 
-import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useContext } from "react";
+
 import {
   isServer,
   QueryClient,
+  QueryClientContext,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 import { ApiError } from "@/lib/api";
 
-export function makeQueryClient(): QueryClient {
+import type { ReactNode } from "react";
+
+const ReactQueryDevtools =
+  process.env.NODE_ENV === "development"
+    ? dynamic(
+        () =>
+          import("@tanstack/react-query-devtools").then(
+            (mod) => mod.ReactQueryDevtools,
+          ),
+        { ssr: false },
+      )
+    : () => null;
+
+function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 2_000,
+        staleTime: 30_000,
         refetchOnWindowFocus: false,
         retry: (failureCount, error) => {
           if (process.env.NODE_ENV === "test") return false;
@@ -41,6 +56,11 @@ export function getQueryClient(): QueryClient {
     if (!browserQueryClient) browserQueryClient = makeQueryClient();
     return browserQueryClient;
   }
+}
+
+export function useResolvedQueryClient(): QueryClient {
+  const contextClient = useContext(QueryClientContext);
+  return contextClient ?? getQueryClient();
 }
 
 export function QueryProvider({ children }: { children: ReactNode }) {

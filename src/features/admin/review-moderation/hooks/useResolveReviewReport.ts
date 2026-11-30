@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { ApiError, getReviews } from "@/lib/api";
-import { addReviewModerationBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addReviewModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { patchReviewReport } from "@/features/admin/services/review-moderation.service";
 import { reviewReportsKeyMatcher } from "./useReviewReports";

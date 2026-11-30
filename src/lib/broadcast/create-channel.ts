@@ -6,6 +6,10 @@ export type ChannelValidator<TEvent> = (data: unknown) => TEvent | null;
 
 export type ChannelSubscriber<TEvent> = (event: TEvent) => void;
 
+export type ChannelPublishInput<TEvent> = TEvent extends unknown
+  ? Omit<TEvent, "tabId" | "timestamp" | "at">
+  : never;
+
 export interface BroadcastChannelApi<TEvent> {
   readonly name: string;
 
@@ -21,16 +25,22 @@ export interface BroadcastChannelApi<TEvent> {
 
   subscribe(handler: ChannelSubscriber<TEvent>): () => void;
 
-  publish: (event: object) => void;
+  publish: (event: ChannelPublishInput<TEvent>) => void;
 }
 
-let cachedAvailability: boolean | null = null;
+let lastProbedBroadcastChannel: unknown = undefined;
+let cachedAvailability = false;
 
 function isBroadcastChannelAvailable(): boolean {
-  if (cachedAvailability !== null) return cachedAvailability;
-  if (typeof BroadcastChannel === "undefined") {
+  const currentCtor =
+    typeof BroadcastChannel !== "undefined" ? BroadcastChannel : undefined;
+  if (currentCtor === undefined) {
+    lastProbedBroadcastChannel = undefined;
     cachedAvailability = false;
     return false;
+  }
+  if (lastProbedBroadcastChannel === currentCtor) {
+    return cachedAvailability;
   }
   try {
     const probe = new BroadcastChannel("factory-probe");
@@ -39,11 +49,13 @@ function isBroadcastChannelAvailable(): boolean {
   } catch {
     cachedAvailability = false;
   }
+  lastProbedBroadcastChannel = currentCtor;
   return cachedAvailability;
 }
 
 export function __resetBroadcastAvailabilityForTest(): void {
-  cachedAvailability = null;
+  lastProbedBroadcastChannel = undefined;
+  cachedAvailability = false;
 }
 
 export function createBroadcastChannel<TEvent extends { tabId: string }>(
@@ -104,7 +116,7 @@ export function createBroadcastChannel<TEvent extends { tabId: string }>(
     };
   }
 
-  function publish(event: object): void {
+  function publish(event: ChannelPublishInput<TEvent>): void {
     const ch = getChannel();
     if (ch === null) return;
 
@@ -113,7 +125,7 @@ export function createBroadcastChannel<TEvent extends { tabId: string }>(
       ...event,
       tabId: readTabId(),
       [stampField]: Date.now(),
-    } as TEvent;
+    } as unknown as TEvent;
     ch.postMessage(fullEvent);
   }
 

@@ -4,23 +4,27 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getAuth } from "@/lib/api";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { isRefreshTerminalError } from "@/features/auth/errors/refresh-error-codes";
-import { handleRemoteAccountDeleted } from "@/features/auth/lifecycle/deletion-cross-tab";
-import {
-  clearDeletionTerminal,
-  isDeletionTerminal,
-} from "@/features/auth/lifecycle/deletion-finalization";
 import {
   clearAuthToken,
   getAuthToken,
   setAuthToken,
-} from "@/features/auth/utils/auth-cookies";
-import { clearVerificationFlags } from "@/features/auth/utils/verification-flag";
+} from "@/lib/auth/auth-cookies";
+import {
+  _isDeletionTerminalForTesting,
+  clearDeletionTerminal,
+  invokeRemoteAccountDeletedHandler,
+  isDeletionTerminal,
+  markDeletionTerminal,
+} from "@/lib/auth/deletion-bridge";
+import { isRefreshTerminalError } from "@/lib/auth/refresh-error-codes";
+import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 
+import { env } from "@/shared/config/env";
 import { logger } from "@/shared/log";
+
+import { getAuth } from "../generated/auth/auth";
 
 import { ApiError } from "./ApiError";
 import {
@@ -41,7 +45,7 @@ const fromAxios = ApiError.fromAxios.bind(ApiError);
 
 
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_BASE_URL = env.apiUrl;
 
 const AUTH_PATHS = [
   "/auth/change-password",
@@ -70,16 +74,11 @@ let inFlightRefreshWaiters: Array<{
 export function cancelInFlightRefresh(): void {
   if (inFlightRefresh === null) return;
 
-  const error = new ApiError({
-    config: undefined,
-    request: undefined,
-    response: undefined,
-    isAxiosError: true,
-    name: "AxiosError",
-    message: "Refresh cancelled: user logged out",
+  const error = ApiError.fromInput({
+    status: 401,
     code: "AUTH_REFRESH_CANCELLED",
-    toJSON: () => ({}),
-  } as unknown as Parameters<typeof ApiError.fromAxios>[0]);
+    message: "Refresh cancelled: user logged out",
+  });
 
   for (const waiter of inFlightRefreshWaiters) {
     waiter.reject(error);
@@ -119,7 +118,7 @@ export {
   clearDeletionTerminal,
   isDeletionTerminal,
   markDeletionTerminal,
-} from "@/features/auth/lifecycle/deletion-finalization";
+};
 
 export const customInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -160,16 +159,11 @@ customInstance.interceptors.response.use(
     }
 
     if (isDeletionTerminal()) {
-      const cancelled = new ApiError({
-        config: originalRequest,
-        request: undefined,
-        response: undefined,
-        isAxiosError: true,
-        name: "AxiosError",
-        message: "Request rejected: account deletion terminal",
+      const cancelled = ApiError.fromInput({
+        status: 401,
         code: "AUTH_DELETION_TERMINAL",
-        toJSON: () => ({}),
-      } as unknown as Parameters<typeof ApiError.fromAxios>[0]);
+        message: "Request rejected: account deletion terminal",
+      });
       return Promise.reject(cancelled);
     }
 
@@ -195,6 +189,25 @@ customInstance.interceptors.response.use(
 
     originalRequest._retry = true;
 
+    const rawAuthHeader =
+      originalRequest.headers?.Authorization ??
+      originalRequest.headers?.authorization;
+    const sentToken =
+      typeof rawAuthHeader === "string" && rawAuthHeader.startsWith("Bearer ")
+        ? rawAuthHeader.slice("Bearer ".length)
+        : null;
+    const latestToken = getAuthToken();
+
+    if (
+      latestToken !== null &&
+      sentToken !== null &&
+      latestToken !== sentToken
+    ) {
+      originalRequest.headers = originalRequest.headers ?? {};
+      originalRequest.headers.Authorization = `Bearer ${latestToken}`;
+      return customInstance(originalRequest);
+    }
+
     try {
       const accessToken = await (inFlightRefresh ??= makeCancellableRefresh());
 
@@ -206,35 +219,37 @@ customInstance.interceptors.response.use(
     } catch (refreshError) {
       startCooldown();
 
-      const error = refreshError as ApiError;
-      const errorCode = error.code ?? "";
+      const apiError = refreshError as Partial<ApiError>;
+      const errorCode = apiError.code ?? "";
+      const errorStatus =
+        typeof apiError.status === "number" ? apiError.status : 0;
+      const isAuthRejected =
+        isRefreshTerminalError(errorCode) ||
+        errorStatus === 401 ||
+        errorStatus === 403;
+
+      if (!isAuthRejected && (errorStatus === 0 || errorStatus >= 500)) {
+        logger.warn("auth.refresh", "Transient refresh failure", {
+          errorCode,
+          errorStatus,
+        });
+        return Promise.reject(refreshError);
+      }
 
       if (isRefreshTerminalError(errorCode)) {
         logger.warn("auth.refresh", "Terminal refresh failure", {
           errorCode,
           action: "clearing-session",
         });
-
-        clearVerificationFlags();
-
-        try {
-          getQueryClient().clear();
-        } catch {
-          // ignore in non-browser or uninitialized environments
-        }
-        clearAuthToken();
-
-        broadcastLoggedOut();
-
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
-
-        return Promise.reject(error);
       }
 
       clearVerificationFlags();
 
+      try {
+        getQueryClient().clear();
+      } catch {
+        // ignore in non-browser or uninitialized environments
+      }
       clearAuthToken();
 
       broadcastLoggedOut();
@@ -243,7 +258,7 @@ customInstance.interceptors.response.use(
         window.location.href = "/login";
       }
 
-      return Promise.reject(error);
+      return Promise.reject(refreshError);
     } finally {
       inFlightRefresh = null;
     }
@@ -352,7 +367,7 @@ if (typeof window !== "undefined") {
       }
 
       case "ACCOUNT_DELETED": {
-        void handleRemoteAccountDeleted(event);
+        invokeRemoteAccountDeletedHandler(event);
         break;
       }
     }

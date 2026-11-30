@@ -33,13 +33,7 @@ export const PAGE_GUTTER_CLASS = "w-full px-4 md:px-8 lg:px-12";
 export const PAGE_CONTAINER_CLASS =
   "min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12";
 
-export {
-  AUTH_ROUTES as AUTH_PAGES,
-  isAuthRoute as isAuthPage,
-  isShellRoute as isShellPage,
-  SHELL_EXACT_PATHS,
-  SHELL_PREFIXES,
-} from "@/shared/config/routes";
+export { SHELL_EXACT_PATHS, SHELL_PREFIXES } from "@/shared/config/routes";
 
 export interface AppNavItem {
   readonly label: string;

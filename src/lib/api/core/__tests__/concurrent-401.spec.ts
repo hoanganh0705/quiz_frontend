@@ -6,13 +6,13 @@ import {
   AUTH_SESSION_CONTEXT_MISMATCH,
   AUTH_TOKEN_REUSED,
   isRefreshTerminalError,
-} from "@/features/auth/errors/refresh-error-codes";
+} from "@/lib/auth/refresh-error-codes";
 
 const REFRESH_BODY = JSON.parse(refreshSuccessFixture as string) as {
   data: { accessToken: string };
 };
 
-vi.mock("@/features/auth/utils/auth-cookies", () => ({
+vi.mock("@/lib/auth/auth-cookies", () => ({
   getAuthToken: vi.fn(() => "old-token"),
   setAuthToken: vi.fn(),
   clearAuthToken: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock("@/features/auth/utils/auth-cookies", () => ({
   writeLoginSync: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({
+vi.mock("@/lib/api/generated/auth/auth", () => ({
   getAuth: vi.fn(() => ({
     authControllerRefreshToken: vi.fn(() => Promise.resolve(REFRESH_BODY)),
     authControllerLogout: vi.fn(),

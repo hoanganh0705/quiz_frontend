@@ -1,11 +1,13 @@
+import { USERS_KEYS } from "@/features/users/query-keys";
+
 import type {
-  UserRankingResponseDto,
-  UserControllerGetMyAnalytics200,
-  UserControllerGetMyAnalytics200AllOf,
-  AttemptSummaryResponseDto,
   AttemptControllerListMyAttempts200,
   AttemptControllerListMyAttempts200AllOf,
   AttemptControllerListMyAttempts200AllOfMeta,
+  AttemptSummaryResponseDto,
+  UserControllerGetMyAnalytics200,
+  UserControllerGetMyAnalytics200AllOf,
+  UserRankingResponseDto,
 } from "@/lib/api/generated/schemas";
 
 export type { UserRankingResponseDto };
@@ -46,11 +48,11 @@ export type ListMyAttemptsResponse = AttemptControllerListMyAttempts200 &
 export type UserAttempt = AttemptSummaryResponseDto & { id: string };
 
 export function myRankingKey(): readonly ["users", "me", "ranking"] {
-  return ["users", "me", "ranking"];
+  return USERS_KEYS.myRanking();
 }
 
 export function myAnalyticsKey(): readonly ["users", "me", "analytics"] {
-  return ["users", "me", "analytics"];
+  return USERS_KEYS.myAnalytics();
 }
 
 export function myAttemptsKey(): readonly ["attempts", "me"] {

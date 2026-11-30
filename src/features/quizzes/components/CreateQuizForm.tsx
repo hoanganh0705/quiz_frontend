@@ -18,7 +18,7 @@ import { useCreateQuiz } from "@/features/quizzes/hooks/useCreateQuiz";
 import { useTagSlugsToIds } from "@/features/quizzes/hooks/useTagSlugsToIds";
 
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
-import { ImageUploadField } from "@/components/primitives/form/ImageUploadField";
+import { ImageUploadField } from "@/features/uploads/components/ImageUploadField";
 import { RichTextArea } from "@/components/primitives/form/RichTextArea";
 import { TagMultiSelect } from "@/components/primitives/form/TagMultiSelect";
 import { TextField } from "@/components/primitives/form/TextField";

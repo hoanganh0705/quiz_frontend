@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { myAnalyticsKey } from "@/features/users/types/user-analytics.types";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { USERS_KEYS } from "@/features/users/query-keys";
 import { getMyAnalytics } from "@/features/users/services/users.profile.service";
 
 export interface UseMyAnalyticsReturn {
@@ -22,14 +22,22 @@ export interface UseMyAnalyticsReturn {
 }
 
 export function useMyAnalytics(): UseMyAnalyticsReturn {
-  const { data, error, isLoading } = useQuery(
-    {
-      queryKey: myAnalyticsKey(),
-      queryFn: () => getMyAnalytics(),
-      refetchOnWindowFocus: true,
-    },
-    getQueryClient(),
-  );
+  const { isAuthenticated } = useAuthSession();
+
+  const { data, error, isLoading } = useQuery({
+    queryKey: USERS_KEYS.myAnalytics(),
+    queryFn: () => getMyAnalytics(),
+    enabled: isAuthenticated,
+    refetchOnWindowFocus: true,
+  });
+
+  if (!isAuthenticated) {
+    return {
+      analytics: null,
+      isLoading: false,
+      error: null,
+    };
+  }
 
   const analytics = data
     ? {

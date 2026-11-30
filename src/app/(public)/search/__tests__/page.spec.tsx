@@ -23,7 +23,7 @@ vi.mock("@/features/search/hooks/useSearchHistory", () => ({
   SEARCH_HISTORY_MAX_ENTRIES: 10,
 }));
 
-vi.mock("@/lib/utils/use-debounced-value", () => ({
+vi.mock("@/shared/hooks/use-debounced-value", () => ({
   useDebouncedValue: (value: string) => ({
     debouncedValue: value,
     cancel: () => undefined,

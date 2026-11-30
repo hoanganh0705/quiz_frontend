@@ -19,6 +19,7 @@ export interface DailyChallengePlaySurfaceProps {
   quizId: string;
   totalQuestions: number;
   rewardXp: number;
+  showReward?: boolean;
   onTodayRefresh?: () => Promise<void> | void;
   className?: string;
 }
@@ -29,6 +30,7 @@ export function DailyChallengePlaySurface({
   quizId,
   totalQuestions,
   rewardXp,
+  showReward = true,
   onTodayRefresh,
   className,
 }: DailyChallengePlaySurfaceProps) {
@@ -88,12 +90,14 @@ export function DailyChallengePlaySurface({
               Question {stepForDisplay} of {totalForDisplay}
             </span>
           </CardTitle>
-          <span className="text-sm text-foreground-secondary">
-            Reward:{" "}
-            <span className="font-mono font-semibold tabular-nums text-foreground">
-              +{rewardXp} XP
+          {showReward ? (
+            <span className="text-sm text-foreground-secondary">
+              Reward:{" "}
+              <span className="font-mono font-semibold tabular-nums text-foreground">
+                +{rewardXp} XP
+              </span>
             </span>
-          </span>
+          ) : null}
         </div>
         <Progress
           value={progressValue}
@@ -114,6 +118,7 @@ export function DailyChallengePlaySurface({
           <DailyChallengeCompletionPanel
             finalScore={finalScore}
             rewardXp={rewardXp}
+            showReward={showReward}
             onDone={onTodayRefresh}
           />
         ) : status === "error" ? (

@@ -1,16 +1,10 @@
 import { memo } from "react";
-import {
-  Award,
-  BookOpen,
-  MessageSquare,
-  Trophy,
-  Target,
-  Calendar,
-  Zap,
-  Star,
-  Flag,
-} from "lucide-react";
+
+import { getActivityIconComponent } from "@/features/users/lib/activity-type-icon";
+
 import { Skeleton } from "@/components/ui/Skeleton";
+
+import { formatRelativeTime } from "@/shared/utils/date-utils";
 
 import type { UserActivityItemDto } from "@/features/users/types";
 
@@ -18,26 +12,8 @@ export interface ActivityItemProps {
   activity: UserActivityItemDto;
 }
 
-const ACTIVITY_ICON_MAP: Record<
-  UserActivityItemDto["type"],
-  React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }>
-> = {
-  badge_earned: Award,
-  badge_revoked: Award,
-  rank_milestone: Trophy,
-  peak_rank_achieved: Star,
-  tournament_joined: Flag,
-  tournament_won: Trophy,
-  comment_created: MessageSquare,
-  quiz_completed: BookOpen,
-  quiz_milestone: Target,
-  instance_created: Calendar,
-  instance_joined: Flag,
-  instance_completed: BookOpen,
-};
-
 function renderActivityIcon(type: UserActivityItemDto["type"]) {
-  const IconComponent = ACTIVITY_ICON_MAP[type] ?? Zap;
+  const IconComponent = getActivityIconComponent(type);
   return <IconComponent className="w-5 h-5" aria-hidden="true" />;
 }
 
@@ -70,21 +46,6 @@ function getActivityColor(type: UserActivityItemDto["type"]): string {
     default:
       return "text-muted-foreground bg-muted";
   }
-}
-
-function formatTimeAgo(isoString: string): string {
-  const date = new Date(isoString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffDays > 0) return `${diffDays}d ago`;
-  if (diffHours > 0) return `${diffHours}h ago`;
-  if (diffMins > 0) return `${diffMins}m ago`;
-  return "just now";
 }
 
 function getActivityTitle(activity: UserActivityItemDto): string {
@@ -171,7 +132,7 @@ export const ActivityItem = memo(function ActivityItem({
   const title = getActivityTitle(activity);
   const description = getActivityDescription(activity);
 
-  const timeAgo = formatTimeAgo((activity as { at?: string }).at ?? "");
+  const timeAgo = formatRelativeTime((activity as { at?: string }).at ?? "");
 
   return (
     <div

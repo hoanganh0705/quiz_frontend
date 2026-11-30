@@ -4,22 +4,6 @@ import {
   STORAGE_PUBLIC_ID_INVALID_MESSAGE,
   STORAGE_PUBLIC_ID_TAIL_PATTERN,
 } from "@/lib/storage/public-id-pattern";
-import type {
-  UpdateMeDto,
-  UpdateMeSettingsDto,
-  UpdateMeSettingsDtoPreferences,
-  UpdateMeSettingsDtoPrivacy,
-} from "@/lib/api/generated/schemas";
-
-const notificationChannelsSchema = z.object({
-  inApp: z.boolean(),
-  email: z.boolean(),
-  push: z.boolean(),
-  marketing: z.boolean(),
-});
-
-export const AT_LEAST_ONE_CHANNEL_MESSAGE =
-  "At least one notification channel must be enabled.";
 
 export const updateMyProfileSchema = z
   .object({
@@ -64,51 +48,3 @@ export const updateMyProfileSchema = z
   .strict();
 
 export type UpdateMyProfileFormValues = z.infer<typeof updateMyProfileSchema>;
-
-const atLeastOneNotificationChannel = (
-  prefs: UpdateMeSettingsDtoPreferences | undefined,
-): boolean => {
-  if (!prefs || typeof prefs !== "object") return true;
-  const channels = (prefs as Record<string, unknown>).notificationChannels;
-
-  if (!channels || channels === null) return true;
-  if (typeof channels !== "object") return true;
-  const { inApp, email, push, marketing } = channels as Record<
-    string,
-    boolean | undefined
-  >;
-  return !!(inApp || email || push || marketing);
-};
-
-export const updateMySettingsSchema = z
-  .object({
-    preferences: z
-      .object({
-        notificationChannels: notificationChannelsSchema.optional(),
-
-        theme: z.enum(["light", "dark", "system"]).optional().nullable(),
-
-        marketingOptIn: z.boolean().optional().nullable(),
-      })
-      .refine(atLeastOneNotificationChannel, {
-        message: AT_LEAST_ONE_CHANNEL_MESSAGE,
-        path: ["preferences", "notificationChannels"],
-      })
-      .optional()
-      .nullable(),
-
-    privacy: z
-      .object({
-        isPublic: z.boolean().optional().nullable(),
-        showStatistics: z.boolean().optional().nullable(),
-        showAchievements: z.boolean().optional().nullable(),
-        showActivity: z.boolean().optional().nullable(),
-        showRankImprovement: z.boolean().optional().nullable(),
-        showTournamentActivity: z.boolean().optional().nullable(),
-      })
-      .optional()
-      .nullable(),
-  })
-  .strict();
-
-export type UpdateMySettingsFormValues = z.infer<typeof updateMySettingsSchema>;

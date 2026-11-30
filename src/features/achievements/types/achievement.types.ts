@@ -63,6 +63,13 @@ export type BadgeSummary = {
   totalEarned: number;
 };
 
+export type BadgeEarnCondition = {
+  ruleType: string;
+  metric: string | null;
+  threshold: number | null;
+  description: string;
+};
+
 export type BadgeDetail = {
   id: string;
   code: string;
@@ -70,8 +77,9 @@ export type BadgeDetail = {
   description: string | null;
   tier: BadgeTier;
   totalEarned: number;
-
   deprecated: boolean;
+  evaluationMode?: "immediate" | "deferred" | "both";
+  earnConditions?: BadgeEarnCondition[];
 };
 
 export type EarnedBadge = {
@@ -177,6 +185,31 @@ export function toBadgeDetail(
 ): BadgeDetail | null {
   if (!wire) return null;
   const deprecated = options.deprecated ?? false;
+  const raw = wire as BadgeDetailsResponseDto & {
+    evaluationMode?: unknown;
+    earnConditions?: unknown;
+  };
+  const evaluationMode =
+    raw.evaluationMode === "deferred" ||
+    raw.evaluationMode === "both" ||
+    raw.evaluationMode === "immediate"
+      ? raw.evaluationMode
+      : undefined;
+  const earnConditions = Array.isArray(raw.earnConditions)
+    ? raw.earnConditions
+        .filter(
+          (item): item is BadgeEarnCondition =>
+            Boolean(item) &&
+            typeof item === "object" &&
+            typeof (item as { description?: unknown }).description === "string",
+        )
+        .map((item) => ({
+          ruleType: String(item.ruleType ?? ""),
+          metric: typeof item.metric === "string" ? item.metric : null,
+          threshold: typeof item.threshold === "number" ? item.threshold : null,
+          description: item.description,
+        }))
+    : undefined;
   return {
     id: wire.id,
     code: wire.id,
@@ -185,6 +218,8 @@ export function toBadgeDetail(
     tier: rarityToTier(wire.rarity),
     totalEarned: wire.earnedCount,
     deprecated,
+    ...(evaluationMode ? { evaluationMode } : {}),
+    ...(earnConditions ? { earnConditions } : {}),
   };
 }
 
@@ -277,54 +312,8 @@ export function toAchievementHistoryPage(
   };
 }
 
-export const ACHIEVEMENT_CACHE_KEYS = {
-  catalog(filters: BadgeCatalogFilters = DEFAULT_BADGE_CATALOG_FILTERS) {
-    return [
-      "achievements",
-      "catalog",
-      filters.tier ?? "all",
-      filters.category ?? "all",
-    ] as const;
-  },
-
-  detail(code: string) {
-    return ["achievements", "badge", code] as const;
-  },
-
-  myBadges() {
-    return ["achievements", "me", "badges"] as const;
-  },
-
-  userBadges(userId: string) {
-    return ["achievements", "user", userId, "badges"] as const;
-  },
-
-  history(
-    filters: AchievementHistoryFilters = DEFAULT_ACHIEVEMENT_HISTORY_FILTERS,
-  ) {
-    return [
-      "achievements",
-      "me",
-      "history",
-      filters.page ?? 1,
-      filters.limit ?? -1,
-      filters.category ?? "all",
-    ] as const;
-  },
-} as const;
-
-export interface AchievementInvalidationKeys {
-  catalog: ReturnType<typeof ACHIEVEMENT_CACHE_KEYS.catalog>;
-  myBadges: ReturnType<typeof ACHIEVEMENT_CACHE_KEYS.myBadges>;
-  history: ReturnType<typeof ACHIEVEMENT_CACHE_KEYS.history>;
-  detail: (code: string) => ReturnType<typeof ACHIEVEMENT_CACHE_KEYS.detail>;
-}
-
-export function makeAchievementInvalidationKeys(): AchievementInvalidationKeys {
-  return {
-    catalog: ACHIEVEMENT_CACHE_KEYS.catalog(),
-    myBadges: ACHIEVEMENT_CACHE_KEYS.myBadges(),
-    history: ACHIEVEMENT_CACHE_KEYS.history(),
-    detail: (code) => ACHIEVEMENT_CACHE_KEYS.detail(code),
-  };
-}
+export {
+  ACHIEVEMENT_CACHE_KEYS,
+  makeAchievementInvalidationKeys,
+} from "@/features/achievements/query-keys";
+export type { AchievementInvalidationKeys } from "@/features/achievements/query-keys";

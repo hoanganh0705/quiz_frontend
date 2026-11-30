@@ -1,5 +1,5 @@
 import { ApiError, getAttempts, unwrapEnvelope } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import type {
   AttemptControllerListMyAttemptsParams,

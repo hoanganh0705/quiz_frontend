@@ -44,7 +44,7 @@ vi.mock("@/features/attempts/hooks/useAttemptRunner", () => ({
   useAttemptRunner: () => useAttemptRunnerMock(),
 }));
 
-vi.mock("@/lib/forms/useToast", () => ({
+vi.mock("@/providers/ToastProvider", () => ({
   useToast: () => ({ push: vi.fn(), dismiss: vi.fn() }),
 }));
 

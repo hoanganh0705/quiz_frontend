@@ -2,6 +2,7 @@
 
 import { memo, useId, useMemo } from "react";
 
+import { formatShortDate } from "@/shared/utils/date-utils";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type { RankingHistoryPoint } from "@/features/leaderboard/hooks/useMyRankInsights";
@@ -17,15 +18,6 @@ const VIEWBOX_HEIGHT = 104;
 const PAD_X = 12;
 const PAD_TOP = 14;
 const PAD_BOTTOM = 16;
-
-function formatShortDate(raw: string): string {
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return raw;
-  return parsed.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export const RankSparklineChart = memo(function RankSparklineChart({
   points,

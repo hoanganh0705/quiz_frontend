@@ -1,8 +1,6 @@
-"use client";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import { cn } from "@/shared/utils/merge-class-names";
-
-import { Skeleton } from "@/components/ui/Skeleton";
 
 export const SEARCH_RESULT_KINDS = [
   "quiz",

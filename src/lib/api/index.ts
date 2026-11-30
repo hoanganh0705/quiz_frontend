@@ -1,6 +1,4 @@
-export { customInstance } from "./core/custom-instance";
-export { authOnlyInstance } from "./core/auth-only-instance";
-export { orvalCustomInstance } from "./core/custom-instance";
+export { customInstance, orvalCustomInstance } from "./core/custom-instance";
 
 export { ApiError, isApiError } from "./core/ApiError";
 export { unwrapEnvelope } from "./core/unwrap-envelope";
@@ -11,6 +9,11 @@ export { coerceToApiError } from "./error-coercion";
 export type { ApiErrorInput } from "./error-types";
 
 export { appendUniqueById } from "./append-unique-by-id";
+export { collectAllCursorPages } from "./collect-cursor-pages";
+export type {
+  CollectAllCursorPagesOptions,
+  CursorPageEnvelope,
+} from "./collect-cursor-pages";
 
 export { useCursorPaginated } from "./use-cursor-paginated";
 export type {
@@ -104,9 +107,10 @@ export { getNotifications } from "./generated/notifications/notifications";
 export { getSearch } from "./generated/search/search";
 export { getQuizzes } from "./generated/quizzes/quizzes";
 export { getReviews } from "./generated/reviews/reviews";
+export { getSupport } from "./generated/support/support";
 export { getTags } from "./generated/tags/tags";
 export { getTournaments } from "./generated/tournaments/tournaments";
 export { getUsers } from "./generated/users/users";
-export { getUploads } from "./generated/uploads";
+export { getUploads } from "./generated/uploads/uploads";
 
 export * from "./generated/schemas";

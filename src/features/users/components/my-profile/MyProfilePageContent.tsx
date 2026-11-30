@@ -172,7 +172,6 @@ export function MyProfilePageContent() {
                 currentLevelXP={currentLevelXP}
                 nextLevelXP={nextLevelXP}
                 levelProgress={levelProgress}
-                totalXP={meData?.xpTotal ?? currentLevelXP}
               />
             </TabsContent>
 
@@ -204,7 +203,7 @@ export function MyProfilePageContent() {
 
         {/* Right Column - Sidebar */}
         <div className="lg:col-span-1 space-y-6">
-          <QuickStatsSidebar />
+          {activeTab !== "stats" ? <QuickStatsSidebar /> : null}
           <QuickActions />
         </div>
       </div>

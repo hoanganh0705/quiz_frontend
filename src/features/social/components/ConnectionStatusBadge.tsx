@@ -1,6 +1,9 @@
 "use client";
 
 import { useSocket, NOTIFICATIONS_NAMESPACE } from "@/lib/realtime";
+
+import { cn } from "@/shared/utils/merge-class-names";
+
 import type { SocketConnectionState } from "@/lib/realtime";
 
 const AUTH_REAUTH_HREF = "/login?reason=session-expired" as const;
@@ -29,6 +32,14 @@ export const STATUS_COPY: Record<
   },
 };
 
+const TONE_CLASS_NAMES: Record<ConnectionStatusBadgeCopy["tone"], string> = {
+  informational: "border-border bg-muted/60 text-muted-foreground",
+  warning:
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  error:
+    "border-destructive/30 bg-destructive/10 text-destructive hover:underline",
+};
+
 export function shouldRenderStatusBadge(state: SocketConnectionState): boolean {
   return STATUS_COPY[state] !== null;
 }
@@ -42,7 +53,11 @@ export function ConnectionStatusBadge(): React.ReactElement | null {
   }
 
   const dataTestId = `connection-status-badge-${connectionState}`;
-  const className = `connection-status-badge connection-status-badge--${copy.tone}`;
+  const className = cn(
+    `connection-status-badge connection-status-badge--${copy.tone}`,
+    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium shrink-0",
+    TONE_CLASS_NAMES[copy.tone],
+  );
 
   if (copy.href !== undefined) {
     return (

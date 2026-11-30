@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/lib/forms/useToast";
+import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import {

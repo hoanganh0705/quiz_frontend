@@ -3,12 +3,11 @@
 import { useMemo } from "react";
 
 import { ApiError, useCursorPaginated } from "@/lib/api";
-import type { OffsetFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
 
 import { getMyAchievementHistory } from "@/features/achievements/services/achievements.service";
 import {
-  DEFAULT_ACHIEVEMENT_HISTORY_FILTERS,
   ACHIEVEMENT_CACHE_KEYS,
+  DEFAULT_ACHIEVEMENT_HISTORY_FILTERS,
   toAchievementHistoryEntry,
   type AchievementErrorCode,
   type AchievementHistoryEntry,
@@ -16,10 +15,7 @@ import {
 } from "@/features/achievements/types";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 
-import type {
-  AchievementHistoryItemResponseDto,
-  OffsetPaginationMetaDto,
-} from "@/lib/api/generated/schemas";
+import type { OffsetFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
 
 export interface UseAchievementHistoryResult {
   items: readonly AchievementHistoryEntry[];
@@ -32,11 +28,6 @@ export interface UseAchievementHistoryResult {
 
   isStale: boolean;
 }
-
-type GetMyAchievementHistoryWireResponse = {
-  data?: AchievementHistoryItemResponseDto[];
-  meta?: { pagination?: OffsetPaginationMetaDto };
-};
 
 const DEFAULT_LIMIT = 20;
 
@@ -55,11 +46,7 @@ export function useAchievementHistory(
             limit: filters.limit,
             category: filters.category,
           }),
-    [isAuthenticated,
-      filters.page,
-      filters.limit,
-      filters.category,
-    ],
+    [isAuthenticated, filters.page, filters.limit, filters.category],
   );
 
   const fetcher = useMemo(
@@ -76,16 +63,14 @@ export function useAchievementHistory(
         }
 
         const limit = filters.limit ?? DEFAULT_LIMIT;
-
         const offset = (page - 1) * limit;
 
-        const wire = (await getMyAchievementHistory({
+        const { items, pagination } = await getMyAchievementHistory({
           offset,
           limit,
-        })) as unknown as GetMyAchievementHistoryWireResponse;
+        });
 
-        const entries = (wire.data ?? []).map(toAchievementHistoryEntry);
-        const pagination = wire.meta?.pagination;
+        const entries = items.map(toAchievementHistoryEntry);
         return {
           items: entries,
           page: pagination?.page ?? page,
@@ -109,6 +94,7 @@ export function useAchievementHistory(
       category: filters.category,
     },
     paginationKind: "offset",
+    enabled: isAuthenticated,
   });
 
   const isStale = result.items.length > 0 && result.isLoading;

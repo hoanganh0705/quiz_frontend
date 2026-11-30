@@ -14,7 +14,7 @@ describe("ApiError code type contract", () => {
       message: "",
       isAxiosError: true,
       toJSON: () => ({}),
-    } as unknown as Parameters<typeof ApiError>[0]);
+    } as unknown as ConstructorParameters<typeof ApiError>[0]);
 
     if (false as boolean) {
       const _narrow: typeof apiError.code = apiError.code;
@@ -61,7 +61,7 @@ describe("ApiError code type contract", () => {
         statusText: "Not Found",
       },
       toJSON: () => ({}),
-    } as unknown as Parameters<typeof ApiError>[0]);
+    } as unknown as ConstructorParameters<typeof ApiError>[0]);
 
     expect(apiError.code).toBe("GLOBAL_NOT_FOUND");
     expect(isKnownErrorCode(apiError.code)).toBe(true);

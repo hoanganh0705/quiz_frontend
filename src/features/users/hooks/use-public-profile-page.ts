@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useUser } from "@/features/users/store/user-store";
-import { useUserQuizAnalytics } from "@/features/users/hooks/useUserQuizAnalytics";
-import { useUserQuizzes } from "@/features/users/hooks/useUserQuizzes";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useFollowers } from "@/features/social/hooks/useFollowers";
 import { useFollowing } from "@/features/social/hooks/useFollowing";
 import { useUserActivity } from "@/features/social/hooks/useUserActivity";
-import { getActivityIcon } from "@/features/users/lib/activity-type-icon";
 import { useUserProfileBundle } from "@/features/users/hooks/use-user-profile-bundle";
-import type { Player } from "@/features/users/types";
+import { useUserByUsername } from "@/features/users/hooks/useUserByUsername";
+import { useUserQuizzes } from "@/features/users/hooks/useUserQuizzes";
+import { getActivityIcon } from "@/features/users/lib/activity-type-icon";
+
+import { formatShortDate } from "@/shared/utils/date-utils";
+
 import type { SocialActivityItemDto } from "@/features/social/types";
+import type { UseUserProfileBundleResult } from "@/features/users/hooks/use-user-profile-bundle";
+import type { Player } from "@/features/users/types";
+import type { ApiError, ProjectWithId } from "@/lib/api";
 import type { QuizListItemDto } from "@/lib/api/generated/schemas";
-import { getUsers, coerceToApiError, type ApiError, type ProjectWithId } from "@/lib/api";
 
 export interface ActivityItemData {
   icon: React.ReactNode;
@@ -26,11 +31,10 @@ export interface UsePublicProfilePageResult {
   activeTab: string;
   handleTabChange: (value: string) => void;
   currentPlayer: Player;
-
-  bundle: import("./use-user-profile-bundle").UseUserProfileBundleResult;
+  bundle: UseUserProfileBundleResult;
 
   averageScore: number;
-  winRate: number;
+  completionRate: number | null;
   bestCategory: string;
   mostPlayedCategory: string;
 
@@ -42,27 +46,20 @@ export interface UsePublicProfilePageResult {
   quizzesTaken: number;
   quizzesCreated: number;
   createdQuizzes: readonly QuizListItemWithId[];
-  quizzesTakenList: readonly QuizListItemWithId[];
   isQuizzesLoading: boolean;
   quizzesError: ApiError | null;
 
   followers: ReturnType<typeof useFollowers>;
   following: ReturnType<typeof useFollowing>;
 
-  analytics: ReturnType<typeof useUserQuizAnalytics>["analytics"];
-  isAnalyticsLoading: boolean;
-  analyticsError: Error | null;
   isSelf: boolean;
   isLookingUp: boolean;
+  isLoading: boolean;
   lookupError: ApiError | null;
 }
 
 function toActivityItem(activity: SocialActivityItemDto): ActivityItemData {
-  const date = new Date(activity.at).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const date = formatShortDate(activity.at);
   const payload = activity.payload as
     | {
         quizTitle?: string;
@@ -99,17 +96,19 @@ function toActivityItem(activity: SocialActivityItemDto): ActivityItemData {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const EMPTY_SUBSCRIBE = () => () => {};
+const GET_CLIENT_SNAPSHOT = () => true;
+const GET_SERVER_SNAPSHOT = () => false;
+
 const EMPTY_PLAYER: Player = {
   id: "guest",
   rank: 0,
   avatarUrl: undefined,
-  name: "Guest",
+  name: "Player",
   streak: 0,
   score: 0,
-  level: 0,
-  levelString: "Guest",
-  badge: "Gold",
-  earned: 0,
+  level: 1,
+  levelString: undefined,
   followers: "0",
   following: "0",
 };
@@ -118,24 +117,24 @@ export function usePublicProfilePage(params: {
   name: string;
 }): UsePublicProfilePageResult {
   const [activeTab, setActiveTab] = useState("activity");
-  const viewer = useUser();
-
+  const auth = useAuthSession();
+  const viewer = auth.currentUser;
   const viewerUserId = viewer?.userId ?? null;
   const viewerUsername = viewer?.username ?? "";
 
-  const [isHydrated, setIsHydrated] = useState(false);
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+  const isHydrated = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    GET_CLIENT_SNAPSHOT,
+    GET_SERVER_SNAPSHOT,
+  );
 
   const isUuid = useMemo(
     () => Boolean(params.name && UUID_REGEX.test(params.name)),
     [params.name],
   );
 
-  const isSelf = useMemo(() => {
+  const isSelfByParam = useMemo(() => {
     if (!isHydrated || !viewerUserId || !params.name) return false;
-
     if (isUuid) {
       return viewerUserId.toLowerCase() === params.name.toLowerCase();
     }
@@ -143,83 +142,40 @@ export function usePublicProfilePage(params: {
     return viewerUsername.toLowerCase() === params.name.toLowerCase();
   }, [isHydrated, viewerUserId, viewerUsername, params.name, isUuid]);
 
-  // Username lookup state if param is not a UUID and not the viewer self
-  const [lookedUpUserId, setLookedUpUserId] = useState<string | null>(null);
-  const [isLookingUp, setIsLookingUp] = useState<boolean>(false);
-  const [lookupError, setLookupError] = useState<ApiError | null>(null);
-
-  useEffect(() => {
-    if (isUuid || isSelf || !params.name) {
-      setLookedUpUserId(null);
-      setIsLookingUp(false);
-      setLookupError(null);
-      return;
-    }
-
-    let isMounted = true;
-    setIsLookingUp(true);
-    setLookupError(null);
-
-    getUsers()
-      .userControllerGetUserByUsername(params.name)
-      .then((res) => {
-        if (!isMounted) return;
-        const fetchedUserId =
-          (res?.data as { userId?: string } | undefined)?.userId ?? null;
-        setLookedUpUserId(fetchedUserId);
-        setIsLookingUp(false);
-      })
-      .catch((err) => {
-        if (!isMounted) return;
-        setLookupError(coerceToApiError(err));
-        setIsLookingUp(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [params.name, isUuid, isSelf]);
+  const shouldLookupByUsername = Boolean(
+    params.name && !isUuid && !isSelfByParam,
+  );
+  const {
+    userId: lookedUpUserId,
+    isLoading: isLookingUp,
+    error: lookupError,
+  } = useUserByUsername(params.name, shouldLookupByUsername);
 
   const resolvedUserId = useMemo(() => {
     if (isUuid) return params.name;
-    if (isSelf) return viewerUserId;
+    if (isSelfByParam) return viewerUserId;
     return lookedUpUserId;
-  }, [isUuid, params.name, isSelf, viewerUserId, lookedUpUserId]);
+  }, [isUuid, params.name, isSelfByParam, viewerUserId, lookedUpUserId]);
+
+  const isSelf = useMemo(() => {
+    if (!isHydrated || !auth.isAuthenticated || !viewerUserId || !resolvedUserId) {
+      return false;
+    }
+    return viewerUserId.toLowerCase() === resolvedUserId.toLowerCase();
+  }, [isHydrated, auth.isAuthenticated, viewerUserId, resolvedUserId]);
 
   const profileBundle = useUserProfileBundle(resolvedUserId);
 
   const currentPlayer: Player = useMemo(() => {
-    if (isSelf && viewer) {
-      return {
-        id:
-          (viewer as unknown as Record<string, unknown>).userId ??
-          (viewer as unknown as Record<string, unknown>).id ??
-          "me",
-        rank: (viewer as unknown as Record<string, unknown>).rank ?? 0,
-        avatarUrl: viewer.avatarUrl ?? undefined,
-        name: viewer.displayName ?? viewer.username ?? viewer.email ?? "Guest",
-        streak: (viewer as unknown as Record<string, unknown>).streak,
-        score: undefined,
-        level: (viewer as unknown as Record<string, unknown>).level,
-        levelString:
-          typeof (viewer as unknown as Record<string, unknown>).level ===
-          "number"
-            ? `Level ${(viewer as unknown as Record<string, unknown>).level as number}`
-            : undefined,
-        followers: (viewer as unknown as Record<string, unknown>).followers,
-        following: (viewer as unknown as Record<string, unknown>).following,
-      } as Player;
-    }
-
     if (profileBundle.summary) {
       const summary = profileBundle.summary;
       return {
         id: summary.userId,
         rank: 0,
         avatarUrl: summary.avatarUrl ?? undefined,
-        name: summary.displayName ?? summary.username ?? "User",
+        name: summary.displayName ?? summary.username ?? "Player",
         streak: summary.currentStreak,
-        score: undefined,
+        score: summary.xpTotal,
         level: summary.level,
         levelString:
           summary.levelTitleLocalised ??
@@ -234,49 +190,48 @@ export function usePublicProfilePage(params: {
           summary.following !== undefined
             ? summary.following.toLocaleString()
             : undefined,
-      } as Player;
+      };
+    }
+
+    if (isSelf && viewer) {
+      return {
+        id: viewer.userId,
+        rank: 0,
+        avatarUrl: viewer.avatarUrl ?? undefined,
+        name: viewer.displayName ?? viewer.username ?? viewer.email ?? "Player",
+        streak: viewer.currentStreak,
+        score: viewer.xpTotal,
+        level: 1,
+        levelString: undefined,
+        followers: "0",
+        following: "0",
+      };
     }
 
     return EMPTY_PLAYER;
   }, [isSelf, viewer, profileBundle.summary]);
 
-  const {
-    analytics,
-    isLoading: isAnalyticsLoading,
-    error: analyticsError,
-    isSelf: analyticsIsSelf,
-  } = useUserQuizAnalytics(resolvedUserId);
+  const bundleAnalytics = profileBundle.analytics;
+  const averageScore = bundleAnalytics?.summary?.averageScore ?? 0;
 
-  const averageScore =
-    profileBundle.analytics?.summary?.averageScore ??
-    analytics?.averageScore ??
-    0;
-
-  const winRate = useMemo(() => {
-    if (analytics) {
-      if (
-        typeof analytics.totalAttempts === "number" &&
-        analytics.totalAttempts > 0 &&
-        typeof analytics.uniquePlayers === "number"
-      ) {
-        return Math.round(
-          (analytics.uniquePlayers / analytics.totalAttempts) * 100,
-        );
-      }
-    }
-    const bundleSummary = profileBundle.analytics?.summary;
+  const completionRate = useMemo(() => {
+    const summary = bundleAnalytics?.summary;
     if (
-      bundleSummary &&
-      typeof bundleSummary.totalAttempts === "number" &&
-      bundleSummary.totalAttempts > 0 &&
-      typeof bundleSummary.completedQuizzes === "number"
+      summary &&
+      typeof summary.totalAttempts === "number" &&
+      summary.totalAttempts > 0 &&
+      typeof summary.completedQuizzes === "number"
     ) {
-      return Math.round(
-        (bundleSummary.completedQuizzes / bundleSummary.totalAttempts) * 100,
+      return Math.min(
+        100,
+        Math.round((summary.completedQuizzes / summary.totalAttempts) * 100),
       );
     }
-    return 0;
-  }, [analytics, profileBundle.analytics]);
+    return null;
+  }, [bundleAnalytics]);
+
+  const bestCategory = bundleAnalytics?.favoriteCategory?.name ?? "—";
+  const mostPlayedCategory = bundleAnalytics?.favoriteTag?.name ?? "—";
 
   const activity = useUserActivity(resolvedUserId);
   const rawActivities = useMemo(() => {
@@ -287,38 +242,39 @@ export function usePublicProfilePage(params: {
   }, [activity.items, profileBundle.recentActivity]);
 
   const recentActivities: ActivityItemData[] = useMemo(
-    () => rawActivities.slice(0, 3).map(toActivityItem),
+    () => rawActivities.slice(0, 5).map(toActivityItem),
     [rawActivities],
   );
 
-  const quizzesTaken = useUserQuizzes(resolvedUserId, {
+  const createdQuizzesQuery = useUserQuizzes(resolvedUserId, {
     status: "published",
     limit: 12,
   });
-  const quizzesCreated = useUserQuizzes(resolvedUserId, {
-    status: "published",
-    limit: 12,
-  });
-  const isQuizzesLoading = quizzesTaken.isLoading || quizzesCreated.isLoading;
-  const quizzesError = quizzesTaken.error ?? quizzesCreated.error ?? null;
-  const quizzesTakenCount =
-    profileBundle.summary?.quizzesTaken ?? quizzesTaken.items.length;
+
   const quizzesCreatedCount =
-    profileBundle.summary?.quizzesCreated ?? quizzesCreated.items.length;
+    profileBundle.summary?.quizzesCreated ?? createdQuizzesQuery.items.length;
+  const quizzesTakenCount = profileBundle.summary?.quizzesTaken ?? 0;
 
   const followers = useFollowers(resolvedUserId);
   const following = useFollowing(resolvedUserId);
 
   const followersSummary = useMemo(() => {
+    if (profileBundle.summary?.followers !== undefined) {
+      return profileBundle.summary.followers.toLocaleString();
+    }
     return followers.users.length > 0
       ? followers.users.length.toLocaleString()
       : (currentPlayer.followers ?? "0");
-  }, [followers.users.length, currentPlayer.followers]);
+  }, [profileBundle.summary?.followers, followers.users.length, currentPlayer.followers]);
+
   const followingSummary = useMemo(() => {
+    if (profileBundle.summary?.following !== undefined) {
+      return profileBundle.summary.following.toLocaleString();
+    }
     return following.users.length > 0
       ? following.users.length.toLocaleString()
       : (currentPlayer.following ?? "0");
-  }, [following.users.length, currentPlayer.following]);
+  }, [profileBundle.summary?.following, following.users.length, currentPlayer.following]);
 
   const currentPlayerHydrated: Player = useMemo(
     () => ({
@@ -329,12 +285,9 @@ export function usePublicProfilePage(params: {
     [currentPlayer, followersSummary, followingSummary],
   );
 
-  const bestCategory: string = "—";
-  const mostPlayedCategory: string = "—";
-
-  const handleTabChange = (value: string) => {
+  const handleTabChange = useCallback((value: string) => {
     setActiveTab(value);
-  };
+  }, []);
 
   return {
     activeTab,
@@ -342,7 +295,7 @@ export function usePublicProfilePage(params: {
     currentPlayer: currentPlayerHydrated,
     bundle: profileBundle,
     averageScore,
-    winRate,
+    completionRate,
     bestCategory,
     mostPlayedCategory,
     resolvedUserId,
@@ -350,17 +303,14 @@ export function usePublicProfilePage(params: {
     activity,
     quizzesTaken: quizzesTakenCount,
     quizzesCreated: quizzesCreatedCount,
-    createdQuizzes: quizzesCreated.items,
-    quizzesTakenList: quizzesTaken.items,
-    isQuizzesLoading,
-    quizzesError,
+    createdQuizzes: createdQuizzesQuery.items,
+    isQuizzesLoading: createdQuizzesQuery.isLoading,
+    quizzesError: createdQuizzesQuery.error ?? null,
     followers,
     following,
-    analytics,
-    isAnalyticsLoading,
-    analyticsError,
-    isSelf: analyticsIsSelf,
+    isSelf,
     isLookingUp,
+    isLoading: isLookingUp || profileBundle.isLoading,
     lookupError,
   };
 }

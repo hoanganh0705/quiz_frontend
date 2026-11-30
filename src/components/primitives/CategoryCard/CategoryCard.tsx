@@ -1,5 +1,3 @@
-"use client";
-
 import { EntityCard } from "@/components/primitives/EntityCard";
 
 import {

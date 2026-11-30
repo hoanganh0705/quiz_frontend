@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { hasUsableSession } from "@/features/auth/utils/auth-cookies";
+import { hasRefreshableSession } from "@/lib/auth/auth-cookies";
 
 import { ProtectedShell } from "./_components/ProtectedShell";
 
@@ -42,7 +42,7 @@ export default async function ProtectedLayout({
     headers: headerStore,
   });
 
-  if (!hasUsableSession(request)) {
+  if (!hasRefreshableSession(request)) {
     const requestedPath = extractRequestedPath(headerStore);
     redirect(
       requestedPath

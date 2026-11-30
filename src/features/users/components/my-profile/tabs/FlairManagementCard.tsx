@@ -1,27 +1,20 @@
 "use client";
 
 import { memo, useState } from "react";
+
 import { Sparkles } from "lucide-react";
 
+import { useMyBadges } from "@/features/achievements/hooks";
+
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { CardContent } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/Card";
-import { CardTitle } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 import { BadgeFlairPickerDialog } from "./BadgeFlairPickerDialog";
 
-import { useMyBadges } from "@/features/users/hooks";
-
 export const FlairManagementCard = memo(function FlairManagementCard() {
   const { badges, isLoading } = useMyBadges();
   const [open, setOpen] = useState(false);
-
-  const showActiveBadge = false;
-  const activeBadgeName = showActiveBadge && badges.items[0]?.name;
-  const activeBadgeDescription =
-    showActiveBadge && badges.items[0]?.description;
 
   return (
     <Card data-testid="flair-management-card">
@@ -38,28 +31,16 @@ export const FlairManagementCard = memo(function FlairManagementCard() {
           disabled={isLoading}
           data-testid="flair-management-change"
         >
-          {showActiveBadge ? "Change flair" : "Pick a flair"}
+          Pick a flair
         </Button>
       </CardHeader>
       <CardContent className="space-y-1 text-sm">
         {isLoading ? (
           <Skeleton className="h-5 w-48" />
-        ) : activeBadgeName ? (
-          <>
-            <p className="font-medium">
-              Currently showing:{" "}
-              <span className="text-foreground">{activeBadgeName}</span>
-            </p>
-            {activeBadgeDescription ? (
-              <p className="text-xs text-muted-foreground">
-                {activeBadgeDescription}
-              </p>
-            ) : null}
-          </>
         ) : (
           <p className="text-xs text-muted-foreground">
-            No flair equipped. Pick one of your earned badges to display it next
-            to your name for 7 days.
+            Pick one of your earned badges to display it as your profile flair
+            for 7 days.
           </p>
         )}
       </CardContent>
@@ -67,11 +48,11 @@ export const FlairManagementCard = memo(function FlairManagementCard() {
       <BadgeFlairPickerDialog
         open={open}
         onOpenChange={setOpen}
-        badges={badges.items.map((b) => ({
-          id: b.badgeId,
+        badges={badges.map((b) => ({
+          id: b.id,
           name: b.name,
           description: b.description,
-          rarity: b.rarity,
+          rarity: b.tier,
         }))}
       />
     </Card>

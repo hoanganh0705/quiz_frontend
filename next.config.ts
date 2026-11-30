@@ -1,5 +1,31 @@
 import type { NextConfig } from "next";
 
+const TEST_IMAGE_REMOTE_PATTERNS: NonNullable<
+  NonNullable<NextConfig["images"]>["remotePatterns"]
+> =
+  process.env.NODE_ENV !== "production"
+    ? [
+        {
+          // Test fixtures use RFC 6761 / RFC 2606 reserved hosts so `next/image`
+          // accepts placeholder URLs in local dev and test runs without opening
+          // those hostnames in production builds.
+          protocol: "https",
+          hostname: "example.test",
+          pathname: "/**",
+        },
+        {
+          protocol: "https",
+          hostname: "cdn.example.com",
+          pathname: "/**",
+        },
+        {
+          protocol: "https",
+          hostname: "example.com",
+          pathname: "/**",
+        },
+      ]
+    : [];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   reactCompiler: true,
@@ -8,11 +34,7 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
-  // Allow seed-data images from Unsplash to render on the home page
-  // (categories, tags, and user avatars use Unsplash URLs). Without
-  // this allowlist, `next/image` throws an Invalid src prop error,
-  // which the React error boundary catches and renders a "Something
-  // went wrong!" page in place of the home content.
+  // Allow seed-data images from Unsplash and R2 storage buckets.
   images: {
     remotePatterns: [
       {
@@ -20,25 +42,7 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
-      {
-        // Test fixtures use example.test (RFC 6761 reserved TLD) and
-        // cdn.example.com (RFC 2606 reserved). They're not real hosts;
-        // `next/image` rejects unlisted src values, which would break
-        // snapshot/unit tests that render cards with placeholder URLs.
-        protocol: "https",
-        hostname: "example.test",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.example.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "example.com",
-        pathname: "/**",
-      },
+      ...TEST_IMAGE_REMOTE_PATTERNS,
       {
         protocol: "https",
         hostname: "*.r2.cloudflarestorage.com",
@@ -61,6 +65,11 @@ const nextConfig: NextConfig = {
       {
         source: "/achievement",
         destination: "/achievements",
+        permanent: true,
+      },
+      {
+        source: "/social/feed",
+        destination: "/social",
         permanent: true,
       },
     ];

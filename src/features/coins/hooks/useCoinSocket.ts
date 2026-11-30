@@ -8,8 +8,9 @@ import {
   COIN_BALANCE_CHANGED,
   COIN_TRANSACTION_RECORDED,
   emitRealtimeCrossTabInvalidation,
-  useSocket,
+  subscribeToRealtimeInvalidation,
   useRealtimeEvent,
+  useSocket,
 } from "@/lib/realtime";
 import type { UseSocketReturn } from "@/lib/realtime";
 
@@ -172,21 +173,11 @@ export function useCoinSocket(): UseCoinSocketResult {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (typeof BroadcastChannel === "undefined") return;
-
-    const channel = new BroadcastChannel("realtime/invalidation");
-    const listener = (event: MessageEvent) => {
-      const data = event.data as { type?: string };
-      if (data?.type !== "coin") return;
+    return subscribeToRealtimeInvalidation((event) => {
+      if (event.type !== "coin") return;
       invalidateWallet();
       invalidateTransactions();
-    };
-    channel.addEventListener("message", listener);
-    return () => {
-      channel.removeEventListener("message", listener);
-      channel.close();
-    };
+    });
   }, [invalidateWallet, invalidateTransactions]);
 
   return useMemo(

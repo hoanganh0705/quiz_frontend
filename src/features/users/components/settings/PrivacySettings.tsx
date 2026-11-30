@@ -12,7 +12,7 @@ import {
   Trophy,
 } from "lucide-react";
 
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useUpdateMySettings } from "@/features/users/hooks/useUpdateMySettings";
 

@@ -230,6 +230,8 @@ function makeStats(
     completionRate: 87.5,
     popularityScore: 65.2,
     trendingScore: 11.3,
+    commentsCount: 0,
+    recentActivity: [],
     ...overrides,
   };
 }

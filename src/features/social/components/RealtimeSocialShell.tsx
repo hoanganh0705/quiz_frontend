@@ -11,7 +11,6 @@ import { useReconnectReconciliation } from "@/features/social/hooks/useReconnect
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 
 import { BadgeSyncLayer } from "./BadgeSyncLayer";
-import { ConnectionStatusBadge } from "./ConnectionStatusBadge";
 import { RealtimeWsErrorToast } from "./RealtimeWsErrorToast";
 
 import {
@@ -42,7 +41,6 @@ function UiPrimitives(): ReactElement {
   return (
     <>
       <BadgeSyncLayer />
-      <ConnectionStatusBadge />
       <RealtimeWsErrorToast />
     </>
   );
@@ -52,18 +50,10 @@ export function RealtimeSocialShell({
   children,
 }: RealtimeSocialShellProps): ReactElement {
   const auth = useAuthSession();
-  const isAuthenticated = auth.currentUser !== null;
+  const isAuthenticated = auth.isAuthenticated && auth.currentUser !== null;
 
-  const dedup = useMemo(
-    () =>
-      isAuthenticated ? new EventDeduplicator() : null,
-    [isAuthenticated],
-  );
-  const sequenceGuard = useMemo(
-    () =>
-      isAuthenticated ? new EventSequenceGuard() : null,
-    [isAuthenticated],
-  );
+  const dedup = useMemo(() => new EventDeduplicator(), []);
+  const sequenceGuard = useMemo(() => new EventSequenceGuard(), []);
 
   return (
     <EventDeduplicatorContext.Provider value={dedup}>

@@ -14,15 +14,15 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         "difficulty-easy":
-          "border-transparent bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
         "difficulty-medium":
-          "border-transparent bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+          "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
         "difficulty-hard":
-          "border-transparent bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+          "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
       },
     },
     defaultVariants: {

@@ -7,6 +7,8 @@ import { useMyRanking } from "@/features/users/hooks";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 
+import { formatShortDate } from "@/shared/utils/date-utils";
+
 export interface RankingPanelProps {
   className?: string;
 
@@ -154,7 +156,7 @@ export const RankingPanel = memo(function RankingPanel({
                   aria-hidden="true"
                 />
                 <span className="text-xs text-muted-foreground">
-                  Updated {new Date(ranking.updatedAt).toLocaleDateString()}
+                  Updated {formatShortDate(ranking.updatedAt)}
                 </span>
               </div>
             )}

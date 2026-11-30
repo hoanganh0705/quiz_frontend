@@ -2,7 +2,7 @@ import { ApiError, getSocial } from "@/lib/api";
 
 import type { SocialControllerGetUserActivityResult } from "@/lib/api/generated/social/social";
 
-import { addSocialActivityBreadcrumb } from "@/lib/social/social-mutuals-sentry";
+import { addSocialActivityBreadcrumb } from "@/features/social/lib/social-telemetry";
 
 import { toActivityItem } from "@/features/social/dto-adapters";
 import { decodeRateLimit } from "@/features/social/rate-limit-decoder";

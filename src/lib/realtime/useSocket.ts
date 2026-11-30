@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getAuthToken } from "@/features/auth/utils/auth-cookies";
+import { getAuthToken } from "@/lib/auth/auth-cookies";
 
 import {
   ConnectionStateReducer,
@@ -11,9 +11,10 @@ import {
   type ConnectionStateContext,
 } from "./connection-state";
 import { createSocket, getExistingSocket, type Socket } from "./socket-adapter";
+import { decodeWsError } from "./ws-error";
 
-import type { SocketConnectionState, WsError } from "@/lib/realtime";
-import { decodeWsError } from "@/lib/realtime";
+import type { SocketConnectionState } from "./connection-state";
+import type { WsError } from "./ws-error";
 
 const BACKOFF_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const;
 
@@ -66,7 +67,6 @@ export function useSocket(
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contextRef = useRef<ConnectionStateContext>(initialContext);
   const isMountedRef = useRef(true);
-  isMountedRef.current = true;
 
   const safeSetState = useCallback((fn: () => void) => {
     if (!isMountedRef.current || typeof window === "undefined") return;
@@ -94,9 +94,10 @@ export function useSocket(
     const io = createSocket(namespace, {
       auth: token ? { token } : {},
       transports: ["websocket", "polling"],
+      withCredentials: true,
     });
 
-    (io as any).auth = token ? { token } : {};
+    io.auth = token ? { token } : {};
 
     safeSetState(() => setSocket(io));
 
@@ -119,7 +120,7 @@ export function useSocket(
       safeSetState(() => setContext(nextCtx));
     };
 
-    const onConnectError = (err: any) => {
+    const onConnectError = (err: unknown) => {
       const wsError = decodeWsError(err);
       const nextCtx = ConnectionStateReducer(contextRef.current, {
         type: "ERROR",
@@ -131,26 +132,20 @@ export function useSocket(
         setContext(nextCtx);
       });
 
-      if (wsError.authRequired) {
-        const authCtx = ConnectionStateReducer(nextCtx, {
-          type: "AUTH_REQUIRED",
-        });
-        contextRef.current = authCtx;
-        safeSetState(() => setContext(authCtx));
+      if (wsError.authRequired || nextCtx.state === "disconnected") {
         return;
       }
 
-      const retryCount = contextRef.current.retryCount;
+      const retryCount = nextCtx.retryCount;
       if (retryCount < MAX_RETRY_COUNT) {
+        const delayIndex = Math.max(0, retryCount - 1);
         const delay =
-          BACKOFF_DELAYS_MS[retryCount] ??
+          BACKOFF_DELAYS_MS[delayIndex] ??
           BACKOFF_DELAYS_MS[BACKOFF_DELAYS_MS.length - 1]!;
         retryTimerRef.current = setTimeout(() => {
-          const retryCtx = ConnectionStateReducer(contextRef.current, {
-            type: "RETRY",
-          });
-          contextRef.current = retryCtx;
-          safeSetState(() => setContext(retryCtx));
+          retryTimerRef.current = null;
+          const freshToken = getAuthToken();
+          io.auth = freshToken ? { token: freshToken } : {};
           io.connect();
         }, delay);
       }
@@ -181,7 +176,7 @@ export function useSocket(
       io.off("disconnect", onDisconnect);
       io.off("connect_error", onConnectError);
     };
-  }, [enabled, namespace, safeSetState]);
+  }, [autoConnect, enabled, namespace, safeSetState]);
 
   const reconnect = useCallback(() => {
     if (retryTimerRef.current !== null) {

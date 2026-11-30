@@ -141,32 +141,40 @@ describe("BadgeDetail", () => {
     expect(article).toHaveTextContent("12,345");
   });
 
-  it("renders the 'not yet available' note when a deferred-badge error is present", () => {
+  it("renders real earn conditions and scheduled evaluation indicator when present", () => {
     mockUseBadge.mockReturnValue({
       badge: {
-        id: "future-badge",
-        code: "future-badge",
-        name: "Future Badge",
+        id: "streak-7",
+        code: "streak-7",
+        name: "Week Warrior",
         tier: "GOLD",
-        description: "Coming soon.",
-        totalEarned: 0,
+        description: "Keep your streak going all week.",
+        totalEarned: 42,
         deprecated: false,
+        evaluationMode: "deferred",
+        earnConditions: [
+          {
+            ruleType: "threshold",
+            metric: "streak_days",
+            threshold: 7,
+            description: "Maintain a streak of 7 days",
+          },
+        ],
       },
       isLoading: false,
-      error: {
-        code: "BADGE_DEFERRED",
-        status: 409,
-        message: "Deferred",
-      },
+      error: null,
       retry: vi.fn(),
       isPrivate: false,
       isStale: false,
     });
 
-    render(<BadgeDetail code="future-badge" />);
+    render(<BadgeDetail code="streak-7" />);
 
     expect(screen.getByTestId("badge-detail")).toBeInTheDocument();
-
-    expect(screen.getByText(/not yet available/i)).toBeInTheDocument();
+    expect(screen.getByTestId("badge-earn-conditions")).toBeInTheDocument();
+    expect(
+      screen.getByText("Maintain a streak of 7 days"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Evaluated on schedule")).toBeInTheDocument();
   });
 });

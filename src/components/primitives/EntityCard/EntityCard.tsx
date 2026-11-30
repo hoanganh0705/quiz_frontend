@@ -1,10 +1,9 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import Image, { type ImageProps } from "next/image";
-import type React from "react";
 
 import { cn } from "@/shared/utils/merge-class-names";
+
+import type React from "react";
 
 const CARD_OUTER =
   "group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:border-border/80 hover:shadow-md";
@@ -85,6 +84,13 @@ const COVER_SIZE_CLASSES: Record<EntityCardCoverSize, string> = {
   lg: "text-2xl",
 };
 
+const ASPECT_RATIO_CLASSES: Record<EntityCardAspectRatio, string> = {
+  "16/9": "aspect-video",
+  "4/3": "aspect-[4/3]",
+  "1/1": "aspect-square",
+  "3/4": "aspect-[3/4]",
+};
+
 const FALLBACK_BASE =
   "flex h-full w-full items-center justify-center font-semibold uppercase text-muted-foreground";
 
@@ -113,15 +119,11 @@ export function EntityCard({
   titleHeadingLevel = 3,
   fallbackBackground,
 }: EntityCardProps) {
-  const coverStyle: ImageProps["style"] = {
-    aspectRatio,
-  };
-
   const TitleTag = `h${titleHeadingLevel}` as "h2" | "h3" | "h4";
 
   return (
     <Link href={href} className={cn(CARD_OUTER, className)} {...linkProps}>
-      <div className={cn(COVER_BASE_BASE)} style={coverStyle}>
+      <div className={cn(COVER_BASE_BASE, ASPECT_RATIO_CLASSES[aspectRatio])}>
         {imageUrl ? (
           <Image
             src={imageUrl}

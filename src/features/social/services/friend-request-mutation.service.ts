@@ -3,7 +3,7 @@ import { ApiError, getSocial } from "@/lib/api";
 import {
   addFriendRequestMutationBreadcrumb,
   SOCIAL_6_8_ROUTES,
-} from "@/lib/social/social-friend-request-mutation-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 export type RespondFriendRequestAction = "accept" | "decline";
 

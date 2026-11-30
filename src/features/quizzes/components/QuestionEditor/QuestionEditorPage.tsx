@@ -7,8 +7,8 @@ import { notFound, useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { getUserCopy } from "@/lib/api/error-codes";
-import { useToast } from "@/lib/forms/useToast";
-import { addSentryBreadcrumb } from "@/shared/sentry/add-sentry-breadcrumb";
+import { useToast } from "@/providers/ToastProvider";
+import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
 import {
   useQuizAuthorView,

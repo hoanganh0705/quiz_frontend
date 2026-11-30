@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError, isApiError } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 import { search } from "@/features/search/services/search.service";
 import {

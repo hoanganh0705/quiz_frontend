@@ -1,13 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
-import { getLeaderboards } from "@/lib/api/generated/leaderboards/leaderboards";
+import { useQuery } from "@tanstack/react-query";
+
+import { ApiError, coerceToApiError } from "@/lib/api";
 
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import {
+  getMyRank,
+  type LeaderboardPeriod,
+} from "@/features/leaderboard/services/leaderboard.service";
 
-import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderboard.service";
 import type {
   PeakRanksResponseDto,
   UserBadgesDto,
@@ -17,13 +22,11 @@ import type {
 
 export interface UseMyRankingResult {
   data: UserRankResponseDto | null;
-
   isLoading: boolean;
-
   error: ApiError | null;
-
   isAuthenticated: boolean;
-
+  isStale?: boolean;
+  lastValidatedAt?: string | null;
   retry: () => Promise<void>;
 }
 
@@ -66,62 +69,49 @@ export function getBadges(
   return data?.badges ?? null;
 }
 
-const EMPTY_RESULT: UseMyRankingResult = Object.freeze({
-  data: null,
-  isLoading: false,
-  error: null,
-  isAuthenticated: false,
-  retry: () => Promise.resolve(),
-}) as UseMyRankingResult;
-
-export function useMyRanking(): UseMyRankingResult {
+export function useMyRanking(refreshInterval?: number): UseMyRankingResult {
   const { isAuthenticated } = useAuthState();
 
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!isAuthenticated) return null;
-    return ["leaderboard", "me", "rank"] as const;
-  }, [isAuthenticated]);
-
-  const fetcher = useMemo(
-    () =>
-      async ({
-        signal,
-      }: {
-        signal: AbortSignal;
-      }): Promise<UserRankResponseDto> => {
-        const sdk = getLeaderboards();
-        const result = await sdk.rankingControllerGetMyRank();
-
-        const wire = result as unknown as { data?: UserRankResponseDto };
-        if (signal.aborted) {
-          throw new DOMException("aborted", "AbortError");
-        }
-        if (!wire.data) {
-          throw ApiError.fromInput({
-            status: 502,
-            code: "GLOBAL_INVALID_RESPONSE",
-            message: "Empty payload from /leaderboard/me",
-          });
-        }
-        return wire.data;
-      },
-    [],
-  );
-
-  const single = useSingleWithRetry<UserRankResponseDto>({
-    key,
-    fetcher,
+  const query = useQuery<UserRankResponseDto | null>({
+    queryKey: LEADERBOARD_KEYS.myRank(),
+    queryFn: async () => (await getMyRank()) ?? null,
+    enabled: isAuthenticated,
+    refetchOnWindowFocus: true,
+    refetchInterval: isAuthenticated ? refreshInterval : false,
   });
 
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+
+  const retry = useCallback(async (): Promise<void> => {
+    if (!isAuthenticated) return;
+    await query.refetch();
+  }, [isAuthenticated, query]);
+
   if (!isAuthenticated) {
-    return EMPTY_RESULT;
+    return {
+      data: null,
+      isLoading: false,
+      error: null,
+      isAuthenticated: false,
+      isStale: false,
+      lastValidatedAt: null,
+      retry,
+    };
   }
 
   return {
-    data: single.data ?? null,
-    isLoading: single.isLoading,
-    error: single.error,
+    data: query.data ?? null,
+    isLoading: query.isLoading,
+    error,
     isAuthenticated,
-    retry: single.retry,
+    isStale: query.data !== undefined && query.isFetching,
+    lastValidatedAt:
+      query.dataUpdatedAt > 0
+        ? new Date(query.dataUpdatedAt).toISOString()
+        : null,
+    retry,
   };
 }

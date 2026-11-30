@@ -57,35 +57,35 @@ export function makeApiError(status: number, code: string) {
     extensions: { code },
   };
 
-  const AxiosErrorCtor = function (
-    this: unknown,
-    init: Record<string, unknown>,
-  ) {
-    Object.assign(this, init);
-    this.isAxiosError = true;
-    this.name = "AxiosError";
-    this.toJSON = () => ({});
-    this.response = {
+  return {
+    message: `Mock ${status}: ${code}`,
+    isAxiosError: true,
+    name: "AxiosError",
+    toJSON: () => ({}),
+    response: {
       status,
       data: wireBody,
-    };
-    this.config = undefined;
-    this.request = undefined;
-  } as unknown as new (init: Record<string, unknown>) => unknown;
-
-  return new AxiosErrorCtor({
-    message: `Mock ${status}: ${code}`,
-  }) as never;
+    },
+    config: undefined,
+    request: undefined,
+  } as never;
 }
 
 export const FULL_DETAIL: InstanceDetail = {
   id: "inst-1",
   instanceId: "inst-1",
   quizId: "quiz-1",
+  quizTitle: "Test Quiz",
+  quizSlug: "test-quiz",
   status: "open",
   hostUserId: "host-1",
+  hostUsername: "host1",
+  difficulty: "medium",
+  durationMs: 60_000,
+  passingScorePercent: 60,
+  rewardXp: 100,
   maxPlayers: 12,
-  currentPlayers: 3,
+  players: [],
   currentUserRole: null,
   createdAt: "2026-01-01T00:00:00Z",
   updatedAt: "2026-01-01T00:00:00Z",
@@ -119,14 +119,20 @@ export const HOST_PERMISSIONS: InstancePermissions = {
   canJoin: false,
   canLeave: false,
   canStart: true,
+  canCancel: true,
   canClose: false,
+  role: "host",
+  isAuthenticated: true,
 };
 
 export const PLAYER_PERMISSIONS: InstancePermissions = {
   canJoin: true,
   canLeave: true,
   canStart: false,
+  canCancel: false,
   canClose: false,
+  role: "player",
+  isAuthenticated: true,
 };
 
 export const instanceMocks = {

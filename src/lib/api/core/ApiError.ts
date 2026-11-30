@@ -209,7 +209,8 @@ export class ApiError extends Error {
 
   /**
    * Returns a new `ApiError` preserving all HTTP metadata (status, message,
-   * title, instance, requestId) while overriding the semantic error `code`.
+   * title, instance, requestId, correlationId, retryAfter, validationMessages)
+   * while overriding the semantic error `code`.
    * Prefer this over object-spreading an `ApiError` instance (which drops
    * prototype getters).
    */
@@ -221,6 +222,12 @@ export class ApiError extends Error {
       title: this.title || undefined,
       instance: this.instance || undefined,
       requestId: this.requestId || undefined,
+      correlationId: this.correlationId || undefined,
+      retryAfter: this.retryAfter,
+      validationMessages:
+        this.validationMessages.length > 0
+          ? [...this.validationMessages]
+          : undefined,
     });
   }
 
@@ -229,39 +236,9 @@ export class ApiError extends Error {
   }
 
   static fromInput(input: ApiErrorInput): ApiError {
-    const status = input.status ?? 0;
-    const code = input.code;
-    const message = input.message ?? "";
-    const title = input.title;
-    const instance = input.instance;
-    const requestId = input.requestId;
-
-    const data: Rfc7807Body = {
-      status,
-      title: title ?? "",
-      detail: message,
-      instance: instance ?? "",
-      ...(code !== undefined ? { extensions: { code } } : {}),
-      ...(requestId !== undefined
-        ? { extensions: { ...(code !== undefined ? { code } : {}), requestId } }
-        : {}),
-    };
-
-    const response = {
-      data,
-      status,
-      statusText: title ?? "",
-    } as AxiosResponse;
-
-    const err = {
-      name: "ApiError",
-      message: message,
-      response,
-      isAxiosError: true,
-      toJSON: () => ({}),
-    } as AxiosError<unknown>;
-
-    return new ApiError(err);
+    return new ApiError(
+      synthesizeAxiosErrorFromInput(input) as unknown as AxiosError<unknown>,
+    );
   }
 }
 
@@ -269,7 +246,7 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-function looksLikeApiErrorInput(value: unknown): value is ApiErrorInput {
+export function looksLikeApiErrorInput(value: unknown): value is ApiErrorInput {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
 
@@ -294,23 +271,29 @@ function synthesizeAxiosErrorFromInput(input: ApiErrorInput): {
   const title = input.title ?? "";
   const instance = input.instance ?? "";
   const requestId = input.requestId;
+  const correlationId = input.correlationId;
+  const retryAfter =
+    typeof input.retryAfter === "number" &&
+    Number.isFinite(input.retryAfter) &&
+    input.retryAfter > 0
+      ? input.retryAfter
+      : undefined;
+
+  const extensions: NonNullable<Rfc7807Body["extensions"]> = {};
+  if (input.code !== undefined) extensions.code = input.code;
+  if (requestId !== undefined) extensions.requestId = requestId;
+  if (correlationId !== undefined) extensions.correlationId = correlationId;
+  if (retryAfter !== undefined) extensions.retryAfter = retryAfter;
 
   const data: Rfc7807Body = {
     status,
     title,
     detail: message,
     instance,
-    ...(input.code !== undefined
-      ? {
-          extensions: {
-            ...(requestId !== undefined ? { requestId } : {}),
-            ...(input.code !== undefined ? { code: input.code } : {}),
-          },
-        }
+    ...(input.validationMessages && input.validationMessages.length > 0
+      ? { message: input.validationMessages }
       : {}),
-    ...(requestId !== undefined && input.code === undefined
-      ? { extensions: { requestId } }
-      : {}),
+    ...(Object.keys(extensions).length > 0 ? { extensions } : {}),
   };
 
   return {

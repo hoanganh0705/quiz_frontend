@@ -10,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/Tooltip";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 import { getUserCopy } from "@/lib/api/error-codes";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";

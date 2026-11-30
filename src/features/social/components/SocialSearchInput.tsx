@@ -2,7 +2,7 @@
 
 import { type ReactElement, useEffect, useState } from "react";
 
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useSearchRateLimit } from "@/features/social/hooks/useSearchRateLimit";
 import { DEBOUNCE_WINDOW_MS } from "@/features/social/discovery-invariants";
 

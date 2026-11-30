@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 
-import type { Socket } from "@/lib/realtime/socket-adapter";
-import { decodeWsError } from "@/lib/realtime";
+import { decodeWsError } from "./ws-error";
+
+import type { Socket } from "./socket-adapter";
 
 export interface UseRealtimeEventOptions {
   enabled?: boolean;

@@ -29,8 +29,11 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/loading-states/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { ApiError } from "@/lib/api";
+
+import { LOGIN_ROUTE } from "@/shared/config/routes";
+
 import type { BadgeTier } from "@/features/achievements/types";
+import type { ApiError } from "@/lib/api";
 
 export interface TierVisualConfig {
   label: string;
@@ -499,12 +502,14 @@ export function UnauthenticatedAchievementsCta({
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Button asChild size="default">
-          <Link href={`/login?returnUrl=/achievements?tab=${tab}`}>
+          <Link
+            href={`${LOGIN_ROUTE}?redirect=${encodeURIComponent(`/achievements?tab=${tab}`)}`}
+          >
             Sign In to QuizHub
           </Link>
         </Button>
         <Button asChild variant="outline" size="default">
-          <Link href="/register">Create an Account</Link>
+          <Link href="/signup">Create an Account</Link>
         </Button>
       </div>
     </div>

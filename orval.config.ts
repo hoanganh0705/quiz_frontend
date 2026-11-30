@@ -3,7 +3,9 @@ import { defineConfig } from "orval";
 export default defineConfig({
   quiz: {
     input: {
-      target: "http://localhost:8080/api/v1/docs/openapi.json",
+      target:
+        process.env.OPENAPI_SPEC_URL ??
+        "http://localhost:8080/api/v1/docs/openapi.json",
       validation: false,
     },
     output: {

@@ -6,9 +6,9 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { usePermission } from "@/features/admin/hooks";
-import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/lib/forms/useToast";
+import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
-import { addTagAdminBreadcrumb } from "@/lib/admin/admin_live_sentry";
+import { addTagAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
 import { TagAdminList } from "./TagAdminList";
 import { TagCreateDialog } from "./TagCreateDialog";

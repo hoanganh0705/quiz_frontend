@@ -1,17 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { __resetBroadcastAvailabilityForTest } from "@/lib/broadcast/create-channel";
+
 import {
+  closeRealtimeInvalidationChannel,
+  CROSS_TAB_INVALIDATION_CHANNEL,
   emitRealtimeInvalidation,
   postFriendRequestInvalidation,
   postRelationshipInvalidation,
   subscribeToRealtimeInvalidation,
-  CROSS_TAB_INVALIDATION_CHANNEL,
 } from "../cross-tab-invalidation";
 
 const SELF_TAB_ID = "self-tab";
 const OTHER_TAB_ID = "other-tab";
 
-vi.mock("@/lib/api/core/broadcast-channel", () => ({
+vi.mock("@/lib/broadcast/tab-id", () => ({
   getCurrentTabId: () => SELF_TAB_ID,
 }));
 
@@ -63,10 +66,14 @@ class MockBroadcastChannel {
 beforeEach(() => {
   recordedPosts.length = 0;
   liveChannels.clear();
+  closeRealtimeInvalidationChannel();
+  __resetBroadcastAvailabilityForTest();
   vi.stubGlobal("BroadcastChannel", MockBroadcastChannel);
 });
 
 afterEach(() => {
+  closeRealtimeInvalidationChannel();
+  __resetBroadcastAvailabilityForTest();
   recordedPosts.length = 0;
   liveChannels.clear();
   vi.unstubAllGlobals();

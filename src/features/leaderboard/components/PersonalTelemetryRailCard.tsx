@@ -1,7 +1,7 @@
 "use client";
 
+import { memo, useState } from "react";
 import Link from "next/link";
-import { memo, useCallback, useRef, useState } from "react";
 
 import {
   Award,
@@ -31,11 +31,17 @@ import {
   useMyRanking,
 } from "@/features/leaderboard/hooks/useMyRanking";
 import { useNearbyRanks } from "@/features/leaderboard/hooks/useNearbyRanks";
-import { getRankColor } from "@/features/leaderboard/lib/leaderboard-presentation";
+import {
+  extractIsoTimestamp,
+  getRankColor,
+  MILESTONE_LADDER,
+} from "@/features/leaderboard/lib/leaderboard-presentation";
 
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
+import { formatShortDate } from "@/shared/utils/date-utils";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import { RankSparklineChart } from "./RankSparklineChart";
@@ -46,6 +52,8 @@ import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderbo
 export interface PersonalTelemetryRailCardProps {
   readonly period: LeaderboardPeriod;
   readonly onSelectPlayer?: (player: SelectedPlayerPreview) => void;
+  /** Hide rank/XP numbers when an outer RankingSummaryCard already displays them on the same screen. */
+  readonly hideStandingSummary?: boolean;
 }
 
 type TelemetryTab = "rivals" | "trajectory" | "milestones";
@@ -62,39 +70,13 @@ const PERIOD_STANDING_LABEL: Readonly<Record<LeaderboardPeriod, string>> = {
   all_time: "Your all-time standing",
 };
 
-const MILESTONE_LADDER: ReadonlyArray<{
-  key: string;
-  label: string;
-  threshold: number;
-}> = [
-  { key: "TOP_10000", label: "Top 10,000", threshold: 10000 },
-  { key: "TOP_1000", label: "Top 1,000", threshold: 1000 },
-  { key: "TOP_100", label: "Top 100", threshold: 100 },
-  { key: "TOP_50", label: "Top 50", threshold: 50 },
-  { key: "TOP_10", label: "Top 10", threshold: 10 },
-  { key: "TOP_3", label: "Top 3 Podium", threshold: 3 },
-  { key: "TOP_1", label: "#1 Champion", threshold: 1 },
-];
-
-function extractIsoDate(value: unknown): string | null {
-  if (!value) return null;
-  if (typeof value === "string") return value;
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    if (typeof record.iso === "string") return record.iso;
-    if (typeof record.value === "string") return record.value;
-    if (typeof record.date === "string") return record.date;
-  }
-  return null;
-}
-
 export const PersonalTelemetryRailCard = memo(
   function PersonalTelemetryRailCard({
     period,
     onSelectPlayer,
+    hideStandingSummary = false,
   }: PersonalTelemetryRailCardProps) {
     const [activeTab, setActiveTab] = useState<TelemetryTab>("rivals");
-    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
     const { isAuthenticated } = useAuthState();
     const { data: myRanking, isLoading: isMyRankingLoading } = useMyRanking();
@@ -112,33 +94,6 @@ export const PersonalTelemetryRailCard = memo(
     );
     const milestonesQuery = useMyRankingMilestones(
       isAuthenticated && activeTab === "milestones",
-    );
-
-    const handleTabKeyDown = useCallback(
-      (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          const next = (index + 1) % TELEMETRY_TABS.length;
-          setActiveTab(TELEMETRY_TABS[next]!.id);
-          tabRefs.current[next]?.focus();
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          const prev =
-            (index - 1 + TELEMETRY_TABS.length) % TELEMETRY_TABS.length;
-          setActiveTab(TELEMETRY_TABS[prev]!.id);
-          tabRefs.current[prev]?.focus();
-        } else if (e.key === "Home") {
-          e.preventDefault();
-          setActiveTab(TELEMETRY_TABS[0]!.id);
-          tabRefs.current[0]?.focus();
-        } else if (e.key === "End") {
-          e.preventDefault();
-          const last = TELEMETRY_TABS.length - 1;
-          setActiveTab(TELEMETRY_TABS[last]!.id);
-          tabRefs.current[last]?.focus();
-        }
-      },
-      [],
     );
 
     if (!isAuthenticated) {
@@ -273,7 +228,7 @@ export const PersonalTelemetryRailCard = memo(
 
               {isMyRankingLoading && !myRanking ? (
                 <Skeleton className="h-8 w-28 mt-1" />
-              ) : (
+              ) : userRank === null || !hideStandingSummary ? (
                 <div className="flex flex-wrap items-baseline gap-2.5 pt-0.5">
                   <span
                     className={cn(
@@ -289,7 +244,7 @@ export const PersonalTelemetryRailCard = memo(
                     {userXp.toLocaleString()} XP
                   </span>
                 </div>
-              )}
+              ) : null}
             </div>
 
             {userRank !== null ? (
@@ -388,50 +343,28 @@ export const PersonalTelemetryRailCard = memo(
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-4">
-          <div
-            role="tablist"
-            aria-label="Personal telemetry views"
-            className="grid grid-cols-3 gap-1 rounded-md border border-border/70 bg-muted/60 p-1"
+        <div className="p-4 sm:p-5">
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as TelemetryTab)}
+            className="space-y-4"
           >
-            {TELEMETRY_TABS.map((tab, index) => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
+            <TabsList
+              aria-label="Personal telemetry views"
+              className="grid w-full grid-cols-3 gap-1 rounded-md border border-border/70 bg-muted/60 p-1 h-auto"
+            >
+              {TELEMETRY_TABS.map((tab) => (
+                <TabsTrigger
                   key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`telemetry-tab-${tab.id}`}
-                  aria-selected={isSelected}
-                  aria-controls={`telemetry-panel-${tab.id}`}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={cn(
-                    "h-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    isSelected
-                      ? "bg-background text-foreground shadow-2xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
+                  value={tab.id}
+                  className="h-8 rounded-md px-2 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:font-semibold"
                 >
                   {tab.label}
-                </button>
-              );
-            })}
-          </div>
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          <div
-            role="tabpanel"
-            id={`telemetry-panel-${activeTab}`}
-            aria-labelledby={`telemetry-tab-${activeTab}`}
-            tabIndex={0}
-            className="focus:outline-none"
-          >
-            {activeTab === "rivals" ? (
+            <TabsContent value="rivals" className="mt-0">
               <RivalsLadderPanel
                 above={nearby.above}
                 me={nearby.me}
@@ -439,11 +372,12 @@ export const PersonalTelemetryRailCard = memo(
                 isLoading={nearby.isLoading}
                 fallbackRank={userRank}
                 fallbackXp={userXp}
+                hideStandingSummary={hideStandingSummary}
                 onSelectPlayer={onSelectPlayer}
               />
-            ) : null}
+            </TabsContent>
 
-            {activeTab === "trajectory" ? (
+            <TabsContent value="trajectory" className="mt-0">
               <div className="space-y-3.5">
                 {historyQuery.isLoading ? (
                   <Skeleton className="h-32 w-full rounded-lg" />
@@ -459,22 +393,22 @@ export const PersonalTelemetryRailCard = memo(
                     {
                       label: "Daily best",
                       rank: peakRanks?.daily?.rank ?? null,
-                      date: extractIsoDate(peakRanks?.daily?.achievedAt),
+                      date: extractIsoTimestamp(peakRanks?.daily?.achievedAt),
                     },
                     {
                       label: "Weekly best",
                       rank: peakRanks?.weekly?.rank ?? null,
-                      date: extractIsoDate(peakRanks?.weekly?.achievedAt),
+                      date: extractIsoTimestamp(peakRanks?.weekly?.achievedAt),
                     },
                     {
                       label: "Monthly best",
                       rank: peakRanks?.monthly?.rank ?? null,
-                      date: extractIsoDate(peakRanks?.monthly?.achievedAt),
+                      date: extractIsoTimestamp(peakRanks?.monthly?.achievedAt),
                     },
                     {
                       label: "All-time best",
                       rank: peakRanks?.allTime?.rank ?? null,
-                      date: extractIsoDate(peakRanks?.allTime?.achievedAt),
+                      date: extractIsoTimestamp(peakRanks?.allTime?.achievedAt),
                     },
                   ].map((item) => (
                     <div
@@ -496,25 +430,22 @@ export const PersonalTelemetryRailCard = memo(
                       </p>
                       {item.date ? (
                         <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                          {new Date(item.date).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                          {formatShortDate(item.date)}
                         </p>
                       ) : null}
                     </div>
                   ))}
                 </div>
               </div>
-            ) : null}
+            </TabsContent>
 
-            {activeTab === "milestones" ? (
+            <TabsContent value="milestones" className="mt-0">
               <MilestonesPanel
                 milestones={milestonesQuery.milestones}
                 isLoading={milestonesQuery.isLoading}
               />
-            ) : null}
-          </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </section>
     );
@@ -528,6 +459,7 @@ interface RivalsLadderPanelProps {
   readonly isLoading: boolean;
   readonly fallbackRank: number | null;
   readonly fallbackXp: number;
+  readonly hideStandingSummary?: boolean;
   readonly onSelectPlayer?: (player: SelectedPlayerPreview) => void;
 }
 
@@ -538,6 +470,7 @@ function RivalsLadderPanel({
   isLoading,
   fallbackRank,
   fallbackXp,
+  hideStandingSummary = false,
   onSelectPlayer,
 }: RivalsLadderPanelProps) {
   if (isLoading) {
@@ -608,7 +541,7 @@ function RivalsLadderPanel({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-amber-700 dark:text-amber-300">
-                    +{gap.toLocaleString()} XP
+                    {gap.toLocaleString()} XP ahead
                   </span>
                   <ChevronRight
                     className="h-3.5 w-3.5 text-muted-foreground"
@@ -623,9 +556,11 @@ function RivalsLadderPanel({
         {me !== null || fallbackRank !== null ? (
           <li className="flex items-center justify-between gap-2 bg-brand/10 px-3 py-2.5 ring-1 ring-inset ring-brand/35">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-9 shrink-0 font-mono text-xs font-bold tabular-nums text-right text-brand">
-                #{me?.rank ?? fallbackRank}
-              </span>
+              {!hideStandingSummary ? (
+                <span className="w-9 shrink-0 font-mono text-xs font-bold tabular-nums text-right text-brand">
+                  #{me?.rank ?? fallbackRank}
+                </span>
+              ) : null}
               <span className="truncate text-xs sm:text-sm font-bold text-foreground">
                 {me?.username ?? "You"}
               </span>
@@ -633,9 +568,11 @@ function RivalsLadderPanel({
                 You
               </span>
             </div>
-            <span className="font-mono text-xs font-bold tabular-nums text-brand shrink-0">
-              {myXp.toLocaleString()} XP
-            </span>
+            {!hideStandingSummary ? (
+              <span className="font-mono text-xs font-bold tabular-nums text-brand shrink-0">
+                {myXp.toLocaleString()} XP
+              </span>
+            ) : null}
           </li>
         ) : null}
 
@@ -671,7 +608,7 @@ function RivalsLadderPanel({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                    -{cushion.toLocaleString()} XP
+                    {cushion.toLocaleString()} XP behind
                   </span>
                   <ChevronRight
                     className="h-3.5 w-3.5 text-muted-foreground"
@@ -744,13 +681,7 @@ function MilestonesPanel({ milestones, isLoading }: MilestonesPanelProps) {
             {unlocked ? (
               <span className="font-mono text-xs tabular-nums text-emerald-700 dark:text-emerald-300 shrink-0">
                 {unlocked.achievedAt
-                  ? new Date(unlocked.achievedAt).toLocaleDateString(
-                      undefined,
-                      {
-                        month: "short",
-                        day: "numeric",
-                      },
-                    )
+                  ? formatShortDate(unlocked.achievedAt)
                   : `Reached #${unlocked.rank}`}
               </span>
             ) : (

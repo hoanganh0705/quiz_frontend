@@ -208,7 +208,7 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
           asChild
           className="rounded-full px-6 bg-brand hover:bg-brand-hover text-brand-foreground font-semibold shadow-xs transition-all hover:shadow-brand/20 cursor-pointer"
         >
-          <Link href="/rankings">View Full Leaderboard</Link>
+          <Link href="/leaderboard">View Full Leaderboard</Link>
         </Button>
       </div>
     </section>

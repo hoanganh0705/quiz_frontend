@@ -1,7 +1,7 @@
 import {
   clearAuthToken,
   type ClearAuthTokenFn,
-} from "@/features/auth/utils/auth-cookies";
+} from "@/lib/auth/auth-cookies";
 import {
   mapGoogleLoginError,
   type GoogleLoginErrorKind,

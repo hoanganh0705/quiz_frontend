@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { isValidSlug } from "@/lib/forms/regex";
-import { useDebouncedValue } from "@/lib/utils/use-debounced-value";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 
 import { isTagSlugTaken } from "../tag-validation";
 import type { TagAdminListItem } from "../tag-types";

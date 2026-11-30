@@ -25,9 +25,9 @@ import {
   clearAuthToken,
   setAuthToken,
   setRememberMeActive,
-} from "@/features/auth/utils/auth-cookies";
+} from "@/lib/auth/auth-cookies";
 import { clearAuthState } from "@/features/auth/utils/clear-auth-state";
-import { clearVerificationFlags } from "@/features/auth/utils/verification-flag";
+import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 
 import type {
   AuthControllerChangePasswordResult,

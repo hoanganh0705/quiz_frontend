@@ -12,7 +12,7 @@ import { useAuthIdentity } from "@/features/auth/hooks/use-auth-session";
 import {
   clearAuthToken,
   getAuthToken,
-} from "@/features/auth/utils/auth-cookies";
+} from "@/lib/auth/auth-cookies";
 
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { ApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import {

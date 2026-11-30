@@ -27,7 +27,7 @@ describe("useDailyChallengeStreakView — unauthenticated", () => {
       clearSession: vi.fn(),
     } as unknown as ReturnType<typeof useAuthSession>);
 
-    const { result } = renderHook(() => useDailyChallengeStreakView());
+    const { result } = renderHook(() => useDailyChallengeStreakView(5));
 
     expect(result.current.streak).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
@@ -35,7 +35,7 @@ describe("useDailyChallengeStreakView — unauthenticated", () => {
 });
 
 describe("useDailyChallengeStreakView — authenticated", () => {
-  it("(2) returns { streak: 5, isAuthenticated: true } when currentStreak is 5", () => {
+  it("(2) returns { streak: 5, isAuthenticated: true } from daily challenge streak even if global user currentStreak differs", () => {
     const mockUser = {
       userId: "u-1",
       username: "player",
@@ -44,8 +44,8 @@ describe("useDailyChallengeStreakView — authenticated", () => {
       avatarUrl: null,
       bio: null,
       xpTotal: 100,
-      currentStreak: 5,
-      longestStreak: 10,
+      currentStreak: 99,
+      longestStreak: 99,
       settings: {},
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -61,13 +61,13 @@ describe("useDailyChallengeStreakView — authenticated", () => {
       clearSession: vi.fn(),
     } as unknown as ReturnType<typeof useAuthSession>);
 
-    const { result } = renderHook(() => useDailyChallengeStreakView());
+    const { result } = renderHook(() => useDailyChallengeStreakView(5));
 
     expect(result.current.streak).toBe(5);
     expect(result.current.isAuthenticated).toBe(true);
   });
 
-  it("(3) returns { streak: 0, isAuthenticated: true } when the user has not started a streak", () => {
+  it("(3) returns { streak: 0, isAuthenticated: true } when the user has not started a daily challenge streak", () => {
     const mockUser = {
       userId: "u-2",
       username: "player",
@@ -76,8 +76,8 @@ describe("useDailyChallengeStreakView — authenticated", () => {
       avatarUrl: null,
       bio: null,
       xpTotal: 0,
-      currentStreak: 0,
-      longestStreak: 0,
+      currentStreak: 3,
+      longestStreak: 3,
       settings: {},
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -93,7 +93,7 @@ describe("useDailyChallengeStreakView — authenticated", () => {
       clearSession: vi.fn(),
     } as unknown as ReturnType<typeof useAuthSession>);
 
-    const { result } = renderHook(() => useDailyChallengeStreakView());
+    const { result } = renderHook(() => useDailyChallengeStreakView(null));
 
     expect(result.current.streak).toBe(0);
     expect(result.current.isAuthenticated).toBe(true);

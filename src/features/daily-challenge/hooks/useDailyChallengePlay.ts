@@ -6,6 +6,7 @@ import { ApiError, isApiError, useOptimisticMutation } from "@/lib/api";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { DAILY_CHALLENGE_KEYS } from "@/features/daily-challenge/query-keys";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
 import { submitDailyChallengeAnswer } from "@/features/daily-challenge/services/daily-challenge.service";
 import { useQuizByIdOrSlug } from "@/features/quizzes/hooks/useQuizByIdOrSlug";
 import { useUserStore } from "@/features/users/store/user-store";
@@ -114,8 +115,7 @@ export function useDailyChallengePlay(
             try {
               const qc = getQueryClient();
               void qc.invalidateQueries({ queryKey: DAILY_CHALLENGE_KEYS.all });
-              void qc.invalidateQueries({ queryKey: ["leaderboards"] });
-              void qc.invalidateQueries({ queryKey: ["rankings"] });
+              void qc.invalidateQueries({ queryKey: LEADERBOARD_KEYS.all });
             } catch {
               // Fail-open when QueryClient is unavailable
             }

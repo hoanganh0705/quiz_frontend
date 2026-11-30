@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import * as React from "react";
 
-import {
-  createQrMatrix,
-  qrMatrixToSvgPath,
-  QrCodeSvg,
-} from "@/shared/utils/qr-code";
+import { QrCodeSvg } from "@/shared/ui/QrCodeSvg";
+import { createQrMatrix, qrMatrixToSvgPath } from "@/shared/utils/qr-matrix";
 
 describe("qr-code utility", () => {
   it("creates a valid QR matrix for a short URL", () => {

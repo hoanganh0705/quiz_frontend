@@ -1,9 +1,12 @@
-import { Skeleton } from "@/components/ui/Skeleton";
 import { BadgeGallerySkeleton } from "@/features/achievements/components";
+
+import { Skeleton } from "@/components/ui/Skeleton";
+
+import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
 export default function AchievementsLoading() {
   return (
-    <main className="min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-8">
+    <main className={`${PAGE_CONTAINER_CLASS} space-y-8`}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-border/40">
         <div className="flex items-start gap-3.5">
           <Skeleton className="h-12 w-12 rounded-2xl shrink-0" />

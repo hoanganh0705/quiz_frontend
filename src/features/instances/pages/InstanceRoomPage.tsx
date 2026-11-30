@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { ArrowLeft, Lock, Trophy } from "lucide-react";
 
-import { useToast } from "@/lib/forms/useToast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useInstance } from "@/features/instances/hooks/useInstance";

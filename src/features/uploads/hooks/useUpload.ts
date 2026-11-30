@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type {
-  UploadFileRequest,
-  UploadFileResponse,
-} from "@/lib/api/generated/uploads";
+import { isApiError } from "@/lib/api";
+
+import {
+  uploadFile,
+  UploadResponseShapeError,
+  type UploadFileRequest,
+  type UploadFileResponse,
+} from "@/features/uploads/services/uploads.service";
 
 export interface UseUploadOptions {
   /**
@@ -66,13 +70,56 @@ function makeFailure(
   return err;
 }
 
+function isAbortError(err: unknown): boolean {
+  if (err instanceof DOMException && err.name === "AbortError") {
+    return true;
+  }
+  if (err instanceof Error && err.name === "CanceledError") {
+    return true;
+  }
+  if (isApiError(err) && String(err.code) === "ERR_CANCELED") {
+    return true;
+  }
+  return false;
+}
+
+function toUploadFailure(err: unknown): UploadFailure {
+  if (err instanceof Error && err.name === "UploadFailure" && "code" in err) {
+    return err as UploadFailure;
+  }
+  if (isAbortError(err)) {
+    return makeFailure(0, "UPLOAD_ABORTED", "Upload aborted");
+  }
+  if (err instanceof UploadResponseShapeError) {
+    return makeFailure(200, "UPLOAD_RESPONSE_MALFORMED", err.message);
+  }
+  if (isApiError(err)) {
+    if (err.status >= 400) {
+      return makeFailure(
+        err.status,
+        `UPLOAD_HTTP_${err.status}`,
+        err.message || `Upload failed with HTTP ${err.status}`,
+      );
+    }
+    return makeFailure(
+      0,
+      "UPLOAD_NETWORK_ERROR",
+      err.message || "Network error during upload",
+    );
+  }
+  return makeFailure(
+    0,
+    "UPLOAD_UNKNOWN",
+    err instanceof Error ? err.message : "Unknown upload error",
+  );
+}
+
 /**
  * React hook for uploading files via `POST /api/v1/uploads`.
  *
- * Uses `XMLHttpRequest` (not `fetch`) so we can report per-byte
- * progress. The standard fetch API doesn't expose upload
- * progress because `axios` reports via `onUploadProgress` which is
- * not part of the project's `orvalCustomInstance` mutator signature.
+ * Delegates to `uploadFile()` (Axios `customInstance` with `onUploadProgress`,
+ * `AbortController`, auth/cookie refresh, and `STORAGE_PUBLIC_ID_PATTERN`
+ * validation).
  */
 export function useUpload(options: UseUploadOptions = {}): UseUploadReturn {
   const maxRetries = options.maxRetries ?? 1;
@@ -82,84 +129,37 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadReturn {
   const [error, setError] = useState<UploadFailure | null>(null);
 
   const lastPayloadRef = useRef<UploadFileRequest | null>(null);
-  const xhrRef = useRef<XMLHttpRequest | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (xhrRef.current && xhrRef.current.readyState !== XMLHttpRequest.DONE) {
-        xhrRef.current.abort();
-      }
+      abortRef.current?.abort();
+      abortRef.current = null;
     };
   }, []);
 
   const runOnce = useCallback(
-    (payload: UploadFileRequest): Promise<UploadFileResponse> => {
-      return new Promise<UploadFileResponse>((resolve, reject) => {
-        const formData = new FormData();
-        formData.append("file", payload.file);
-        formData.append("purpose", payload.purpose);
+    async (payload: UploadFileRequest): Promise<UploadFileResponse> => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-        const xhr = new XMLHttpRequest();
-        xhrRef.current = xhr;
-
-        xhr.open("POST", "/api/v1/uploads", true);
-
-        xhr.upload.onprogress = (event: ProgressEvent) => {
-          if (!mountedRef.current) return;
-          if (event.lengthComputable && event.total > 0) {
-            setProgress(Math.round((event.loaded / event.total) * 100));
+      const result = await uploadFile(payload, {
+        signal: controller.signal,
+        onUploadProgress: (percent) => {
+          if (mountedRef.current) {
+            setProgress(percent);
           }
-        };
-
-        xhr.onload = () => {
-          if (!mountedRef.current) return;
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              const body = JSON.parse(xhr.responseText) as UploadFileResponse;
-              setProgress(100);
-              resolve(body);
-            } catch {
-              reject(
-                makeFailure(
-                  xhr.status,
-                  "UPLOAD_RESPONSE_MALFORMED",
-                  "Malformed upload response",
-                ),
-              );
-            }
-            return;
-          }
-          reject(
-            makeFailure(
-              xhr.status,
-              `UPLOAD_HTTP_${xhr.status}`,
-              `Upload failed with HTTP ${xhr.status}`,
-              xhr.responseText,
-            ),
-          );
-        };
-
-        xhr.onerror = () => {
-          if (!mountedRef.current) return;
-          reject(
-            makeFailure(
-              0,
-              "UPLOAD_NETWORK_ERROR",
-              "Network error during upload",
-            ),
-          );
-        };
-
-        xhr.onabort = () => {
-          if (!mountedRef.current) return;
-          reject(makeFailure(0, "UPLOAD_ABORTED", "Upload aborted"));
-        };
-
-        xhr.send(formData);
+        },
       });
+
+      if (mountedRef.current) {
+        setProgress(100);
+      }
+      return result;
     },
     [],
   );
@@ -182,13 +182,7 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadReturn {
           }
           return result;
         } catch (err) {
-          const failure = (err as UploadFailure).code
-            ? (err as UploadFailure)
-            : makeFailure(
-                0,
-                "UPLOAD_UNKNOWN",
-                err instanceof Error ? err.message : "Unknown upload error",
-              );
+          const failure = toUploadFailure(err);
           lastErr = failure;
           if (NON_RETRYABLE_CODES.has(failure.code)) {
             break;

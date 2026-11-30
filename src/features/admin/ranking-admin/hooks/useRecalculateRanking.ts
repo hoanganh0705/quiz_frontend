@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   addRankingAdminBreadcrumb,
   addAdminAuditBreadcrumb,
-} from "@/lib/admin/admin_live_sentry";
+} from "@/lib/observability/admin-telemetry";
 import { ApiError } from "@/lib/api/core/ApiError";
 
 import {

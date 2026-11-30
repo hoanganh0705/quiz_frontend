@@ -1,6 +1,41 @@
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
+const AXIOS_RESTRICTED_PATHS = [
+  {
+    name: "axios",
+    message:
+      "Import from '@/lib/api' instead of 'axios' directly. " +
+      "The lib/api barrel owns the HTTP surface; only " +
+      "src/lib/api/** is allowed to depend on axios.",
+  },
+];
+
+const AXIOS_RESTRICTED_PATTERNS = [
+  {
+    group: ["axios/*"],
+    message:
+      "Import from '@/lib/api' instead of submodules of axios. " +
+      "Use the re-exported customInstance / orvalCustomInstance " +
+      "from the barrel.",
+  },
+];
+
+const NO_APP_IMPORT_PATTERN = {
+  group: ["@/app/*"],
+  message:
+    "Do not import from '@/app/*' outside route entrypoints. " +
+    "Move shared logic into src/shared/, src/components/, or src/features/.",
+};
+
+const NO_FEATURES_IMPORT_PATTERN = {
+  group: ["@/features/*"],
+  message:
+    "Lower architectural layers (src/lib, src/shared, src/components/ui) " +
+    "must not depend on '@/features/*'. Move cross-feature composition to " +
+    "src/components/shell/ or extract shared infrastructure into src/lib/ or src/shared/.",
+};
+
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
@@ -19,23 +54,39 @@ const eslintConfig = [
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "axios",
-              message:
-                "Import from '@/lib/api' instead of 'axios' directly. " +
-                "The lib/api barrel owns the HTTP surface; only " +
-                "src/lib/api/** is allowed to depend on axios.",
-            },
-          ],
+          paths: AXIOS_RESTRICTED_PATHS,
+          patterns: AXIOS_RESTRICTED_PATTERNS,
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/features/**/*",
+      "src/components/shell/**/*",
+      "src/components/primitives/**/*",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: AXIOS_RESTRICTED_PATHS,
+          patterns: [...AXIOS_RESTRICTED_PATTERNS, NO_APP_IMPORT_PATTERN],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/shared/**/*", "src/components/ui/**/*", "src/lib/**/*"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: AXIOS_RESTRICTED_PATHS,
           patterns: [
-            {
-              group: ["axios/*"],
-              message:
-                "Import from '@/lib/api' instead of submodules of axios. " +
-                "Use the re-exported customInstance / authOnlyInstance / " +
-                "orvalCustomInstance from the barrel.",
-            },
+            ...AXIOS_RESTRICTED_PATTERNS,
+            NO_APP_IMPORT_PATTERN,
+            NO_FEATURES_IMPORT_PATTERN,
           ],
         },
       ],
@@ -44,7 +95,12 @@ const eslintConfig = [
   {
     files: ["src/lib/api/**/*"],
     rules: {
-      "no-restricted-imports": "off",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [NO_APP_IMPORT_PATTERN, NO_FEATURES_IMPORT_PATTERN],
+        },
+      ],
     },
   },
 
@@ -114,37 +170,18 @@ const eslintConfig = [
       "src/features/social/hooks/useBlockedUsers.ts",
       "src/features/social/hooks/useIncomingRequests.ts",
       "src/features/social/hooks/useOutgoingRequests.ts",
-      "src/features/social/hooks/__tests__/d3-read-hooks.spec.tsx",
       "src/features/social/types/relationship.ts",
       "src/features/social/dto-adapters.ts",
-      "src/features/social/__tests__/dto-adapters.spec.ts",
       "src/features/social/services/mutuals.service.ts",
-
       "src/features/social/services/activity.service.ts",
       "src/features/social/hooks/useMutualFriends.ts",
       "src/features/social/hooks/useMutualFollowers.ts",
       "src/features/social/hooks/useUserActivity.ts",
-
-      "src/features/social/services/__tests__/mutuals.service.spec.ts",
-      "src/features/social/services/__tests__/activity.service.spec.ts",
-
-      "src/features/social/hooks/__tests__/useMutualFriends.spec.tsx",
-      "src/features/social/hooks/__tests__/useMutualFollowers.spec.tsx",
-      "src/features/social/hooks/__tests__/useUserActivity.spec.tsx",
-
       "src/features/admin/services/review-moderation.service.ts",
       "src/features/admin/services/comment-moderation.service.ts",
       "src/features/admin/review-moderation/hooks/useReviewReports.ts",
       "src/features/admin/comment-moderation/hooks/useCommentReports.ts",
-      "src/features/admin/review-moderation/hooks/__tests__/useReviewReports.spec.tsx",
-      "src/features/admin/comment-moderation/hooks/__tests__/useCommentReports.spec.tsx",
-      "src/features/admin/services/__tests__/review-moderation.service.spec.ts",
-      "src/features/admin/services/__tests__/comment-moderation.service.spec.ts",
       "src/features/social/services/feed.service.ts",
-
-      "src/features/social/services/__tests__/feed.service.spec.ts",
-
-      "src/features/social/hooks/__tests__/useFeed.spec.tsx",
     ],
     rules: {
       "no-restricted-syntax": "off",

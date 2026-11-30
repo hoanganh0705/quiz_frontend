@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Gamepad2, Plus, RotateCw } from "lucide-react";
+import { Gamepad2, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -75,24 +75,6 @@ export function InstancesPage({ className }: InstancesPageProps) {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isLoading || isRefreshing}
-            data-testid="refresh-instances-button"
-            aria-label="Refresh live rooms"
-          >
-            <RotateCw
-              className={cn(
-                "mr-1.5 h-4 w-4",
-                (isLoading || isRefreshing) && "animate-spin motion-reduce:animate-none",
-              )}
-            />
-            Refresh
-          </Button>
-
           <Button
             asChild
             size="sm"
@@ -186,6 +168,7 @@ export function InstancesPage({ className }: InstancesPageProps) {
               variant="outline"
               size="sm"
               onClick={handleRefresh}
+              disabled={isLoading || isRefreshing}
               className="border-destructive/40 hover:bg-destructive/10"
             >
               Try Again

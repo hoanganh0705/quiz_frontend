@@ -1,15 +1,23 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, appendUniqueById, isApiError } from "@/lib/api";
+import { useInfiniteQuery } from "@tanstack/react-query";
+
 import {
   CAPTURE_REASONS,
   CAPTURE_SURFACES,
   captureException,
-} from "@/lib/observability/sentry-capture";
+} from "@/lib/observability/telemetry";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
+
+import { appendUniqueById } from "./append-unique-by-id";
+import { ApiError } from "./core/ApiError";
+import { coerceToApiError } from "./error-coercion";
+import {
+  isCursorPage as isCursorPageStrict,
+  isOffsetPage as isOffsetPageStrict,
+} from "./is-cursor-page";
 
 import type {
   CursorPage,
@@ -19,22 +27,6 @@ import type {
   UseCursorPaginatedParams,
   UseCursorPaginatedResult,
 } from "./use-cursor-paginated.types";
-import {
-  isCursorPage as isCursorPageStrict,
-  isOffsetPage as isOffsetPageStrict,
-} from "./is-cursor-page";
-
-function coerceToApiError(err: unknown): ApiError {
-  if (isApiError(err)) return err;
-  if (
-    typeof err === "object" &&
-    err !== null &&
-    ("isAxiosError" in err || (err as { response?: unknown }).response)
-  ) {
-    return ApiError.fromAxios(err as Parameters<typeof ApiError.fromAxios>[0]);
-  }
-  throw err;
-}
 
 const BACKOFF_DELAYS_MS = [250, 500, 1000] as const;
 const DEFAULT_REVALIDATE_ON_FOCUS = false;
@@ -59,6 +51,7 @@ export function useCursorPaginated<T extends { id: string }, P>(
   params: UseCursorPaginatedParams<T, P>,
 ): UseCursorPaginatedResult<T> {
   const { key, paginationKind, enabled = true } = params;
+  const queryClient = useResolvedQueryClient();
 
   const [retryBannerVisible, setRetryBannerVisible] = useState(false);
   const retryCountRef = useRef(0);
@@ -212,7 +205,7 @@ export function useCursorPaginated<T extends { id: string }, P>(
           }
         : undefined,
     },
-    getQueryClient(),
+    queryClient,
   );
 
   const hasMore = Boolean(hasNextPage);

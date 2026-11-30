@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { isApiError, type ApiError } from "@/lib/api";
-import { unwrapEnvelope as inspectEnvelope } from "@/lib/api/core/unwrap";
+import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
 import { publishQuizVersion } from "@/features/quizzes/services/quizzes.service";

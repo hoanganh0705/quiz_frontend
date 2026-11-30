@@ -15,6 +15,17 @@ export const ANALYTICS_KINDS: readonly AnalyticsKind[] = [
   "leaderboard",
 ] as const;
 
+export type AnalyticsWidgetId =
+  | "friend_count"
+  | "follower_count"
+  | "following_count"
+  | "growth_30_days"
+  | "quizzes_published"
+  | "attempts_completed"
+  | "achievements_earned"
+  | "ranking_xp"
+  | "social_score";
+
 export interface SocialUserStatsDto {
   readonly friends: number;
   readonly followers: number;
@@ -30,6 +41,11 @@ export interface SocialMyAnalyticsDto {
   readonly following: number;
 
   readonly growth30Days: number;
+  readonly quizzesPublished: number;
+  readonly attemptsCompleted: number;
+  readonly achievementsEarned: number;
+  readonly rankingXp: number;
+  readonly socialScore: number;
 
   readonly staleAt?: string;
   readonly isStale?: boolean;

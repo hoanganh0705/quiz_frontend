@@ -2,8 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 
-import { ApiError, useCursorPaginated } from "@/lib/api";
-import type { OffsetFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
+import { useCursorPaginated } from "./use-cursor-paginated";
+
+import type { ApiError } from "./core/ApiError";
+import type { OffsetFetcherArgs } from "./use-cursor-paginated.types";
 
 export const FEED_DEFAULT_LIMIT = 20;
 

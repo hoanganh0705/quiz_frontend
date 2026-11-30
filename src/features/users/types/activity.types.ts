@@ -1,14 +1,16 @@
+import { USERS_KEYS } from "@/features/users/query-keys";
+
 import type {
   UserActivityItemDto,
-  UserActivityItemDtoType,
   UserActivityItemDtoPayload,
+  UserActivityItemDtoType,
 } from "@/lib/api/generated/schemas";
 
 export type { UserActivityItemDto, UserActivityItemDtoType };
 export type { UserActivityItemDtoPayload };
 
 export function myActivityKey(): readonly ["users", "me", "activity"] {
-  return ["users", "me", "activity"];
+  return USERS_KEYS.myActivity();
 }
 
 export type BadgeEarnedPayload = Extract<

@@ -5,7 +5,6 @@ import fixture401 from "./__fixtures__/problem-detail/401-unauthorized.json?raw"
 import fixture404 from "./__fixtures__/problem-detail/404-not-found.json?raw";
 import refreshSuccessFixture from "./__fixtures__/refresh-success.json?raw";
 import { ApiError } from "./ApiError";
-import { authOnlyInstance } from "./auth-only-instance";
 import {
   customInstance,
   _resetRefreshStateForTesting,
@@ -458,46 +457,5 @@ describe("custom-instance — ApiError wiring", () => {
     const apiError = caught as ApiError;
     expect(apiError.code).toBe("QUIZ_NOT_FOUND");
     expect(apiError.status).toBe(404);
-  });
-});
-
-describe("authOnlyInstance — ApiError wiring", () => {
-  it("rejects with an ApiError carrying AUTH_INVALID_CREDENTIALS on 401", async () => {
-    const adapter = async (config: InternalAxiosRequestConfig) => {
-      const url = config.url ?? "";
-      if (url.includes("/auth/login")) {
-        const body = JSON.parse(fixture401) as Record<string, unknown>;
-        throw {
-          config,
-          response: {
-            status: 401,
-            statusText: "Unauthorized",
-            data: body,
-            headers: {},
-            config,
-          },
-          isAxiosError: true,
-          name: "AxiosError",
-          message: "Request failed with status code 401",
-          toJSON: () => ({}),
-        };
-      }
-      throw new Error(`No fake route for ${url}`);
-    };
-    authOnlyInstance.defaults.adapter = adapter;
-    axios.defaults.adapter = adapter;
-
-    let caught: unknown = null;
-    try {
-      await authOnlyInstance.request({ url: "/api/v1/auth/login" } as never);
-    } catch (err) {
-      caught = err;
-    }
-
-    expect(caught).not.toBeInstanceOf(ApiError);
-
-    expect(
-      (caught as { response?: { status?: number } })?.response?.status,
-    ).toBe(401);
   });
 });

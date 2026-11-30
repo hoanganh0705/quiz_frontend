@@ -470,15 +470,20 @@ export function toActivityItem(input: unknown): SocialActivityItemDto | null {
   });
 }
 
+interface FeedItemWireActorDto {
+  readonly userId?: string;
+  readonly username?: string;
+  readonly displayName?: string | null;
+  readonly avatarUrl?: string | null;
+}
+
 interface FeedItemWireDto {
   readonly id?: string;
   readonly type?: string;
   readonly occurredAt?: string;
   readonly at?: string;
-  readonly user?: {
-    readonly userId?: string;
-    readonly username?: string;
-  };
+  readonly user?: FeedItemWireActorDto;
+  readonly actor?: FeedItemWireActorDto;
   readonly payload?: unknown;
 }
 
@@ -498,10 +503,12 @@ export function toFeedItem(input: unknown): SocialFeedItemDto | null {
         : new Date(0).toISOString();
   const payload = normalizeSocialFeedItemPayload(wire.payload);
   if (payload === null) return null;
-  const wireUser = wire.user ?? {};
+  const wireUser = wire.actor ?? wire.user ?? {};
   const actorUser = toUserSummary({
     userId: wireUser.userId,
     userName: wireUser.username,
+    displayName: wireUser.displayName,
+    avatarUrl: wireUser.avatarUrl,
   });
   return Object.freeze({
     id,

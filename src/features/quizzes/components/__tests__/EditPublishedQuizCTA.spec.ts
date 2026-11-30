@@ -11,7 +11,14 @@ vi.mock("next/navigation", () => ({
 }));
 
 const mockCreateVersion = vi.fn();
-const mockUseCreateVersion = vi.fn(() => ({
+const mockUseCreateVersion = vi.fn<
+  (...args: unknown[]) => {
+    createVersion: typeof mockCreateVersion;
+    isLoading: boolean;
+    error: unknown;
+    resetError: ReturnType<typeof vi.fn>;
+  }
+>(() => ({
   createVersion: mockCreateVersion,
   isLoading: false,
   error: null,
@@ -50,6 +57,7 @@ function makePublishedVersion(
       : [];
 
   return {
+    id: versionId,
     quizVersionId: versionId,
     quizId,
     versionNumber: 1,
@@ -58,6 +66,7 @@ function makePublishedVersion(
     durationMs: 300_000,
     passingScorePercent: 70,
     rewardXp: 100,
+    questionCount: questions.length,
     questions,
     publishedAt: "2026-01-01T00:00:00.000Z",
     createdAt: "2025-12-01T00:00:00.000Z",

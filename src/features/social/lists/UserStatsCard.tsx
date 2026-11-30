@@ -16,7 +16,7 @@ import { UserStatsSkeleton } from "@/features/social/components/UserStatsSkeleto
 import {
   addSocialAnalyticsBreadcrumb,
   SOCIAL_ANALYTICS_ROUTES,
-} from "@/lib/social/social-block-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 interface UserStatsCardProps {
   targetUserId: string;

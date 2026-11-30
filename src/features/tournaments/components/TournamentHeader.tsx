@@ -14,7 +14,7 @@ import { TournamentStatusBadge } from "./TournamentStatusBadge";
 
 export interface TournamentHeaderProps {
   tournament: TournamentDetail;
-
+  showParticipants?: boolean;
   className?: string;
 }
 
@@ -34,6 +34,7 @@ function formatDate(dateString: string): string {
 
 export function TournamentHeader({
   tournament,
+  showParticipants = true,
   className,
 }: TournamentHeaderProps) {
   const {
@@ -79,11 +80,6 @@ export function TournamentHeader({
       {/* Top row: status badge */}
       <div className="flex items-start justify-between gap-4">
         <TournamentStatusBadge status={mappedStatus} />
-        {difficulty && (
-          <span className="text-sm text-muted-foreground capitalize">
-            {difficulty}
-          </span>
-        )}
       </div>
 
       {/* Title */}
@@ -102,23 +98,25 @@ export function TournamentHeader({
       {/* Stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Participants */}
-        <div className="flex items-start gap-3">
-          <div
-            className={cn("p-2 rounded-lg", HEADER_STAT_ICONS.participants.bg)}
-          >
-            <Users
-              className={cn("h-5 w-5", HEADER_STAT_ICONS.participants.icon)}
-              aria-hidden="true"
-            />
+        {showParticipants ? (
+          <div className="flex items-start gap-3">
+            <div
+              className={cn("p-2 rounded-lg", HEADER_STAT_ICONS.participants.bg)}
+            >
+              <Users
+                className={cn("h-5 w-5", HEADER_STAT_ICONS.participants.icon)}
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Participants</p>
+              <p className="font-semibold">
+                {totalParticipants.toLocaleString()}
+                {maxParticipants && ` / ${maxParticipants.toLocaleString()}`}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Participants</p>
-            <p className="font-semibold">
-              {totalParticipants.toLocaleString()}
-              {maxParticipants && ` / ${maxParticipants.toLocaleString()}`}
-            </p>
-          </div>
-        </div>
+        ) : null}
 
         {/* Prize */}
         {prize && (

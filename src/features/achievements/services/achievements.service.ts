@@ -1,10 +1,9 @@
-import * as Sentry from "@sentry/nextjs";
-
 import { getAchievements, unwrapEnvelope } from "@/lib/api";
+
+import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type {
   GetBadgeDetailsResult,
-  GetMyAchievementHistoryResult,
   GetMyBadgeAnalyticsResult,
   GetMyBadgeProgressResult,
   GetPublicAchievementProfileResult,
@@ -14,19 +13,25 @@ import type {
   ReevaluateUserBadgesResult,
 } from "@/lib/api/generated/achievements/achievements";
 import type {
+  AchievementHistoryItemResponseDto,
   GetMyAchievementHistoryParams,
   GetUserAchievementHistoryParams,
   ListBadgeCatalogParams,
   ListMyBadgesParams,
+  OffsetPaginationMetaDto,
 } from "@/lib/api/generated/schemas";
+
+const BREADCRUMB_OPTIONS = { categoryPrefix: "achievements.service" } as const;
+
+export interface MyAchievementHistoryPageResponse {
+  items: AchievementHistoryItemResponseDto[];
+  pagination?: OffsetPaginationMetaDto;
+}
 
 export async function listBadges(
   params?: ListBadgeCatalogParams,
 ): Promise<ListBadgeCatalogResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: "achievements.listBadges",
-  });
+  addSentryBreadcrumb("api-call", "achievements.listBadges", {}, BREADCRUMB_OPTIONS);
   const response = await getAchievements().listBadgeCatalog(params);
   return unwrapEnvelope(
     response,
@@ -37,10 +42,12 @@ export async function listBadges(
 export async function getBadgeByCode(
   badgeId: string,
 ): Promise<GetBadgeDetailsResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.getBadgeDetails(${badgeId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getBadgeDetails",
+    { badgeId },
+    BREADCRUMB_OPTIONS,
+  );
   const data = await getAchievements().getBadgeDetails(badgeId);
   return data.data ?? null;
 }
@@ -48,10 +55,7 @@ export async function getBadgeByCode(
 export async function getMyBadges(
   params?: ListMyBadgesParams,
 ): Promise<ListMyBadgesResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: "achievements.getMyBadges",
-  });
+  addSentryBreadcrumb("api-call", "achievements.getMyBadges", {}, BREADCRUMB_OPTIONS);
   const response = await getAchievements().listMyBadges(params);
   return unwrapEnvelope(response, "My badges response missing data envelope");
 }
@@ -59,35 +63,45 @@ export async function getMyBadges(
 export async function getMyBadgeProgress(
   badgeId: string,
 ): Promise<GetMyBadgeProgressResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.getMyBadgeProgress(${badgeId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getMyBadgeProgress",
+    { badgeId },
+    BREADCRUMB_OPTIONS,
+  );
   const data = await getAchievements().getMyBadgeProgress(badgeId);
   return data.data ?? null;
 }
 
 export async function getMyAchievementHistory(
   params?: GetMyAchievementHistoryParams,
-): Promise<GetMyAchievementHistoryResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: "achievements.getMyAchievementHistory",
-  });
+): Promise<MyAchievementHistoryPageResponse> {
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getMyAchievementHistory",
+    {},
+    BREADCRUMB_OPTIONS,
+  );
   const response = await getAchievements().getMyAchievementHistory(params);
-  return unwrapEnvelope(
+  const items = unwrapEnvelope(
     response,
     "Achievement history response missing data envelope",
   );
+  return {
+    items: items ?? [],
+    pagination: response.meta?.pagination,
+  };
 }
 
 export async function getMyBadgeAnalytics(): Promise<
   GetMyBadgeAnalyticsResult["data"]
 > {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: "achievements.getMyBadgeAnalytics",
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getMyBadgeAnalytics",
+    {},
+    BREADCRUMB_OPTIONS,
+  );
   const response = await getAchievements().getMyBadgeAnalytics();
   return unwrapEnvelope(
     response,
@@ -98,10 +112,12 @@ export async function getMyBadgeAnalytics(): Promise<
 export async function getUserBadges(
   userId: string,
 ): Promise<GetPublicAchievementProfileResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.getUserBadges(${userId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getUserBadges",
+    { userId },
+    BREADCRUMB_OPTIONS,
+  );
   const response = await getAchievements().getPublicAchievementProfile(userId);
   return unwrapEnvelope(response, "User badges response missing data envelope");
 }
@@ -110,10 +126,12 @@ export async function getUserAchievementHistory(
   userId: string,
   params?: GetUserAchievementHistoryParams,
 ): Promise<GetUserAchievementHistoryResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.getUserAchievementHistory(${userId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.getUserAchievementHistory",
+    { userId },
+    BREADCRUMB_OPTIONS,
+  );
   const response = await getAchievements().getUserAchievementHistory(
     userId,
     params,
@@ -125,20 +143,24 @@ export async function getUserAchievementHistory(
 }
 
 export async function revokeUserBadge(userId: string, badgeId: string) {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.revokeUserBadge(${userId}, ${badgeId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.revokeUserBadge",
+    { userId, badgeId },
+    BREADCRUMB_OPTIONS,
+  );
   return getAchievements().revokeUserBadge(userId, badgeId);
 }
 
 export async function reevaluateUserBadges(
   userId: string,
 ): Promise<ReevaluateUserBadgesResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "achievements:service",
-    message: `achievements.reevaluateUserBadges(${userId})`,
-  });
+  addSentryBreadcrumb(
+    "api-call",
+    "achievements.reevaluateUserBadges",
+    { userId },
+    BREADCRUMB_OPTIONS,
+  );
   const response = await getAchievements().reevaluateUserBadges(userId);
   return unwrapEnvelope(
     response,

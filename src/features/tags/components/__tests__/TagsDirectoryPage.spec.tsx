@@ -73,8 +73,6 @@ const POPULAR_TAGS: RankedTagResponseDto[] = [
     slug: "programming",
     totalScore: "120",
     totalAttempts: "1450",
-    createdAt: "2026-07-01T00:00:00.000Z",
-    updatedAt: "2026-07-01T00:00:00.000Z",
   },
 ];
 

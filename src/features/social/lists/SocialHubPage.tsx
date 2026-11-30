@@ -10,7 +10,7 @@ import { SocialListErrorState } from "@/features/social/components/SocialListErr
 import {
   addSocialAnalyticsBreadcrumb,
   SOCIAL_ANALYTICS_ROUTES,
-} from "@/lib/social/social-block-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 interface EntryTileConfig {
   testId: string;

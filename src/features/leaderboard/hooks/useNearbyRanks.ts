@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
-import { getLeaderboards } from "@/lib/api/generated/leaderboards/leaderboards";
+import { useQuery } from "@tanstack/react-query";
+
+import { ApiError, coerceToApiError } from "@/lib/api";
 
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
-
-import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderboard.service";
+import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
+import {
+  getNearbyRanks,
+  type LeaderboardPeriod,
+} from "@/features/leaderboard/services/leaderboard.service";
 
 export interface NearbyRankEntry {
   readonly rank: number;
@@ -27,6 +31,8 @@ export interface UseNearbyRanksResult extends NearbyRanksData {
   readonly error: ApiError | null;
   readonly retry: () => Promise<void>;
 }
+
+const EMPTY_LIST: readonly NearbyRankEntry[] = [];
 
 function normalizeNearbyEntry(raw: unknown): NearbyRankEntry | null {
   if (!raw || typeof raw !== "object") return null;
@@ -48,73 +54,56 @@ export function useNearbyRanks(
   const { isAuthenticated } = useAuthState();
   const active = enabled && isAuthenticated;
 
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!active) return null;
-    return ["leaderboard", "me", "nearby", period, radius] as const;
-  }, [active, period, radius]);
-
-  const fetcher = useMemo(
-    () =>
-      async ({
-        signal,
-      }: {
-        signal: AbortSignal;
-      }): Promise<NearbyRanksData> => {
-        const sdk = getLeaderboards();
-        const result = await sdk.rankingControllerGetNearbyRanks({
-          period,
-          radius,
-        });
-        if (signal.aborted) {
-          throw new DOMException("aborted", "AbortError");
-        }
-        const wire = result as unknown as {
-          data?: {
-            above?: unknown[];
-            me?: unknown;
-            below?: unknown[];
-          };
-        };
-        const data = wire.data;
-        const above = Array.isArray(data?.above)
-          ? data.above
-              .map(normalizeNearbyEntry)
-              .filter((entry): entry is NearbyRankEntry => entry !== null)
-          : [];
-        const below = Array.isArray(data?.below)
-          ? data.below
-              .map(normalizeNearbyEntry)
-              .filter((entry): entry is NearbyRankEntry => entry !== null)
-          : [];
-        const me = normalizeNearbyEntry(data?.me);
-
-        return { above, me, below };
-      },
-    [period, radius],
-  );
-
-  const single = useSingleWithRetry<NearbyRanksData>({
-    key,
-    fetcher,
+  const query = useQuery<NearbyRanksData>({
+    queryKey: LEADERBOARD_KEYS.nearby(period, radius),
+    queryFn: async () => {
+      const data = await getNearbyRanks({ period, radius });
+      const record = data as
+        | { above?: unknown[]; me?: unknown; below?: unknown[] }
+        | undefined;
+      const above = Array.isArray(record?.above)
+        ? record.above
+            .map(normalizeNearbyEntry)
+            .filter((entry): entry is NearbyRankEntry => entry !== null)
+        : [];
+      const below = Array.isArray(record?.below)
+        ? record.below
+            .map(normalizeNearbyEntry)
+            .filter((entry): entry is NearbyRankEntry => entry !== null)
+        : [];
+      const me = normalizeNearbyEntry(record?.me);
+      return { above, me, below };
+    },
+    enabled: active,
+    refetchOnWindowFocus: true,
   });
+
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
+  const retry = useCallback(async () => {
+    if (!active) return;
+    await query.refetch();
+  }, [active, query]);
 
   if (!active) {
     return {
-      above: [],
+      above: EMPTY_LIST,
       me: null,
-      below: [],
+      below: EMPTY_LIST,
       isLoading: false,
       error: null,
-      retry: () => Promise.resolve(),
+      retry,
     };
   }
 
   return {
-    above: single.data?.above ?? [],
-    me: single.data?.me ?? null,
-    below: single.data?.below ?? [],
-    isLoading: single.isLoading,
-    error: single.error,
-    retry: single.retry,
+    above: query.data?.above ?? EMPTY_LIST,
+    me: query.data?.me ?? null,
+    below: query.data?.below ?? EMPTY_LIST,
+    isLoading: query.isLoading,
+    error,
+    retry,
   };
 }

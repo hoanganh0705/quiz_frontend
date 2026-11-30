@@ -39,3 +39,21 @@ export function initialsFromId(id: string): string {
   const b = INITIAL_CHARS[(hash >>> 8) % INITIAL_CHARS.length];
   return `${a}${b}`;
 }
+
+// Five swatches drawn from --tag-swatch-1..5 in globals.css.
+export const TAG_SWATCH_CLASSES = [
+  "bg-tag-swatch-1",
+  "bg-tag-swatch-2",
+  "bg-tag-swatch-3",
+  "bg-tag-swatch-4",
+  "bg-tag-swatch-5",
+] as const;
+
+export function swatchClassFromTagId(tagId: string): string {
+  let hash = 0;
+  for (let i = 0; i < tagId.length; i += 1) {
+    hash = (hash * 31 + tagId.charCodeAt(i)) >>> 0;
+  }
+  const idx = hash % TAG_SWATCH_CLASSES.length;
+  return TAG_SWATCH_CLASSES[idx]!;
+}

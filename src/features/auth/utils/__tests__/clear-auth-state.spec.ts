@@ -5,10 +5,10 @@ const mockClearAuthToken = vi.fn();
 const mockBroadcastLogout = vi.fn();
 const mockQueryClientClear = vi.fn();
 
-vi.mock("@/features/auth/utils/verification-flag", () => ({
+vi.mock("@/lib/auth/verification-flag", () => ({
   clearVerificationFlags: () => mockClearVerificationFlags(),
 }));
-vi.mock("@/features/auth/utils/auth-cookies", () => ({
+vi.mock("@/lib/auth/auth-cookies", () => ({
   clearAuthToken: () => mockClearAuthToken(),
 }));
 vi.mock("@/shared/config/routes", () => ({

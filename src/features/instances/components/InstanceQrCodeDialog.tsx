@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
-import { QrCodeSvg } from "@/shared/utils/qr-code";
+import { QrCodeSvg } from "@/shared/ui/QrCodeSvg";
 import { cn } from "@/shared/utils/merge-class-names";
 
 export interface InstanceQrCodeDialogProps {

@@ -1,5 +1,3 @@
-"use client";
-
 import type { OptimisticToggleErrorKind } from "@/lib/api";
 
 export interface FollowErrorNoticeProps {

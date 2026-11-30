@@ -11,7 +11,7 @@ import type { QuizControllerListQuizzes200 } from "@/lib/api/generated/schemas";
 
 const mockPushToast = vi.fn();
 
-vi.mock("@/lib/forms/useToast", () => ({
+vi.mock("@/providers/ToastProvider", () => ({
   DEFAULT_TOAST_DURATION_MS: 3000,
   useToast: () => ({ push: mockPushToast }),
 }));

@@ -1,20 +1,23 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+
+import { ApiError, collectAllCursorPages } from "@/lib/api";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError } from "@/lib/api";
-
 import { listCategories } from "@/features/categories/services/categories.service";
+
+import { CATEGORY_ADMIN_LIST_KEY } from "../cache/category-cache-keys";
+
 import type {
   CategoryAdminListItem,
   CategoryListItem,
   DeletedCategoryListItem,
 } from "../category-types";
 
-import { CATEGORY_ADMIN_LIST_KEY } from "../cache/category-cache-keys";
-
 export { CATEGORY_ADMIN_LIST_KEY };
+
+const CATEGORY_PAGE_LIMIT = 100;
 
 export interface UseCategoryAdminList {
   active: CategoryListItem[];
@@ -40,31 +43,37 @@ export function useCategoryAdminList(): UseCategoryAdminList {
     {
       queryKey: [CATEGORY_ADMIN_LIST_KEY],
       queryFn: async (): Promise<CategoryAdminListItem[]> => {
-        const result = await listCategories({ limit: 100 });
-        const rawItems = result.data ?? [];
+        const rawItems = await collectAllCursorPages(
+          (cursor) =>
+            listCategories({
+              cursor,
+              limit: CATEGORY_PAGE_LIMIT,
+            }),
+          { getId: (item) => item.categoryId },
+        );
 
         return rawItems.map((item) => {
-          const raw = item as any;
+          const raw = item as unknown as { deletedAt?: string | null };
           if (raw.deletedAt && raw.deletedAt !== null) {
             return {
-              categoryId: item.categoryId as string,
-              name: item.name as string,
-              description: (item.description ?? null) as string | null,
-              slug: item.slug as string,
-              imageUrl: (item.imageUrl ?? null) as string | null,
-              createdAt: item.createdAt as string,
-              updatedAt: item.updatedAt as string,
+              categoryId: item.categoryId,
+              name: item.name,
+              description: item.description ?? null,
+              slug: item.slug,
+              imageUrl: item.imageUrl ?? null,
+              createdAt: item.createdAt,
+              updatedAt: item.updatedAt,
               deletedAt: String(raw.deletedAt),
             } satisfies DeletedCategoryListItem;
           }
           return {
-            categoryId: item.categoryId as string,
-            name: item.name as string,
-            description: (item.description ?? null) as string | null,
-            slug: item.slug as string,
-            imageUrl: (item.imageUrl ?? null) as string | null,
-            createdAt: item.createdAt as string,
-            updatedAt: item.updatedAt as string,
+            categoryId: item.categoryId,
+            name: item.name,
+            description: item.description ?? null,
+            slug: item.slug,
+            imageUrl: item.imageUrl ?? null,
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt,
             deletedAt: null,
           } satisfies CategoryListItem;
         });

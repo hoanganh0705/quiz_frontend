@@ -2,33 +2,35 @@
 
 import { type ReactElement, useEffect, useMemo, useRef } from "react";
 
-import { useMySocialAnalytics } from "@/features/social/hooks/useMySocialAnalytics";
-import { usePeriodFilter } from "@/features/social/hooks/usePeriodFilter";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-
-import { AnalyticsPeriodFilter } from "@/features/social/components/AnalyticsPeriodFilter";
-import { AnalyticsChart } from "@/features/social/components/AnalyticsChart";
-import type { AnalyticsWidget } from "@/features/social/components/AnalyticsChart";
+import {
+  AnalyticsChart,
+  type AnalyticsWidget,
+} from "@/features/social/components/AnalyticsChart";
 import { AnalyticsEmptyState } from "@/features/social/components/AnalyticsEmptyState";
 import { AnalyticsErrorState } from "@/features/social/components/AnalyticsErrorState";
-import { MyAnalyticsSkeleton } from "@/features/social/components/MyAnalyticsSkeleton";
+import { AnalyticsPeriodFilter } from "@/features/social/components/AnalyticsPeriodFilter";
 import { ConsistencyNotice } from "@/features/social/components/ConsistencyNotice";
-
+import { MyAnalyticsSkeleton } from "@/features/social/components/MyAnalyticsSkeleton";
+import { useMySocialAnalytics } from "@/features/social/hooks/useMySocialAnalytics";
+import { usePeriodFilter } from "@/features/social/hooks/usePeriodFilter";
 import {
   addSocialAnalyticsBreadcrumb,
   SOCIAL_ANALYTICS_ROUTES,
-} from "@/lib/social/social-block-sentry";
+} from "@/features/social/lib/social-telemetry";
+import {
+  ANALYTICS_PERIOD_LABELS,
+  type AnalyticsPeriod,
+  type SocialMyAnalyticsDto,
+} from "@/features/social/types/analytics";
 
 const GROWTH_HORIZON_DAYS = 30;
 
-function toAnalyticsWidgets(analytics: {
-  friends: number;
-  followers: number;
-  following: number;
-  growth30Days: number;
-  quizzesPublished?: number;
-  attemptsCompleted?: number;
-}): readonly AnalyticsWidget[] {
+function toAnalyticsWidgets(
+  analytics: SocialMyAnalyticsDto,
+  period: AnalyticsPeriod,
+): readonly AnalyticsWidget[] {
+  const periodLabel = ANALYTICS_PERIOD_LABELS[period];
   return [
     {
       id: "friend_count",
@@ -49,23 +51,40 @@ function toAnalyticsWidgets(analytics: {
       description: "Users you follow.",
     },
     {
+      id: "growth_30_days",
+      value: analytics.growth30Days,
+      label: `Growth (last ${GROWTH_HORIZON_DAYS} days)`,
+      description: `Net follower growth over the last ${GROWTH_HORIZON_DAYS} days.`,
+    },
+    {
       id: "quizzes_published",
-      value: (analytics as { quizzesPublished?: number }).quizzesPublished ?? 0,
+      value: analytics.quizzesPublished,
       label: "Quizzes Published",
       description: "Quizzes published by you.",
     },
     {
       id: "attempts_completed",
-      value:
-        (analytics as { attemptsCompleted?: number }).attemptsCompleted ?? 0,
+      value: analytics.attemptsCompleted,
       label: "Attempts Completed",
       description: "Total attempts completed.",
     },
     {
-      id: "ranking_xp_week",
-      value: analytics.growth30Days,
-      label: `Growth (last ${GROWTH_HORIZON_DAYS} days)`,
-      description: `Net follower growth over the last ${GROWTH_HORIZON_DAYS} days.`,
+      id: "achievements_earned",
+      value: analytics.achievementsEarned,
+      label: "Achievements Earned",
+      description: "Active badges unlocked on your profile.",
+    },
+    {
+      id: "ranking_xp",
+      value: analytics.rankingXp,
+      label: `Ranking XP (${periodLabel})`,
+      description: `XP credited toward ${periodLabel.toLowerCase()} leaderboard standings.`,
+    },
+    {
+      id: "social_score",
+      value: analytics.socialScore,
+      label: "Social Score",
+      description: "Composite activity score across friends, followers, quizzes, and badges.",
     },
   ];
 }
@@ -100,8 +119,8 @@ export function MyAnalyticsPage(): ReactElement {
   }, [analytics, error, period]);
 
   const widgets = useMemo(
-    () => (analytics !== null ? toAnalyticsWidgets(analytics) : []),
-    [analytics],
+    () => (analytics !== null ? toAnalyticsWidgets(analytics, period) : []),
+    [analytics, period],
   );
 
   if (isLoading && analytics === null) {

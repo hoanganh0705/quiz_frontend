@@ -1,25 +1,21 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 
-import {
-  ApiError,
-  projectWithId,
-  useCursorPaginated,
-  type ProjectWithId,
-} from "@/lib/api";
+import { ApiError, projectWithId, useCursorPaginated } from "@/lib/api";
+
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { USERS_KEYS } from "@/features/users/query-keys";
+import { listUserQuizzes } from "@/features/users/services/users.profile.service";
+
+import type { ListUserQuizzesParams } from "@/features/users/services/users.profile.service";
+import type { ProjectWithId } from "@/lib/api";
+import type { QuizListItemDto } from "@/lib/api/generated/schemas";
 import type {
   CursorFetcherArgs,
   CursorPage,
   UseCursorPaginatedResult,
 } from "@/lib/api/use-cursor-paginated.types";
-
-import {
-  listUserQuizzes,
-  type ListUserQuizzesParams,
-} from "@/features/users/services/users.profile.service";
-import type { QuizListItemDto } from "@/lib/api/generated/schemas";
 
 export type UseUserQuizzesParams = Pick<
   ListUserQuizzesParams,
@@ -57,7 +53,6 @@ export function useUserQuizzes(
     () =>
       async ({
         cursor,
-        signal: _signal,
       }: CursorFetcherArgs<UseUserQuizzesParams>): Promise<
         CursorPage<QuizListItemWithId>
       > => {
@@ -73,10 +68,7 @@ export function useUserQuizzes(
 
           const items = (result.data ?? []) as QuizListItemDto[];
           const visibleItems = items.filter((item) => item.isHidden !== true);
-          const itemsWithId = projectWithId(
-            visibleItems as unknown as readonly Record<string, unknown>[],
-            "quizId",
-          ) as unknown as QuizListItemWithId[];
+          const itemsWithId = projectWithId(visibleItems, "quizId");
 
           const pagination = result.meta?.pagination;
           return {
@@ -100,14 +92,12 @@ export function useUserQuizzes(
 
   return useCursorPaginated<QuizListItemWithId, UseUserQuizzesParams>({
     key: userId
-      ? ([
-          "users",
+      ? USERS_KEYS.quizzes(
           userId,
-          "quizzes",
           params?.status ?? "all",
           params?.limit ?? null,
-        ] as const)
-      : (["users", "__no_user__", "quizzes"] as const),
+        )
+      : USERS_KEYS.quizzesDisabled(),
     fetcher,
     params: params ?? {},
     paginationKind: "cursor",

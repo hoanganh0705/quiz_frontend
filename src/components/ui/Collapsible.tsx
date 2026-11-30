@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { Slot } from "@radix-ui/react-slot";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
 interface CollapsibleContextValue {
@@ -76,15 +78,18 @@ function Collapsible({
   );
 }
 
-export interface CollapsibleTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface CollapsibleTriggerProps
+  extends React.ComponentProps<"button"> {
   asChild?: boolean;
-  children?: React.ReactNode;
 }
 
-const CollapsibleTrigger = React.forwardRef<
-  HTMLButtonElement,
-  CollapsibleTriggerProps
->(function CollapsibleTrigger({ asChild, onClick, children, ...props }, ref) {
+function CollapsibleTrigger({
+  asChild = false,
+  onClick,
+  children,
+  id,
+  ...props
+}: CollapsibleTriggerProps) {
   const ctx = useCollapsibleContext("CollapsibleTrigger");
 
   const handleClick = React.useCallback(
@@ -97,21 +102,12 @@ const CollapsibleTrigger = React.forwardRef<
     [ctx, onClick],
   );
 
-  if (asChild && React.isValidElement(children)) {
-    const childProps = {
-      onClick: handleClick,
-      "aria-controls": ctx.contentId,
-      "aria-expanded": ctx.open,
-      "data-slot": "collapsible-trigger",
-      "data-state": ctx.open ? "open" : "closed",
-    } as const;
-    return React.cloneElement(children, childProps);
-  }
+  const Comp = asChild ? Slot : "button";
 
   return (
-    <button
-      ref={ref}
-      type="button"
+    <Comp
+      id={id ?? ctx.triggerId}
+      type={asChild ? undefined : "button"}
       aria-controls={ctx.contentId}
       aria-expanded={ctx.open}
       data-slot="collapsible-trigger"
@@ -120,25 +116,23 @@ const CollapsibleTrigger = React.forwardRef<
       {...props}
     >
       {children}
-    </button>
+    </Comp>
   );
-});
-
-export interface CollapsibleContentProps extends React.HTMLAttributes<HTMLDivElement> {
-  children?: React.ReactNode;
 }
 
-const CollapsibleContent = React.forwardRef<
-  HTMLDivElement,
-  CollapsibleContentProps
->(function CollapsibleContent({ className, children, ...props }, ref) {
+export type CollapsibleContentProps = React.ComponentProps<"div">;
+
+function CollapsibleContent({
+  className,
+  children,
+  ...props
+}: CollapsibleContentProps) {
   const ctx = useCollapsibleContext("CollapsibleContent");
 
   if (!ctx.open) return null;
 
   return (
     <div
-      ref={ref}
       id={ctx.contentId}
       role="region"
       aria-labelledby={ctx.triggerId}
@@ -150,6 +144,6 @@ const CollapsibleContent = React.forwardRef<
       {children}
     </div>
   );
-});
+}
 
-export { Collapsible, CollapsibleTrigger, CollapsibleContent };
+export { Collapsible, CollapsibleContent, CollapsibleTrigger };

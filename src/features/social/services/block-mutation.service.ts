@@ -3,7 +3,7 @@ import { ApiError, getSocial } from "@/lib/api";
 import {
   addBlockMutationBreadcrumb,
   SOCIAL_6_7_ROUTES,
-} from "@/lib/social/social-discovery-search-sentry";
+} from "@/features/social/lib/social-telemetry";
 
 export interface BlockUserInput {
   reason?: string;

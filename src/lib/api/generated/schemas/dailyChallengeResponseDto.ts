@@ -45,4 +45,9 @@ export interface DailyChallengeResponseDto {
    * @nullable
    */
   categoryName?: DailyChallengeResponseDtoCategoryName;
+  /**
+   * Consecutive daily challenge days completed by the authenticated viewer (UTC). Null when unauthenticated.
+   * @nullable
+   */
+  streak?: number | null;
 }
