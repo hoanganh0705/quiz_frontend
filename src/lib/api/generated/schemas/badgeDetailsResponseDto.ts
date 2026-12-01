@@ -5,6 +5,8 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
+import type { BadgeDetailsResponseDtoEvaluationMode } from './badgeDetailsResponseDtoEvaluationMode';
+import type { BadgeEarnConditionDto } from './badgeEarnConditionDto';
 
 export interface BadgeDetailsResponseDto {
   /** Badge identifier */
@@ -20,4 +22,8 @@ export interface BadgeDetailsResponseDto {
   rarity: string;
   /** Total number of users who earned this badge */
   earnedCount: number;
+  /** How the badge is evaluated: immediate, deferred (scheduled), or both */
+  evaluationMode?: BadgeDetailsResponseDtoEvaluationMode;
+  /** Active earn conditions configured for this badge */
+  earnConditions?: BadgeEarnConditionDto[];
 }

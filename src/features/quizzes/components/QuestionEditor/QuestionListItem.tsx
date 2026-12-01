@@ -1,17 +1,20 @@
 "use client";
 
 import { memo } from "react";
+
 import {
-  Circle,
-  CheckSquare,
-  ToggleLeft,
   AlignLeft,
-  Trash2,
+  CheckSquare,
+  Circle,
   GripVertical,
+  Loader2,
+  Pencil,
+  ToggleLeft,
+  Trash2,
 } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
   Tooltip,
   TooltipContent,
@@ -19,8 +22,8 @@ import {
 } from "@/components/ui/Tooltip";
 
 import type {
-  QuizAuthorQuestionDto,
   QuestionType,
+  QuizAuthorQuestionDto,
 } from "@/features/quizzes/types/author-dtos";
 
 const QUESTION_TYPE_CONFIG: Record<
@@ -54,14 +57,18 @@ function countCorrectAnswers(question: QuizAuthorQuestionDto): number {
 
 export interface QuestionListItemProps {
   question: QuizAuthorQuestionDto;
-
-  onEdit?: (questionId: string) => void;
-
-  onDelete?: (questionId: string) => void;
+  isDraft?: boolean;
+  isDeleting?: boolean;
+  onEdit?: (question: QuizAuthorQuestionDto) => void;
+  onDelete?: (question: QuizAuthorQuestionDto) => void;
 }
 
 export const QuestionListItem = memo(function QuestionListItem({
   question,
+  isDraft = true,
+  isDeleting = false,
+  onEdit,
+  onDelete,
 }: QuestionListItemProps): React.ReactElement {
   const typeConfig = getQuestionTypeConfig(
     question.questionType ?? "single_choice",
@@ -69,30 +76,27 @@ export const QuestionListItem = memo(function QuestionListItem({
   const TypeIcon = typeConfig.icon;
   const correctCount = countCorrectAnswers(question);
   const truncatedText = truncateText(question.questionText, 100);
+  const actionsDisabled = !isDraft || isDeleting;
 
   return (
     <div
       className="flex items-start gap-3 rounded-lg border bg-card p-4 transition-colors hover:bg-muted/50"
       data-testid={`question-item-${question.questionId}`}
     >
-      {/* Drag handle (future use) */}
-      <div className="flex h-8 cursor-not-allowed items-center justify-center rounded text-muted-foreground/50">
-        <GripVertical className="h-5 w-5" />
+      <div className="flex h-8 items-center justify-center rounded text-muted-foreground/60">
+        <GripVertical className="h-5 w-5" aria-hidden="true" />
       </div>
 
-      {/* Question type badge */}
       <div className="flex h-8 items-center gap-2 rounded-full bg-secondary px-3">
-        <TypeIcon className="h-4 w-4 text-muted-foreground" />
+        <TypeIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <span className="text-xs font-medium">{typeConfig.label}</span>
       </div>
 
-      {/* Question text */}
       <div className="min-w-0 flex-1">
         <p className="text-sm" title={question.questionText}>
           {truncatedText}
         </p>
 
-        {/* Correct answer count */}
         <p className="mt-1 text-xs text-muted-foreground">
           {correctCount === 1
             ? "1 correct answer"
@@ -100,9 +104,8 @@ export const QuestionListItem = memo(function QuestionListItem({
         </p>
       </div>
 
-      {/* Image thumbnail */}
       {question.imageUrl && (
-        <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={question.imageUrl}
@@ -112,54 +115,55 @@ export const QuestionListItem = memo(function QuestionListItem({
         </div>
       )}
 
-      {/* Position badge */}
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-mono font-medium tabular-nums">
         {question.position}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center gap-2">
-        {/* Edit button (future) */}
+      <div className="flex items-center gap-1.5">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
-              disabled
-              aria-label="Edit question (coming soon)"
+              disabled={actionsDisabled || !onEdit}
+              onClick={() => onEdit?.(question)}
+              aria-label="Edit question"
+              data-testid={`question-edit-${question.questionId}`}
             >
-              <span className="sr-only">Edit</span>
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-              </svg>
+              <Pencil className="h-4 w-4" aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Edit (coming soon)</TooltipContent>
+          <TooltipContent>
+            {isDraft ? "Edit question" : "Published versions cannot be edited"}
+          </TooltipContent>
         </Tooltip>
 
-        {/* Delete button */}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
-              disabled
+              disabled={actionsDisabled || !onDelete}
+              onClick={() => onDelete?.(question)}
               aria-label="Delete question"
+              data-testid={`question-delete-${question.questionId}`}
             >
-              <Trash2 className="h-4 w-4" />
+              {isDeleting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Delete (not yet available)</TooltipContent>
+          <TooltipContent>
+            {isDraft
+              ? "Delete question"
+              : "Published versions cannot be modified"}
+          </TooltipContent>
         </Tooltip>
       </div>
     </div>

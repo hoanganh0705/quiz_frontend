@@ -7,28 +7,23 @@ import type { TagControllerGetTagBySlug200 } from "@/lib/api/generated/schemas";
 export type {
   TagControllerListTagsResult,
   TagControllerGetTagBySlugResult,
-  TagControllerGetTagsBySlugsResult,
   TagControllerGetPopularTagsResult,
   TagControllerGetTrendingTagsResult,
   TagControllerGetTagQuizzesResult,
   TagControllerGetRelatedTagsResult,
   TagControllerGetTagAnalyticsResult,
-  TagControllerGetTagByIdResult,
   TagControllerFollowTagResult,
   TagControllerUnfollowTagResult,
   UserTagControllerListFollowedTagsResult,
 } from "@/lib/api/generated/tags/tags";
 
-const UUID_V7_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function createTagNotFoundError(slugOrId: string): ApiError {
+function createTagNotFoundError(slug: string): ApiError {
   return ApiError.fromInput({
     status: 404,
     code: "TAG_NOT_FOUND",
     title: "NotFound",
-    message: `Tag "${slugOrId}" not found.`,
-    instance: `/api/v1/tags/${encodeURIComponent(slugOrId)}`,
+    message: `Tag "${slug}" not found.`,
+    instance: `/api/v1/tags/${encodeURIComponent(slug)}`,
   });
 }
 
@@ -46,56 +41,17 @@ export async function listTags(params?: ListTagsParams) {
   return sdk.tagControllerListTags(forwarded);
 }
 
-export async function getTagsBySlugs(slugs: readonly string[]) {
-  const sdk = getTags();
-  const joined = slugs
-    .map((slug) => slug.trim().toLowerCase())
-    .filter((slug) => slug.length > 0)
-    .join(",");
-  return sdk.tagControllerGetTagsBySlugs(
-    joined.length > 0 ? { slugs: joined } : undefined,
-  );
-}
-
-/**
- * Resolves a single tag by slug (or UUID v7 `tagId`).
- *
- * Note: On the backend `TagController`, `GET /api/v1/tags/:id` (with
- * `ParseUUIDPipe({ version: '7' })`) is registered ahead of
- * `GET /api/v1/tags/:slug`, which causes `GET /api/v1/tags/<slug>` to fail
- * with `400 Bad Request` whenever `<slug>` is not a UUID v7. Routing slug
- * lookups through `GET /api/v1/tags/by-slugs?slugs=<slug>` avoids the shadowed
- * wildcard route while preserving UUID v7 lookups via `GET /api/v1/tags/:id`.
- */
 export async function getTagBySlug(
-  slugOrId: string,
+  slug: string,
 ): Promise<TagControllerGetTagBySlug200> {
   const sdk = getTags();
-  const trimmed = slugOrId.trim();
+  const normalized = slug.trim().toLowerCase();
 
-  if (UUID_V7_REGEX.test(trimmed)) {
-    return sdk.tagControllerGetTagById(trimmed);
-  }
-
-  const normalized = trimmed.toLowerCase();
   if (!isValidSlug(normalized)) {
-    throw createTagNotFoundError(slugOrId);
+    throw createTagNotFoundError(slug);
   }
 
-  const response = await sdk.tagControllerGetTagsBySlugs({ slugs: normalized });
-  const matched =
-    (response.data ?? []).find(
-      (item) => item.slug.toLowerCase() === normalized,
-    ) ?? response.data?.[0];
-
-  if (!matched) {
-    throw createTagNotFoundError(slugOrId);
-  }
-
-  return {
-    meta: response.meta,
-    data: matched,
-  } as unknown as TagControllerGetTagBySlug200;
+  return sdk.tagControllerGetTagBySlug(normalized);
 }
 
 export const getTag = getTagBySlug;

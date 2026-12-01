@@ -6,8 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  GetNotificationAnalytics200,
-  GetNotificationDetail200,
   GetNotificationPreferences200,
   GetNotifications200,
   GetNotificationsParams,
@@ -54,18 +52,6 @@ const getUnreadCount = (
       );
     }
   /**
- * Returns platform-wide notification analytics. Requires `NOTIFICATION_ANALYTICS` permission. Authentication via Bearer token is required.
- * @summary Get notification analytics
- */
-const getNotificationAnalytics = (
-    
- ) => {
-      return orvalCustomInstance<GetNotificationAnalytics200>(
-      {url: `/api/v1/notifications/analytics`, method: 'GET'
-    },
-      );
-    }
-  /**
  * @summary Get notification preferences
  */
 const getNotificationPreferences = (
@@ -86,25 +72,6 @@ const updateNotificationPreferences = (
       {url: `/api/v1/notifications/preferences`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePreferencesDto
-    },
-      );
-    }
-  /**
- * @summary Get notification detail
- */
-const getNotificationDetail = (
-    notificationId: string,
- ) => {
-      return orvalCustomInstance<GetNotificationDetail200>(
-      {url: `/api/v1/notifications/${notificationId}`, method: 'GET'
-    },
-      );
-    }
-  const notificationControllerDeleteNotification = (
-    notificationId: string,
- ) => {
-      return orvalCustomInstance<void>(
-      {url: `/api/v1/notifications/${notificationId}`, method: 'DELETE'
     },
       );
     }
@@ -132,33 +99,21 @@ const getNotificationDetail = (
     },
       );
     }
-  const notificationControllerDeleteReadNotifications = (
-    
+  const notificationControllerDeleteNotification = (
+    notificationId: string,
  ) => {
       return orvalCustomInstance<void>(
-      {url: `/api/v1/notifications/read-all`, method: 'DELETE'
+      {url: `/api/v1/notifications/${notificationId}`, method: 'DELETE'
     },
       );
     }
-  const notificationControllerDeleteAllNotificationsPath = (
-    
- ) => {
-      return orvalCustomInstance<void>(
-      {url: `/api/v1/notifications/all`, method: 'DELETE'
-    },
-      );
-    }
-  return {getNotifications,notificationControllerDeleteAllNotifications,getUnreadCount,getNotificationAnalytics,getNotificationPreferences,updateNotificationPreferences,getNotificationDetail,notificationControllerDeleteNotification,notificationControllerMarkAsRead,notificationControllerMarkAsUnread,notificationControllerMarkAllAsRead,notificationControllerDeleteReadNotifications,notificationControllerDeleteAllNotificationsPath}};
+  return {getNotifications,notificationControllerDeleteAllNotifications,getUnreadCount,getNotificationPreferences,updateNotificationPreferences,notificationControllerMarkAsRead,notificationControllerMarkAsUnread,notificationControllerMarkAllAsRead,notificationControllerDeleteNotification}};
 export type GetNotificationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['getNotifications']>>>
 export type NotificationControllerDeleteAllNotificationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerDeleteAllNotifications']>>>
 export type GetUnreadCountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['getUnreadCount']>>>
-export type GetNotificationAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['getNotificationAnalytics']>>>
 export type GetNotificationPreferencesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['getNotificationPreferences']>>>
 export type UpdateNotificationPreferencesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['updateNotificationPreferences']>>>
-export type GetNotificationDetailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['getNotificationDetail']>>>
-export type NotificationControllerDeleteNotificationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerDeleteNotification']>>>
 export type NotificationControllerMarkAsReadResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerMarkAsRead']>>>
 export type NotificationControllerMarkAsUnreadResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerMarkAsUnread']>>>
 export type NotificationControllerMarkAllAsReadResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerMarkAllAsRead']>>>
-export type NotificationControllerDeleteReadNotificationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerDeleteReadNotifications']>>>
-export type NotificationControllerDeleteAllNotificationsPathResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerDeleteAllNotificationsPath']>>>
+export type NotificationControllerDeleteNotificationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getNotifications>['notificationControllerDeleteNotification']>>>

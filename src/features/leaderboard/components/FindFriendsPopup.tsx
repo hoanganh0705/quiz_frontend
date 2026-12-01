@@ -1,30 +1,17 @@
 "use client";
 
-/**
- * `FindFriendsPopup` — live modal showing the viewer's friend
- * suggestions.
- *
- * Reads from `useSuggestions('me')` which calls the social suggestions endpoint.
- *
- * ## Auth gating
- *
- * The suggestions endpoint is auth-only. Anonymous viewers see a
- * "Sign in to see friend suggestions" message instead of an empty
- * list.
- *
- * ## Privacy
- *
- * `useSuggestions` returns a `visibility` discriminator:
- *   - `blocked_by_viewer` / `blocked_viewer` / `private` /
- *     `not_found` → render a privacy notice.
- *   - `visible` → render the list.
- *
- * The hook is the single source of truth for the privacy mapping
- * (the documented contract);
- * `resolveSuggestionsVisibility` is the canonical resolver.
- */
-
 import { useState } from "react";
+import Image from "next/image";
+
+import { Search, UserPlus, Users, X } from "lucide-react";
+
+import { useAuthState } from "@/features/auth/hooks/use-auth-state";
+import { SEARCH_MIN_QUERY_LENGTH } from "@/features/social/discovery-invariants";
+import { useSendFriendRequest } from "@/features/social/hooks/useSendFriendRequest";
+import { useUserSearch } from "@/features/social/hooks/useUserSearch";
+
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -32,40 +19,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Search, UserPlus, Users, X } from "lucide-react";
-import Image from "next/image";
 
-import { useAuthState } from "@/features/auth/hooks/use-auth-state";
-import { useSuggestions } from "@/features/social/hooks/useSuggestions";
-import type { SocialSuggestionItemDto } from "@/features/social/types";
+import type { SearchableUserDto } from "@/lib/api/generated/schemas";
 
 interface FindFriendsPopupProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+/**
+ * Modal dialog on the leaderboard for searching users and sending friend requests.
+ */
 export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const { isAuthenticated } = useAuthState();
 
-  // Radix Dialog mounts the children even when the dialog is closed
-  // (visibility is driven by CSS, not unmount). To avoid firing the
-  // suggestions endpoint in the background — and, more importantly,
-  // to avoid hammering it during the brief Strict-Mode double-mount
-  // window — only call `useSuggestions` while the popup is open.
-  // The hook's cache key still survives re-opens, so a single
-  // open-then-close cycle is enough to populate the list.
-  const suggestionsTarget = isOpen && isAuthenticated ? "me" : null;
-  const { items, isLoading, visibility, error, retry } =
-    useSuggestions(suggestionsTarget);
+  const trimmedQuery = searchQuery.trim();
+  const isTooShort = trimmedQuery.length < SEARCH_MIN_QUERY_LENGTH;
 
-  const filtered: readonly SocialSuggestionItemDto[] = searchQuery
-    ? items.filter((s) =>
-        s.user.userName.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : items;
+  // Radix Dialog keeps children mounted when closed; pass "" while closed so no search runs.
+  const activeQuery = isOpen && isAuthenticated ? searchQuery : "";
+  const { items, isLoading, error } = useUserSearch(activeQuery);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -76,19 +50,19 @@ export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
             Find Friends
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Search and connect with friends to compare your quiz rankings and achievements.
+            Search and connect with players to compare your quiz rankings and achievements.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 pt-2">
-          {/* Search Bar */}
           <div className="relative">
             <Search
               className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
               aria-hidden="true"
             />
             <input
-              placeholder="Search by username..."
+              type="text"
+              placeholder="Search by username or display name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -97,7 +71,7 @@ export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
                   setSearchQuery("");
                 }
               }}
-              aria-label="Search suggestions"
+              aria-label="Search users"
               className="pl-10 pr-10 w-full bg-muted/50 border border-border/70 text-foreground placeholder:text-muted-foreground rounded-xl h-10 px-3.5 text-sm transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             {searchQuery.length > 0 && (
@@ -112,54 +86,45 @@ export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
             )}
           </div>
 
-          {/* Content */}
           {!isAuthenticated ? (
             <div className="text-center py-8 text-muted-foreground space-y-2">
               <Users
                 className="w-12 h-12 mx-auto opacity-50"
                 aria-hidden="true"
               />
-              <p>Sign in to see friend suggestions</p>
+              <p>Sign in to search for friends</p>
             </div>
-          ) : visibility !== "visible" ? (
-            <PrivacyNotice visibility={visibility} onRetry={retry} />
+          ) : isTooShort ? (
+            <div className="text-center py-8 text-muted-foreground space-y-2">
+              <Search
+                className="w-12 h-12 mx-auto opacity-50"
+                aria-hidden="true"
+              />
+              <p>
+                Enter at least {SEARCH_MIN_QUERY_LENGTH} characters to search
+                for players.
+              </p>
+            </div>
           ) : isLoading && items.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <p>Loading suggestions…</p>
+              <p>Searching players…</p>
             </div>
           ) : error ? (
             <div className="text-center py-8 text-muted-foreground space-y-2">
-              <p>Could not load suggestions.</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  void retry();
-                }}
-              >
-                Retry
-              </Button>
+              <p>Could not search players right now.</p>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground space-y-2">
               <Users
                 className="w-12 h-12 mx-auto opacity-50"
                 aria-hidden="true"
               />
-              <p>
-                {searchQuery
-                  ? `No suggestions matching "${searchQuery}"`
-                  : "No suggestions right now — check back later."}
-              </p>
+              <p>{`No players matching "${trimmedQuery}"`}</p>
             </div>
           ) : (
             <div className="space-y-3 max-h-96 overflow-y-auto">
-              {filtered.map((suggestion) => (
-                <SuggestionRow
-                  key={suggestion.user.userId}
-                  suggestion={suggestion}
-                />
+              {items.map((user) => (
+                <UserSearchRow key={user.userId} user={user} />
               ))}
             </div>
           )}
@@ -179,66 +144,30 @@ export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
   );
 }
 
-// ─── Privacy notice ─────────────────────────────────────────────────────
-
-interface PrivacyNoticeProps {
-  visibility: string;
-  onRetry: () => Promise<void>;
+interface UserSearchRowProps {
+  user: SearchableUserDto;
 }
 
-function PrivacyNotice({ visibility, onRetry }: PrivacyNoticeProps) {
-  let message: string;
-  switch (visibility) {
-    case "blocked_by_viewer":
-      message = "You blocked some of these users — unblock to see them again.";
-      break;
-    case "blocked_viewer":
-      message = "Some of these users blocked you.";
-      break;
-    case "private":
-      message =
-        "Your friend list is private. Update your privacy settings to see suggestions.";
-      break;
-    case "not_found":
-      message = "No suggestions available.";
-      break;
-    default:
-      message = "Suggestions are unavailable right now.";
-  }
-  return (
-    <div className="text-center py-8 text-foreground-secondary space-y-2">
-      <p>{message}</p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          void onRetry();
-        }}
-      >
-        Retry
-      </Button>
-    </div>
-  );
-}
-
-// ─── Row ─────────────────────────────────────────────────────────────────
-
-interface SuggestionRowProps {
-  suggestion: SocialSuggestionItemDto;
-}
-
-function SuggestionRow({ suggestion }: SuggestionRowProps) {
-  const avatarSrc = suggestion.user.avatarUrl ?? "/placeholder.svg";
+function UserSearchRow({ user }: UserSearchRowProps) {
+  const { send, isPending } = useSendFriendRequest(user.userId);
+  const rawAvatarUrl: unknown = user.avatarUrl;
+  const rawDisplayName: unknown = user.displayName;
+  const avatarSrc =
+    typeof rawAvatarUrl === "string" && rawAvatarUrl.length > 0
+      ? rawAvatarUrl
+      : "/placeholder.svg";
   const displayName =
-    suggestion.user.displayName ?? `@${suggestion.user.userName}`;
+    typeof rawDisplayName === "string" && rawDisplayName.length > 0
+      ? rawDisplayName
+      : `@${user.username}`;
+
   return (
     <div className="flex items-center justify-between gap-3 p-3.5 bg-muted/60 rounded-lg border border-border/60 hover:bg-accent transition-colors">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="w-11 h-11 shrink-0 rounded-full overflow-hidden">
           <Image
             src={avatarSrc}
-            alt={suggestion.user.userName}
+            alt={user.username}
             width={44}
             height={44}
             className="w-full h-full object-cover"
@@ -251,27 +180,36 @@ function SuggestionRow({ suggestion }: SuggestionRowProps) {
           >
             {displayName}
           </h3>
-          <div className="flex flex-wrap items-center gap-2 mt-1">
-            {suggestion.mutualFriendsCount > 0 ? (
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {suggestion.mutualFriendsCount} mutual friend
-                {suggestion.mutualFriendsCount === 1 ? "" : "s"}
-              </span>
-            ) : null}
-            <Badge variant="secondary" className="text-xs">
-              {suggestion.reason}
-            </Badge>
-          </div>
+          <p className="truncate text-xs text-muted-foreground">
+            @{user.username}
+          </p>
         </div>
       </div>
-      <Button
-        size="sm"
-        className="shrink-0 bg-default hover:bg-default-hover text-default-foreground"
-        type="button"
-      >
-        <UserPlus className="w-4 h-4 mr-1" aria-hidden="true" />
-        Follow
-      </Button>
+
+      {user.isBlocked || user.isBlockedBy ? (
+        <Badge variant="secondary" className="shrink-0 text-xs">
+          Blocked
+        </Badge>
+      ) : user.isFriend ? (
+        <Badge variant="secondary" className="shrink-0 text-xs">
+          Friends
+        </Badge>
+      ) : user.hasPendingRequest ? (
+        <Badge variant="secondary" className="shrink-0 text-xs">
+          Pending
+        </Badge>
+      ) : (
+        <Button
+          size="sm"
+          className="shrink-0 bg-default hover:bg-default-hover text-default-foreground"
+          type="button"
+          disabled={isPending}
+          onClick={send}
+        >
+          <UserPlus className="w-4 h-4 mr-1" aria-hidden="true" />
+          Add Friend
+        </Button>
+      )}
     </div>
   );
 }

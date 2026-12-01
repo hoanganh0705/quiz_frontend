@@ -8,32 +8,19 @@
 import type {
   CreateTournamentDto,
   CreateTournamentRoundDto,
-  TournamentControllerCancelTournament200,
   TournamentControllerCreateTournament201,
   TournamentControllerCreateTournamentRound201,
-  TournamentControllerGetActiveTournaments200,
-  TournamentControllerGetActiveTournamentsParams,
-  TournamentControllerGetCompletedTournaments200,
-  TournamentControllerGetCompletedTournamentsParams,
   TournamentControllerGetLeaderboard200,
   TournamentControllerGetLeaderboardParams,
-  TournamentControllerGetMyTournamentStanding200,
-  TournamentControllerGetRelatedTournaments200,
-  TournamentControllerGetRelatedTournamentsParams,
   TournamentControllerGetTournamentById200,
   TournamentControllerGetTournamentParticipants200,
   TournamentControllerGetTournamentParticipantsParams,
   TournamentControllerGetTournamentStats200,
-  TournamentControllerGetTournamentWinners200,
-  TournamentControllerGetTournamentWinnersParams,
-  TournamentControllerGetUpcomingTournaments200,
-  TournamentControllerGetUpcomingTournamentsParams,
   TournamentControllerListTournaments200,
   TournamentControllerListTournamentsParams,
   TournamentControllerRegisterForTournament201,
   TournamentControllerSoftDeleteTournament200,
   TournamentControllerStartRoundAttempt201,
-  TournamentControllerUnregisterFromTournament200,
   TournamentControllerUpdateTournament200,
   TournamentControllerWithdrawFromTournament200,
   UpdateTournamentDto
@@ -87,59 +74,6 @@ const tournamentControllerCreateTournamentRound = (
       );
     }
   /**
- * Returns an offset-paginated list of tournaments that are in `upcoming` status and have a future startAt. Ordered by startAt ascending by default, or by registration deadline if specified.
- * @summary List upcoming tournaments
- */
-const tournamentControllerGetUpcomingTournaments = (
-    params?: TournamentControllerGetUpcomingTournamentsParams,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetUpcomingTournaments200>(
-      {url: `/api/v1/tournaments/upcoming`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns an offset-paginated list of tournaments that are currently active (in `registration` or `ongoing` status and within their time window).
- * @summary List active tournaments
- */
-const tournamentControllerGetActiveTournaments = (
-    params?: TournamentControllerGetActiveTournamentsParams,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetActiveTournaments200>(
-      {url: `/api/v1/tournaments/active`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns an offset-paginated list of tournaments that are in `finished` status and have ended (endAt < now).
- * @summary List completed tournaments
- */
-const tournamentControllerGetCompletedTournaments = (
-    params?: TournamentControllerGetCompletedTournamentsParams,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetCompletedTournaments200>(
-      {url: `/api/v1/tournaments/completed`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns tournaments related to the given tournament, ranked by category match (+3), description word overlap (+1 per word), and title word overlap (+0.5 per word). Includes tournaments with any status except `cancelled` (includes finished tournaments for historical browsing). The list is bounded by `limit` (default 5) and is returned as a non-paginated bare array.
- * @summary List related tournaments
- */
-const tournamentControllerGetRelatedTournaments = (
-    id: string,
-    params?: TournamentControllerGetRelatedTournamentsParams,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetRelatedTournaments200>(
-      {url: `/api/v1/tournaments/${id}/related`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * Returns aggregate statistics for the given tournament.
  * @summary Get tournament stats
  */
@@ -148,20 +82,6 @@ const tournamentControllerGetTournamentStats = (
  ) => {
       return orvalCustomInstance<TournamentControllerGetTournamentStats200>(
       {url: `/api/v1/tournaments/${id}/stats`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Returns the final winners of the tournament sorted by rank ascending. The default limit is 10; pass `limit` to fetch more. The list is bounded by `limit` and is returned as a non-paginated bare array.
- * @summary Get tournament winners
- */
-const tournamentControllerGetTournamentWinners = (
-    id: string,
-    params?: TournamentControllerGetTournamentWinnersParams,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetTournamentWinners200>(
-      {url: `/api/v1/tournaments/${id}/winners`, method: 'GET',
-        params
     },
       );
     }
@@ -219,18 +139,6 @@ const tournamentControllerGetTournamentParticipants = (
       );
     }
   /**
- * Transitions a tournament to the `cancelled` lifecycle status. Requires the `TOURNAMENT_CANCEL` permission. Cancelling is only allowed while the tournament is in `upcoming` or `registration`; an `ongoing`/`finished` tournament is protected because the audit reserves those states for the finalization pipeline.
- * @summary Cancel tournament
- */
-const tournamentControllerCancelTournament = (
-    id: string,
- ) => {
-      return orvalCustomInstance<TournamentControllerCancelTournament200>(
-      {url: `/api/v1/tournaments/${id}/cancel`, method: 'POST'
-    },
-      );
-    }
-  /**
  * Registers the authenticated user for the tournament. If the user previously withdrew, this reactivates their participant record. Requires the `TOURNAMENT_REGISTER` permission.
  * @summary Register for tournament
  */
@@ -239,18 +147,6 @@ const tournamentControllerRegisterForTournament = (
  ) => {
       return orvalCustomInstance<TournamentControllerRegisterForTournament201>(
       {url: `/api/v1/tournaments/${id}/register`, method: 'POST'
-    },
-      );
-    }
-  /**
- * Removes the authenticated user from the tournament participant list. Only allowed while the tournament is still in the registration phase. Returns 200 with a success message body. Requires the `TOURNAMENT_REGISTER` permission.
- * @summary Unregister from tournament
- */
-const tournamentControllerUnregisterFromTournament = (
-    id: string,
- ) => {
-      return orvalCustomInstance<TournamentControllerUnregisterFromTournament200>(
-      {url: `/api/v1/tournaments/${id}/register`, method: 'DELETE'
     },
       );
     }
@@ -265,18 +161,6 @@ const tournamentControllerGetLeaderboard = (
       return orvalCustomInstance<TournamentControllerGetLeaderboard200>(
       {url: `/api/v1/tournaments/${id}/leaderboard`, method: 'GET',
         params
-    },
-      );
-    }
-  /**
- * Returns the authenticated user current rank, score, percentile, and total participants for the tournament. Requires the user to be an active participant.
- * @summary Get my tournament standing
- */
-const tournamentControllerGetMyTournamentStanding = (
-    id: string,
- ) => {
-      return orvalCustomInstance<TournamentControllerGetMyTournamentStanding200>(
-      {url: `/api/v1/tournaments/${id}/my-standing`, method: 'GET'
     },
       );
     }
@@ -305,24 +189,16 @@ const tournamentControllerWithdrawFromTournament = (
     },
       );
     }
-  return {tournamentControllerCreateTournament,tournamentControllerListTournaments,tournamentControllerCreateTournamentRound,tournamentControllerGetUpcomingTournaments,tournamentControllerGetActiveTournaments,tournamentControllerGetCompletedTournaments,tournamentControllerGetRelatedTournaments,tournamentControllerGetTournamentStats,tournamentControllerGetTournamentWinners,tournamentControllerGetTournamentById,tournamentControllerUpdateTournament,tournamentControllerSoftDeleteTournament,tournamentControllerGetTournamentParticipants,tournamentControllerCancelTournament,tournamentControllerRegisterForTournament,tournamentControllerUnregisterFromTournament,tournamentControllerGetLeaderboard,tournamentControllerGetMyTournamentStanding,tournamentControllerStartRoundAttempt,tournamentControllerWithdrawFromTournament}};
+  return {tournamentControllerCreateTournament,tournamentControllerListTournaments,tournamentControllerCreateTournamentRound,tournamentControllerGetTournamentStats,tournamentControllerGetTournamentById,tournamentControllerUpdateTournament,tournamentControllerSoftDeleteTournament,tournamentControllerGetTournamentParticipants,tournamentControllerRegisterForTournament,tournamentControllerGetLeaderboard,tournamentControllerStartRoundAttempt,tournamentControllerWithdrawFromTournament}};
 export type TournamentControllerCreateTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerCreateTournament']>>>
 export type TournamentControllerListTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerListTournaments']>>>
 export type TournamentControllerCreateTournamentRoundResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerCreateTournamentRound']>>>
-export type TournamentControllerGetUpcomingTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetUpcomingTournaments']>>>
-export type TournamentControllerGetActiveTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetActiveTournaments']>>>
-export type TournamentControllerGetCompletedTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetCompletedTournaments']>>>
-export type TournamentControllerGetRelatedTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetRelatedTournaments']>>>
 export type TournamentControllerGetTournamentStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetTournamentStats']>>>
-export type TournamentControllerGetTournamentWinnersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetTournamentWinners']>>>
 export type TournamentControllerGetTournamentByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetTournamentById']>>>
 export type TournamentControllerUpdateTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerUpdateTournament']>>>
 export type TournamentControllerSoftDeleteTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerSoftDeleteTournament']>>>
 export type TournamentControllerGetTournamentParticipantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetTournamentParticipants']>>>
-export type TournamentControllerCancelTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerCancelTournament']>>>
 export type TournamentControllerRegisterForTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerRegisterForTournament']>>>
-export type TournamentControllerUnregisterFromTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerUnregisterFromTournament']>>>
 export type TournamentControllerGetLeaderboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetLeaderboard']>>>
-export type TournamentControllerGetMyTournamentStandingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerGetMyTournamentStanding']>>>
 export type TournamentControllerStartRoundAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerStartRoundAttempt']>>>
 export type TournamentControllerWithdrawFromTournamentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTournaments>['tournamentControllerWithdrawFromTournament']>>>

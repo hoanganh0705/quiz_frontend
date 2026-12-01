@@ -15,6 +15,8 @@ export const ATTEMPT_KEYS = {
     ["attempts", "result", sessionId, attemptId] as const,
   historyAll: () => ["attempts", "history"] as const,
   history: (sessionId: string) => ["attempts", "history", sessionId] as const,
+  historyStats: (sessionId: string) =>
+    ["attempts", "history", sessionId, "stats"] as const,
   historyList: (sessionId: string, filters: AttemptHistoryFilters) =>
     [
       "attempts",

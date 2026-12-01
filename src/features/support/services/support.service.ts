@@ -9,6 +9,7 @@ import type {
   FaqCategoryDto,
   FaqItemDto,
   SupportArticleDto,
+  SupportInfoDto,
 } from "@/lib/api/generated/schemas";
 
 export type ContactCategory = ContactFormDtoCategory;
@@ -17,6 +18,7 @@ export type ContactFormResponse = ContactFormResponseDto;
 export type FAQCategory = FaqCategoryDto;
 export type FAQ = FaqItemDto;
 export type SupportArticle = SupportArticleDto;
+export type SupportInfo = SupportInfoDto;
 
 const BREADCRUMB_OPTIONS = { categoryPrefix: "support.service" } as const;
 
@@ -51,6 +53,15 @@ export async function submitContactForm(
   );
 }
 
+export async function getSupportInfo(): Promise<SupportInfo> {
+  addSentryBreadcrumb("api-call", "support.getSupportInfo", {}, BREADCRUMB_OPTIONS);
+  const response = await getSupport().supportControllerGetInfo();
+  return unwrapSupportPayload<SupportInfo>(
+    response,
+    "Support info response missing data envelope",
+  );
+}
+
 export async function getFAQs(): Promise<FAQCategory[]> {
   addSentryBreadcrumb("api-call", "support.getFAQs", {}, BREADCRUMB_OPTIONS);
   const response = await getSupport().supportControllerGetFaqs();
@@ -71,19 +82,5 @@ export async function getSupportArticles(): Promise<SupportArticle[]> {
   return unwrapSupportPayload<SupportArticle[]>(
     response,
     "Support articles response missing data envelope",
-  );
-}
-
-export async function getSupportArticle(slug: string): Promise<SupportArticle> {
-  addSentryBreadcrumb(
-    "api-call",
-    "support.getSupportArticle",
-    { slug },
-    BREADCRUMB_OPTIONS,
-  );
-  const response = await getSupport().supportControllerGetArticleBySlug(slug);
-  return unwrapSupportPayload<SupportArticle>(
-    response,
-    "Support article response missing data envelope",
   );
 }

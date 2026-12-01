@@ -1,55 +1,42 @@
 export type AnalyticsPeriod = "week" | "month" | "all";
 
+export const ANALYTICS_VALID_PERIODS = [
+  "week",
+  "month",
+  "all",
+] as const satisfies readonly AnalyticsPeriod[];
+
+export const ANALYTICS_DEFAULT_PERIOD: AnalyticsPeriod = "week";
+
+export const ANALYTICS_PERIOD_URL_PARAM_KEY = "period" as const;
+
+export function isAnalyticsPeriod(value: unknown): value is AnalyticsPeriod {
+  return (
+    typeof value === "string" &&
+    (ANALYTICS_VALID_PERIODS as readonly string[]).includes(value)
+  );
+}
+
+export function coerceAnalyticsPeriod(
+  value: string | string[] | null | undefined,
+): AnalyticsPeriod {
+  if (typeof value === "string" && isAnalyticsPeriod(value)) {
+    return value;
+  }
+  return ANALYTICS_DEFAULT_PERIOD;
+}
+
 export const ANALYTICS_PERIOD_LABELS: Record<AnalyticsPeriod, string> = {
   week: "This week",
   month: "This month",
   all: "All time",
 };
 
-export type AnalyticsKind = "hub" | "my-analytics" | "stats" | "leaderboard";
+export type AnalyticsKind = "leaderboard";
 
 export const ANALYTICS_KINDS: readonly AnalyticsKind[] = [
-  "hub",
-  "my-analytics",
-  "stats",
   "leaderboard",
 ] as const;
-
-export type AnalyticsWidgetId =
-  | "friend_count"
-  | "follower_count"
-  | "following_count"
-  | "growth_30_days"
-  | "quizzes_published"
-  | "attempts_completed"
-  | "achievements_earned"
-  | "ranking_xp"
-  | "social_score";
-
-export interface SocialUserStatsDto {
-  readonly friends: number;
-  readonly followers: number;
-  readonly following: number;
-
-  readonly staleAt?: string;
-  readonly isStale?: boolean;
-}
-
-export interface SocialMyAnalyticsDto {
-  readonly friends: number;
-  readonly followers: number;
-  readonly following: number;
-
-  readonly growth30Days: number;
-  readonly quizzesPublished: number;
-  readonly attemptsCompleted: number;
-  readonly achievementsEarned: number;
-  readonly rankingXp: number;
-  readonly socialScore: number;
-
-  readonly staleAt?: string;
-  readonly isStale?: boolean;
-}
 
 export interface FriendLeaderboardEntryDto {
   readonly rank: number;
@@ -58,7 +45,6 @@ export interface FriendLeaderboardEntryDto {
   readonly displayName: string | null;
   readonly avatarUrl: string | null;
   readonly xp: number;
-
   readonly friendSince: string;
 }
 
@@ -73,10 +59,8 @@ export const FRIEND_LEADERBOARD_PERIODS: readonly FriendLeaderboardPeriod[] = [
 export interface FriendLeaderboardDto {
   readonly period: FriendLeaderboardPeriod;
   readonly entries: readonly FriendLeaderboardEntryDto[];
-
   readonly currentUserRank: { rank: number; xp: number } | null;
   readonly totalParticipants: number;
-
   readonly staleAt?: string;
   readonly isStale?: boolean;
 }

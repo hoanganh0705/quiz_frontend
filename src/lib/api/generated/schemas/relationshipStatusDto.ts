@@ -11,10 +11,6 @@ export interface RelationshipStatusDto {
   isFriend: boolean;
   /** Whether there is a pending friend request between the two users */
   hasPendingRequest: boolean;
-  /** Whether the viewed user follows the current user */
-  isFollower: boolean;
-  /** Whether the current user follows the viewed user */
-  isFollowing: boolean;
   /** Whether the current user has blocked the viewed user */
   isBlocked: boolean;
   /** Whether the current user is blocked by the viewed user */

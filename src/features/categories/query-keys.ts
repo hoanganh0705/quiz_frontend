@@ -8,5 +8,7 @@ export const CATEGORY_KEYS = {
   detail: (idOrSlug: string) => ["categories", "detail", idOrSlug] as const,
   quizzes: (idOrSlug: string, params: { limit?: number } = {}) =>
     ["categories", "detail", idOrSlug, "quizzes", params] as const,
+  related: (slug: string, params: { limit?: number } = {}) =>
+    ["categories", "detail", slug, "related", params] as const,
   followed: (limit = 100) => ["categories", "followed", { limit }] as const,
 } as const;

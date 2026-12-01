@@ -17,6 +17,8 @@ import CollectionCreateDialog from "./CollectionCreateDialog";
 import CollectionRenameDialog from "./CollectionRenameDialog";
 import CollectionDeleteConfirm from "./CollectionDeleteConfirm";
 import CollectionColorPicker from "./CollectionColorPicker";
+import { BookmarksSearchSection } from "./BookmarksSearchSection";
+import { RecentBookmarksSection } from "./RecentBookmarksSection";
 import type {
   CreateCollectionDto,
   UpdateCollectionDto,
@@ -44,6 +46,7 @@ export default function BookmarksDashboardPage() {
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [selectedCollection, setSelectedCollection] =
     useState<BookmarkCollection | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const createMutation = useCreateCollection({
     onSuccess: (collection) => {
@@ -170,6 +173,7 @@ export default function BookmarksDashboardPage() {
   }, []);
 
   const hasCollections = collections.length > 0;
+  const isSearchingBookmarks = searchQuery.trim().length >= 2;
 
   return (
     <div className="flex flex-col gap-6">
@@ -192,23 +196,35 @@ export default function BookmarksDashboardPage() {
         </Button>
       </div>
 
-      {/* Collections Grid or Empty State */}
-      {hasCollections ? (
-        <CollectionGrid
-          collections={collections}
-          isLoading={isLoading}
-          isLoadingMore={isLoadingMore}
-          hasMore={hasMore}
-          onLoadMore={loadMore}
-          onRename={handleRenameRequest}
-          onChangeColor={handleColorChangeRequest}
-          onDelete={handleDeleteRequest}
-        />
-      ) : !isLoading ? (
-        <EmptyBookmarks
-          type="no-collections"
-          onCreateCollection={() => setCreateDialogOpen(true)}
-        />
+      {/* Bookmark Search */}
+      <BookmarksSearchSection
+        query={searchQuery}
+        onQueryChange={setSearchQuery}
+      />
+
+      {/* Recent Bookmarks & Collections Grid */}
+      {!isSearchingBookmarks ? (
+        <>
+          <RecentBookmarksSection />
+
+          {hasCollections ? (
+            <CollectionGrid
+              collections={collections}
+              isLoading={isLoading}
+              isLoadingMore={isLoadingMore}
+              hasMore={hasMore}
+              onLoadMore={loadMore}
+              onRename={handleRenameRequest}
+              onChangeColor={handleColorChangeRequest}
+              onDelete={handleDeleteRequest}
+            />
+          ) : !isLoading ? (
+            <EmptyBookmarks
+              type="no-collections"
+              onCreateCollection={() => setCreateDialogOpen(true)}
+            />
+          ) : null}
+        </>
       ) : null}
 
       {/* Create Dialog */}

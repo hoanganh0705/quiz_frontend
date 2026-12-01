@@ -9,6 +9,7 @@ import { cn } from "@/shared/utils/merge-class-names";
 
 import { QuizHistoryFilterBar } from "./QuizHistoryFilterBar";
 import { QuizHistoryList } from "./QuizHistoryList";
+import { QuizHistoryStatsStrip } from "./QuizHistoryStatsStrip";
 
 export interface QuizHistoryPageProps {
   className?: string;
@@ -40,6 +41,8 @@ export function QuizHistoryPage(
             Review your past quiz attempts, scores, and progress.
           </p>
         </header>
+
+        <QuizHistoryStatsStrip />
 
         <QuizHistoryFilterBar
           filters={filters}

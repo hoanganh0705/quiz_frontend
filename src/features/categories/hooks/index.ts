@@ -16,6 +16,12 @@ export type { UseCategoryResult } from "./useCategory";
 export { useCategoryQuizzes } from "./useCategoryQuizzes";
 export type { UseCategoryQuizzesParams } from "./useCategoryQuizzes";
 
+export { useCategoryRelated } from "./useCategoryRelated";
+export type {
+  UseCategoryRelatedParams,
+  UseCategoryRelatedResult,
+} from "./useCategoryRelated";
+
 export {
   useFollowedCategories,
   FOLLOWED_CATEGORIES_LIMIT,

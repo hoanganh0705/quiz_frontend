@@ -6,24 +6,18 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  RankingAdminControllerGetStatus200,
   RankingAdminControllerTriggerConsistencyCheck200,
   RankingAdminControllerTriggerPeriodReset200,
   RankingAdminControllerTriggerPeriodResetParams,
   RankingAdminControllerTriggerRecalculation200,
   RankingAdminControllerTriggerRecalculationParams,
   RankingControllerGetGlobalLeaderboard200,
-  RankingControllerGetGlobalLeaderboardCursor200,
-  RankingControllerGetGlobalLeaderboardCursorParams,
   RankingControllerGetGlobalLeaderboardParams,
   RankingControllerGetLeaderboardDistribution200,
   RankingControllerGetLeaderboardDistributionParams,
-  RankingControllerGetMyPeakRanks200,
   RankingControllerGetMyPercentile200,
   RankingControllerGetMyPercentileParams,
   RankingControllerGetMyRank200,
-  RankingControllerGetMyRankForPeriod200,
-  RankingControllerGetMyRankForPeriodParams,
   RankingControllerGetMyRankMovement200,
   RankingControllerGetMyRankMovementParams,
   RankingControllerGetMyRankingHistory200,
@@ -35,8 +29,6 @@ import type {
   RankingControllerGetTopMovers200,
   RankingControllerGetTopMoversParams,
   RankingControllerGetUserRank200,
-  RankingControllerGetUserRankForPeriod200,
-  RankingControllerGetUserRankForPeriodParams,
   RankingControllerGetUserRankingHistory200,
   RankingControllerGetUserRankingHistoryParams
 } from '.././schemas';
@@ -56,19 +48,6 @@ const rankingControllerGetGlobalLeaderboard = (
  ) => {
       return orvalCustomInstance<RankingControllerGetGlobalLeaderboard200>(
       {url: `/api/v1/leaderboard`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns the global leaderboard with optional period filter using keyset pagination. Pass `cursorXp`, `cursorCreatedAt`, and `cursorUserId` from the previous page response to fetch the next page. Omit cursor fields to fetch the first page. Stable across concurrent inserts because the cursor is keyed on (xp, created_at, user_id).
- * @summary Get global leaderboard with keyset pagination
- */
-const rankingControllerGetGlobalLeaderboardCursor = (
-    params?: RankingControllerGetGlobalLeaderboardCursorParams,
- ) => {
-      return orvalCustomInstance<RankingControllerGetGlobalLeaderboardCursor200>(
-      {url: `/api/v1/leaderboard/cursor`, method: 'GET',
         params
     },
       );
@@ -124,19 +103,6 @@ const rankingControllerGetMyRank = (
       );
     }
   /**
- * Returns the authenticated user's rank summary for a specific period. If the user has no XP in the requested period, returns `null` (HTTP 200, no body data — the frontend should handle this nullability).
- * @summary Get current user's rank for specific period
- */
-const rankingControllerGetMyRankForPeriod = (
-    params?: RankingControllerGetMyRankForPeriodParams,
- ) => {
-      return orvalCustomInstance<RankingControllerGetMyRankForPeriod200>(
-      {url: `/api/v1/leaderboard/me/rank`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * Returns the authenticated user's percentile ranking in the selected period. All fields are nullable — if the user has no rank, every field returns null. The percentile is calculated as `((totalUsers - rank) / totalUsers) * 100` rounded to 2 decimal places.
  * @summary Get authenticated user percentile
  */
@@ -188,18 +154,6 @@ const rankingControllerGetMyRankMovement = (
       );
     }
   /**
- * Returns the authenticated user's best ranking positions ever achieved across all periods (daily, weekly, monthly, all-time). Each period can be null if no rank was achieved.
- * @summary Get authenticated user's peak ranks
- */
-const rankingControllerGetMyPeakRanks = (
-    
- ) => {
-      return orvalCustomInstance<RankingControllerGetMyPeakRanks200>(
-      {url: `/api/v1/leaderboard/me/peak-ranks`, method: 'GET'
-    },
-      );
-    }
-  /**
  * Returns the authenticated user's historical ranking progression over time. Each entry is a daily snapshot `{ date, rank }`. Supports optional `from` and `to` (YYYY-MM-DD format) to filter the date range. 400 is returned if `from > to`.
  * @summary Get authenticated user's ranking history
  */
@@ -235,32 +189,6 @@ const rankingControllerGetUserRankingHistory = (
       return orvalCustomInstance<RankingControllerGetUserRankingHistory200>(
       {url: `/api/v1/leaderboard/${userId}/history`, method: 'GET',
         params
-    },
-      );
-    }
-  /**
- * Returns the user's public rank summary for a specific period. Publicly accessible (no authentication required). If the user has no XP in the period, returns `null` (HTTP 200, no body).
- * @summary Get user rank for specific period
- */
-const rankingControllerGetUserRankForPeriod = (
-    userId: string,
-    params?: RankingControllerGetUserRankForPeriodParams,
- ) => {
-      return orvalCustomInstance<RankingControllerGetUserRankForPeriod200>(
-      {url: `/api/v1/leaderboard/${userId}/rank`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns the current operational status of the ranking system: dirty queue size (users awaiting recalculation). The scheduler runs in the infrastructure layer and is managed by the application lifecycle.
- * @summary Get ranking system status
- */
-const rankingAdminControllerGetStatus = (
-    
- ) => {
-      return orvalCustomInstance<RankingAdminControllerGetStatus200>(
-      {url: `/api/v1/admin/ranking/status`, method: 'GET'
     },
       );
     }
@@ -302,24 +230,19 @@ const rankingAdminControllerTriggerConsistencyCheck = (
     },
       );
     }
-  return {rankingControllerGetGlobalLeaderboard,rankingControllerGetGlobalLeaderboardCursor,rankingControllerGetLeaderboardDistribution,rankingControllerGetTopMovers,rankingControllerGetRecentWinners,rankingControllerGetMyRank,rankingControllerGetMyRankForPeriod,rankingControllerGetMyPercentile,rankingControllerGetMyRankingMilestones,rankingControllerGetNearbyRanks,rankingControllerGetMyRankMovement,rankingControllerGetMyPeakRanks,rankingControllerGetMyRankingHistory,rankingControllerGetUserRank,rankingControllerGetUserRankingHistory,rankingControllerGetUserRankForPeriod,rankingAdminControllerGetStatus,rankingAdminControllerTriggerRecalculation,rankingAdminControllerTriggerPeriodReset,rankingAdminControllerTriggerConsistencyCheck}};
+  return {rankingControllerGetGlobalLeaderboard,rankingControllerGetLeaderboardDistribution,rankingControllerGetTopMovers,rankingControllerGetRecentWinners,rankingControllerGetMyRank,rankingControllerGetMyPercentile,rankingControllerGetMyRankingMilestones,rankingControllerGetNearbyRanks,rankingControllerGetMyRankMovement,rankingControllerGetMyRankingHistory,rankingControllerGetUserRank,rankingControllerGetUserRankingHistory,rankingAdminControllerTriggerRecalculation,rankingAdminControllerTriggerPeriodReset,rankingAdminControllerTriggerConsistencyCheck}};
 export type RankingControllerGetGlobalLeaderboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetGlobalLeaderboard']>>>
-export type RankingControllerGetGlobalLeaderboardCursorResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetGlobalLeaderboardCursor']>>>
 export type RankingControllerGetLeaderboardDistributionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetLeaderboardDistribution']>>>
 export type RankingControllerGetTopMoversResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetTopMovers']>>>
 export type RankingControllerGetRecentWinnersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetRecentWinners']>>>
 export type RankingControllerGetMyRankResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyRank']>>>
-export type RankingControllerGetMyRankForPeriodResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyRankForPeriod']>>>
 export type RankingControllerGetMyPercentileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyPercentile']>>>
 export type RankingControllerGetMyRankingMilestonesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyRankingMilestones']>>>
 export type RankingControllerGetNearbyRanksResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetNearbyRanks']>>>
 export type RankingControllerGetMyRankMovementResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyRankMovement']>>>
-export type RankingControllerGetMyPeakRanksResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyPeakRanks']>>>
 export type RankingControllerGetMyRankingHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetMyRankingHistory']>>>
 export type RankingControllerGetUserRankResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetUserRank']>>>
 export type RankingControllerGetUserRankingHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetUserRankingHistory']>>>
-export type RankingControllerGetUserRankForPeriodResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingControllerGetUserRankForPeriod']>>>
-export type RankingAdminControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingAdminControllerGetStatus']>>>
 export type RankingAdminControllerTriggerRecalculationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingAdminControllerTriggerRecalculation']>>>
 export type RankingAdminControllerTriggerPeriodResetResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingAdminControllerTriggerPeriodReset']>>>
 export type RankingAdminControllerTriggerConsistencyCheckResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getLeaderboards>['rankingAdminControllerTriggerConsistencyCheck']>>>

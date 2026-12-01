@@ -1,32 +1,21 @@
 export interface DialogVocabulary {
   readonly title: string;
-
   readonly body: string;
-
   readonly confirmLabel: string;
-
   readonly cancelLabel: string;
-
   readonly icon?: string;
-
   readonly dataTestid: string;
 }
 
 export type ConfirmDialogAction =
-  "unfollow" | "block" | "unblock" | "unfriend" | "cancel_friend_request";
-
-const UNFOLLOW_VOCABULARY: DialogVocabulary = Object.freeze({
-  title: "Unfollow?",
-  body: "Are you sure? This user will no longer receive notifications about your activity. This action cannot be undone — send a new follow request to follow them again.",
-  confirmLabel: "Unfollow",
-  cancelLabel: "Cancel",
-  icon: "UserMinus",
-  dataTestid: "confirm-dialog.unfollow",
-});
+  | "block"
+  | "unblock"
+  | "unfriend"
+  | "cancel_friend_request";
 
 const BLOCK_VOCABULARY: DialogVocabulary = Object.freeze({
   title: "Block this user?",
-  body: "Once blocked, they won't be able to see your content, follow you, or send you friend requests. If you're currently following them, that follow will be removed.",
+  body: "Once blocked, they won't be able to see your content or send you friend requests. Any existing friendship will be removed.",
   confirmLabel: "Block",
   cancelLabel: "Cancel",
   icon: "Ban",
@@ -35,7 +24,7 @@ const BLOCK_VOCABULARY: DialogVocabulary = Object.freeze({
 
 const UNBLOCK_VOCABULARY: DialogVocabulary = Object.freeze({
   title: "Unblock?",
-  body: "Unblocking will restore the ability to see your content, follow you, and send you friend requests, based on their current privacy settings.",
+  body: "Unblocking will restore the ability to see your content and send you friend requests, based on their current privacy settings.",
   confirmLabel: "Unblock",
   cancelLabel: "Cancel",
   icon: "UserPlus",
@@ -63,7 +52,6 @@ const CANCEL_FRIEND_REQUEST_VOCABULARY: DialogVocabulary = Object.freeze({
 export const CONFIRM_DIALOGS: Readonly<
   Record<ConfirmDialogAction, DialogVocabulary>
 > = Object.freeze({
-  unfollow: UNFOLLOW_VOCABULARY,
   block: BLOCK_VOCABULARY,
   unblock: UNBLOCK_VOCABULARY,
   unfriend: UNFRIEND_VOCABULARY,

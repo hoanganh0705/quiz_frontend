@@ -1,8 +1,17 @@
+"use client";
+
+import { Clock, Mail, RotateCw, ShieldCheck, Sparkles } from "lucide-react";
+
+import { useSupportInfo } from "@/features/support/hooks/useSupportInfo";
+
+import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+
 import type React from "react";
 
-import { Clock, Mail, ShieldCheck, Sparkles } from "lucide-react";
-
 export function SupportContactInfo(): React.ReactElement {
+  const { data: info, isLoading, isError, refetch } = useSupportInfo();
+
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
@@ -10,55 +19,76 @@ export function SupportContactInfo(): React.ReactElement {
           Direct Channels
         </h3>
 
-        <div className="space-y-3.5">
-          <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-primary/10 p-2 text-primary shrink-0 mt-0.5">
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Email
-              </p>
-              <a
-                href="mailto:support@quizhub.com"
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-              >
-                support@quizhub.com
-              </a>
-            </div>
+        {isLoading ? (
+          <div className="space-y-3.5" aria-busy="true" aria-label="Loading support details">
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
           </div>
+        ) : isError || !info ? (
+          <div className="space-y-2 text-xs text-muted-foreground" role="status">
+            <p>Unable to load support channel details right now.</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void refetch()}
+            >
+              <RotateCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-primary/10 p-2 text-primary shrink-0 mt-0.5">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Email
+                </p>
+                <a
+                  href={`mailto:${info.email}`}
+                  className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                >
+                  {info.email}
+                </a>
+              </div>
+            </div>
 
-          <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
-              <Clock className="h-4 w-4" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Response SLA
+                </p>
+                <p className="text-sm font-medium text-foreground">
+                  {info.responseSla}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {info.businessHours}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Response SLA
-              </p>
-              <p className="text-sm font-medium text-foreground">
-                Under 4 hours
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Monday – Friday, 9am – 6pm EST
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Account Security
-              </p>
-              <p className="text-xs text-muted-foreground">
-                We will never ask for your password or secret keys.
-              </p>
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Account Security
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {info.securityNotice}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-border/80 bg-muted/30 p-5 space-y-2">

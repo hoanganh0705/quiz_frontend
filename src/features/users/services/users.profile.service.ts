@@ -86,29 +86,6 @@ export async function listUserQuizzes(
   return response as ListUserQuizzesResult;
 }
 
-export interface CreatorQuizAnalytics {
-  userId: string;
-  totalQuizzes: number;
-  draftQuizzes: number;
-  publishedQuizzes: number;
-  totalAttempts: number;
-  uniquePlayers: number;
-  averageScore: number;
-  averageRating: number;
-  totalBookmarks: number;
-  totalReviews: number;
-  lastUpdated: string;
-}
-
-export async function getUserQuizAnalytics(
-  userId: string,
-): Promise<CreatorQuizAnalytics | null> {
-  const sdk = getUsers();
-  const envelope = await sdk.userControllerGetUserQuizAnalytics(userId);
-  const data = (envelope as { data?: CreatorQuizAnalytics }).data;
-  return data ?? null;
-}
-
 export async function getMyAnalytics(): Promise<GetMyAnalyticsResult> {
   const sdk = getUsers();
   const response = await sdk.userControllerGetMyAnalytics();

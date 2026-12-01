@@ -1,29 +1,28 @@
-import {
-  RELATIONSHIP_VALUES,
-  type Relationship,
-  type RelationshipStatusDto,
-  type SocialActivityItemDto,
-  type SocialBlockedUserDto,
-  type SocialCountsDto,
-  type SocialFeedItemDto,
-  type SocialFeedItemPayload,
-  type SocialFeedItemType,
-  type SocialFriendRequestDto,
-  type SocialMutualDto,
-  type SocialPage,
-  type SocialUserSummaryDto,
+import { RELATIONSHIP_VALUES } from "./types/relationship";
+
+import type {
+  FriendLeaderboardDto,
+  FriendLeaderboardEntryDto,
+} from "./types/analytics";
+import type {
+  Relationship,
+  RelationshipStatusDto,
+  SocialBlockedUserDto,
+  SocialCountsDto,
+  SocialFriendRequestDto,
+  SocialMutualDto,
+  SocialPage,
+  SocialUserSummaryDto,
 } from "./types/relationship";
+import type { SocialControllerGetFriendLeaderboardResult } from "@/lib/api/generated/social/social";
 
 interface RelationshipStatusWireDto {
   readonly userId?: string;
   readonly since?: string;
   readonly isFriend?: boolean;
   readonly hasPendingRequest?: boolean;
-  readonly isFollower?: boolean;
-  readonly isFollowing?: boolean;
   readonly isBlocked?: boolean;
   readonly isBlockedBy?: boolean;
-  readonly followId?: unknown;
   readonly friendshipId?: unknown;
 }
 
@@ -36,13 +35,11 @@ export function stripRelationshipInternalIds(
   const since =
     typeof wire.since === "string" ? wire.since : new Date(0).toISOString();
 
-  void wire.followId;
   void wire.friendshipId;
   return Object.freeze({
     userId,
     relationship,
     since,
-    followId: undefined as never,
     friendshipId: undefined as never,
   });
 }
@@ -63,8 +60,6 @@ export function toRelationship(input: unknown): Relationship {
     if (wire.isBlocked === true) return "blocked";
     if (wire.isBlockedBy === true) return "blocked_by";
     if (wire.hasPendingRequest === true) return "incoming_request";
-    if (wire.isFollowing === true) return "following";
-    if (wire.isFollower === true) return "follower";
     return "none";
   }
 
@@ -185,38 +180,6 @@ export function normalizeSocialPage<T>(input: unknown): SocialPage<T> {
   });
 }
 
-const FEED_TYPE_VALUES: ReadonlySet<SocialFeedItemType> =
-  new Set<SocialFeedItemType>([
-    "badge_earned",
-    "badge_revoked",
-    "rank_milestone",
-    "peak_rank_achieved",
-    "tournament_joined",
-    "tournament_completed",
-    "tournament_won",
-    "comment_created",
-    "quiz_completed",
-    "quiz_milestone",
-    "instance_created",
-    "instance_joined",
-    "instance_completed",
-  ]);
-
-function isFeedItemType(value: string): value is SocialFeedItemType {
-  return FEED_TYPE_VALUES.has(value as SocialFeedItemType);
-}
-
-export function normalizeSocialFeedItemPayload(
-  input: unknown,
-): SocialFeedItemPayload | null {
-  if (!input || typeof input !== "object") return null;
-  const raw = input as { type?: unknown };
-  if (typeof raw.type !== "string") return null;
-  if (!isFeedItemType(raw.type)) return null;
-
-  return raw as unknown as SocialFeedItemPayload;
-}
-
 function extractNullableString(input: unknown): string | null {
   if (input === null || input === undefined) return null;
   if (typeof input === "string") return input;
@@ -264,12 +227,6 @@ export function toUserSummary(input: unknown): SocialUserSummaryDto {
     isPrivate: wire.isPrivate === true,
     createdAt,
   });
-}
-
-export function toSocialUserSummaryFromFollowRow(
-  input: unknown,
-): SocialUserSummaryDto {
-  return toUserSummary(input);
 }
 
 export function toSocialUserSummaryFromFriendRow(
@@ -375,26 +332,18 @@ export function toBlockedUser(input: unknown): SocialBlockedUserDto {
 export function toSocialCounts(input: unknown): SocialCountsDto {
   const wire = (input ?? {}) as {
     readonly friends?: number;
-    readonly followers?: number;
-    readonly following?: number;
     readonly friendCount?: number;
-    readonly followerCount?: number;
-    readonly followingCount?: number;
     readonly blocked?: number;
     readonly pendingIncomingCount?: number;
     readonly pendingOutgoingCount?: number;
   };
 
   const friends = wire.friends ?? wire.friendCount ?? 0;
-  const followers = wire.followers ?? wire.followerCount ?? 0;
-  const following = wire.following ?? wire.followingCount ?? 0;
   const blocked = wire.blocked ?? 0;
   const hasPendingIncoming = typeof wire.pendingIncomingCount === "number";
   const hasPendingOutgoing = typeof wire.pendingOutgoingCount === "number";
 
   return Object.freeze({
-    followers,
-    following,
     friends,
     blocked,
     pendingIncomingCount: hasPendingIncoming
@@ -412,7 +361,6 @@ interface MutualItemWireDto {
   readonly displayName?: unknown;
   readonly avatarUrl?: unknown;
   readonly mutualFriends?: number;
-  readonly mutualFollowers?: number;
 }
 
 export function toMutual(input: unknown): SocialMutualDto {
@@ -425,96 +373,79 @@ export function toMutual(input: unknown): SocialMutualDto {
   });
   const mutualFriendsCount =
     typeof wire.mutualFriends === "number" ? wire.mutualFriends : 0;
-  const mutualFollowersCount =
-    typeof wire.mutualFollowers === "number" ? wire.mutualFollowers : 0;
   return Object.freeze({
     id: user.userId,
     user,
     mutualFriendsCount,
-    mutualFollowersCount,
   });
 }
 
-interface ActivityItemWireDto {
-  readonly id?: string;
-  readonly type?: string;
-  readonly occurredAt?: string;
-  readonly at?: string;
-  readonly payload?: unknown;
+export function toFriendLeaderboardEntry(
+  input: unknown,
+): FriendLeaderboardEntryDto {
+  const wire = (input ?? {}) as {
+    rank?: unknown;
+    userId?: unknown;
+    username?: unknown;
+    displayName?: unknown;
+    avatarUrl?: unknown;
+    xp?: unknown;
+    friendSince?: unknown;
+  };
+  return {
+    rank: typeof wire.rank === "number" ? wire.rank : 0,
+    userId: typeof wire.userId === "string" ? wire.userId : "",
+    username: typeof wire.username === "string" ? wire.username : "",
+    displayName: typeof wire.displayName === "string" ? wire.displayName : null,
+    avatarUrl: typeof wire.avatarUrl === "string" ? wire.avatarUrl : null,
+    xp: typeof wire.xp === "number" ? wire.xp : 0,
+    friendSince: typeof wire.friendSince === "string" ? wire.friendSince : "",
+  };
 }
 
-export function toActivityItem(input: unknown): SocialActivityItemDto | null {
-  const wire = (input ?? {}) as ActivityItemWireDto;
-  const id = typeof wire.id === "string" ? wire.id : "";
-  const type =
-    typeof wire.type === "string" && isFeedItemType(wire.type)
-      ? wire.type
+export function toFriendLeaderboard(input: unknown): FriendLeaderboardDto {
+  const wire = (input ?? {}) as {
+    period?: unknown;
+    entries?: unknown;
+    currentUserRank?: unknown;
+    totalParticipants?: unknown;
+    staleAt?: unknown;
+    isStale?: unknown;
+  };
+  const period =
+    wire.period === "weekly" ||
+    wire.period === "monthly" ||
+    wire.period === "all_time"
+      ? wire.period
+      : "weekly";
+  const entries = Array.isArray(wire.entries)
+    ? wire.entries.map((e) => toFriendLeaderboardEntry(e))
+    : [];
+  const rawRank = wire.currentUserRank as
+    | { rank?: unknown; xp?: unknown }
+    | null
+    | undefined;
+  const currentUserRank =
+    rawRank !== null &&
+    rawRank !== undefined &&
+    typeof rawRank === "object" &&
+    typeof rawRank.rank === "number" &&
+    typeof rawRank.xp === "number"
+      ? { rank: rawRank.rank, xp: rawRank.xp }
       : null;
-  if (type === null) return null;
-  const at =
-    typeof wire.occurredAt === "string"
-      ? wire.occurredAt
-      : typeof wire.at === "string"
-        ? wire.at
-        : new Date(0).toISOString();
-  const payload = normalizeSocialFeedItemPayload(wire.payload);
-  if (payload === null) return null;
-
-  const actor = toUserSummary({});
-  return Object.freeze({
-    id,
-    type,
-    at,
-    actorUser: actor,
-    payload,
-  });
+  return {
+    period,
+    entries,
+    currentUserRank,
+    totalParticipants:
+      typeof wire.totalParticipants === "number" ? wire.totalParticipants : 0,
+    ...(typeof wire.staleAt === "string" ? { staleAt: wire.staleAt } : {}),
+    ...(typeof wire.isStale === "boolean" ? { isStale: wire.isStale } : {}),
+  };
 }
 
-interface FeedItemWireActorDto {
-  readonly userId?: string;
-  readonly username?: string;
-  readonly displayName?: string | null;
-  readonly avatarUrl?: string | null;
-}
-
-interface FeedItemWireDto {
-  readonly id?: string;
-  readonly type?: string;
-  readonly occurredAt?: string;
-  readonly at?: string;
-  readonly user?: FeedItemWireActorDto;
-  readonly actor?: FeedItemWireActorDto;
-  readonly payload?: unknown;
-}
-
-export function toFeedItem(input: unknown): SocialFeedItemDto | null {
-  const wire = (input ?? {}) as FeedItemWireDto;
-  const id = typeof wire.id === "string" ? wire.id : "";
-  const type =
-    typeof wire.type === "string" && isFeedItemType(wire.type)
-      ? wire.type
-      : null;
-  if (type === null) return null;
-  const at =
-    typeof wire.occurredAt === "string"
-      ? wire.occurredAt
-      : typeof wire.at === "string"
-        ? wire.at
-        : new Date(0).toISOString();
-  const payload = normalizeSocialFeedItemPayload(wire.payload);
-  if (payload === null) return null;
-  const wireUser = wire.actor ?? wire.user ?? {};
-  const actorUser = toUserSummary({
-    userId: wireUser.userId,
-    userName: wireUser.username,
-    displayName: wireUser.displayName,
-    avatarUrl: wireUser.avatarUrl,
-  });
-  return Object.freeze({
-    id,
-    type,
-    at,
-    actorUser,
-    payload,
-  });
+export function toFriendLeaderboardFromEnvelope(
+  envelope: SocialControllerGetFriendLeaderboardResult,
+): FriendLeaderboardDto {
+  return toFriendLeaderboard(envelope?.data);
 }

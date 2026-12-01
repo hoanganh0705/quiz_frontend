@@ -5,8 +5,9 @@ import type {
   CreateReviewDto,
   UpdateReviewDto,
   HelpfulReviewDto,
-  ReportReviewDto,
+  ReportedReviewItemDto,
   ReviewDetailResponseDto,
+  UserReviewControllerListMyReportedReviewsParams,
 } from "@/lib/api/generated/schemas";
 
 export type {
@@ -14,16 +15,12 @@ export type {
   QuizReviewControllerListReviewsResult,
   QuizReviewControllerUpdateReviewResult,
   QuizReviewControllerDeleteReviewResult,
-  QuizReviewControllerGetQuizReviewStatsResult,
-  QuizReviewControllerGetCreatorQuizReviewAnalyticsResult,
 } from "@/lib/api/generated/quizzes/quizzes";
 
 export type {
   ReviewControllerMarkReviewHelpfulResult,
   ReviewControllerRemoveHelpfulVoteResult,
-  ReviewControllerReportReviewResult,
   ReviewControllerGetReviewByIdResult,
-  ReviewControllerGetMyReviewDashboardResult,
 } from "@/lib/api/generated/reviews/reviews";
 
 export type { UserReviewControllerGetMyReviewForQuizResult } from "@/lib/api/generated/users/users";
@@ -56,16 +53,6 @@ export async function deleteReview(quizId: string) {
   return sdk.quizReviewControllerDeleteReview(quizId);
 }
 
-export async function getQuizReviewStats(quizId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerGetQuizReviewStats(quizId);
-}
-
-export async function getCreatorQuizReviewAnalytics(quizId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerGetCreatorQuizReviewAnalytics(quizId);
-}
-
 export async function getMyQuizReview(
   quizId: string,
 ): Promise<ReviewDetailResponseDto | null> {
@@ -95,21 +82,29 @@ export async function unmarkReviewHelpful(reviewId: string) {
   return sdk.reviewControllerRemoveHelpfulVote(reviewId);
 }
 
-export async function reportReview(reviewId: string, payload: ReportReviewDto) {
-  const sdk = getReviews();
-  return sdk.reviewControllerReportReview(reviewId, payload);
-}
-
 export async function getReviewById(reviewId: string) {
   const sdk = getReviews();
   return sdk.reviewControllerGetReviewById(reviewId);
 }
 
-export async function getMyReviewDashboard() {
-  const sdk = getReviews();
-  return sdk.reviewControllerGetMyReviewDashboard();
-}
-
 export async function listReviews(quizId: string, params?: { limit?: number }) {
   return listQuizReviews(quizId, params as ListReviewsParams | undefined);
+}
+
+export async function listMyReportedReviews(
+  params?: UserReviewControllerListMyReportedReviewsParams,
+): Promise<ReportedReviewItemDto[]> {
+  const sdk = getUsers();
+  const response = await sdk.userReviewControllerListMyReportedReviews(params);
+  const raw = response?.data;
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const first = raw[0] as unknown as
+    | { items?: ReportedReviewItemDto[] }
+    | undefined;
+  if (first && Array.isArray(first.items)) {
+    return first.items;
+  }
+  return raw as unknown as ReportedReviewItemDto[];
 }

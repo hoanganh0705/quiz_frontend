@@ -9,7 +9,11 @@ import type {
 
 import { USERS_KEYS } from "@/features/users/query-keys";
 import { listMyActivity } from "@/features/users/services/users.profile.service";
-import type { UserActivityItemDto } from "@/features/users/types";
+import {
+  normalizeUserActivityItem,
+  type UserActivityItemDto,
+} from "@/features/users/types/activity.types";
+import type { UserActivityItemDto as GeneratedUserActivityItemDto } from "@/lib/api/generated/schemas";
 
 export interface UseMyActivityParams {
   limit?: number;
@@ -43,9 +47,11 @@ export function useMyActivity(
             ...(params?.limit ? { limit: params.limit } : {}),
           })) as ListMyActivityResponse;
 
-          const items = (result.data ?? []) as UserActivityItemDto[];
+          const items = (result.data ?? []) as unknown as Array<
+            GeneratedUserActivityItemDto | UserActivityItemDto
+          >;
           const itemsWithId: UserActivityItemDto[] = items.map((item) =>
-            Object.assign({}, item, { id: item.id }),
+            normalizeUserActivityItem(item),
           );
 
           const pagination = result.meta?.pagination;

@@ -25,6 +25,8 @@ import {
   resolveEffectiveTournamentStatus,
 } from "@/features/tournaments/lib/tournament-lifecycle";
 
+import { TournamentRoundsSection } from "./TournamentRoundsSection";
+
 export interface TournamentDetailPageProps {
   tournamentId: string;
   className?: string;
@@ -220,6 +222,14 @@ export function TournamentDetailPage({
             </div>
           )}
         </div>
+
+        {/* Rounds */}
+        <TournamentRoundsSection
+          tournamentId={tournament.id}
+          rounds={tournament.rounds ?? []}
+          isRegistered={participationResult.isRegistered}
+          tournamentStatus={effectiveStatus ?? ""}
+        />
 
         {/* Content panels by tournament lifecycle */}
         {effectiveStatus === "finished" ? (

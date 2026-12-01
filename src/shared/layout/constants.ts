@@ -10,9 +10,9 @@ import {
   History,
   Home,
   LifeBuoy,
+  MessageCircle,
   Plus,
   Settings,
-  Sparkles,
   Tag,
   Trophy,
   UserPlus,
@@ -73,10 +73,10 @@ export const APP_NAV_GROUPS: readonly AppNavGroup[] = [
   },
   {
     id: "community",
-    label: "Social & Rewards",
+    label: "Friends & Rewards",
     items: [
       { icon: UserPlus, label: "Friends", href: "/friends" },
-      { icon: Sparkles, label: "Social Feed", href: "/social" },
+      { icon: MessageCircle, label: "Messages", href: "/messages" },
       { icon: Coins, label: "Coins", href: "/coins" },
     ],
   },

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, BookOpen, Shield } from "lucide-react";
 
 import { useAdminRole } from "@/features/admin/hooks/useAdminRole";
+import { useChatUnreadCount } from "@/features/chat/hooks/useChatUnreadCount";
 
 import {
   Sidebar,
@@ -35,6 +36,7 @@ function isItemActive(pathname: string, url: string): boolean {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { isLoading: isAdminLoading, permissions } = useAdminRole();
+  const { totalUnread: chatUnreadCount } = useChatUnreadCount();
 
   const canSeeAdmin = !isAdminLoading && permissions.length > 0;
 
@@ -47,7 +49,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader className="border-x border-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton
+              size="lg"
+              asChild
+              className="hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground"
+            >
               <Link href="/">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-brand text-brand-foreground">
                   <BookOpen className="size-4" />
@@ -99,6 +105,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           <span className="text-sm font-medium">
                             {item.label}
                           </span>
+                          {item.href === "/messages" && chatUnreadCount > 0 ? (
+                            <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-brand px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-brand-foreground group-data-[collapsible=icon]:hidden">
+                              {chatUnreadCount > 99 ? "99+" : chatUnreadCount}
+                            </span>
+                          ) : null}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

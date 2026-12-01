@@ -14,7 +14,7 @@ export const SEARCH_RESULT_KINDS = [
   "social",
 ] as const;
 
-export type SearchResultSkeletonKind = "suggestions" | "search" | "trending";
+export type SearchResultSkeletonKind = "suggestions" | "search";
 
 const DEFAULT_SOCIAL_ROW_COUNT = 5;
 
@@ -31,15 +31,9 @@ function SkeletonRow({ className }: { className?: string }) {
   );
 }
 
-function renderSocialRow(
-  kind: SearchResultSkeletonKind,
-  index: number,
-): React.ReactElement {
+function renderSocialRow(index: number): React.ReactElement {
   return (
     <div key={index} className="flex items-center gap-3">
-      {kind === "trending" ? (
-        <Skeleton className="w-6 h-6 rounded text-xs font-mono text-center" />
-      ) : null}
       <Skeleton className="size-8 rounded-full" />
       <div className="flex flex-col gap-1 flex-1">
         <Skeleton className="h-3 w-1/3" />
@@ -72,9 +66,7 @@ export function SearchResultSkeleton({
         data-row-count={rowCount}
         className={cn("flex flex-col gap-3 p-4", className)}
       >
-        {Array.from({ length: rowCount }).map((_, i) =>
-          renderSocialRow(kind, i),
-        )}
+        {Array.from({ length: rowCount }).map((_, i) => renderSocialRow(i))}
       </div>
     );
   }

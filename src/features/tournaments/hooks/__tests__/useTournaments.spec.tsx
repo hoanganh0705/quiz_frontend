@@ -138,6 +138,46 @@ describe("useTournaments", () => {
         expect(result.current.hasMore).toBe(true);
       });
     });
+
+    it("excludes tournaments whose effective status does not match the requested status filter", async () => {
+      mockListTournaments.mockResolvedValueOnce({
+        data: [
+          {
+            tournamentId: "expired-ongoing",
+            title: "Ended Tournament",
+            status: "ongoing",
+            difficulty: "medium",
+            startAt: "2020-01-01T00:00:00.000Z",
+            endAt: "2020-01-02T00:00:00.000Z",
+          },
+          {
+            tournamentId: "active-ongoing",
+            title: "Live Tournament",
+            status: "ongoing",
+            difficulty: "medium",
+            startAt: "2020-01-01T00:00:00.000Z",
+            endAt: "2099-01-01T00:00:00.000Z",
+          },
+        ],
+        meta: {
+          pagination: { limit: 20, nextCursor: null, hasNextPage: false },
+        },
+      });
+
+      const { result } = renderHook(
+        () => useTournaments({ search: "", status: "ongoing" }),
+        { wrapper: createWrapper() },
+      );
+
+      await waitFor(() => {
+        expect(result.current.items.length).toBe(1);
+      });
+
+      expect(result.current.items[0]).toMatchObject({
+        id: "active-ongoing",
+        title: "Live Tournament",
+      });
+    });
   });
 
   describe("error handling", () => {

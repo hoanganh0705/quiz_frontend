@@ -9,7 +9,8 @@ import type {
   ContactFormDto,
   ContactFormResponseDto,
   FaqCategoryDto,
-  SupportArticleDto
+  SupportArticleDto,
+  SupportInfoDto
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -18,6 +19,17 @@ import { orvalCustomInstance } from '../../core/custom-instance';
 
   export const getSupport = () => {
 /**
+ * @summary Get support direct contact metadata and service hours
+ */
+const supportControllerGetInfo = (
+    
+ ) => {
+      return orvalCustomInstance<SupportInfoDto>(
+      {url: `/api/v1/support/info`, method: 'GET'
+    },
+      );
+    }
+  /**
  * @summary Get list of frequently asked questions grouped by category
  */
 const supportControllerGetFaqs = (
@@ -40,17 +52,6 @@ const supportControllerGetArticles = (
       );
     }
   /**
- * @summary Get details of a single support article by slug
- */
-const supportControllerGetArticleBySlug = (
-    slug: string,
- ) => {
-      return orvalCustomInstance<SupportArticleDto>(
-      {url: `/api/v1/support/articles/${slug}`, method: 'GET'
-    },
-      );
-    }
-  /**
  * @summary Submit a support contact form inquiry
  */
 const supportControllerSubmitContact = (
@@ -63,8 +64,8 @@ const supportControllerSubmitContact = (
     },
       );
     }
-  return {supportControllerGetFaqs,supportControllerGetArticles,supportControllerGetArticleBySlug,supportControllerSubmitContact}};
+  return {supportControllerGetInfo,supportControllerGetFaqs,supportControllerGetArticles,supportControllerSubmitContact}};
+export type SupportControllerGetInfoResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getSupport>['supportControllerGetInfo']>>>
 export type SupportControllerGetFaqsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getSupport>['supportControllerGetFaqs']>>>
 export type SupportControllerGetArticlesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getSupport>['supportControllerGetArticles']>>>
-export type SupportControllerGetArticleBySlugResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getSupport>['supportControllerGetArticleBySlug']>>>
 export type SupportControllerSubmitContactResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getSupport>['supportControllerSubmitContact']>>>

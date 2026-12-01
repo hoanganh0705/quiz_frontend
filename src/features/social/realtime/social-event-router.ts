@@ -1,18 +1,16 @@
-import type { WsErrorPayload } from "@/lib/realtime/events";
-
-import {
-  type SocialEventKind,
-  type RelationshipChangedPayload,
-  type BlockedChangedPayload,
-  type FriendRequestReceivedPayload,
-  type FriendRequestRespondedPayload,
-  type FriendRequestCancelledPayload,
-  type FriendAddedPayload,
-  type FriendRemovedPayload,
-  type FollowReceivedPayload,
-  type FeedItemAddedPayload,
-} from "./social-event-payloads";
 import { validateSocialPayload } from "./validate-social-payload";
+
+import type {
+  BlockedChangedPayload,
+  FriendAddedPayload,
+  FriendRemovedPayload,
+  FriendRequestCancelledPayload,
+  FriendRequestReceivedPayload,
+  FriendRequestRespondedPayload,
+  RelationshipChangedPayload,
+  SocialEventKind,
+} from "./social-event-payloads";
+import type { WsErrorPayload } from "@/lib/realtime/events";
 
 export type RoutedSocialEvent =
   | { kind: "relationship.changed"; payload: RelationshipChangedPayload }
@@ -22,8 +20,6 @@ export type RoutedSocialEvent =
   | { kind: "friend.request.cancelled"; payload: FriendRequestCancelledPayload }
   | { kind: "friend.added"; payload: FriendAddedPayload }
   | { kind: "friend.removed"; payload: FriendRemovedPayload }
-  | { kind: "follow.received"; payload: FollowReceivedPayload }
-  | { kind: "feed.item.added"; payload: FeedItemAddedPayload }
   | { kind: "unknown"; rawType: string };
 
 export interface RawSocketEvent {
@@ -99,22 +95,6 @@ const DISPATCH_TABLE: Record<
     return {
       kind: "friend.removed",
       payload: validated.payload as FriendRemovedPayload,
-    };
-  },
-  "follow.received": (payload) => {
-    const validated = validateSocialPayload("follow.received", payload);
-    if (!validated.ok) return { kind: "unknown", rawType: "follow.received" };
-    return {
-      kind: "follow.received",
-      payload: validated.payload as FollowReceivedPayload,
-    };
-  },
-  "feed.item.added": (payload) => {
-    const validated = validateSocialPayload("feed.item.added", payload);
-    if (!validated.ok) return { kind: "unknown", rawType: "feed.item.added" };
-    return {
-      kind: "feed.item.added",
-      payload: validated.payload as FeedItemAddedPayload,
     };
   },
 };

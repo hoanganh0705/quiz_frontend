@@ -13,7 +13,7 @@ export default function NotFound() {
     <div
       className={cn(
         PAGE_CONTAINER_CLASS,
-        "bg-background flex items-center justify-center",
+        "min-h-[calc(100vh-7rem)] bg-background flex items-center justify-center",
       )}
     >
       <div className="max-w-md w-full text-center">

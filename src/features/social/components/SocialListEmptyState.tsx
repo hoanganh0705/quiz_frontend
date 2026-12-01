@@ -1,12 +1,11 @@
 "use client";
 
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import type { SocialListKind } from "./SocialListKind";
 
 interface SocialListEmptyStateProps {
   kind: SocialListKind;
-
   viewerIsOwner: boolean;
 }
 
@@ -15,23 +14,8 @@ interface EmptyCopy {
   readonly body: string;
 }
 
-function copyFor(kind: SocialListKind, viewerIsOwner: boolean): EmptyCopy {
+function copyFor(kind: SocialListKind): EmptyCopy {
   switch (kind) {
-    case "followers":
-      return viewerIsOwner
-        ? {
-            title: "No followers yet",
-            body: "When people follow you, they'll show up here.",
-          }
-        : {
-            title: "No followers yet",
-            body: "This user doesn't have any followers yet.",
-          };
-    case "following":
-      return {
-        title: "Not following anyone yet",
-        body: "Follow other players to see their quiz activity here.",
-      };
     case "friends":
       return {
         title: "No friends yet",
@@ -55,7 +39,7 @@ export function SocialListEmptyState({
   kind,
   viewerIsOwner,
 }: SocialListEmptyStateProps): ReactElement {
-  const copy = copyFor(kind, viewerIsOwner);
+  const copy = copyFor(kind);
   return (
     <div
       data-testid={`social-list-empty-state-${kind}`}

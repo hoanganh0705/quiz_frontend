@@ -8,6 +8,7 @@ import { useToast } from "@/providers/ToastProvider";
 
 import {
   useCreateVersion,
+  useDeleteVersion,
   usePublishReadiness,
   usePublishVersion,
   useQuizAuthorView,
@@ -190,6 +191,26 @@ export const QuizEditPage = memo(function QuizEditPage({
         { code: error.code, status: error.status },
         { categoryPrefix: "quiz-edit", quizId },
       );
+    },
+  });
+
+  const { deleteVersion, deletingVersionId } = useDeleteVersion({
+    onSuccess: (deletedId) => {
+      addSentryBreadcrumb(
+        "user-action",
+        "Deleted draft quiz version",
+        { versionId: deletedId },
+        { categoryPrefix: "quiz-edit", quizId },
+      );
+      if (activeVersionId === deletedId) {
+        setActiveVersionId(null);
+      }
+      showToast("Draft deleted", "The draft version has been removed.");
+      void versionsResult.refresh();
+    },
+    onError: (error) => {
+      const copy = getUserCopy(error.code);
+      showToast(copy.title, error.message || copy.body);
     },
   });
 
@@ -434,17 +455,22 @@ export const QuizEditPage = memo(function QuizEditPage({
   }, [quizId, activeVersionId, publishVersion, resetPublishError]);
 
   const handleDelete = useCallback(
-    (_versionId: string) => {
+    async (versionId: string) => {
+      if (!quizId) return;
       addSentryBreadcrumb(
         "user-action",
-        "Delete version clicked",
-        {},
+        "Delete version confirmed",
+        { versionId },
         { categoryPrefix: "quiz-edit", quizId },
       );
 
-      showToast("Delete", "Delete functionality is coming soon.");
+      try {
+        await deleteVersion(quizId, versionId);
+      } catch {
+        // Error surfaced via hook onError toast
+      }
     },
-    [quizId, showToast],
+    [quizId, deleteVersion],
   );
 
   if (isLoadingQuiz || !quizId) {
@@ -533,6 +559,7 @@ export const QuizEditPage = memo(function QuizEditPage({
             onAddQuestions={handleAddQuestions}
             onPublish={handlePublishClick}
             onDelete={handleDelete}
+            deletingVersionId={deletingVersionId}
             isVersionReadyToPublish={(v) => (v.questions?.length ?? 0) >= 5}
           />
         </div>

@@ -6,19 +6,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
+  Ban,
   Calendar,
+  Clock,
   Edit,
   MapPin,
+  MessageCircle,
   Star,
-  UserCheck,
+  UserMinus,
   UserPlus,
 } from "lucide-react";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { useStartConversation } from "@/features/chat/hooks/useStartConversation";
 import {
-  useFollow,
+  useBlock,
   useRelationship,
-  useUnfollow,
+  useSendFriendRequest,
+  useUnblock,
+  useUnfriend,
 } from "@/features/social/hooks";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
@@ -52,23 +58,56 @@ export const ProfileHero = memo(function ProfileHero({
   const auth = useAuthSession();
 
   const { relationship } = useRelationship(resolvedUserId);
-  const { follow, isPending: isFollowPending } = useFollow(resolvedUserId);
-  const { unfollow, isPending: isUnfollowPending } =
-    useUnfollow(resolvedUserId);
+  const { send: sendFriendRequest, isPending: isSendPending } =
+    useSendFriendRequest(resolvedUserId);
+  const { unfriend, isPending: isUnfriendPending } =
+    useUnfriend(resolvedUserId);
+  const { block, isPending: isBlockPending } = useBlock(resolvedUserId);
+  const { unblock, isPending: isUnblockPending } = useUnblock(resolvedUserId);
+  const { startConversation, isStarting: isStartingChat } =
+    useStartConversation();
 
-  const isFollowing = relationship === "following" || relationship === "friend";
+  const isFriend = relationship === "friend";
+  const isOutgoingRequest = relationship === "outgoing_request";
+  const isIncomingRequest = relationship === "incoming_request";
+  const isBlocked = relationship === "blocked";
+  const isBlockedBy = relationship === "blocked_by";
 
-  const handleFollowToggle = useCallback(() => {
+  const handleFriendAction = useCallback(() => {
     if (!auth.isAuthenticated) {
       router.push(LOGIN_ROUTE);
       return;
     }
-    if (isFollowing) {
-      unfollow();
-    } else {
-      follow();
+    if (isFriend) {
+      unfriend();
+    } else if (isIncomingRequest) {
+      router.push("/friends");
+    } else if (!isOutgoingRequest && !isBlocked && !isBlockedBy) {
+      sendFriendRequest();
     }
-  }, [auth.isAuthenticated, isFollowing, unfollow, follow, router]);
+  }, [
+    auth.isAuthenticated,
+    isBlocked,
+    isBlockedBy,
+    isFriend,
+    isIncomingRequest,
+    isOutgoingRequest,
+    router,
+    sendFriendRequest,
+    unfriend,
+  ]);
+
+  const handleBlockToggle = useCallback(() => {
+    if (!auth.isAuthenticated) {
+      router.push(LOGIN_ROUTE);
+      return;
+    }
+    if (isBlocked) {
+      unblock();
+    } else {
+      block();
+    }
+  }, [auth.isAuthenticated, block, isBlocked, router, unblock]);
 
   const displayName = summary?.displayName ?? player.name;
   const initials =
@@ -129,7 +168,7 @@ export const ProfileHero = memo(function ProfileHero({
           </div>
 
           <nav
-            className="flex items-center gap-3 self-start sm:self-end pt-2"
+            className="flex items-center gap-2 self-start sm:self-end pt-2"
             aria-label="Profile actions"
           >
             {isSelf ? (
@@ -143,39 +182,94 @@ export const ProfileHero = memo(function ProfileHero({
                 </Link>
               </Button>
             ) : (
-              <Button
-                type="button"
-                onClick={handleFollowToggle}
-                variant={isFollowing ? "outline" : "default"}
-                disabled={
-                  !resolvedUserId || isFollowPending || isUnfollowPending
-                }
-                aria-label={
-                  isFollowing
-                    ? `Unfollow ${displayName}`
-                    : `Follow ${displayName}`
-                }
-                className={`gap-2 rounded-md font-medium transition-all ${
-                  isFollowing
-                    ? "border-primary/40 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40"
-                    : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
-                }`}
-              >
-                {isFollowing ? (
-                  <>
-                    <UserCheck
-                      className="w-4 h-4 text-emerald-500"
-                      aria-hidden="true"
-                    />
-                    <span>Following</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-4 h-4" aria-hidden="true" />
-                    <span>Follow</span>
-                  </>
-                )}
-              </Button>
+              <>
+                {isFriend && !isBlocked && !isBlockedBy && resolvedUserId ? (
+                  <Button
+                    type="button"
+                    onClick={() => startConversation(resolvedUserId)}
+                    disabled={isStartingChat}
+                    aria-label={`Message ${displayName}`}
+                    className="gap-2 rounded-md bg-brand font-medium text-brand-foreground hover:bg-brand-hover"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>Message</span>
+                  </Button>
+                ) : null}
+
+                {!isBlocked && !isBlockedBy ? (
+                  <Button
+                    type="button"
+                    onClick={handleFriendAction}
+                    variant={
+                      isFriend || isOutgoingRequest ? "outline" : "default"
+                    }
+                    disabled={
+                      !resolvedUserId ||
+                      isSendPending ||
+                      isUnfriendPending ||
+                      isOutgoingRequest
+                    }
+                    aria-label={
+                      isFriend
+                        ? `Unfriend ${displayName}`
+                        : isOutgoingRequest
+                          ? `Friend request pending for ${displayName}`
+                          : isIncomingRequest
+                            ? `Respond to friend request from ${displayName}`
+                            : `Add ${displayName} as friend`
+                    }
+                    className={`gap-2 rounded-md font-medium transition-all ${
+                      isFriend
+                        ? "border-primary/40 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40"
+                        : isOutgoingRequest
+                          ? "border-border"
+                          : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
+                    }`}
+                  >
+                    {isFriend ? (
+                      <>
+                        <UserMinus className="w-4 h-4" aria-hidden="true" />
+                        <span>Unfriend</span>
+                      </>
+                    ) : isOutgoingRequest ? (
+                      <>
+                        <Clock className="w-4 h-4" aria-hidden="true" />
+                        <span>Request Sent</span>
+                      </>
+                    ) : isIncomingRequest ? (
+                      <>
+                        <UserPlus className="w-4 h-4" aria-hidden="true" />
+                        <span>Respond to Request</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-4 h-4" aria-hidden="true" />
+                        <span>Add Friend</span>
+                      </>
+                    )}
+                  </Button>
+                ) : null}
+
+                {auth.isAuthenticated && !isBlockedBy ? (
+                  <Button
+                    type="button"
+                    onClick={handleBlockToggle}
+                    variant="outline"
+                    disabled={
+                      !resolvedUserId || isBlockPending || isUnblockPending
+                    }
+                    aria-label={
+                      isBlocked
+                        ? `Unblock ${displayName}`
+                        : `Block ${displayName}`
+                    }
+                    className="gap-2 rounded-md font-medium border-border/80 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40"
+                  >
+                    <Ban className="w-4 h-4" aria-hidden="true" />
+                    <span>{isBlocked ? "Unblock" : "Block"}</span>
+                  </Button>
+                ) : null}
+              </>
             )}
           </nav>
         </div>

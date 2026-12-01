@@ -14,12 +14,9 @@ import type {
   TagControllerGetRelatedTags200,
   TagControllerGetRelatedTagsParams,
   TagControllerGetTagAnalytics200,
-  TagControllerGetTagById200,
   TagControllerGetTagBySlug200,
   TagControllerGetTagQuizzes200,
   TagControllerGetTagQuizzesParams,
-  TagControllerGetTagsBySlugs200,
-  TagControllerGetTagsBySlugsParams,
   TagControllerGetTrendingTags200,
   TagControllerGetTrendingTagsParams,
   TagControllerListTags200,
@@ -61,18 +58,6 @@ const tagControllerGetTrendingTags = (
       );
     }
   /**
- * @summary Resolve a list of tag slugs into tag records
- */
-const tagControllerGetTagsBySlugs = (
-    params?: TagControllerGetTagsBySlugsParams,
- ) => {
-      return orvalCustomInstance<TagControllerGetTagsBySlugs200>(
-      {url: `/api/v1/tags/by-slugs`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * @summary List quizzes in a tag
  */
 const tagControllerGetTagQuizzes = (
@@ -106,42 +91,6 @@ const tagControllerGetTagAnalytics = (
  ) => {
       return orvalCustomInstance<TagControllerGetTagAnalytics200>(
       {url: `/api/v1/tags/${id}/analytics`, method: 'GET'
-    },
-      );
-    }
-  /**
- * @summary Get a tag by ID
- */
-const tagControllerGetTagById = (
-    id: string,
- ) => {
-      return orvalCustomInstance<TagControllerGetTagById200>(
-      {url: `/api/v1/tags/${id}`, method: 'GET'
-    },
-      );
-    }
-  /**
- * @summary Update a tag
- */
-const tagControllerUpdateTag = (
-    id: string,
-    updateTagDto: UpdateTagDto,
- ) => {
-      return orvalCustomInstance<TagControllerUpdateTag200>(
-      {url: `/api/v1/tags/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateTagDto
-    },
-      );
-    }
-  /**
- * @summary Delete a tag
- */
-const tagControllerDeleteTag = (
-    id: string,
- ) => {
-      return orvalCustomInstance<TagControllerDeleteTag200>(
-      {url: `/api/v1/tags/${id}`, method: 'DELETE'
     },
       );
     }
@@ -215,6 +164,31 @@ const tagControllerGetTagBySlug = (
       );
     }
   /**
+ * @summary Update a tag
+ */
+const tagControllerUpdateTag = (
+    id: string,
+    updateTagDto: UpdateTagDto,
+ ) => {
+      return orvalCustomInstance<TagControllerUpdateTag200>(
+      {url: `/api/v1/tags/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateTagDto
+    },
+      );
+    }
+  /**
+ * @summary Delete a tag
+ */
+const tagControllerDeleteTag = (
+    id: string,
+ ) => {
+      return orvalCustomInstance<TagControllerDeleteTag200>(
+      {url: `/api/v1/tags/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  /**
  * @summary List tags followed by the authenticated user
  */
 const userTagControllerListFollowedTags = (
@@ -226,20 +200,18 @@ const userTagControllerListFollowedTags = (
     },
       );
     }
-  return {tagControllerGetPopularTags,tagControllerGetTrendingTags,tagControllerGetTagsBySlugs,tagControllerGetTagQuizzes,tagControllerGetRelatedTags,tagControllerGetTagAnalytics,tagControllerGetTagById,tagControllerUpdateTag,tagControllerDeleteTag,tagControllerFollowTag,tagControllerUnfollowTag,tagControllerRestoreTag,tagControllerListTags,tagControllerCreateTag,tagControllerGetTagBySlug,userTagControllerListFollowedTags}};
+  return {tagControllerGetPopularTags,tagControllerGetTrendingTags,tagControllerGetTagQuizzes,tagControllerGetRelatedTags,tagControllerGetTagAnalytics,tagControllerFollowTag,tagControllerUnfollowTag,tagControllerRestoreTag,tagControllerListTags,tagControllerCreateTag,tagControllerGetTagBySlug,tagControllerUpdateTag,tagControllerDeleteTag,userTagControllerListFollowedTags}};
 export type TagControllerGetPopularTagsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetPopularTags']>>>
 export type TagControllerGetTrendingTagsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTrendingTags']>>>
-export type TagControllerGetTagsBySlugsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTagsBySlugs']>>>
 export type TagControllerGetTagQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTagQuizzes']>>>
 export type TagControllerGetRelatedTagsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetRelatedTags']>>>
 export type TagControllerGetTagAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTagAnalytics']>>>
-export type TagControllerGetTagByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTagById']>>>
-export type TagControllerUpdateTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerUpdateTag']>>>
-export type TagControllerDeleteTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerDeleteTag']>>>
 export type TagControllerFollowTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerFollowTag']>>>
 export type TagControllerUnfollowTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerUnfollowTag']>>>
 export type TagControllerRestoreTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerRestoreTag']>>>
 export type TagControllerListTagsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerListTags']>>>
 export type TagControllerCreateTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerCreateTag']>>>
 export type TagControllerGetTagBySlugResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerGetTagBySlug']>>>
+export type TagControllerUpdateTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerUpdateTag']>>>
+export type TagControllerDeleteTagResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['tagControllerDeleteTag']>>>
 export type UserTagControllerListFollowedTagsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getTags>['userTagControllerListFollowedTags']>>>

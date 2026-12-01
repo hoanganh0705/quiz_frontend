@@ -2,19 +2,31 @@
 
 import { memo, useCallback, useEffect, useState } from "react";
 
-import type { ApiError } from "@/lib/api";
-import type { QuizAuthorQuestionDto } from "@/features/quizzes/types/author-dtos";
-import { logger } from "@/shared/log";
-
-import { QuestionList } from "./QuestionList";
-import { SingleQuestionForm } from "./SingleQuestionForm";
-import { BulkQuestionForm } from "./BulkQuestionForm";
-import { PublishReadinessCounter } from "./PublishReadinessCounter";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
-  assertAuthorQuestionDto,
+  useDeleteVersionQuestion,
+  useUpdateVersionQuestion,
+} from "@/features/quizzes/hooks";
+import {
   AuthorDtoInvariantError,
+  assertAuthorQuestionDto,
 } from "@/features/quizzes/invariants/dto-type-check";
+
+import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
+
+import { logger } from "@/shared/log";
+
+import { BulkQuestionForm } from "./BulkQuestionForm";
+import { PublishReadinessCounter } from "./PublishReadinessCounter";
+import { QuestionEditDialog } from "./QuestionEditDialog";
+import { QuestionList } from "./QuestionList";
+import { SingleQuestionForm } from "./SingleQuestionForm";
+
+import type {
+  CreateQuestionDto,
+  QuizAuthorQuestionDto,
+} from "@/features/quizzes/types/author-dtos";
 
 type ViewMode = "single" | "bulk";
 
@@ -50,10 +62,73 @@ export const QuestionEditor = memo(function QuestionEditor({
   onQuestionAdded,
   onError,
 }: QuestionEditorProps): React.ReactElement {
+  const { push } = useToast();
   const [viewMode, setViewMode] = useState<ViewMode>("single");
 
   const [singleFormKey, setSingleFormKey] = useState(0);
   const [bulkFormKey, setBulkFormKey] = useState(0);
+  const [editingQuestion, setEditingQuestion] =
+    useState<QuizAuthorQuestionDto | null>(null);
+  const [pendingDeleteQuestion, setPendingDeleteQuestion] =
+    useState<QuizAuthorQuestionDto | null>(null);
+
+  const { updateQuestion, isSubmitting: isUpdatingQuestion } =
+    useUpdateVersionQuestion({
+      onSuccess: () => {
+        setEditingQuestion(null);
+        push({
+          title: "Question updated",
+          body: "Your question changes have been saved.",
+          durationMs: 4000,
+        });
+        onQuestionAdded();
+      },
+      onError: (err) => {
+        onError({ code: err.code, message: err.message });
+      },
+    });
+
+  const { deleteQuestion, deletingQuestionId } = useDeleteVersionQuestion({
+    onSuccess: () => {
+      setPendingDeleteQuestion(null);
+      push({
+        title: "Question deleted",
+        body: "The question has been removed from this draft.",
+        durationMs: 4000,
+      });
+      onQuestionAdded();
+    },
+    onError: (err) => {
+      onError({ code: err.code, message: err.message });
+    },
+  });
+
+  const handleEditSubmit = useCallback(
+    async (
+      questionId: string,
+      payload: Omit<CreateQuestionDto, "position">,
+    ) => {
+      try {
+        await updateQuestion(quizId, versionId, questionId, payload);
+      } catch {
+        // Surfaced via onError callback
+      }
+    },
+    [quizId, updateQuestion, versionId],
+  );
+
+  const handleDeleteConfirm = useCallback(async () => {
+    if (!pendingDeleteQuestion) return;
+    try {
+      await deleteQuestion(
+        quizId,
+        versionId,
+        pendingDeleteQuestion.questionId,
+      );
+    } catch {
+      // Surfaced via onError callback
+    }
+  }, [deleteQuestion, pendingDeleteQuestion, quizId, versionId]);
 
   useEffect(() => {
     try {
@@ -133,7 +208,34 @@ export const QuestionEditor = memo(function QuestionEditor({
       />
 
       {/* Question list */}
-      <QuestionList questions={questions} />
+      <QuestionList
+        questions={questions}
+        isDraft={isDraft}
+        deletingQuestionId={deletingQuestionId}
+        onEditQuestion={setEditingQuestion}
+        onDeleteQuestion={setPendingDeleteQuestion}
+      />
+
+      <QuestionEditDialog
+        key={editingQuestion?.questionId ?? "closed"}
+        question={editingQuestion}
+        isSubmitting={isUpdatingQuestion}
+        onClose={() => setEditingQuestion(null)}
+        onSubmit={handleEditSubmit}
+      />
+
+      <ConfirmDialog
+        open={pendingDeleteQuestion !== null}
+        kind="destructive-permanent"
+        entityLabel={
+          pendingDeleteQuestion
+            ? `question #${pendingDeleteQuestion.position}`
+            : "question"
+        }
+        onConfirm={() => void handleDeleteConfirm()}
+        onCancel={() => setPendingDeleteQuestion(null)}
+        loading={deletingQuestionId !== null}
+      />
 
       {/* Active form */}
       <div role="tabpanel" data-testid={`question-form-${viewMode}`}>

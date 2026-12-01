@@ -1,7 +1,5 @@
 export type {
   AttemptResponseDto,
-  AttemptListResponseDto,
-  AttemptPaginationResponseDto,
   StartAttemptDto,
   SubmitAnswerDto,
   SubmitAnswerResponseDto,

@@ -10,7 +10,6 @@ export type {
   CategoryControllerUpdateCategoryResult,
   CategoryControllerDeleteCategoryResult,
   CategoryControllerRestoreCategoryResult,
-  CategoryControllerGetCategoryByIdResult,
 } from "@/lib/api/generated/categories/categories";
 
 export type CategoryDto = CategoryResponseDto;
@@ -47,15 +46,6 @@ export async function restoreCategory(id: string): Promise<CategoryDto> {
   // CATEGORY_SLUG_CONFLICT
   const sdk = getCategories();
   const wrapped = await sdk.categoryControllerRestoreCategory(id);
-  return (
-    (wrapped.data.data as CategoryDto) ??
-    (wrapped.data as unknown as CategoryDto)
-  );
-}
-
-export async function getCategory(id: string): Promise<CategoryDto> {
-  const sdk = getCategories();
-  const wrapped = await sdk.categoryControllerGetCategoryById(id);
   return (
     (wrapped.data.data as CategoryDto) ??
     (wrapped.data as unknown as CategoryDto)

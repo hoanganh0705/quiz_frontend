@@ -99,6 +99,7 @@ export function useBlockedUsers(): UseBlockedUsersResult {
     fetcher,
     params: {},
     paginationKind: "cursor",
+    enabled: key !== null,
   });
 
   if (!isAuthenticated) return PLACEHOLDER_RESULT;

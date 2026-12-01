@@ -1,5 +1,9 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
+
+import { CONFIRM_DIALOGS } from "@/features/social/components/confirm-dialog-vocabulary";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,16 +15,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
 
-import { CONFIRM_DIALOGS } from "@/features/social/components/confirm-dialog-vocabulary";
-import { FollowPendingIndicator } from "@/features/social/components/FollowPendingIndicator";
-
 export interface UnblockConfirmDialogProps {
   open: boolean;
-
   onOpenChange: (open: boolean) => void;
-
   onConfirm: () => void;
-
   isPending: boolean;
 }
 
@@ -56,7 +54,14 @@ export function UnblockConfirmDialog({
           </AlertDialogCancel>
 
           {isPending ? (
-            <FollowPendingIndicator text="Unblocking..." size="sm" />
+            <span
+              role="status"
+              aria-live="polite"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-muted-foreground"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Unblocking...
+            </span>
           ) : (
             <AlertDialogAction onClick={handleConfirm}>
               {copy.confirmLabel}

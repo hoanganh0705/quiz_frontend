@@ -191,32 +191,3 @@ export async function suppressRecommendedQuiz(
     "Suppress-quiz response missing data envelope",
   );
 }
-
-export async function adminAdjustCoins(
-  body: AdminAdjustRequest,
-  idempotencyKey?: string,
-): Promise<CoinSpendResponse> {
-  Sentry.addBreadcrumb({
-    category: "coins:service",
-    message: "coins.adminAdjustCoins",
-    data: { userId: body.userId, amount: body.amount },
-  });
-
-  const headerValue =
-    idempotencyKey ??
-    body.idempotencyKey ??
-    (typeof globalThis.crypto?.randomUUID === "function"
-      ? globalThis.crypto.randomUUID()
-      : `admin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-
-  const envelope = await callCoins<{ data?: CoinSpendResponse }>({
-    method: "POST",
-    url: "/api/v1/admin/coins/adjust",
-    data: { ...body },
-    headers: { [IDEMPOTENCY_HEADER]: headerValue },
-  });
-  return unwrapEnvelope(
-    envelope,
-    "Admin adjust response missing data envelope",
-  );
-}

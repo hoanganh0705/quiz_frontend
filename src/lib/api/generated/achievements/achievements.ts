@@ -9,8 +9,6 @@ import type {
   GetBadgeDetails200,
   GetMyAchievementHistory200,
   GetMyAchievementHistoryParams,
-  GetMyBadgeAnalytics200,
-  GetMyBadgeProgress200,
   GetPublicAchievementProfile200,
   GetUserAchievementHistory200,
   GetUserAchievementHistoryParams,
@@ -85,17 +83,6 @@ const getPublicAchievementProfile = (
       );
     }
   /**
- * @summary Get the authenticated user's progress toward a badge
- */
-const getMyBadgeProgress = (
-    badgeId: string,
- ) => {
-      return orvalCustomInstance<GetMyBadgeProgress200>(
-      {url: `/api/v1/achievements/users/me/badges/${badgeId}/progress`, method: 'GET'
-    },
-      );
-    }
-  /**
  * @summary Get the authenticated user's badge earning history
  */
 const getMyAchievementHistory = (
@@ -104,17 +91,6 @@ const getMyAchievementHistory = (
       return orvalCustomInstance<GetMyAchievementHistory200>(
       {url: `/api/v1/achievements/users/me/achievements/history`, method: 'GET',
         params
-    },
-      );
-    }
-  /**
- * @summary Get the authenticated user's badge analytics
- */
-const getMyBadgeAnalytics = (
-    
- ) => {
-      return orvalCustomInstance<GetMyBadgeAnalytics200>(
-      {url: `/api/v1/achievements/users/me/badges/analytics`, method: 'GET'
     },
       );
     }
@@ -143,14 +119,12 @@ const getUserAchievementHistory = (
     },
       );
     }
-  return {listBadgeCatalog,listMyBadges,getBadgeDetails,revokeUserBadge,getPublicAchievementProfile,getMyBadgeProgress,getMyAchievementHistory,getMyBadgeAnalytics,reevaluateUserBadges,getUserAchievementHistory}};
+  return {listBadgeCatalog,listMyBadges,getBadgeDetails,revokeUserBadge,getPublicAchievementProfile,getMyAchievementHistory,reevaluateUserBadges,getUserAchievementHistory}};
 export type ListBadgeCatalogResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['listBadgeCatalog']>>>
 export type ListMyBadgesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['listMyBadges']>>>
 export type GetBadgeDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getBadgeDetails']>>>
 export type RevokeUserBadgeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['revokeUserBadge']>>>
 export type GetPublicAchievementProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getPublicAchievementProfile']>>>
-export type GetMyBadgeProgressResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getMyBadgeProgress']>>>
 export type GetMyAchievementHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getMyAchievementHistory']>>>
-export type GetMyBadgeAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getMyBadgeAnalytics']>>>
 export type ReevaluateUserBadgesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['reevaluateUserBadges']>>>
 export type GetUserAchievementHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAchievements>['getUserAchievementHistory']>>>

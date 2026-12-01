@@ -151,6 +151,14 @@ async function doGoogleSignIn(
   }
 }
 
+export async function acquireGoogleIdToken(): Promise<string | null> {
+  const google = await loadGoogleSDK();
+  if (!google) return null;
+  const idToken = await requestGoogleToken(google);
+  if (!idToken || isTokenExpired(idToken)) return null;
+  return idToken;
+}
+
 function requestGoogleToken(google: GoogleIdentity): Promise<string | null> {
   return new Promise((resolve) => {
     let settled = false;

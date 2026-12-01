@@ -9,7 +9,7 @@ import {
   ANALYTICS_VALID_PERIODS,
   coerceAnalyticsPeriod,
   isAnalyticsPeriod,
-} from "@/features/social/analytics-period-invariants";
+} from "@/features/social/types/analytics";
 
 import type { AnalyticsPeriod } from "@/features/social/types/analytics";
 

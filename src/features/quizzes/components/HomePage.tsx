@@ -44,7 +44,7 @@ export function HomePage({
       className={`${PAGE_CONTAINER_CLASS} overflow-x-hidden space-y-12 md:space-y-16`}
     >
       {/* 1. Hero & Core Value Proposition */}
-      <HomeHeroSection />
+      <HomeHeroSection featuredQuiz={featured?.[0] ?? null} />
 
       {/* 2. Resumption Hook (authenticated players jump back in immediately) */}
       <RecentlyPlayedSection />

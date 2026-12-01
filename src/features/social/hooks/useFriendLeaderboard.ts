@@ -3,20 +3,21 @@
 import { useCallback, useMemo } from "react";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { toFriendLeaderboardFromEnvelope } from "@/features/social/dto-adapters-analytics";
-import { getFriendLeaderboard } from "@/features/social/services";
-import {
-  type AnalyticsPeriod,
-  type FriendLeaderboardDto,
-  type FriendLeaderboardEntryDto,
-  type FriendLeaderboardPeriod,
-  mapAnalyticsPeriodToLeaderboardPeriod,
-} from "@/features/social/types";
+import { toFriendLeaderboardFromEnvelope } from "@/features/social/dto-adapters";
 import { useEventuallyConsistentQuery } from "@/features/social/hooks/useEventuallyConsistentQuery";
-import { useCursorPaginated } from "@/lib/api/use-cursor-paginated";
 import { SOCIAL_GRAPH_DEFAULT_LIMIT } from "@/features/social/pagination-invariants";
+import { getFriendLeaderboard } from "@/features/social/services";
+import { mapAnalyticsPeriodToLeaderboardPeriod } from "@/features/social/types";
+
+import { useCursorPaginated } from "@/lib/api/use-cursor-paginated";
 
 import type { ConsistencyStaleness } from "@/features/social/components/ConsistencyNotice";
+import type {
+  AnalyticsPeriod,
+  FriendLeaderboardDto,
+  FriendLeaderboardEntryDto,
+  FriendLeaderboardPeriod,
+} from "@/features/social/types";
 import type { ApiError } from "@/lib/api";
 
 export interface UseFriendLeaderboardResult {

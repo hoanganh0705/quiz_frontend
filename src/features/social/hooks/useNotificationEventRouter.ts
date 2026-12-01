@@ -2,22 +2,18 @@
 
 import { useCallback } from "react";
 
-import { useSocket } from "@/lib/realtime/useSocket";
+import { mutateCarefully } from "@/lib/api/mutate-carefully";
 import {
-  NOTIFICATIONS_NAMESPACE,
   NOTIFICATION_SENT,
+  NOTIFICATIONS_NAMESPACE,
   useRealtimeEvent,
 } from "@/lib/realtime";
-import { mutateCarefully } from "@/lib/api/mutate-carefully";
-import { addSocialRealtimeBreadcrumb } from "@/features/social/lib/social-telemetry";
+import { useSocket } from "@/lib/realtime/useSocket";
 
+import { addSocialRealtimeBreadcrumb } from "@/features/social/lib/social-telemetry";
 import { SOCIAL_CACHE_KEYS } from "@/features/social/types/relationship";
 
-const SOCIAL_NOTIFICATION_KINDS = new Set<string>([
-  "friend_request",
-  "follow",
-  "block",
-]);
+const SOCIAL_NOTIFICATION_KINDS = new Set<string>(["friend_request", "block"]);
 
 export function useNotificationEventRouter(): void {
   const realtimeEnabled = true;
@@ -56,11 +52,6 @@ export function useNotificationEventRouter(): void {
         const incomingRequestsKey = SOCIAL_CACHE_KEYS.makeIncomingRequestsKey();
         mutateCarefully(incomingRequestsKey);
         keys.push(incomingRequestsKey.join("/"));
-        break;
-      }
-      case "follow": {
-        mutateCarefully(["notifications", "unread-count"]);
-        keys.push("notifications/unread-count");
         break;
       }
       case "block": {
