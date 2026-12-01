@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 import type {
+  AdminAuditControllerExportAuditParams,
   AdminAuditControllerSearchAudit200,
-  AdminAuditControllerSearchAuditParams
+  AdminAuditControllerSearchAuditParams,
+  AdminDashboardControllerGetStats200
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -24,5 +26,30 @@ const adminAuditControllerSearchAudit = (
     },
       );
     }
-  return {adminAuditControllerSearchAudit}};
+  /**
+ * @summary Export matching audit log rows as CSV or JSON.
+ */
+const adminAuditControllerExportAudit = (
+    params?: AdminAuditControllerExportAuditParams,
+ ) => {
+      return orvalCustomInstance<void>(
+      {url: `/api/v1/admin/audit/export`, method: 'GET',
+        params
+    },
+      );
+    }
+  /**
+ * @summary Get platform-wide aggregate statistics for the admin dashboard.
+ */
+const adminDashboardControllerGetStats = (
+    
+ ) => {
+      return orvalCustomInstance<AdminDashboardControllerGetStats200>(
+      {url: `/api/v1/admin/stats`, method: 'GET'
+    },
+      );
+    }
+  return {adminAuditControllerSearchAudit,adminAuditControllerExportAudit,adminDashboardControllerGetStats}};
 export type AdminAuditControllerSearchAuditResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminAuditControllerSearchAudit']>>>
+export type AdminAuditControllerExportAuditResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminAuditControllerExportAudit']>>>
+export type AdminDashboardControllerGetStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminDashboardControllerGetStats']>>>

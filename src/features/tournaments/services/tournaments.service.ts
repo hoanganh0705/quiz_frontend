@@ -5,12 +5,8 @@ import { getTournaments, unwrapEnvelope } from "@/lib/api";
 import type {
   CreateTournamentDto,
   CreateTournamentRoundDto,
-  TournamentControllerGetActiveTournamentsParams,
-  TournamentControllerGetCompletedTournamentsParams,
   TournamentControllerGetLeaderboardParams,
-  TournamentControllerGetRelatedTournamentsParams,
   TournamentControllerGetTournamentParticipantsParams,
-  TournamentControllerGetUpcomingTournamentsParams,
   TournamentControllerListTournamentsParams,
   UpdateTournamentDto,
 } from "@/lib/api/generated/schemas";
@@ -54,14 +50,6 @@ export async function registerForTournament(id: string) {
   return getTournaments().tournamentControllerRegisterForTournament(id);
 }
 
-export async function unregisterFromTournament(id: string) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: `tournaments.unregisterFromTournament(${id})`,
-  });
-  return getTournaments().tournamentControllerUnregisterFromTournament(id);
-}
-
 export async function startRoundAttempt(tournamentId: string, roundId: string) {
   Sentry.addBreadcrumb({
     category: "tournaments:service",
@@ -79,70 +67,6 @@ export async function createTournament(params: CreateTournamentDto) {
     message: "tournaments.createTournament",
   });
   return getTournaments().tournamentControllerCreateTournament(params);
-}
-
-export async function getUpcomingTournaments(
-  params?: TournamentControllerGetUpcomingTournamentsParams,
-) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: "tournaments.getUpcomingTournaments",
-  });
-  const response =
-    await getTournaments().tournamentControllerGetUpcomingTournaments(params);
-  return unwrapEnvelope(
-    response,
-    "Upcoming tournaments response missing data envelope",
-  );
-}
-
-export async function getActiveTournaments(
-  params?: TournamentControllerGetActiveTournamentsParams,
-) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: "tournaments.getActiveTournaments",
-  });
-  const response =
-    await getTournaments().tournamentControllerGetActiveTournaments(params);
-  return unwrapEnvelope(
-    response,
-    "Active tournaments response missing data envelope",
-  );
-}
-
-export async function getCompletedTournaments(
-  params?: TournamentControllerGetCompletedTournamentsParams,
-) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: "tournaments.getCompletedTournaments",
-  });
-  const response =
-    await getTournaments().tournamentControllerGetCompletedTournaments(params);
-  return unwrapEnvelope(
-    response,
-    "Completed tournaments response missing data envelope",
-  );
-}
-
-export async function getRelatedTournaments(
-  id: string,
-  params?: TournamentControllerGetRelatedTournamentsParams,
-) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: `tournaments.getRelatedTournaments(${id})`,
-  });
-  const response =
-    await getTournaments().tournamentControllerGetRelatedTournaments(
-      id,
-      params,
-    );
-  return unwrapEnvelope(
-    response,
-    "Related tournaments response missing data envelope",
-  );
 }
 
 export async function getTournamentParticipants(
@@ -174,32 +98,6 @@ export async function getTournamentStats(id: string) {
   return unwrapEnvelope(
     response,
     "Tournament stats response missing data envelope",
-  );
-}
-
-export async function getTournamentWinners(id: string) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: `tournaments.getTournamentWinners(${id})`,
-  });
-  const response =
-    await getTournaments().tournamentControllerGetTournamentWinners(id);
-  return unwrapEnvelope(
-    response,
-    "Tournament winners response missing data envelope",
-  );
-}
-
-export async function getMyTournamentStanding(id: string) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: `tournaments.getMyTournamentStanding(${id})`,
-  });
-  const response =
-    await getTournaments().tournamentControllerGetMyTournamentStanding(id);
-  return unwrapEnvelope(
-    response,
-    "Tournament standing response missing data envelope",
   );
 }
 
@@ -261,18 +159,5 @@ export async function deleteTournament(id: string) {
   return unwrapEnvelope(
     response,
     "Delete tournament response missing data envelope",
-  );
-}
-
-export async function cancelTournament(id: string) {
-  Sentry.addBreadcrumb({
-    category: "tournaments:service",
-    message: `tournaments.cancelTournament(${id})`,
-  });
-  const response =
-    await getTournaments().tournamentControllerCancelTournament(id);
-  return unwrapEnvelope(
-    response,
-    "Cancel tournament response missing data envelope",
   );
 }

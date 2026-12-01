@@ -10,8 +10,7 @@ export type SearchEmptyStateVariant =
 export type SocialSearchEmptyStateKind =
   | "empty-query"
   | "query-too-short"
-  | "no-results"
-  | "no-trending";
+  | "no-results";
 
 export interface SearchEmptyStateProps {
   variant?: SearchEmptyStateVariant;
@@ -76,11 +75,6 @@ function buildSocialCopy(
         body: query
           ? `We couldn't find anyone matching "${query}". Try a different search.`
           : "We couldn't find any results. Try a different search.",
-      };
-    case "no-trending":
-      return {
-        title: "No trending users right now",
-        body: "Check back soon for trending users.",
       };
   }
 }

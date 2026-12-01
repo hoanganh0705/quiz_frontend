@@ -1,45 +1,33 @@
 "use client";
 
-import { useMemo } from "react";
-
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
-import type { MutualPreviewKind } from "@/features/social/components/MutualPreview";
-import { MutualFollowersList } from "@/features/social/lists/MutualFollowersList";
-import { MutualFriendsList } from "@/features/social/lists/MutualFriendsList";
 import { PrivacyRestrictedNotice } from "@/features/social/components/PrivacyRestrictedNotice";
-import type { SocialListKind } from "@/features/social/components/SocialListKind";
+import { MutualFriendsList } from "@/features/social/lists/MutualFriendsList";
 
-export type MutualsRouteKind = Extract<
-  MutualPreviewKind,
-  "friends" | "followers"
->;
+import type { MutualPreviewKind } from "@/features/social/components/MutualPreview";
+
+export type MutualsRouteKind = Extract<MutualPreviewKind, "friends">;
 
 interface MutualsRouteGateProps {
   kind: MutualsRouteKind;
-
   targetUserId: string;
 }
 
 export function MutualsRouteGate(
   props: MutualsRouteGateProps,
 ): React.ReactElement {
-  const { kind, targetUserId } = props;
+  const { targetUserId } = props;
 
   const { isAuthenticated } = useAuthState();
 
   if (!isAuthenticated) {
-    const resourceKind: SocialListKind =
-      kind === "friends" ? "mutual-friends" : "mutual-followers";
     return (
       <PrivacyRestrictedNotice
         variant="not_available"
-        resourceKind={resourceKind}
+        resourceKind="mutual-friends"
       />
     );
   }
 
-  if (kind === "friends") {
-    return <MutualFriendsList targetUserId={targetUserId} />;
-  }
-  return <MutualFollowersList targetUserId={targetUserId} />;
+  return <MutualFriendsList targetUserId={targetUserId} />;
 }

@@ -13,6 +13,7 @@ import { QuickStatsSidebar } from "@/features/users/components/my-profile/QuickS
 import { AchievementsTab } from "@/features/users/components/my-profile/tabs/AchievementsTab";
 import { OverviewTab } from "@/features/users/components/my-profile/tabs/OverviewTab";
 import { QuizzesTab } from "@/features/users/components/my-profile/tabs/QuizzesTab";
+import { ReportedReviewsTab } from "@/features/users/components/my-profile/tabs/ReportedReviewsTab";
 import { StatisticsTab } from "@/features/users/components/my-profile/tabs/StatisticsTab";
 import { useMyProfileBundlePage } from "@/features/users/hooks/use-my-profile-page-bundle";
 
@@ -163,6 +164,12 @@ export function MyProfilePageContent() {
               >
                 Statistics
               </TabsTrigger>
+              <TabsTrigger
+                value="reports"
+                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+              >
+                Reports
+              </TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
@@ -197,6 +204,11 @@ export function MyProfilePageContent() {
             {/* Statistics Tab */}
             <TabsContent value="stats">
               <StatisticsTab />
+            </TabsContent>
+
+            {/* Reports Tab */}
+            <TabsContent value="reports">
+              <ReportedReviewsTab />
             </TabsContent>
           </Tabs>
         </div>

@@ -1,19 +1,13 @@
 import { ApiError, getSocial } from "@/lib/api";
 
-import type {
-  SocialControllerGetMutualFollowersResult,
-  SocialControllerGetMutualFriendsResult,
-} from "@/lib/api/generated/social/social";
-
-import {
-  addSocialMutualBreadcrumb,
-  type MutualSurface,
-} from "@/features/social/lib/social-telemetry";
-
-import { MUTUAL_TOTAL_HARD_CAP } from "@/features/social/mutual-count-invariants";
 import { toMutual } from "@/features/social/dto-adapters";
-import type { SocialMutualDto } from "@/features/social/types";
+import { addSocialMutualBreadcrumb } from "@/features/social/lib/social-telemetry";
+import { MUTUAL_TOTAL_HARD_CAP } from "@/features/social/mutual-count-invariants";
+
+import type { MutualSurface } from "@/features/social/lib/social-telemetry";
 import type { SocialListVisibility } from "@/features/social/social-list-visibility";
+import type { SocialMutualDto } from "@/features/social/types";
+import type { SocialControllerGetMutualFriendsResult } from "@/lib/api/generated/social/social";
 
 export interface MutualServiceResult {
   readonly items: readonly SocialMutualDto[];
@@ -43,11 +37,10 @@ function clampTotal(total: number): number {
   return Math.floor(total);
 }
 
-function projectMutualPage(
-  envelope:
-    | SocialControllerGetMutualFriendsResult
-    | SocialControllerGetMutualFollowersResult,
-): { items: SocialMutualDto[]; total: number } {
+function projectMutualPage(envelope: SocialControllerGetMutualFriendsResult): {
+  items: SocialMutualDto[];
+  total: number;
+} {
   const rows = envelope?.data ?? [];
   const items: SocialMutualDto[] = rows.map((row) => toMutual(row));
 
@@ -87,41 +80,8 @@ export async function getMutualFriends(
   };
 }
 
-export async function getMutualFollowers(
-  targetUserId: string,
-  pagination?: MutualServicePagination,
-): Promise<MutualServiceResult> {
-  addSocialMutualBreadcrumb({
-    route: "social.getMutualFollowers",
-    targetUserId,
-    surface: "mutuals-followers",
-  });
-  const wire: SocialControllerGetMutualFollowersResult =
-    await getSocial().socialControllerGetMutualFollowers(
-      targetUserId,
-      pagination,
-    );
-  const envelope = requireEnvelope(
-    wire,
-    "Get mutual followers response missing envelope",
-  );
-  const projected = projectMutualPage(envelope);
-  addSocialMutualBreadcrumb({
-    route: "social.getMutualFollowers",
-    targetUserId,
-    surface: "mutuals-followers",
-    total: projected.total,
-  });
-  return {
-    items: projected.items,
-    total: projected.total,
-    visibility: "visible",
-  };
-}
-
 export const __INTERNAL_PROJECTION__ = Object.freeze({
   surface: {
     friends: "mutuals-friends" as MutualSurface,
-    followers: "mutuals-followers" as MutualSurface,
   },
 });

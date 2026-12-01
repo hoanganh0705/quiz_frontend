@@ -27,7 +27,7 @@ function buildCodeCopy(code: SocialSearchErrorCode): {
     case "GLOBAL_UNAUTHENTICATED":
       return {
         title: "Sign in required",
-        body: "Sign in to see social suggestions and search results.",
+        body: "Sign in to view social search results.",
       };
     case "GLOBAL_FORBIDDEN":
       return {

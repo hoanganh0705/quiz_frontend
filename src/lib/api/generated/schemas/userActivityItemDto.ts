@@ -5,22 +5,19 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { UserActivityItemDtoType } from './userActivityItemDtoType';
-import type { UserActivityItemDtoActor } from './userActivityItemDtoActor';
-import type { UserActivityItemDtoPayload } from './userActivityItemDtoPayload';
+import type { UserActivityItemDtoEventType } from './userActivityItemDtoEventType';
+import type { UserActivityItemDtoMetadata } from './userActivityItemDtoMetadata';
 
 export interface UserActivityItemDto {
-  /** Activity identifier */
-  id: string;
-  /** User activity type */
-  type: UserActivityItemDtoType;
-  /** Timestamp when the activity occurred (ISO 8601). */
-  at: string;
+  /** Activity event identifier */
+  eventId: string;
+  /** Activity event type */
+  eventType: UserActivityItemDtoEventType;
+  /** ISO 8601 timestamp when the activity event was created */
+  createdAt: string;
   /**
-   * Actor slim projection
+   * Event-specific metadata payload. `null` when the underlying JSONB column contains a value that isn't an object (the row is logged and the activity timeline continues — see audit F-27).
    * @nullable
    */
-  actor: UserActivityItemDtoActor;
-  /** Type-specific public activity payload — discriminated by `type` */
-  payload: UserActivityItemDtoPayload;
+  metadata: UserActivityItemDtoMetadata;
 }

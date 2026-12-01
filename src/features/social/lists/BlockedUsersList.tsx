@@ -2,6 +2,7 @@
 
 import { type ReactElement, useEffect, useRef, useState } from "react";
 
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useBlockedUsers } from "@/features/social/hooks/useBlockedUsers";
 import { useSocialListVisibility } from "@/features/social/hooks/useSocialListVisibility";
 import { useUnblock } from "@/features/social/hooks/useUnblock";
@@ -9,6 +10,7 @@ import { useUnblock } from "@/features/social/hooks/useUnblock";
 import type { ApiError } from "@/lib/api";
 
 import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
+import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
 import { BlockErrorBanner } from "../components/BlockErrorBanner";
 import { SocialListEmptyState } from "../components/SocialListEmptyState";
@@ -81,7 +83,9 @@ function BlockedUserRowWithUnblock({
 }
 
 export function BlockedUsersList(): ReactElement {
-  const visibility = useSocialListVisibility(null);
+  const auth = useAuthSession();
+  const viewerId = auth.currentUser?.userId ?? null;
+  const visibility = useSocialListVisibility(viewerId);
 
   const { users, isLoading, isStale, error, retry } = useBlockedUsers();
   const showUnblockAffordance = true;
@@ -109,45 +113,83 @@ export function BlockedUsersList(): ReactElement {
     });
   }, [visibility.canViewBlocked, isLoading, error, users.length]);
 
+  if (auth.isAuthenticated && auth.bootstrapState === "bootstrapping") {
+    return (
+      <div className={PAGE_CONTAINER_CLASS}>
+        <SocialListSkeleton />
+      </div>
+    );
+  }
+
   if (!visibility.canViewBlocked) {
     return (
-      <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
+      <div className={PAGE_CONTAINER_CLASS}>
+        <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
+      </div>
     );
   }
 
   if (isPermissionDeniedError(error)) {
     return (
-      <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
+      <div className={PAGE_CONTAINER_CLASS}>
+        <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
+      </div>
     );
   }
 
   if (isLoading && users.length === 0) {
-    return <SocialListSkeleton />;
+    return (
+      <div className={PAGE_CONTAINER_CLASS}>
+        <SocialListSkeleton />
+      </div>
+    );
   }
 
   if (error !== null && users.length === 0) {
     return (
-      <SocialListErrorState
-        error={error}
-        isStale={isStale}
-        onRetry={() => {
-          void retry();
-        }}
-      />
+      <div className={PAGE_CONTAINER_CLASS}>
+        <SocialListErrorState
+          error={error}
+          isStale={isStale}
+          onRetry={() => {
+            void retry();
+          }}
+        />
+      </div>
     );
   }
 
   if (users.length === 0) {
-    return <SocialListEmptyState kind="blocked" viewerIsOwner={true} />;
+    return (
+      <div className={`${PAGE_CONTAINER_CLASS} space-y-6`}>
+        <header className="space-y-1">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+            Blocked Users
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Manage accounts you have blocked across QuizHub.
+          </p>
+        </header>
+        <SocialListEmptyState kind="blocked" viewerIsOwner={true} />
+      </div>
+    );
   }
 
   return (
     <section
       data-testid="blocked-users-list"
       aria-label="Blocked users"
-      className="flex flex-col gap-2"
+      className={`${PAGE_CONTAINER_CLASS} space-y-6`}
     >
-      <ul className="flex flex-col gap-1">
+      <header className="space-y-1">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          Blocked Users
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
+          Manage accounts you have blocked across QuizHub.
+        </p>
+      </header>
+      <ul className="flex flex-col gap-2">
         {users.map((blocked) => (
           <li key={blocked.userId}>
             <SocialListRow user={blocked} variant="blocked" />

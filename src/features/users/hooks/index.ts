@@ -27,8 +27,6 @@ export type { UseMyAnalyticsReturn } from "./useMyAnalytics";
 
 export { useUserByUsername } from "./useUserByUsername";
 export type { UseUserByUsernameResult } from "./useUserByUsername";
-export { useUserQuizAnalytics } from "./useUserQuizAnalytics";
-export type { UseUserQuizAnalyticsResult } from "./useUserQuizAnalytics";
 export { useUserQuizzes } from "./useUserQuizzes";
 export type {
   UseUserQuizzesResult,

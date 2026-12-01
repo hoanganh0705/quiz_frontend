@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useUser } from "@/features/users/store/user-store";
 import { useMyProfileBundle } from "./use-my-profile-bundle";
 import type { Player } from "@/features/users/types";
+import { normalizeUserActivityItem } from "@/features/users/types/activity.types";
 import { getActivityIcon } from "@/features/users/lib/activity-type-icon";
 
 export function useMyProfileBundlePage() {
@@ -35,12 +36,15 @@ export function useMyProfileBundlePage() {
     icon: ReturnType<typeof getActivityIcon>;
     title: string;
     date: string;
-  }> = bundle.recentActivity.map((item) => ({
-    id: item.id,
-    icon: getActivityIcon(item.type),
-    title: item.type,
-    date: item.at,
-  }));
+  }> = bundle.recentActivity.map((raw) => {
+    const item = normalizeUserActivityItem(raw);
+    return {
+      id: item.id,
+      icon: getActivityIcon(item.type),
+      title: item.type,
+      date: item.at,
+    };
+  });
 
   const currentLevelXP = summary?.currentLevelXP ?? 0;
   const nextLevelXP = summary?.nextLevelXP ?? 0;

@@ -1,18 +1,12 @@
 "use client";
 
-import { useMemo, type ReactElement, type ReactNode } from "react";
+import { useMemo } from "react";
 
-import { useFriendRequestInvalidation } from "@/features/social/hooks/useFriendRequestInvalidation";
-import { useFollowInvalidation } from "@/features/social/hooks/useFollowInvalidation";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useBlockInvalidation } from "@/features/social/hooks/useBlockInvalidation";
-import { useSocialFeedInvalidation } from "@/features/social/hooks/useSocialFeedInvalidation";
+import { useFriendRequestInvalidation } from "@/features/social/hooks/useFriendRequestInvalidation";
 import { useNotificationEventRouter } from "@/features/social/hooks/useNotificationEventRouter";
 import { useReconnectReconciliation } from "@/features/social/hooks/useReconnectReconciliation";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-
-import { BadgeSyncLayer } from "./BadgeSyncLayer";
-import { RealtimeWsErrorToast } from "./RealtimeWsErrorToast";
-
 import {
   EventDeduplicator,
   EventDeduplicatorContext,
@@ -22,6 +16,10 @@ import {
   EventSequenceGuardContext,
 } from "@/features/social/realtime/event-sequence-guard";
 
+import { BadgeSyncLayer } from "./BadgeSyncLayer";
+import { RealtimeWsErrorToast } from "./RealtimeWsErrorToast";
+
+import type { ReactElement, ReactNode } from "react";
 
 export interface RealtimeSocialShellProps {
   children: ReactNode;
@@ -29,9 +27,7 @@ export interface RealtimeSocialShellProps {
 
 function TabScopedListeners(): null {
   useFriendRequestInvalidation();
-  useFollowInvalidation();
   useBlockInvalidation();
-  useSocialFeedInvalidation(null);
   useNotificationEventRouter();
   useReconnectReconciliation();
   return null;
@@ -58,9 +54,7 @@ export function RealtimeSocialShell({
   return (
     <EventDeduplicatorContext.Provider value={dedup}>
       <EventSequenceGuardContext.Provider value={sequenceGuard}>
-        {isAuthenticated ? (
-          <TabScopedListeners />
-        ) : null}
+        {isAuthenticated ? <TabScopedListeners /> : null}
         <UiPrimitives />
         {children}
       </EventSequenceGuardContext.Provider>

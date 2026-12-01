@@ -91,6 +91,7 @@ export type {
 } from "./useOptimisticMutation";
 
 export { getSocial } from "./generated/social/social";
+export { getChat } from "./chat/chat.api";
 
 export { getAdminQuizzes } from "./generated/admin-quizzes/admin-quizzes";
 export { getAttempts } from "./generated/attempts/attempts";

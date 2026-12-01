@@ -12,22 +12,17 @@ import type {
   BookmarkControllerCreateCollection201,
   BookmarkControllerGetBookmarkStatus200,
   BookmarkControllerGetCollectionAnalytics200,
-  BookmarkControllerGetMyBookmarkStats200,
   BookmarkControllerGetRecentBookmarks200,
   BookmarkControllerGetRecentBookmarksParams,
   BookmarkControllerListBookmarksInCollection200,
   BookmarkControllerListCollections200,
-  BookmarkControllerMoveBookmark200,
   BookmarkControllerRemoveBookmarksBulk200,
   BookmarkControllerSearchBookmarks200,
   BookmarkControllerSearchBookmarksParams,
-  BookmarkControllerUpdateBookmark200,
   BookmarkControllerUpdateCollection200,
   BulkAddBookmarksDto,
   BulkRemoveBookmarksDto,
   CreateCollectionDto,
-  MoveBookmarkDto,
-  UpdateBookmarkDto,
   UpdateCollectionDto
 } from '.././schemas';
 
@@ -201,49 +196,7 @@ const bookmarkControllerRemoveBookmark = (
     },
       );
     }
-  /**
- * Updates the personal notes for a bookmarked quiz in a collection.
- * @summary Update bookmark
- */
-const bookmarkControllerUpdateBookmark = (
-    collectionId: string,
-    quizId: string,
-    updateBookmarkDto: UpdateBookmarkDto,
- ) => {
-      return orvalCustomInstance<BookmarkControllerUpdateBookmark200>(
-      {url: `/api/v1/bookmarks/collections/${collectionId}/quizzes/${quizId}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateBookmarkDto
-    },
-      );
-    }
-  /**
- * Moves a bookmark from the collection identified by the path parameter into the target collection supplied in the request body.
- * @summary Move bookmark
- */
-const bookmarkControllerMoveBookmark = (
-    collectionId: string,
-    moveBookmarkDto: MoveBookmarkDto,
- ) => {
-      return orvalCustomInstance<BookmarkControllerMoveBookmark200>(
-      {url: `/api/v1/bookmarks/collections/${collectionId}/move`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: moveBookmarkDto
-    },
-      );
-    }
-  /**
- * @summary Get my bookmark statistics
- */
-const bookmarkControllerGetMyBookmarkStats = (
-    
- ) => {
-      return orvalCustomInstance<BookmarkControllerGetMyBookmarkStats200>(
-      {url: `/api/v1/bookmarks/me/stats`, method: 'GET'
-    },
-      );
-    }
-  return {bookmarkControllerSearchBookmarks,bookmarkControllerGetRecentBookmarks,bookmarkControllerGetBookmarkStatus,bookmarkControllerListCollections,bookmarkControllerCreateCollection,bookmarkControllerListBookmarksInCollection,bookmarkControllerUpdateCollection,bookmarkControllerDeleteCollection,bookmarkControllerGetCollectionAnalytics,bookmarkControllerAddBookmark,bookmarkControllerAddBookmarksBulk,bookmarkControllerRemoveBookmarksBulk,bookmarkControllerRemoveBookmark,bookmarkControllerUpdateBookmark,bookmarkControllerMoveBookmark,bookmarkControllerGetMyBookmarkStats}};
+  return {bookmarkControllerSearchBookmarks,bookmarkControllerGetRecentBookmarks,bookmarkControllerGetBookmarkStatus,bookmarkControllerListCollections,bookmarkControllerCreateCollection,bookmarkControllerListBookmarksInCollection,bookmarkControllerUpdateCollection,bookmarkControllerDeleteCollection,bookmarkControllerGetCollectionAnalytics,bookmarkControllerAddBookmark,bookmarkControllerAddBookmarksBulk,bookmarkControllerRemoveBookmarksBulk,bookmarkControllerRemoveBookmark}};
 export type BookmarkControllerSearchBookmarksResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerSearchBookmarks']>>>
 export type BookmarkControllerGetRecentBookmarksResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerGetRecentBookmarks']>>>
 export type BookmarkControllerGetBookmarkStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerGetBookmarkStatus']>>>
@@ -257,6 +210,3 @@ export type BookmarkControllerAddBookmarkResult = NonNullable<Awaited<ReturnType
 export type BookmarkControllerAddBookmarksBulkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerAddBookmarksBulk']>>>
 export type BookmarkControllerRemoveBookmarksBulkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerRemoveBookmarksBulk']>>>
 export type BookmarkControllerRemoveBookmarkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerRemoveBookmark']>>>
-export type BookmarkControllerUpdateBookmarkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerUpdateBookmark']>>>
-export type BookmarkControllerMoveBookmarkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerMoveBookmark']>>>
-export type BookmarkControllerGetMyBookmarkStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getBookmarks>['bookmarkControllerGetMyBookmarkStats']>>>

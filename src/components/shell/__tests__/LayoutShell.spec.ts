@@ -27,9 +27,17 @@ describe("LayoutShell route matching", () => {
     expect(isShellRoute(undefined)).toBe(true);
   });
 
-  it("does not treat unlisted or admin routes as main shell pages", () => {
+  it("includes /_not-found and unknown 404 paths in main shell pages", () => {
+    expect(isShellRoute("/_not-found")).toBe(true);
+    expect(isShellRoute("/nonexistent-page")).toBe(true);
+    expect(isShellRoute("/social/users/trending")).toBe(true);
+  });
+
+  it("does not treat auth or admin routes as main shell pages", () => {
     expect(isShellRoute("/admin")).toBe(false);
     expect(isShellRoute("/admin/users")).toBe(false);
+    expect(isShellRoute("/login")).toBe(false);
+    expect(isShellRoute("/signup")).toBe(false);
   });
 
   it("identifies auth pages properly", () => {

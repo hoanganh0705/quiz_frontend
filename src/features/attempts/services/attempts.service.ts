@@ -1,4 +1,4 @@
-import { ApiError, getAttempts, unwrapEnvelope } from "@/lib/api";
+import { ApiError, getAttempts, getUsers, unwrapEnvelope } from "@/lib/api";
 import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import type {
@@ -8,15 +8,14 @@ import type {
   CompleteAttemptResponseDto,
   StartAttemptDto,
   SubmitAnswerDto,
+  UserAttemptStatsResponseDto,
 } from "@/lib/api/generated/schemas";
 import type {
   AttemptControllerAbandonAttemptResult,
   AttemptControllerCompleteAttemptResult,
-  AttemptControllerGetAttemptAnalyticsResult,
   AttemptControllerGetAttemptAnswersResult,
   AttemptControllerGetAttemptByIdResult,
   AttemptControllerGetAttemptReviewResult,
-  AttemptControllerGetMyAttemptStatsResult,
   AttemptControllerListMyAttemptsResult,
   AttemptControllerStartAttemptResult,
   AttemptControllerSubmitAnswerResult,
@@ -84,9 +83,13 @@ export async function listMyAttempts(params?: ListMyAttemptsParams) {
   return sdk.attemptControllerListMyAttempts(params);
 }
 
-export async function getMyAttemptStats() {
-  const sdk = getAttempts();
-  return sdk.attemptControllerGetMyAttemptStats();
+export async function getMyQuizHistoryStats(): Promise<UserAttemptStatsResponseDto | null> {
+  const sdk = getUsers();
+  const response = await sdk.quizHistoryControllerGetMyQuizHistoryStats();
+  const wrapped = response as unknown as {
+    data?: UserAttemptStatsResponseDto;
+  } & UserAttemptStatsResponseDto;
+  return wrapped?.data ?? (wrapped?.totalAttempts !== undefined ? wrapped : null);
 }
 
 export async function getAttemptReview(attemptId: string) {
@@ -99,11 +102,6 @@ export async function getAttemptAnswers(
 ): Promise<AttemptAnswersDto> {
   const sdk = getAttempts();
   return sdk.attemptControllerGetAttemptAnswers(attemptId);
-}
-
-export async function getAttemptAnalytics(attemptId: string) {
-  const sdk = getAttempts();
-  return sdk.attemptControllerGetAttemptAnalytics(attemptId);
 }
 
 export async function getActiveAttempt(
@@ -169,7 +167,5 @@ export type {
   AttemptControllerAbandonAttemptResult,
   AttemptControllerCompleteAttemptResult,
   AttemptControllerListMyAttemptsResult,
-  AttemptControllerGetMyAttemptStatsResult,
-  AttemptControllerGetAttemptAnalyticsResult,
   AttemptControllerGetAttemptReviewResult,
 };

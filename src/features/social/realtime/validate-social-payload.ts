@@ -10,7 +10,10 @@ export type ValidationResult =
   | {
       ok: false;
       reason:
-        "malformed" | "self-action" | "unknown-version" | "unknown-decision";
+        | "malformed"
+        | "self-action"
+        | "unknown-version"
+        | "unknown-decision";
     };
 
 function isStringOrUuid(value: unknown): value is string {
@@ -125,43 +128,11 @@ function validateFriendRemoved(payload: unknown): ValidationResult {
   return { ok: true, payload: payload as SocialSocketEventPayload };
 }
 
-function validateFollowReceived(payload: unknown): ValidationResult {
-  if (!isValidBaseFields(payload)) return { ok: false, reason: "malformed" };
-  const candidate = payload as Record<string, unknown>;
-  if (!isStringOrUuid(candidate.followerUserId))
-    return { ok: false, reason: "malformed" };
-  if (!isStringOrUuid(candidate.targetUserId))
-    return { ok: false, reason: "malformed" };
-  if (!isIsoTimestamp(candidate.followedAt))
-    return { ok: false, reason: "malformed" };
-  return { ok: true, payload: payload as SocialSocketEventPayload };
-}
-
-function validateFeedItemAdded(payload: unknown): ValidationResult {
-  if (!isValidBaseFields(payload)) return { ok: false, reason: "malformed" };
-  const candidate = payload as Record<string, unknown>;
-  if (
-    typeof candidate.feedItemId !== "string" ||
-    candidate.feedItemId.length === 0
-  )
-    return { ok: false, reason: "malformed" };
-  if (
-    typeof candidate.feedItemType !== "string" ||
-    candidate.feedItemType.length === 0
-  )
-    return { ok: false, reason: "malformed" };
-  if (!isIsoTimestamp(candidate.addedAt))
-    return { ok: false, reason: "malformed" };
-  return { ok: true, payload: payload as SocialSocketEventPayload };
-}
-
 const RELATIONSHIP_LITERALS = [
   "self",
   "friend",
   "incoming_request",
   "outgoing_request",
-  "following",
-  "follower",
   "blocked",
   "blocked_by",
   "none",
@@ -202,9 +173,5 @@ export function validateSocialPayload(
       return validateFriendAdded(payload);
     case "friend.removed":
       return validateFriendRemoved(payload);
-    case "follow.received":
-      return validateFollowReceived(payload);
-    case "feed.item.added":
-      return validateFeedItemAdded(payload);
   }
 }

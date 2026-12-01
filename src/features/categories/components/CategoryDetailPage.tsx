@@ -22,6 +22,7 @@ import { CATEGORY_KEYS } from "@/features/categories/query-keys";
 
 import { CategoryEmptyState } from "./CategoryEmptyState";
 import { CategoryHeader } from "./CategoryHeader";
+import { RelatedCategoriesStrip } from "./RelatedCategoriesStrip";
 
 import type { QuizListItemDto } from "@/lib/api/generated/schemas";
 
@@ -139,6 +140,7 @@ export function CategoryDetailPage({
         entityNoun="category"
         testIdPrefix="category-quiz-grid"
       />
+      <RelatedCategoriesStrip slug={category.slug} />
     </div>
   );
 }

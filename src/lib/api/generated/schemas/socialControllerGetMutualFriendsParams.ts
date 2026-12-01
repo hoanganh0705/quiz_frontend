@@ -8,7 +8,7 @@
 
 export type SocialControllerGetMutualFriendsParams = {
 /**
- * Pagination cursor (base64url-encoded JSON: { followedAt: string, followId: string })
+ * Pagination cursor (base64url-encoded JSON: { username: string })
  */
 cursor?: string;
 /**

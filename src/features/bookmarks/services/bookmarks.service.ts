@@ -125,3 +125,20 @@ export async function listBookmarksInCollection(collectionId: string) {
   const sdk = getBookmarks();
   return sdk.bookmarkControllerListBookmarksInCollection(collectionId);
 }
+
+export async function searchBookmarks(params: {
+  q: string;
+  cursor?: string;
+  limit?: number;
+}) {
+  const sdk = getBookmarks();
+  return sdk.bookmarkControllerSearchBookmarks(params);
+}
+
+export async function getRecentBookmarks(params?: {
+  cursor?: string;
+  limit?: number;
+}) {
+  const sdk = getBookmarks();
+  return sdk.bookmarkControllerGetRecentBookmarks(params);
+}

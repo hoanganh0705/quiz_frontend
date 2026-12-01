@@ -50,10 +50,18 @@ function QuestionListEmpty(): React.ReactElement {
 
 export interface QuestionListProps {
   questions: QuizAuthorQuestionDto[];
+  isDraft?: boolean;
+  deletingQuestionId?: string | null;
+  onEditQuestion?: (question: QuizAuthorQuestionDto) => void;
+  onDeleteQuestion?: (question: QuizAuthorQuestionDto) => void;
 }
 
 export const QuestionList = memo(function QuestionList({
   questions,
+  isDraft = true,
+  deletingQuestionId = null,
+  onEditQuestion,
+  onDeleteQuestion,
 }: QuestionListProps): React.ReactElement {
   const sortedQuestions = [...questions].sort(
     (a, b) => a.position - b.position,
@@ -75,7 +83,14 @@ export const QuestionList = memo(function QuestionList({
       ) : (
         <div className="space-y-3">
           {sortedQuestions.map((question) => (
-            <QuestionListItem key={question.questionId} question={question} />
+            <QuestionListItem
+              key={question.questionId}
+              question={question}
+              isDraft={isDraft}
+              isDeleting={deletingQuestionId === question.questionId}
+              onEdit={onEditQuestion}
+              onDelete={onDeleteQuestion}
+            />
           ))}
         </div>
       )}

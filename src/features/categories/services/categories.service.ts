@@ -8,6 +8,7 @@ export type {
   CategoryControllerGetPopularCategoriesResult,
   CategoryControllerGetTrendingCategoriesResult,
   CategoryControllerGetCategoryQuizzesResult,
+  CategoryControllerGetRelatedCategoriesResult,
   CategoryControllerFollowCategoryResult,
   CategoryControllerUnfollowCategoryResult,
 } from "@/lib/api/generated/categories/categories";
@@ -47,6 +48,14 @@ export async function getCategoryQuizzes(
 ) {
   const sdk = getCategories();
   return sdk.categoryControllerGetCategoryQuizzes(slug, params);
+}
+
+export async function getRelatedCategories(
+  slug: string,
+  params?: { limit?: number },
+) {
+  const sdk = getCategories();
+  return sdk.categoryControllerGetRelatedCategories(slug, params);
 }
 
 export async function followedCategories(params?: {

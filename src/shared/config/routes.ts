@@ -26,6 +26,7 @@ export const PROTECTED_SHELL_PREFIXES = [
   "/create-quiz",
   "/friends",
   "/instances",
+  "/messages",
   "/my-profile",
   "/my-quizzes",
   "/notifications",
@@ -121,10 +122,8 @@ export function isAuthRoute(pathname: string | undefined): boolean {
 
 export function isShellRoute(pathname: string | undefined): boolean {
   if (!pathname) return true;
-  if (SHELL_EXACT_PATHS.some((path) => pathname === path)) return true;
-  return SHELL_PREFIXES.some((prefix) =>
-    matchesSegmentPrefix(pathname, prefix),
-  );
+  if (isAuthRoute(pathname) || isAdminRoute(pathname)) return false;
+  return true;
 }
 
 export function isPublicAssetRoute(pathname: string): boolean {

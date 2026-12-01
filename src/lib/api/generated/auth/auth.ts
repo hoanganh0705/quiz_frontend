@@ -17,6 +17,8 @@ import type {
   AuthControllerGetCurrentUser200,
   AuthControllerGetSecurityDashboard200,
   AuthControllerGoogleLogin201,
+  AuthControllerLinkGoogleAccount200,
+  AuthControllerListOAuthAccounts200,
   AuthControllerLogin201,
   AuthControllerLogout201,
   AuthControllerLogoutAll200,
@@ -26,6 +28,7 @@ import type {
   AuthControllerResetPassword201,
   AuthControllerRevokeOtherSessions200,
   AuthControllerRevokeSession200,
+  AuthControllerUnlinkGoogleAccount200,
   AuthControllerVerifyEmail200,
   AuthControllerVerifyPassword201,
   ChangePasswordDto,
@@ -110,6 +113,41 @@ const authControllerGoogleLogin = (
  ) => {
       return orvalCustomInstance<AuthControllerGoogleLogin201>(
       {url: `/api/v1/auth/oauth/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleLoginDto
+    },
+      );
+    }
+  /**
+ * @summary Disconnect the linked Google account from the current user
+ */
+const authControllerUnlinkGoogleAccount = (
+    
+ ) => {
+      return orvalCustomInstance<AuthControllerUnlinkGoogleAccount200>(
+      {url: `/api/v1/auth/oauth/google`, method: 'DELETE'
+    },
+      );
+    }
+  /**
+ * @summary List linked social OAuth accounts for the current user
+ */
+const authControllerListOAuthAccounts = (
+    
+ ) => {
+      return orvalCustomInstance<AuthControllerListOAuthAccounts200>(
+      {url: `/api/v1/auth/oauth/accounts`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * @summary Link a verified Google account to the currently signed-in user
+ */
+const authControllerLinkGoogleAccount = (
+    googleLoginDto: GoogleLoginDto,
+ ) => {
+      return orvalCustomInstance<AuthControllerLinkGoogleAccount200>(
+      {url: `/api/v1/auth/oauth/google/link`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: googleLoginDto
     },
@@ -309,12 +347,15 @@ const authControllerDeleteAccount = (
     },
       );
     }
-  return {authControllerRegister,authControllerVerifyEmail,authControllerResendVerificationEmail,authControllerLogin,authControllerGoogleLogin,authControllerRefreshToken,authControllerLogout,authControllerLogoutAll,authControllerGetActiveSessions,authControllerRevokeOtherSessions,authControllerRevokeSession,authControllerGetSecurityDashboard,authControllerForgotPassword,authControllerResetPassword,authControllerChangePassword,authControllerGetCurrentUser,authControllerCheckEmail,authControllerCheckUsername,authControllerVerifyPassword,authControllerDeleteAccount}};
+  return {authControllerRegister,authControllerVerifyEmail,authControllerResendVerificationEmail,authControllerLogin,authControllerGoogleLogin,authControllerUnlinkGoogleAccount,authControllerListOAuthAccounts,authControllerLinkGoogleAccount,authControllerRefreshToken,authControllerLogout,authControllerLogoutAll,authControllerGetActiveSessions,authControllerRevokeOtherSessions,authControllerRevokeSession,authControllerGetSecurityDashboard,authControllerForgotPassword,authControllerResetPassword,authControllerChangePassword,authControllerGetCurrentUser,authControllerCheckEmail,authControllerCheckUsername,authControllerVerifyPassword,authControllerDeleteAccount}};
 export type AuthControllerRegisterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerRegister']>>>
 export type AuthControllerVerifyEmailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerVerifyEmail']>>>
 export type AuthControllerResendVerificationEmailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerResendVerificationEmail']>>>
 export type AuthControllerLoginResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerLogin']>>>
 export type AuthControllerGoogleLoginResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerGoogleLogin']>>>
+export type AuthControllerUnlinkGoogleAccountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerUnlinkGoogleAccount']>>>
+export type AuthControllerListOAuthAccountsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerListOAuthAccounts']>>>
+export type AuthControllerLinkGoogleAccountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerLinkGoogleAccount']>>>
 export type AuthControllerRefreshTokenResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerRefreshToken']>>>
 export type AuthControllerLogoutResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerLogout']>>>
 export type AuthControllerLogoutAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerLogoutAll']>>>

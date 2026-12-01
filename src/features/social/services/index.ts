@@ -1,22 +1,11 @@
 export {
-  getRelationshipStatus,
-  getUserFollowers,
-  getUserFollowing,
-  getFriendsOfUser,
   getBlockedUsers,
-  getSocialCounts,
-  getPendingRequests,
-  getSentRequests,
-  getUserSocialStats,
-  getMySocialAnalytics,
   getFriendLeaderboard,
+  getFriendsOfUser,
+  getPendingRequests,
+  getRelationshipStatus,
+  getSentRequests,
 } from "./social.service";
-
-export {
-  followUser,
-  unfollowUser,
-  refreshSocialStats,
-} from "./follow-mutation.service";
 
 export {
   blockUser,
@@ -25,15 +14,9 @@ export {
 } from "./block-mutation.service";
 
 export {
-  sendFriendRequest,
-  respondFriendRequest,
   cancelFriendRequest,
+  respondFriendRequest,
+  sendFriendRequest,
   unfriend,
   type RespondFriendRequestAction,
 } from "./friend-request-mutation.service";
-
-export {
-  getFeed,
-  type FeedServiceResult,
-  type FeedServicePagination,
-} from "./feed.service";

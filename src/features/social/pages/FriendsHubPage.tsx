@@ -9,9 +9,9 @@ import {
   Check,
   Clock,
   Loader2,
+  MessageCircle,
   Search,
   Send,
-  Sparkles,
   Swords,
   UserPlus,
   Users,
@@ -21,6 +21,7 @@ import {
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
 
+import { useStartConversation } from "@/features/chat/hooks/useStartConversation";
 import { listQuizzes } from "@/features/quizzes/services/quizzes.service";
 import { CompareStatsPanel } from "@/features/social/components/CompareStatsPanel";
 import {
@@ -150,7 +151,7 @@ export function FriendsHubPage() {
           </div>
           <div className="space-y-1">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Friends &amp; Social
+              Friends
             </h1>
             <p className="text-sm text-muted-foreground">
               Connect with friends, challenge them to quizzes, and track your head-to-head stats.
@@ -158,20 +159,8 @@ export function FriendsHubPage() {
           </div>
         </div>
 
-        {/* Live Social Stat Pills & Discovery Links */}
+        {/* Live Friend Stat Pills & Blocked Link */}
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/social">
-              <Sparkles className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-              Feed
-            </Link>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/social/suggestions">
-              <UserPlus className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-              Suggestions
-            </Link>
-          </Button>
           <Button asChild size="sm" variant="outline">
             <Link href="/social/blocked">
               <Ban className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
@@ -867,6 +856,7 @@ const FriendRow = memo(function FriendRow({
 }) {
   const name = displayNameOf(friend);
   const { push } = useToast();
+  const { startConversation, isStarting } = useStartConversation();
   const [inviteSent, setInviteSent] = useState(false);
 
   const handleSendInvite = useCallback(() => {
@@ -897,6 +887,16 @@ const FriendRow = memo(function FriendRow({
         </div>
       </div>
       <div className="flex flex-col sm:flex-row gap-2 sm:items-center shrink-0">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => startConversation(friend.userId)}
+          disabled={isStarting}
+          aria-label={`Message ${name}`}
+        >
+          <MessageCircle className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+          Message
+        </Button>
         <Select value={selection} onValueChange={onSelectQuiz}>
           <SelectTrigger
             className="w-full sm:w-60 transition-colors focus-visible:border-brand/40"

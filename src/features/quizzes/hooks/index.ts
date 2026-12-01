@@ -63,6 +63,22 @@ export type {
   UseUpdateVersionOptions,
   UseUpdateVersionReturn,
 } from "./useUpdateVersion";
+export { useDeleteVersion } from "./useDeleteVersion";
+export type {
+  UseDeleteVersionOptions,
+  UseDeleteVersionReturn,
+} from "./useDeleteVersion";
+
+export {
+  useUpdateVersionQuestion,
+  useDeleteVersionQuestion,
+} from "./useQuestionMutations";
+export type {
+  UseUpdateVersionQuestionOptions,
+  UseUpdateVersionQuestionReturn,
+  UseDeleteVersionQuestionOptions,
+  UseDeleteVersionQuestionReturn,
+} from "./useQuestionMutations";
 
 export { useVersionQuestions } from "./useVersionQuestions";
 export type {

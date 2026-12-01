@@ -1,21 +1,19 @@
 export type {
-  SocialSocketEventPayload,
-  SocialEventKind,
-  RelationshipChangedPayload,
   BlockedChangedPayload,
-  FriendRequestReceivedPayload,
-  FriendRequestRespondedPayload,
-  FriendRequestCancelledPayload,
   FriendAddedPayload,
   FriendRemovedPayload,
-  FollowReceivedPayload,
-  FeedItemAddedPayload,
+  FriendRequestCancelledPayload,
+  FriendRequestReceivedPayload,
+  FriendRequestRespondedPayload,
+  RelationshipChangedPayload,
+  SocialEventKind,
+  SocialSocketEventPayload,
 } from "./social-event-payloads";
 
 export {
   routeSocialSocketEvent,
-  type RoutedSocialEvent,
   type RawSocketEvent,
+  type RoutedSocialEvent,
 } from "./social-event-router";
 
 export {
@@ -25,23 +23,23 @@ export {
 
 export {
   EventDeduplicator,
-  useEventDeduplicator,
   EventDeduplicatorContext,
+  useEventDeduplicator,
   type EventDeduplicatorInterface,
 } from "./event-deduplicator";
 
 export {
   EventSequenceGuard,
-  useEventSequenceGuard,
   EventSequenceGuardContext,
+  useEventSequenceGuard,
   type EventSequenceGuardInterface,
   type SequenceGuardDecision,
 } from "./event-sequence-guard";
 
 export {
   useSocialRealtimeEvent,
-  type UseSocialRealtimeEventOptions,
   type SocialRealtimeDispatch,
+  type UseSocialRealtimeEventOptions,
 } from "./use-social-realtime-event";
 
 export {

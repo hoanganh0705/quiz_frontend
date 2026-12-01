@@ -4,8 +4,6 @@ import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type {
   GetBadgeDetailsResult,
-  GetMyBadgeAnalyticsResult,
-  GetMyBadgeProgressResult,
   GetPublicAchievementProfileResult,
   GetUserAchievementHistoryResult,
   ListBadgeCatalogResult,
@@ -60,19 +58,6 @@ export async function getMyBadges(
   return unwrapEnvelope(response, "My badges response missing data envelope");
 }
 
-export async function getMyBadgeProgress(
-  badgeId: string,
-): Promise<GetMyBadgeProgressResult["data"]> {
-  addSentryBreadcrumb(
-    "api-call",
-    "achievements.getMyBadgeProgress",
-    { badgeId },
-    BREADCRUMB_OPTIONS,
-  );
-  const data = await getAchievements().getMyBadgeProgress(badgeId);
-  return data.data ?? null;
-}
-
 export async function getMyAchievementHistory(
   params?: GetMyAchievementHistoryParams,
 ): Promise<MyAchievementHistoryPageResponse> {
@@ -91,22 +76,6 @@ export async function getMyAchievementHistory(
     items: items ?? [],
     pagination: response.meta?.pagination,
   };
-}
-
-export async function getMyBadgeAnalytics(): Promise<
-  GetMyBadgeAnalyticsResult["data"]
-> {
-  addSentryBreadcrumb(
-    "api-call",
-    "achievements.getMyBadgeAnalytics",
-    {},
-    BREADCRUMB_OPTIONS,
-  );
-  const response = await getAchievements().getMyBadgeAnalytics();
-  return unwrapEnvelope(
-    response,
-    "Badge analytics response missing data envelope",
-  );
 }
 
 export async function getUserBadges(

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { ApiError, projectWithId, useCursorPaginated } from "@/lib/api";
 
+import { resolveEffectiveTournamentStatus } from "@/features/tournaments/lib/tournament-lifecycle";
 import { listTournaments } from "@/features/tournaments/services/tournaments.service";
 import {
   DEFAULT_TOURNAMENT_LIST_FILTERS,
@@ -57,10 +58,18 @@ export function useTournaments(
           "tournamentId",
         );
 
+        const statusFilteredItems = filters.status
+          ? rawItems.filter(
+              (item) =>
+                (resolveEffectiveTournamentStatus(item) ?? item.status) ===
+                filters.status,
+            )
+          : rawItems;
+
         const normalizedSearch = filters.search.trim().toLowerCase();
         const items =
           normalizedSearch.length > 0
-            ? rawItems.filter((item) => {
+            ? statusFilteredItems.filter((item) => {
                 const title = String(item.title ?? "").toLowerCase();
                 const description = String(
                   item.description ?? "",
@@ -70,7 +79,7 @@ export function useTournaments(
                   description.includes(normalizedSearch)
                 );
               })
-            : rawItems;
+            : statusFilteredItems;
 
         const pagination = wire.meta?.pagination;
         const limit = pagination?.limit ?? items.length;

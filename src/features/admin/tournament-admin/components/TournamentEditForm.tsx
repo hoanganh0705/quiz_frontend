@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 import { TournamentFormFields } from "./TournamentFormFields";
+import { TournamentRoundsAdminPanel } from "./TournamentRoundsAdminPanel";
 import {
   ONE_DAY_MS,
   buildTournamentUpdatePayload,
@@ -295,6 +296,7 @@ export function TournamentEditForm({
       : null;
 
   return (
+    <>
     <AuditActionShell
       action="tournament.update"
       before={{ id: tournamentId, input: state }}
@@ -406,5 +408,16 @@ export function TournamentEditForm({
         );
       }}
     </AuditActionShell>
+    <TournamentRoundsAdminPanel
+      tournamentId={tournamentId}
+      rounds={
+        (
+          tournament as {
+            rounds?: import("@/lib/api/generated/schemas").TournamentRoundResponseDto[];
+          } | null
+        )?.rounds ?? []
+      }
+    />
+    </>
   );
 }

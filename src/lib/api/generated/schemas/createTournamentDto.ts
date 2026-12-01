@@ -30,7 +30,7 @@ export interface CreateTournamentDto {
    * @nullable
    */
   prize?: CreateTournamentDtoPrize;
-  /** Tournament start timestamp (ISO 8601) */
+  /** Tournament start timestamp (ISO 8601). Must be at least 1 day (24 hours) in the future. */
   startAt: string;
   /** Tournament end timestamp (ISO 8601) */
   endAt: string;

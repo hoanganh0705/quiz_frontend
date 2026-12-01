@@ -10,6 +10,7 @@ import type {
   QuizResponseDto,
   QuizStatsResponseDto,
   UpdateQuizDto,
+  UpdateQuizQuestionDto,
   UpdateQuizVersionDto,
 } from "@/lib/api/generated/schemas";
 import type {
@@ -32,7 +33,10 @@ export type {
   QuizControllerGetQuizVersionDetailResult,
   QuizControllerUpdateQuizVersionResult,
   QuizControllerPublishQuizVersionResult,
+  QuizControllerDeleteQuizVersionResult,
   QuizControllerCreateQuizQuestionResult,
+  QuizControllerUpdateQuizQuestionResult,
+  QuizControllerDeleteQuizQuestionResult,
   QuizControllerCreateQuizQuestionsResult,
 } from "@/lib/api/generated/quizzes/quizzes";
 
@@ -119,6 +123,11 @@ export async function publishQuizVersion(quizId: string, versionId: string) {
   return sdk.quizControllerPublishQuizVersion(quizId, versionId);
 }
 
+export async function deleteQuizVersion(quizId: string, versionId: string) {
+  const sdk = getQuizzes();
+  return sdk.quizControllerDeleteQuizVersion(quizId, versionId);
+}
+
 export async function createQuizQuestion(
   quizId: string,
   versionId: string,
@@ -193,24 +202,11 @@ export async function getQuizzesTrending(params?: {
   return sdk.quizControllerGetTrendingQuizzes(params);
 }
 
-export async function getQuizzesFeatured(params?: { limit?: number }) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetFeaturedQuizzes(params);
-}
-
 export async function getQuizByIdOrSlug(
   idOrSlug: string,
 ): Promise<QuizResponseDto | null> {
   const sdk = getQuizzes();
   const envelope = await sdk.quizControllerGetQuizById(idOrSlug);
-  return envelope?.data ?? null;
-}
-
-export async function getQuizStatsByIdOrSlug(
-  idOrSlug: string,
-): Promise<QuizStatsResponseDto | null> {
-  const sdk = getQuizzes();
-  const envelope = await sdk.quizControllerGetQuizStats(idOrSlug);
   return envelope?.data ?? null;
 }
 
@@ -274,6 +270,61 @@ export async function createVersionQuestion(
   if (!data) {
     throw new Error(
       "Unexpected response shape from POST /quizzes/:id/versions/:versionId/questions",
+    );
+  }
+
+  return data;
+}
+
+export async function updateVersionQuestion(
+  quizId: string,
+  versionId: string,
+  questionId: string,
+  payload: Omit<CreateQuestionDto, "position">,
+): Promise<QuizAuthorQuestionDto> {
+  const sdk = getQuizzes();
+  const sdkPayload: UpdateQuizQuestionDto = {
+    questionText: payload.questionText,
+    imageUrl: payload.imageUrl,
+    ...(payload.questionType !== undefined
+      ? { questionType: payload.questionType }
+      : {}),
+    answerOptions: payload.answerOptions,
+  };
+
+  const response = await sdk.quizControllerUpdateQuizQuestion(
+    quizId,
+    versionId,
+    questionId,
+    sdkPayload,
+  );
+
+  const data = response.data;
+  if (!data) {
+    throw new Error(
+      "Unexpected response shape from PATCH /quizzes/:id/versions/:versionId/questions/:questionId",
+    );
+  }
+
+  return data;
+}
+
+export async function deleteVersionQuestion(
+  quizId: string,
+  versionId: string,
+  questionId: string,
+): Promise<{ questionId: string; deleted: boolean; message: string }> {
+  const sdk = getQuizzes();
+  const response = await sdk.quizControllerDeleteQuizQuestion(
+    quizId,
+    versionId,
+    questionId,
+  );
+
+  const data = response.data;
+  if (!data) {
+    throw new Error(
+      "Unexpected response shape from DELETE /quizzes/:id/versions/:versionId/questions/:questionId",
     );
   }
 

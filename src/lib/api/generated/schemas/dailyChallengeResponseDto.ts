@@ -10,6 +10,7 @@ import type { DailyChallengeResponseDtoStatus } from './dailyChallengeResponseDt
 import type { DailyChallengeResponseDtoScorePercent } from './dailyChallengeResponseDtoScorePercent';
 import type { DailyChallengeResponseDtoRank } from './dailyChallengeResponseDtoRank';
 import type { DailyChallengeResponseDtoCategoryName } from './dailyChallengeResponseDtoCategoryName';
+import type { DailyChallengeResponseDtoStreak } from './dailyChallengeResponseDtoStreak';
 
 export interface DailyChallengeResponseDto {
   /** Challenge date (ISO 8601, midnight UTC) */
@@ -49,5 +50,5 @@ export interface DailyChallengeResponseDto {
    * Consecutive daily challenge days completed by the authenticated viewer (UTC). Null when unauthenticated.
    * @nullable
    */
-  streak?: number | null;
+  streak?: DailyChallengeResponseDtoStreak;
 }

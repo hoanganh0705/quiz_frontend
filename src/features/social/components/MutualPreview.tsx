@@ -1,40 +1,35 @@
 "use client";
 
-import { type ReactElement } from "react";
 import Link from "next/link";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-
 import { PrivacyRestrictedNotice } from "@/features/social/components/PrivacyRestrictedNotice";
-import type { SocialListKind } from "@/features/social/components/SocialListKind";
 import {
   MUTUAL_PREVIEW_CAP,
   mutualCountOverflow,
 } from "@/features/social/mutual-count-invariants";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
+import { Badge } from "@/components/ui/Badge";
+
+import type { ReactElement } from "react";
 import type { SocialUserSummaryDto } from "@/features/social/types/relationship";
 
 export type MutualPreviewVisibility =
-  "visible" | "not_available" | "friends_only" | "auth_required" | "loading";
+  | "visible"
+  | "not_available"
+  | "friends_only"
+  | "auth_required"
+  | "loading";
 
-export type MutualPreviewKind = "friends" | "followers";
+export type MutualPreviewKind = "friends";
 
 interface MutualPreviewProps {
   targetUserId: string;
-
   variant: MutualPreviewKind;
-
   visibility: MutualPreviewVisibility;
-
   mutuals: readonly SocialUserSummaryDto[];
-
   total?: number;
-
   className?: string;
-}
-
-function resourceKindFor(variant: MutualPreviewKind): SocialListKind {
-  return variant === "friends" ? "friends" : "followers";
 }
 
 const PRIVACY_BLOCKING: ReadonlySet<MutualPreviewVisibility> = new Set([
@@ -43,11 +38,6 @@ const PRIVACY_BLOCKING: ReadonlySet<MutualPreviewVisibility> = new Set([
   "auth_required",
   "loading",
 ]);
-
-const EMPTY_COPY: Record<MutualPreviewKind, string> = {
-  friends: "No mutual friends",
-  followers: "No mutual followers",
-};
 
 export function MutualPreview(props: MutualPreviewProps): ReactElement {
   const { targetUserId, variant, visibility, mutuals, total, className } =
@@ -59,7 +49,7 @@ export function MutualPreview(props: MutualPreviewProps): ReactElement {
     return (
       <PrivacyRestrictedNotice
         variant={privacyVariant}
-        resourceKind={resourceKindFor(variant)}
+        resourceKind="friends"
       />
     );
   }
@@ -74,7 +64,7 @@ export function MutualPreview(props: MutualPreviewProps): ReactElement {
         data-variant={variant}
         className={className}
       >
-        <p className="text-sm text-muted-foreground">{EMPTY_COPY[variant]}</p>
+        <p className="text-sm text-muted-foreground">No mutual friends</p>
       </div>
     );
   }

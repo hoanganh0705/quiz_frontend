@@ -3,8 +3,6 @@ import * as Sentry from "@sentry/nextjs";
 import { ApiError, customInstance, getNotifications, unwrapEnvelope } from "@/lib/api";
 
 import type {
-  GetNotificationAnalyticsResult,
-  GetNotificationDetailResult,
   GetNotificationPreferencesResult,
   GetNotificationsResult,
   GetUnreadCountResult,
@@ -45,20 +43,6 @@ export async function getUnreadCount(): Promise<GetUnreadCountResult["data"]> {
   );
 }
 
-export async function getNotificationAnalytics(): Promise<
-  GetNotificationAnalyticsResult["data"]
-> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.getNotificationAnalytics",
-  });
-  const response = await getNotifications().getNotificationAnalytics();
-  return unwrapEnvelope(
-    response,
-    "Notification analytics response missing data envelope",
-  );
-}
-
 export async function getNotificationPreferences(): Promise<
   GetNotificationPreferencesResult["data"]
 > {
@@ -70,20 +54,6 @@ export async function getNotificationPreferences(): Promise<
   return unwrapEnvelope(
     response,
     "Notification preferences response missing data envelope",
-  );
-}
-
-export async function getNotificationDetail(
-  id: string,
-): Promise<GetNotificationDetailResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: `notifications.getNotificationDetail(${id})`,
-  });
-  const response = await getNotifications().getNotificationDetail(id);
-  return unwrapEnvelope(
-    response,
-    "Notification detail response missing data envelope",
   );
 }
 
@@ -133,14 +103,6 @@ export async function markAllNotificationsRead(): Promise<void> {
     message: "notifications.markAllNotificationsRead",
   });
   await getNotifications().notificationControllerMarkAllAsRead();
-}
-
-export async function deleteReadNotifications(): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.deleteReadNotifications",
-  });
-  await getNotifications().notificationControllerDeleteReadNotifications();
 }
 
 export async function deleteAllNotifications(): Promise<void> {

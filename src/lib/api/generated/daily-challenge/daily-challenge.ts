@@ -7,11 +7,8 @@
  */
 import type {
   DailyChallengeAnswerDto,
-  DailyChallengeControllerGetCategoryBreakdown200,
   DailyChallengeControllerGetHistory200,
   DailyChallengeControllerGetHistoryParams,
-  DailyChallengeControllerGetLeaderboard200,
-  DailyChallengeControllerGetLeaderboardParams,
   DailyChallengeControllerGetToday200,
   DailyChallengeControllerSubmitAnswer200
 } from '.././schemas';
@@ -45,29 +42,6 @@ const dailyChallengeControllerGetHistory = (
       );
     }
   /**
- * @summary Get the daily-challenge leaderboard for the given period
- */
-const dailyChallengeControllerGetLeaderboard = (
-    params?: DailyChallengeControllerGetLeaderboardParams,
- ) => {
-      return orvalCustomInstance<DailyChallengeControllerGetLeaderboard200>(
-      {url: `/api/v1/daily-challenge/leaderboard`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * @summary Per-category rollup of the viewer's completed daily-challenge attempts
- */
-const dailyChallengeControllerGetCategoryBreakdown = (
-    
- ) => {
-      return orvalCustomInstance<DailyChallengeControllerGetCategoryBreakdown200>(
-      {url: `/api/v1/daily-challenge/history/categories`, method: 'GET'
-    },
-      );
-    }
-  /**
  * @summary Submit an answer for the current daily-challenge question
  */
 const dailyChallengeControllerSubmitAnswer = (
@@ -80,9 +54,7 @@ const dailyChallengeControllerSubmitAnswer = (
     },
       );
     }
-  return {dailyChallengeControllerGetToday,dailyChallengeControllerGetHistory,dailyChallengeControllerGetLeaderboard,dailyChallengeControllerGetCategoryBreakdown,dailyChallengeControllerSubmitAnswer}};
+  return {dailyChallengeControllerGetToday,dailyChallengeControllerGetHistory,dailyChallengeControllerSubmitAnswer}};
 export type DailyChallengeControllerGetTodayResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDailyChallenge>['dailyChallengeControllerGetToday']>>>
 export type DailyChallengeControllerGetHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDailyChallenge>['dailyChallengeControllerGetHistory']>>>
-export type DailyChallengeControllerGetLeaderboardResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDailyChallenge>['dailyChallengeControllerGetLeaderboard']>>>
-export type DailyChallengeControllerGetCategoryBreakdownResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDailyChallenge>['dailyChallengeControllerGetCategoryBreakdown']>>>
 export type DailyChallengeControllerSubmitAnswerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getDailyChallenge>['dailyChallengeControllerSubmitAnswer']>>>

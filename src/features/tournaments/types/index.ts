@@ -16,7 +16,6 @@ import type {
   TournamentControllerListTournamentsResult,
   TournamentControllerGetTournamentByIdResult,
   TournamentControllerRegisterForTournamentResult,
-  TournamentControllerUnregisterFromTournamentResult,
   TournamentControllerGetLeaderboardResult,
   TournamentControllerStartRoundAttemptResult,
 } from "@/lib/api/generated/tournaments/tournaments";
@@ -39,7 +38,6 @@ export type {
   TournamentControllerListTournamentsResult,
   TournamentControllerGetTournamentByIdResult,
   TournamentControllerRegisterForTournamentResult,
-  TournamentControllerUnregisterFromTournamentResult,
   TournamentControllerGetLeaderboardResult,
   TournamentControllerStartRoundAttemptResult,
 };

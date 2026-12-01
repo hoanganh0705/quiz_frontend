@@ -8,11 +8,9 @@
 import type {
   AttemptControllerAbandonAttempt200,
   AttemptControllerCompleteAttempt200,
-  AttemptControllerGetAttemptAnalytics200,
   AttemptControllerGetAttemptAnswers200,
   AttemptControllerGetAttemptById200,
   AttemptControllerGetAttemptReview200,
-  AttemptControllerGetMyAttemptStats200,
   AttemptControllerListMyAttempts200,
   AttemptControllerListMyAttemptsParams,
   AttemptControllerStartAttempt201,
@@ -132,30 +130,6 @@ const attemptControllerListMyAttempts = (
       );
     }
   /**
- * Returns aggregated statistics for the authenticated user, including total attempts, average score, total time spent, and favorite category/tag.
- * @summary Get my attempt statistics
- */
-const attemptControllerGetMyAttemptStats = (
-    
- ) => {
-      return orvalCustomInstance<AttemptControllerGetMyAttemptStats200>(
-      {url: `/api/v1/users/me/attempts/stats`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Returns detailed analytics for a completed attempt, including score, accuracy, percentile rank, and time spent. Analytics are only available for completed attempts.
- * @summary Get attempt analytics
- */
-const attemptControllerGetAttemptAnalytics = (
-    attemptId: string,
- ) => {
-      return orvalCustomInstance<AttemptControllerGetAttemptAnalytics200>(
-      {url: `/api/v1/attempts/${attemptId}/analytics`, method: 'GET'
-    },
-      );
-    }
-  /**
  * Returns a per-question debrief for a completed attempt, including the user's selected option, whether it was correct, and the full option set with `isCorrect` flags. Only available for completed attempts — in-progress or abandoned attempts return 422. Use this to render a "review your answers" experience after a user finishes a quiz.
  * @summary Get post-attempt review
  */
@@ -167,7 +141,7 @@ const attemptControllerGetAttemptReview = (
     },
       );
     }
-  return {attemptControllerStartAttempt,attemptControllerGetAttemptById,attemptControllerSubmitAnswer,attemptControllerGetAttemptAnswers,attemptControllerWithdrawAnswer,attemptControllerAbandonAttempt,attemptControllerCompleteAttempt,attemptControllerListMyAttempts,attemptControllerGetMyAttemptStats,attemptControllerGetAttemptAnalytics,attemptControllerGetAttemptReview}};
+  return {attemptControllerStartAttempt,attemptControllerGetAttemptById,attemptControllerSubmitAnswer,attemptControllerGetAttemptAnswers,attemptControllerWithdrawAnswer,attemptControllerAbandonAttempt,attemptControllerCompleteAttempt,attemptControllerListMyAttempts,attemptControllerGetAttemptReview}};
 export type AttemptControllerStartAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerStartAttempt']>>>
 export type AttemptControllerGetAttemptByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetAttemptById']>>>
 export type AttemptControllerSubmitAnswerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerSubmitAnswer']>>>
@@ -176,6 +150,4 @@ export type AttemptControllerWithdrawAnswerResult = NonNullable<Awaited<ReturnTy
 export type AttemptControllerAbandonAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerAbandonAttempt']>>>
 export type AttemptControllerCompleteAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerCompleteAttempt']>>>
 export type AttemptControllerListMyAttemptsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerListMyAttempts']>>>
-export type AttemptControllerGetMyAttemptStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetMyAttemptStats']>>>
-export type AttemptControllerGetAttemptAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetAttemptAnalytics']>>>
 export type AttemptControllerGetAttemptReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetAttemptReview']>>>

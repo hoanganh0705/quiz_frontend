@@ -13,8 +13,7 @@ export interface ProfileMetricStripProps {
   averageScore: number;
   currentStreak: number;
   highestStreak: number | null;
-  followersCount: number;
-  followingCount: number;
+  friendsCount: number;
 }
 
 export const ProfileMetricStrip = memo(function ProfileMetricStrip({
@@ -24,8 +23,7 @@ export const ProfileMetricStrip = memo(function ProfileMetricStrip({
   averageScore,
   currentStreak,
   highestStreak,
-  followersCount,
-  followingCount,
+  friendsCount,
 }: ProfileMetricStripProps) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -92,21 +90,16 @@ export const ProfileMetricStrip = memo(function ProfileMetricStrip({
       <Card className="p-4 bg-card border-border/80 hover:border-indigo-500/40 transition-colors rounded-xl shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">
-            Followers
+            Friends
           </span>
           <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
             <Users className="w-4 h-4" aria-hidden="true" />
           </div>
         </div>
         <div className="text-2xl font-bold font-mono tabular-nums text-foreground mb-1">
-          {followersCount.toLocaleString()}
+          {friendsCount.toLocaleString()}
         </div>
-        <div className="text-xs text-muted-foreground">
-          Following:{" "}
-          <span className="font-mono tabular-nums font-medium">
-            {followingCount.toLocaleString()}
-          </span>
-        </div>
+        <div className="text-xs text-muted-foreground">Mutual connections</div>
       </Card>
     </div>
   );

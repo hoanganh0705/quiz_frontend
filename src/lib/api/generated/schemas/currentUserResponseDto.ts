@@ -5,7 +5,6 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { CurrentUserResponseDtoRole } from './currentUserResponseDtoRole';
 
 export interface CurrentUserResponseDto {
   /** Unique user identifier (UUIDv7) */
@@ -15,7 +14,7 @@ export interface CurrentUserResponseDto {
   /** Email address */
   email: string;
   /** User role */
-  role: CurrentUserResponseDtoRole;
+  role: string;
   /** Whether the email has been verified */
   isVerified: boolean;
 }

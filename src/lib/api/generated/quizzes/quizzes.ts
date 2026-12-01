@@ -20,17 +20,13 @@ import type {
   QuizControllerCreateQuizQuestions201,
   QuizControllerCreateQuizVersion201,
   QuizControllerDeleteQuiz200,
-  QuizControllerGetFeaturedQuizzes200,
-  QuizControllerGetFeaturedQuizzesParams,
+  QuizControllerDeleteQuizQuestion200,
+  QuizControllerDeleteQuizVersion200,
   QuizControllerGetMyQuizAnalytics200,
   QuizControllerGetPopularQuizzes200,
   QuizControllerGetPopularQuizzesParams,
   QuizControllerGetQuizAggregate200,
   QuizControllerGetQuizById200,
-  QuizControllerGetQuizPreview200,
-  QuizControllerGetQuizStats200,
-  QuizControllerGetQuizStatsHistory200,
-  QuizControllerGetQuizStatsHistoryParams,
   QuizControllerGetQuizVersionDetail200,
   QuizControllerGetRelatedQuizzes200,
   QuizControllerGetRelatedQuizzesParams,
@@ -48,14 +44,14 @@ import type {
   QuizControllerListQuizzesParams,
   QuizControllerPublishQuizVersion200,
   QuizControllerUpdateQuiz200,
+  QuizControllerUpdateQuizQuestion200,
   QuizControllerUpdateQuizVersion200,
   QuizReviewControllerCreateReview201,
-  QuizReviewControllerGetCreatorQuizReviewAnalytics200,
-  QuizReviewControllerGetQuizReviewStats200,
   QuizReviewControllerListReviews200,
   QuizReviewControllerListReviewsParams,
   QuizReviewControllerUpdateReview200,
   UpdateQuizDto,
+  UpdateQuizQuestionDto,
   UpdateQuizVersionDto,
   UpdateReviewDto
 } from '.././schemas';
@@ -162,19 +158,6 @@ const quizControllerGetMyQuizAnalytics = (
       );
     }
   /**
- * Returns editorially curated featured quizzes. Results are limited (max 100) with no cursor pagination — featured quizzes are a static editorial set, not a browsable feed.
- * @summary List featured quizzes
- */
-const quizControllerGetFeaturedQuizzes = (
-    params?: QuizControllerGetFeaturedQuizzesParams,
- ) => {
-      return orvalCustomInstance<QuizControllerGetFeaturedQuizzes200>(
-      {url: `/api/v1/quizzes/featured`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * Returns the quiz and, when one is published, its published version. For player-facing access (this public endpoint), the published version includes questions but the `isCorrect` flag is stripped from each answer option to prevent spoilers — correct answers are revealed only after the user finishes an attempt, via GET /attempts/{attemptId}/review.
  * @summary Get quiz by ID or slug
  */
@@ -208,43 +191,6 @@ const quizControllerDeleteQuiz = (
  ) => {
       return orvalCustomInstance<QuizControllerDeleteQuiz200>(
       {url: `/api/v1/quizzes/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  /**
- * @summary Get quiz statistics
- */
-const quizControllerGetQuizStats = (
-    id: string,
- ) => {
-      return orvalCustomInstance<QuizControllerGetQuizStats200>(
-      {url: `/api/v1/quizzes/${id}/stats`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Returns a densified attempt timeline for the quiz. Supports `?range=7d|30d` and `?bucket=day|hour`. Gaps in the timeline are filled with zeros so the client can render a continuous chart without further math.
- * @summary Get quiz stats history (sparkline)
- */
-const quizControllerGetQuizStatsHistory = (
-    id: string,
-    params?: QuizControllerGetQuizStatsHistoryParams,
- ) => {
-      return orvalCustomInstance<QuizControllerGetQuizStatsHistory200>(
-      {url: `/api/v1/quizzes/${id}/stats/history`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns the first `previewSize` questions of the published version with the `isCorrect` flag stripped from each answer option. Use this for social / share previews — players should not see correct answers before they start an attempt.
- * @summary Get a public preview of a quiz
- */
-const quizControllerGetQuizPreview = (
-    id: string,
- ) => {
-      return orvalCustomInstance<QuizControllerGetQuizPreview200>(
-      {url: `/api/v1/quizzes/${id}/preview`, method: 'GET'
     },
       );
     }
@@ -329,6 +275,18 @@ const quizControllerUpdateQuizVersion = (
       );
     }
   /**
+ * @summary Delete a draft quiz version
+ */
+const quizControllerDeleteQuizVersion = (
+    id: string,
+    versionId: string,
+ ) => {
+      return orvalCustomInstance<QuizControllerDeleteQuizVersion200>(
+      {url: `/api/v1/quizzes/${id}/versions/${versionId}`, method: 'DELETE'
+    },
+      );
+    }
+  /**
  * @summary Publish a quiz version
  */
 const quizControllerPublishQuizVersion = (
@@ -367,6 +325,35 @@ const quizControllerCreateQuizQuestions = (
       {url: `/api/v1/quizzes/${id}/versions/${versionId}/questions/bulk`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createQuizQuestionsDto
+    },
+      );
+    }
+  /**
+ * @summary Update a question in a draft quiz version
+ */
+const quizControllerUpdateQuizQuestion = (
+    id: string,
+    versionId: string,
+    questionId: string,
+    updateQuizQuestionDto: UpdateQuizQuestionDto,
+ ) => {
+      return orvalCustomInstance<QuizControllerUpdateQuizQuestion200>(
+      {url: `/api/v1/quizzes/${id}/versions/${versionId}/questions/${questionId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateQuizQuestionDto
+    },
+      );
+    }
+  /**
+ * @summary Delete a question from a draft quiz version
+ */
+const quizControllerDeleteQuizQuestion = (
+    id: string,
+    versionId: string,
+    questionId: string,
+ ) => {
+      return orvalCustomInstance<QuizControllerDeleteQuizQuestion200>(
+      {url: `/api/v1/quizzes/${id}/versions/${versionId}/questions/${questionId}`, method: 'DELETE'
     },
       );
     }
@@ -423,28 +410,6 @@ const quizReviewControllerDeleteReview = (
       );
     }
   /**
- * @summary Get review statistics for a quiz
- */
-const quizReviewControllerGetQuizReviewStats = (
-    quizId: string,
- ) => {
-      return orvalCustomInstance<QuizReviewControllerGetQuizReviewStats200>(
-      {url: `/api/v1/quizzes/${quizId}/reviews/stats`, method: 'GET'
-    },
-      );
-    }
-  /**
- * @summary Get review analytics for a quiz (creator or moderator)
- */
-const quizReviewControllerGetCreatorQuizReviewAnalytics = (
-    quizId: string,
- ) => {
-      return orvalCustomInstance<QuizReviewControllerGetCreatorQuizReviewAnalytics200>(
-      {url: `/api/v1/quizzes/${quizId}/reviews/analytics`, method: 'GET'
-    },
-      );
-    }
-  /**
  * Returns a cursor-paginated list of top-level comments on a quiz. The first page of replies is inlined on each top-level comment when the viewer is authenticated, and the requester's vote is projected as `userVote`. This endpoint is public; the viewer's vote is `null` for unauthenticated requests.
  * @summary List comments for a quiz
  */
@@ -473,7 +438,7 @@ const createComment = (
     },
       );
     }
-  return {quizControllerCreateQuiz,quizControllerListQuizzes,quizControllerListMyQuizzes,quizControllerListMyDraftQuizzes,quizControllerListMyPublishedQuizzes,quizControllerGetTrendingQuizzes,quizControllerGetPopularQuizzes,quizControllerGetMyQuizAnalytics,quizControllerGetFeaturedQuizzes,quizControllerGetQuizById,quizControllerUpdateQuiz,quizControllerDeleteQuiz,quizControllerGetQuizStats,quizControllerGetQuizStatsHistory,quizControllerGetQuizPreview,quizControllerGetQuizAggregate,quizControllerGetRelatedQuizzes,quizControllerCreateQuizVersion,quizControllerListQuizVersions,quizControllerGetQuizVersionDetail,quizControllerUpdateQuizVersion,quizControllerPublishQuizVersion,quizControllerCreateQuizQuestion,quizControllerCreateQuizQuestions,quizReviewControllerCreateReview,quizReviewControllerListReviews,quizReviewControllerUpdateReview,quizReviewControllerDeleteReview,quizReviewControllerGetQuizReviewStats,quizReviewControllerGetCreatorQuizReviewAnalytics,listQuizComments,createComment}};
+  return {quizControllerCreateQuiz,quizControllerListQuizzes,quizControllerListMyQuizzes,quizControllerListMyDraftQuizzes,quizControllerListMyPublishedQuizzes,quizControllerGetTrendingQuizzes,quizControllerGetPopularQuizzes,quizControllerGetMyQuizAnalytics,quizControllerGetQuizById,quizControllerUpdateQuiz,quizControllerDeleteQuiz,quizControllerGetQuizAggregate,quizControllerGetRelatedQuizzes,quizControllerCreateQuizVersion,quizControllerListQuizVersions,quizControllerGetQuizVersionDetail,quizControllerUpdateQuizVersion,quizControllerDeleteQuizVersion,quizControllerPublishQuizVersion,quizControllerCreateQuizQuestion,quizControllerCreateQuizQuestions,quizControllerUpdateQuizQuestion,quizControllerDeleteQuizQuestion,quizReviewControllerCreateReview,quizReviewControllerListReviews,quizReviewControllerUpdateReview,quizReviewControllerDeleteReview,listQuizComments,createComment}};
 export type QuizControllerCreateQuizResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerCreateQuiz']>>>
 export type QuizControllerListQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerListQuizzes']>>>
 export type QuizControllerListMyQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerListMyQuizzes']>>>
@@ -482,27 +447,24 @@ export type QuizControllerListMyPublishedQuizzesResult = NonNullable<Awaited<Ret
 export type QuizControllerGetTrendingQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetTrendingQuizzes']>>>
 export type QuizControllerGetPopularQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetPopularQuizzes']>>>
 export type QuizControllerGetMyQuizAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetMyQuizAnalytics']>>>
-export type QuizControllerGetFeaturedQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetFeaturedQuizzes']>>>
 export type QuizControllerGetQuizByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizById']>>>
 export type QuizControllerUpdateQuizResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerUpdateQuiz']>>>
 export type QuizControllerDeleteQuizResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerDeleteQuiz']>>>
-export type QuizControllerGetQuizStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizStats']>>>
-export type QuizControllerGetQuizStatsHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizStatsHistory']>>>
-export type QuizControllerGetQuizPreviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizPreview']>>>
 export type QuizControllerGetQuizAggregateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizAggregate']>>>
 export type QuizControllerGetRelatedQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetRelatedQuizzes']>>>
 export type QuizControllerCreateQuizVersionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerCreateQuizVersion']>>>
 export type QuizControllerListQuizVersionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerListQuizVersions']>>>
 export type QuizControllerGetQuizVersionDetailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerGetQuizVersionDetail']>>>
 export type QuizControllerUpdateQuizVersionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerUpdateQuizVersion']>>>
+export type QuizControllerDeleteQuizVersionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerDeleteQuizVersion']>>>
 export type QuizControllerPublishQuizVersionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerPublishQuizVersion']>>>
 export type QuizControllerCreateQuizQuestionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerCreateQuizQuestion']>>>
 export type QuizControllerCreateQuizQuestionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerCreateQuizQuestions']>>>
+export type QuizControllerUpdateQuizQuestionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerUpdateQuizQuestion']>>>
+export type QuizControllerDeleteQuizQuestionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizControllerDeleteQuizQuestion']>>>
 export type QuizReviewControllerCreateReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerCreateReview']>>>
 export type QuizReviewControllerListReviewsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerListReviews']>>>
 export type QuizReviewControllerUpdateReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerUpdateReview']>>>
 export type QuizReviewControllerDeleteReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerDeleteReview']>>>
-export type QuizReviewControllerGetQuizReviewStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerGetQuizReviewStats']>>>
-export type QuizReviewControllerGetCreatorQuizReviewAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['quizReviewControllerGetCreatorQuizReviewAnalytics']>>>
 export type ListQuizCommentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['listQuizComments']>>>
 export type CreateCommentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getQuizzes>['createComment']>>>

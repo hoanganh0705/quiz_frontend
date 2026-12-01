@@ -10,7 +10,6 @@ export type {
   TagControllerUpdateTagResult,
   TagControllerDeleteTagResult,
   TagControllerRestoreTagResult,
-  TagControllerGetTagByIdResult,
 } from "@/lib/api/generated/tags/tags";
 
 export type TagDto = TagResponseDto;
@@ -39,11 +38,5 @@ export async function restoreTag(id: string): Promise<TagDto> {
   // TAG_SLUG_CONFLICT
   const sdk = getTags();
   const wrapped = await sdk.tagControllerRestoreTag(id);
-  return (wrapped.data.data as TagDto) ?? (wrapped.data as unknown as TagDto);
-}
-
-export async function getTag(id: string): Promise<TagDto> {
-  const sdk = getTags();
-  const wrapped = await sdk.tagControllerGetTagById(id);
   return (wrapped.data.data as TagDto) ?? (wrapped.data as unknown as TagDto);
 }

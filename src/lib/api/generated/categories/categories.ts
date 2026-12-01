@@ -9,7 +9,6 @@ import type {
   CategoryControllerCreateCategory201,
   CategoryControllerDeleteCategory200,
   CategoryControllerGetCategoryAnalytics200,
-  CategoryControllerGetCategoryById200,
   CategoryControllerGetCategoryBySlug200,
   CategoryControllerGetCategoryQuizzes200,
   CategoryControllerGetCategoryQuizzesParams,
@@ -152,13 +151,13 @@ const categoryControllerCreateCategory = (
       );
     }
   /**
- * @summary Get a category by ID
+ * @summary Get a category by slug
  */
-const categoryControllerGetCategoryById = (
-    id: string,
+const categoryControllerGetCategoryBySlug = (
+    slug: string,
  ) => {
-      return orvalCustomInstance<CategoryControllerGetCategoryById200>(
-      {url: `/api/v1/categories/${id}`, method: 'GET'
+      return orvalCustomInstance<CategoryControllerGetCategoryBySlug200>(
+      {url: `/api/v1/categories/${slug}`, method: 'GET'
     },
       );
     }
@@ -187,18 +186,7 @@ const categoryControllerDeleteCategory = (
     },
       );
     }
-  /**
- * @summary Get a category by slug
- */
-const categoryControllerGetCategoryBySlug = (
-    slug: string,
- ) => {
-      return orvalCustomInstance<CategoryControllerGetCategoryBySlug200>(
-      {url: `/api/v1/categories/${slug}`, method: 'GET'
-    },
-      );
-    }
-  return {categoryControllerGetPopularCategories,categoryControllerGetTrendingCategories,categoryControllerGetCategoryQuizzes,categoryControllerGetRelatedCategories,categoryControllerGetCategoryAnalytics,categoryControllerFollowCategory,categoryControllerUnfollowCategory,categoryControllerRestoreCategory,categoryControllerListCategories,categoryControllerCreateCategory,categoryControllerGetCategoryById,categoryControllerUpdateCategory,categoryControllerDeleteCategory,categoryControllerGetCategoryBySlug}};
+  return {categoryControllerGetPopularCategories,categoryControllerGetTrendingCategories,categoryControllerGetCategoryQuizzes,categoryControllerGetRelatedCategories,categoryControllerGetCategoryAnalytics,categoryControllerFollowCategory,categoryControllerUnfollowCategory,categoryControllerRestoreCategory,categoryControllerListCategories,categoryControllerCreateCategory,categoryControllerGetCategoryBySlug,categoryControllerUpdateCategory,categoryControllerDeleteCategory}};
 export type CategoryControllerGetPopularCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetPopularCategories']>>>
 export type CategoryControllerGetTrendingCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetTrendingCategories']>>>
 export type CategoryControllerGetCategoryQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetCategoryQuizzes']>>>
@@ -209,7 +197,6 @@ export type CategoryControllerUnfollowCategoryResult = NonNullable<Awaited<Retur
 export type CategoryControllerRestoreCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerRestoreCategory']>>>
 export type CategoryControllerListCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerListCategories']>>>
 export type CategoryControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerCreateCategory']>>>
-export type CategoryControllerGetCategoryByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetCategoryById']>>>
+export type CategoryControllerGetCategoryBySlugResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetCategoryBySlug']>>>
 export type CategoryControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerUpdateCategory']>>>
 export type CategoryControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerDeleteCategory']>>>
-export type CategoryControllerGetCategoryBySlugResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getCategories>['categoryControllerGetCategoryBySlug']>>>

@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { RealtimeSocialShell } from "@/features/social/components/RealtimeSocialShell";
-import { SocialFeedRouteGate } from "@/features/social/components/SocialFeedRouteGate";
 import { useEventDeduplicator } from "@/features/social/realtime/event-deduplicator";
 import { useEventSequenceGuard } from "@/features/social/realtime/event-sequence-guard";
 
@@ -40,10 +39,6 @@ vi.mock("@/lib/realtime/useSocket", () => ({
   }),
 }));
 
-vi.mock("@/features/social/pages/SocialFeedPage", () => ({
-  SocialFeedPage: () => <div data-testid="mock-social-feed-page">Feed</div>,
-}));
-
 const mockedUseAuthSession = vi.mocked(useAuthSession);
 
 function RealtimeContextProbe() {
@@ -51,12 +46,14 @@ function RealtimeContextProbe() {
   const guard = useEventSequenceGuard();
   return (
     <div data-testid="context-probe">
-      {String(typeof dedup.has === "function" && typeof guard.accept === "function")}
+      {String(
+        typeof dedup.has === "function" && typeof guard.accept === "function",
+      )}
     </div>
   );
 }
 
-describe("RealtimeSocialShell & SocialFeedRouteGate", () => {
+describe("RealtimeSocialShell", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -101,20 +98,5 @@ describe("RealtimeSocialShell & SocialFeedRouteGate", () => {
 
     expect(screen.getByTestId("shell-child")).toBeInTheDocument();
     expect(screen.queryByRole("status")).toBeNull();
-  });
-
-  it("renders loading skeleton while auth is bootstrapping and renders feed once authenticated", () => {
-    mockedUseAuthSession.mockReturnValue({
-      isAuthenticated: true,
-      isBootstrapping: false,
-      isDegraded: false,
-      bootstrapState: "authenticated",
-      currentUserId: "user-1",
-      user: { userId: "user-1" } as never,
-      currentUser: { userId: "user-1" } as never,
-    });
-
-    render(<SocialFeedRouteGate />);
-    expect(screen.getByTestId("mock-social-feed-page")).toBeInTheDocument();
   });
 });

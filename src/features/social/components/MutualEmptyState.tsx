@@ -1,7 +1,6 @@
 "use client";
 
-import { type ReactElement } from "react";
-
+import type { ReactElement } from "react";
 import type { MutualPreviewKind } from "@/features/social/components/MutualPreview";
 
 interface MutualEmptyStateProps {
@@ -12,10 +11,6 @@ const COPY: Record<MutualPreviewKind, { title: string; body: string }> = {
   friends: {
     title: "No mutual friends",
     body: "You don't share any friends with this user yet.",
-  },
-  followers: {
-    title: "No mutual followers",
-    body: "You don't share any followers with this user yet.",
   },
 };
 

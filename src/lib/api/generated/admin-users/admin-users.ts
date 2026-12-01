@@ -9,7 +9,6 @@ import type {
   AdminCreateUserDto,
   AdminUpdateUserRoleDto,
   AdminUserControllerCreateUser201,
-  AdminUserControllerGetUser200,
   AdminUserControllerGetUserRoles200,
   AdminUserControllerGrantUserRole200,
   AdminUserControllerListUsers200,
@@ -50,13 +49,16 @@ const adminUserControllerCreateUser = (
       );
     }
   /**
- * @summary Get single user detail by UUID
+ * @summary Update system role of a user
  */
-const adminUserControllerGetUser = (
+const adminUserControllerUpdateUserRole = (
     userId: string,
+    adminUpdateUserRoleDto: AdminUpdateUserRoleDto,
  ) => {
-      return orvalCustomInstance<AdminUserControllerGetUser200>(
-      {url: `/api/v1/admin/users/${userId}`, method: 'GET'
+      return orvalCustomInstance<AdminUserControllerUpdateUserRole200>(
+      {url: `/api/v1/admin/users/${userId}/role`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: adminUpdateUserRoleDto
     },
       );
     }
@@ -68,20 +70,6 @@ const adminUserControllerDeleteUser = (
  ) => {
       return orvalCustomInstance<void>(
       {url: `/api/v1/admin/users/${userId}`, method: 'DELETE'
-    },
-      );
-    }
-  /**
- * @summary Update system role of a user
- */
-const adminUserControllerUpdateUserRole = (
-    userId: string,
-    adminUpdateUserRoleDto: AdminUpdateUserRoleDto,
- ) => {
-      return orvalCustomInstance<AdminUserControllerUpdateUserRole200>(
-      {url: `/api/v1/admin/users/${userId}/role`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: adminUpdateUserRoleDto
     },
       );
     }
@@ -122,12 +110,11 @@ const adminUserControllerRevokeUserRole = (
     },
       );
     }
-  return {adminUserControllerListUsers,adminUserControllerCreateUser,adminUserControllerGetUser,adminUserControllerDeleteUser,adminUserControllerUpdateUserRole,adminUserControllerGetUserRoles,adminUserControllerGrantUserRole,adminUserControllerRevokeUserRole}};
+  return {adminUserControllerListUsers,adminUserControllerCreateUser,adminUserControllerUpdateUserRole,adminUserControllerDeleteUser,adminUserControllerGetUserRoles,adminUserControllerGrantUserRole,adminUserControllerRevokeUserRole}};
 export type AdminUserControllerListUsersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerListUsers']>>>
 export type AdminUserControllerCreateUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerCreateUser']>>>
-export type AdminUserControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerGetUser']>>>
-export type AdminUserControllerDeleteUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerDeleteUser']>>>
 export type AdminUserControllerUpdateUserRoleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerUpdateUserRole']>>>
+export type AdminUserControllerDeleteUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerDeleteUser']>>>
 export type AdminUserControllerGetUserRolesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerGetUserRoles']>>>
 export type AdminUserControllerGrantUserRoleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerGrantUserRole']>>>
 export type AdminUserControllerRevokeUserRoleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdminUsers>['adminUserControllerRevokeUserRole']>>>

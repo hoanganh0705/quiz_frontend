@@ -3,11 +3,10 @@
 import { useMemo } from "react";
 
 import { useRelationship } from "@/features/social/hooks/useRelationship";
+
 import type { Relationship } from "@/features/social/types";
 
 export interface UseSocialPermissionsResult {
-  canFollow: boolean;
-  canUnfollow: boolean;
   canFriendRequest: boolean;
   canCancelRequest: boolean;
   canRespond: boolean;
@@ -19,8 +18,6 @@ export interface UseSocialPermissionsResult {
 }
 
 const STRICTEST_PERMISSIONS: UseSocialPermissionsResult = Object.freeze({
-  canFollow: false,
-  canUnfollow: false,
   canFriendRequest: false,
   canCancelRequest: false,
   canRespond: false,
@@ -50,10 +47,7 @@ export function resolveSocialPermissions(args: {
     case "self":
       return { ...STRICTEST_PERMISSIONS, isSelf: true, isAuthenticated: true };
     case "none":
-    case "follower":
       return {
-        canFollow: true,
-        canUnfollow: false,
         canFriendRequest: true,
         canCancelRequest: false,
         canRespond: false,
@@ -63,23 +57,8 @@ export function resolveSocialPermissions(args: {
         isSelf: false,
         isAuthenticated: true,
       };
-    case "following":
-      return {
-        canFollow: false,
-        canUnfollow: true,
-        canFriendRequest: false,
-        canCancelRequest: false,
-        canRespond: false,
-        canUnfriend: false,
-        canBlock: false,
-        canUnblock: false,
-        isSelf: false,
-        isAuthenticated: true,
-      };
     case "friend":
       return {
-        canFollow: false,
-        canUnfollow: false,
         canFriendRequest: false,
         canCancelRequest: false,
         canRespond: false,
@@ -91,34 +70,28 @@ export function resolveSocialPermissions(args: {
       };
     case "outgoing_request":
       return {
-        canFollow: false,
-        canUnfollow: false,
         canFriendRequest: false,
         canCancelRequest: true,
         canRespond: false,
         canUnfriend: false,
-        canBlock: false,
+        canBlock: true,
         canUnblock: false,
         isSelf: false,
         isAuthenticated: true,
       };
     case "incoming_request":
       return {
-        canFollow: false,
-        canUnfollow: false,
         canFriendRequest: false,
         canCancelRequest: false,
         canRespond: true,
         canUnfriend: false,
-        canBlock: false,
+        canBlock: true,
         canUnblock: false,
         isSelf: false,
         isAuthenticated: true,
       };
     case "blocked":
       return {
-        canFollow: false,
-        canUnfollow: false,
         canFriendRequest: false,
         canCancelRequest: false,
         canRespond: false,

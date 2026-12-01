@@ -1,57 +1,86 @@
 import { USERS_KEYS } from "@/features/users/query-keys";
 
-import type {
-  UserActivityItemDto,
-  UserActivityItemDtoPayload,
-  UserActivityItemDtoType,
-} from "@/lib/api/generated/schemas";
+import type { UserActivityItemDto as GeneratedUserActivityItemDto } from "@/lib/api/generated/schemas";
 
-export type { UserActivityItemDto, UserActivityItemDtoType };
-export type { UserActivityItemDtoPayload };
+export type UserActivityItemDtoType =
+  | "badge_earned"
+  | "badge_revoked"
+  | "rank_milestone"
+  | "peak_rank_achieved"
+  | "tournament_joined"
+  | "tournament_won"
+  | "comment_created"
+  | "quiz_completed"
+  | "quiz_milestone"
+  | "instance_created"
+  | "instance_joined"
+  | "instance_completed";
+
+export type UserActivityItemDtoPayload = Record<string, unknown> & {
+  type?: UserActivityItemDtoType;
+};
+
+export interface UserActivityItemDto {
+  id: string;
+  type: UserActivityItemDtoType;
+  at: string;
+  payload: UserActivityItemDtoPayload;
+}
+
+export function normalizeUserActivityItem(
+  raw: GeneratedUserActivityItemDto | UserActivityItemDto,
+): UserActivityItemDto {
+  if ("eventId" in raw) {
+    const type = String(raw.eventType) as UserActivityItemDtoType;
+    const meta =
+      raw.metadata && typeof raw.metadata === "object"
+        ? (raw.metadata as Record<string, unknown>)
+        : {};
+    return {
+      id: raw.eventId,
+      type,
+      at: raw.createdAt,
+      payload: { ...meta, type },
+    };
+  }
+  return raw;
+}
 
 export function myActivityKey(): readonly ["users", "me", "activity"] {
   return USERS_KEYS.myActivity();
 }
 
-export type BadgeEarnedPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "badge_earned" }
->;
+export type BadgeEarnedPayload = UserActivityItemDtoPayload & {
+  type: "badge_earned";
+};
 
-export type RankMilestonePayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "rank_milestone" }
->;
+export type RankMilestonePayload = UserActivityItemDtoPayload & {
+  type: "rank_milestone";
+};
 
-export type TournamentJoinedPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "tournament_joined" }
->;
+export type TournamentJoinedPayload = UserActivityItemDtoPayload & {
+  type: "tournament_joined";
+};
 
-export type TournamentWonPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "tournament_won" }
->;
+export type TournamentWonPayload = UserActivityItemDtoPayload & {
+  type: "tournament_won";
+};
 
-export type QuizCompletedPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "quiz_completed" }
->;
+export type QuizCompletedPayload = UserActivityItemDtoPayload & {
+  type: "quiz_completed";
+};
 
-export type QuizMilestonePayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "quiz_milestone" }
->;
+export type QuizMilestonePayload = UserActivityItemDtoPayload & {
+  type: "quiz_milestone";
+};
 
-export type CommentCreatedPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "comment_created" }
->;
+export type CommentCreatedPayload = UserActivityItemDtoPayload & {
+  type: "comment_created";
+};
 
-export type InstanceCompletedPayload = Extract<
-  UserActivityItemDtoPayload,
-  { type: "instance_completed" }
->;
+export type InstanceCompletedPayload = UserActivityItemDtoPayload & {
+  type: "instance_completed";
+};
 
 export function isBadgeActivity(
   item: UserActivityItemDto,

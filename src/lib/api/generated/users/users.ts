@@ -6,13 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  ListMyComments200,
-  ListMyCommentsParams,
-  ListUserComments200,
-  ListUserCommentsParams,
-  QuizHistoryControllerExportMyQuizHistoryParams,
-  QuizHistoryControllerListMyQuizHistoryParams,
-  QuizHistoryResponseDto,
   UpdateMeDto,
   UpdateMeSettingsDto,
   UserAttemptStatsResponseDto,
@@ -21,28 +14,12 @@ import type {
   UserControllerGetMyAnalytics200,
   UserControllerGetMyProfileBundle200,
   UserControllerGetMyRanking200,
-  UserControllerGetMySummary200,
-  UserControllerGetMyTournamentAnalytics200,
-  UserControllerGetPublicTournamentProfile200,
   UserControllerGetRecentlyPlayedQuizzes200,
   UserControllerGetRecentlyPlayedQuizzesParams,
-  UserControllerGetRecommendedQuizzes200,
-  UserControllerGetRecommendedQuizzesParams,
   UserControllerGetUserByUsername200,
   UserControllerGetUserProfileBundle200,
-  UserControllerGetUserQuizAnalytics200,
-  UserControllerGetUserTournamentHistory200,
-  UserControllerGetUserTournamentHistoryParams,
-  UserControllerListBadgesByUserId200,
-  UserControllerListBadgesByUserIdParams,
   UserControllerListMyActivity200,
   UserControllerListMyActivityParams,
-  UserControllerListMyBadges200,
-  UserControllerListMyBadgesParams,
-  UserControllerListMyTournamentHistory200,
-  UserControllerListMyTournamentHistoryParams,
-  UserControllerListMyTournaments200,
-  UserControllerListMyTournamentsParams,
   UserControllerListUserQuizzes200,
   UserControllerListUserQuizzesParams,
   UserControllerMe200,
@@ -50,11 +27,7 @@ import type {
   UserControllerUpdateMeSettings200,
   UserReviewControllerGetMyReviewForQuiz200,
   UserReviewControllerListMyReportedReviews200,
-  UserReviewControllerListMyReportedReviewsParams,
-  UserReviewControllerListMyReviews200,
-  UserReviewControllerListMyReviewsParams,
-  UserReviewControllerListReviewsByUser200,
-  UserReviewControllerListReviewsByUserParams
+  UserReviewControllerListMyReportedReviewsParams
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -63,19 +36,6 @@ import { orvalCustomInstance } from '../../core/custom-instance';
 
   export const getUsers = () => {
 /**
- * Returns quizzes recommended for the authenticated user based on their activity, preferences, and following history.
- * @summary Get my recommended quizzes
- */
-const userControllerGetRecommendedQuizzes = (
-    params?: UserControllerGetRecommendedQuizzesParams,
- ) => {
-      return orvalCustomInstance<UserControllerGetRecommendedQuizzes200>(
-      {url: `/api/v1/users/me/recommended-quizzes`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * Returns a cursor-paginated list of quizzes the authenticated user has completed, newest first. Replaces the client-side `recently_played_quizzes_v1` localStorage cache.
  * @summary Get my recently played quizzes
  */
@@ -127,18 +87,6 @@ const userControllerGetUserByUsername = (
       );
     }
   /**
- * Returns a single composite payload for the authenticated user: identity (`users` + `user_profiles`), level projection (computed from `user_ranking.all_time_xp`), streak cache (`users.current_streak` / `longest_streak`), quiz creator / taken counts, and follower / following / friends counts. Use this instead of `/users/me` whenever the UI needs anything beyond the slim identity. Honours the `Accept-Language` header (`en`, `vi`); unknown languages fall back to `en`.
- * @summary Get my composite profile summary
- */
-const userControllerGetMySummary = (
-    
- ) => {
-      return orvalCustomInstance<UserControllerGetMySummary200>(
-      {url: `/api/v1/users/me/summary`, method: 'GET'
-    },
-      );
-    }
-  /**
  * Returns the bundled payload for the authenticated user: summary, analytics, xp history, and recent activity. The endpoint is the one-shot payload the my-profile page consumes.
  * @summary Get my profile bundle
  */
@@ -147,19 +95,6 @@ const userControllerGetMyProfileBundle = (
  ) => {
       return orvalCustomInstance<UserControllerGetMyProfileBundle200>(
       {url: `/api/v1/users/me/profile`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Returns a cursor-paginated list of badges earned by the authenticated user.
- * @summary List my earned badges
- */
-const userControllerListMyBadges = (
-    params?: UserControllerListMyBadgesParams,
- ) => {
-      return orvalCustomInstance<UserControllerListMyBadges200>(
-      {url: `/api/v1/users/me/badges`, method: 'GET',
-        params
     },
       );
     }
@@ -173,44 +108,6 @@ const userControllerListMyActivity = (
       return orvalCustomInstance<UserControllerListMyActivity200>(
       {url: `/api/v1/users/me/activity`, method: 'GET',
         params
-    },
-      );
-    }
-  /**
- * Returns a cursor-paginated list of tournaments the authenticated user participates in.
- * @summary List my tournaments
- */
-const userControllerListMyTournaments = (
-    params?: UserControllerListMyTournamentsParams,
- ) => {
-      return orvalCustomInstance<UserControllerListMyTournaments200>(
-      {url: `/api/v1/users/me/tournaments`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns a cursor-paginated list of completed tournaments the authenticated user participated in.
- * @summary List my tournament history
- */
-const userControllerListMyTournamentHistory = (
-    params?: UserControllerListMyTournamentHistoryParams,
- ) => {
-      return orvalCustomInstance<UserControllerListMyTournamentHistory200>(
-      {url: `/api/v1/users/me/tournament-history`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns aggregate tournament analytics for the authenticated user.
- * @summary Get my tournament analytics
- */
-const userControllerGetMyTournamentAnalytics = (
-    
- ) => {
-      return orvalCustomInstance<UserControllerGetMyTournamentAnalytics200>(
-      {url: `/api/v1/users/me/tournaments/analytics`, method: 'GET'
     },
       );
     }
@@ -253,18 +150,6 @@ const userControllerUpdateMeSettings = (
       );
     }
   /**
- * Returns aggregate creator-side quiz analytics for the given user. Restricted to the authenticated user — calling this endpoint for any other `userId` returns 404. This is the same data exposed at `GET /users/me/analytics` and `GET /users/me/tournament-analytics`, but scoped to a creator role.
- * @summary Get creator analytics for a user
- */
-const userControllerGetUserQuizAnalytics = (
-    userId: string,
- ) => {
-      return orvalCustomInstance<UserControllerGetUserQuizAnalytics200>(
-      {url: `/api/v1/users/${userId}/quizzes/analytics`, method: 'GET'
-    },
-      );
-    }
-  /**
  * Returns a cursor-paginated list of quizzes created by the specified user.
  * @summary List quizzes created by a user
  */
@@ -291,59 +176,6 @@ const userControllerGetUserProfileBundle = (
       );
     }
   /**
- * Returns a cursor-paginated list of badges earned by the specified user. Honours the user's privacy settings — private profiles return 403.
- * @summary List badges earned by a user
- */
-const userControllerListBadgesByUserId = (
-    userId: string,
-    params?: UserControllerListBadgesByUserIdParams,
- ) => {
-      return orvalCustomInstance<UserControllerListBadgesByUserId200>(
-      {url: `/api/v1/users/${userId}/badges`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns a cursor-paginated list of completed tournaments for the specified user. Honours the target user's `showTournamentActivity` privacy flag (403 when the flag is false and the requester is not the owner).
- * @summary Get public tournament history for a user
- */
-const userControllerGetUserTournamentHistory = (
-    userId: string,
-    params?: UserControllerGetUserTournamentHistoryParams,
- ) => {
-      return orvalCustomInstance<UserControllerGetUserTournamentHistory200>(
-      {url: `/api/v1/users/${userId}/tournament-history`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Returns aggregate tournament stats for the specified user. Honours privacy settings.
- * @summary Get public tournament profile for a user
- */
-const userControllerGetPublicTournamentProfile = (
-    userId: string,
- ) => {
-      return orvalCustomInstance<UserControllerGetPublicTournamentProfile200>(
-      {url: `/api/v1/users/${userId}/tournaments`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Returns a cursor-paginated list of the authenticated user's quiz attempts, mapped to a presentation-friendly entry shape.
- * @summary List my quiz history
- */
-const quizHistoryControllerListMyQuizHistory = (
-    params?: QuizHistoryControllerListMyQuizHistoryParams,
- ) => {
-      return orvalCustomInstance<QuizHistoryResponseDto>(
-      {url: `/api/v1/users/me/quiz-history`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * Returns aggregated stats for the authenticated user: total attempts, completed / abandoned counts, average score, total time spent, favorite category and tag, and the last attempt timestamp.
  * @summary Get my quiz-history stats
  */
@@ -352,19 +184,6 @@ const quizHistoryControllerGetMyQuizHistoryStats = (
  ) => {
       return orvalCustomInstance<UserAttemptStatsResponseDto>(
       {url: `/api/v1/users/me/quiz-history/stats`, method: 'GET'
-    },
-      );
-    }
-  /**
- * Streams a downloadable CSV (default) or JSON file of the authenticated user's quiz attempts. Honors the same `status`, `fromDate`, and `toDate` filters as `GET /quiz-history`. The Content-Disposition header carries a date-stamped filename.
- * @summary Export my quiz history
- */
-const quizHistoryControllerExportMyQuizHistory = (
-    params?: QuizHistoryControllerExportMyQuizHistoryParams,
- ) => {
-      return orvalCustomInstance<void>(
-      {url: `/api/v1/users/me/quiz-history/export`, method: 'GET',
-        params
     },
       );
     }
@@ -381,18 +200,6 @@ const userReviewControllerListMyReportedReviews = (
       );
     }
   /**
- * @summary List the authenticated user's reviews
- */
-const userReviewControllerListMyReviews = (
-    params?: UserReviewControllerListMyReviewsParams,
- ) => {
-      return orvalCustomInstance<UserReviewControllerListMyReviews200>(
-      {url: `/api/v1/users/me/reviews`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
  * @summary Get the authenticated user's review for a specific quiz
  */
 const userReviewControllerGetMyReviewForQuiz = (
@@ -400,46 +207,6 @@ const userReviewControllerGetMyReviewForQuiz = (
  ) => {
       return orvalCustomInstance<UserReviewControllerGetMyReviewForQuiz200>(
       {url: `/api/v1/users/me/reviews/${quizId}`, method: 'GET'
-    },
-      );
-    }
-  /**
- * @summary List reviews created by a user
- */
-const userReviewControllerListReviewsByUser = (
-    userId: string,
-    params?: UserReviewControllerListReviewsByUserParams,
- ) => {
-      return orvalCustomInstance<UserReviewControllerListReviewsByUser200>(
-      {url: `/api/v1/users/${userId}/reviews`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Cursor-paginated; the quiz title is denormalized into each item to make a profile page render in one round-trip.
- * @summary List the authenticated viewer's comment history
- */
-const listMyComments = (
-    params?: ListMyCommentsParams,
- ) => {
-      return orvalCustomInstance<ListMyComments200>(
-      {url: `/api/v1/users/me/comments`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Public endpoint. Hidden and soft-deleted comments are filtered out; only `isHidden = false` and `deletedAt IS NULL` rows are returned.
- * @summary List any user's public comment history
- */
-const listUserComments = (
-    userId: string,
-    params?: ListUserCommentsParams,
- ) => {
-      return orvalCustomInstance<ListUserComments200>(
-      {url: `/api/v1/users/${userId}/comments`, method: 'GET',
-        params
     },
       );
     }
@@ -455,35 +222,19 @@ const userCategoryControllerListFollowedCategories = (
     },
       );
     }
-  return {userControllerGetRecommendedQuizzes,userControllerGetRecentlyPlayedQuizzes,userControllerMe,userControllerUpdateMe,userControllerGetUserByUsername,userControllerGetMySummary,userControllerGetMyProfileBundle,userControllerListMyBadges,userControllerListMyActivity,userControllerListMyTournaments,userControllerListMyTournamentHistory,userControllerGetMyTournamentAnalytics,userControllerGetMyRanking,userControllerGetMyAnalytics,userControllerUpdateMeSettings,userControllerGetUserQuizAnalytics,userControllerListUserQuizzes,userControllerGetUserProfileBundle,userControllerListBadgesByUserId,userControllerGetUserTournamentHistory,userControllerGetPublicTournamentProfile,quizHistoryControllerListMyQuizHistory,quizHistoryControllerGetMyQuizHistoryStats,quizHistoryControllerExportMyQuizHistory,userReviewControllerListMyReportedReviews,userReviewControllerListMyReviews,userReviewControllerGetMyReviewForQuiz,userReviewControllerListReviewsByUser,listMyComments,listUserComments,userCategoryControllerListFollowedCategories}};
-export type UserControllerGetRecommendedQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetRecommendedQuizzes']>>>
+  return {userControllerGetRecentlyPlayedQuizzes,userControllerMe,userControllerUpdateMe,userControllerGetUserByUsername,userControllerGetMyProfileBundle,userControllerListMyActivity,userControllerGetMyRanking,userControllerGetMyAnalytics,userControllerUpdateMeSettings,userControllerListUserQuizzes,userControllerGetUserProfileBundle,quizHistoryControllerGetMyQuizHistoryStats,userReviewControllerListMyReportedReviews,userReviewControllerGetMyReviewForQuiz,userCategoryControllerListFollowedCategories}};
 export type UserControllerGetRecentlyPlayedQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetRecentlyPlayedQuizzes']>>>
 export type UserControllerMeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerMe']>>>
 export type UserControllerUpdateMeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerUpdateMe']>>>
 export type UserControllerGetUserByUsernameResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetUserByUsername']>>>
-export type UserControllerGetMySummaryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetMySummary']>>>
 export type UserControllerGetMyProfileBundleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetMyProfileBundle']>>>
-export type UserControllerListMyBadgesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListMyBadges']>>>
 export type UserControllerListMyActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListMyActivity']>>>
-export type UserControllerListMyTournamentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListMyTournaments']>>>
-export type UserControllerListMyTournamentHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListMyTournamentHistory']>>>
-export type UserControllerGetMyTournamentAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetMyTournamentAnalytics']>>>
 export type UserControllerGetMyRankingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetMyRanking']>>>
 export type UserControllerGetMyAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetMyAnalytics']>>>
 export type UserControllerUpdateMeSettingsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerUpdateMeSettings']>>>
-export type UserControllerGetUserQuizAnalyticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetUserQuizAnalytics']>>>
 export type UserControllerListUserQuizzesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListUserQuizzes']>>>
 export type UserControllerGetUserProfileBundleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetUserProfileBundle']>>>
-export type UserControllerListBadgesByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerListBadgesByUserId']>>>
-export type UserControllerGetUserTournamentHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetUserTournamentHistory']>>>
-export type UserControllerGetPublicTournamentProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userControllerGetPublicTournamentProfile']>>>
-export type QuizHistoryControllerListMyQuizHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['quizHistoryControllerListMyQuizHistory']>>>
 export type QuizHistoryControllerGetMyQuizHistoryStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['quizHistoryControllerGetMyQuizHistoryStats']>>>
-export type QuizHistoryControllerExportMyQuizHistoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['quizHistoryControllerExportMyQuizHistory']>>>
 export type UserReviewControllerListMyReportedReviewsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userReviewControllerListMyReportedReviews']>>>
-export type UserReviewControllerListMyReviewsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userReviewControllerListMyReviews']>>>
 export type UserReviewControllerGetMyReviewForQuizResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userReviewControllerGetMyReviewForQuiz']>>>
-export type UserReviewControllerListReviewsByUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userReviewControllerListReviewsByUser']>>>
-export type ListMyCommentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['listMyComments']>>>
-export type ListUserCommentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['listUserComments']>>>
 export type UserCategoryControllerListFollowedCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUsers>['userCategoryControllerListFollowedCategories']>>>

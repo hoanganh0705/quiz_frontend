@@ -17,6 +17,8 @@ export const REVIEW_KEYS = {
     ] as const,
   mine: (quizId: string, sessionId: string) =>
     ["reviews", "my", quizId, sessionId] as const,
+  myReported: (sessionId: string, status?: string) =>
+    ["reviews", "my-reported", sessionId, status ?? "all"] as const,
 } as const;
 
 export function isReviewListPageForQuiz(

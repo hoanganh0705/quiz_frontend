@@ -10,11 +10,7 @@ export const SEARCH_MAX_QUERY_LENGTH = 64 as const;
 
 export const SEARCH_VIRTUALIZATION_THRESHOLD = 40 as const;
 
-export const SUGGESTIONS_PAGE_SIZE = 10 as const;
-
 export const SEARCH_PAGE_SIZE = 20 as const;
-
-export const TRENDING_PAGE_SIZE = 25 as const;
 
 export function clampDebounceWindow(inputMs: number): number {
   if (!Number.isFinite(inputMs)) return DEBOUNCE_WINDOW_MS;
@@ -37,7 +33,5 @@ export const DISCOVERY_INVARIANTS = Object.freeze({
   searchMinQueryLength: SEARCH_MIN_QUERY_LENGTH,
   searchMaxQueryLength: SEARCH_MAX_QUERY_LENGTH,
   virtualizationThreshold: SEARCH_VIRTUALIZATION_THRESHOLD,
-  suggestionsPageSize: SUGGESTIONS_PAGE_SIZE,
   searchPageSize: SEARCH_PAGE_SIZE,
-  trendingPageSize: TRENDING_PAGE_SIZE,
 });

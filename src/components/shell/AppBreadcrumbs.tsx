@@ -51,13 +51,8 @@ const SEGMENT_NAME_MAP: Readonly<Record<string, string>> = {
   "friend-requests": "Friend Requests",
   incoming: "Incoming",
   outgoing: "Outgoing",
-  followers: "Followers",
-  following: "Following",
   blocked: "Blocked Users",
-  suggestions: "Suggestions",
-  trending: "Trending",
   analytics: "Analytics",
-  feed: "Feed",
   admin: "Admin",
   audit: "Audit Logs",
   comments: "Comments",
@@ -76,9 +71,9 @@ const NON_ROUTABLE_INTERMEDIATE_PATTERNS: readonly RegExp[] = [
   /^\/my-quizzes\/[^/]+\/versions$/,
   /^\/my-quizzes\/[^/]+\/versions\/[^/]+$/,
   /^\/profile$/,
+  /^\/social$/,
   /^\/social\/friends$/,
   /^\/social\/friend-requests$/,
-  /^\/social\/me$/,
   /^\/social\/users$/,
   /^\/social\/users\/[^/]+$/,
   /^\/users$/,
@@ -115,6 +110,7 @@ export const AppBreadcrumbs = memo(function AppBreadcrumbs() {
   const pathname = usePathname();
 
   const crumbs = useMemo(() => {
+    if (!pathname || pathname === "/_not-found") return [];
     const segments = pathname.split("/").filter(Boolean);
 
     return segments.map((segment, index) => {
