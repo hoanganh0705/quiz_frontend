@@ -31,6 +31,7 @@ export const PROTECTED_SHELL_PREFIXES = [
   "/my-quizzes",
   "/notifications",
   "/onboarding",
+  "/payments",
   "/quiz-history",
   "/settings",
   "/social",

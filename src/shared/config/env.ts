@@ -43,6 +43,13 @@ export const env = {
     return process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
   },
 
+  get paymentsEnabled(): boolean {
+    const raw = (process.env.NEXT_PUBLIC_PAYMENTS_ENABLED ?? "")
+      .trim()
+      .toLowerCase();
+    return raw === "true" || raw === "1" || raw === "yes";
+  },
+
   get isDev(): boolean {
     return process.env.NODE_ENV !== "production";
   },

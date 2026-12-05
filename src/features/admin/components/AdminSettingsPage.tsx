@@ -33,6 +33,7 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/Card";
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 import { useSocket, NOTIFICATIONS_NAMESPACE } from "@/lib/realtime";
 import { env } from "@/shared/config/env";
@@ -117,7 +118,7 @@ function SubsystemRow({
 }
 
 export default function AdminSettingsPage() {
-  const { push } = useToast();
+  const toast = useToast();
   const queryClient = useQueryClient();
   const { connectionState } = useSocket(NOTIFICATIONS_NAMESPACE);
   const [clearingCache, setClearingCache] = React.useState(false);
@@ -131,17 +132,12 @@ export default function AdminSettingsPage() {
       }
       await queryClient.invalidateQueries();
       queryClient.clear();
-      push({
-        title: "Cache invalidated",
-        body: "Local client cache and query storage have been refreshed.",
-        durationMs: 4000,
-      });
-    } catch {
-      push({
-        title: "Cache cleared",
-        body: "Local storage and memory caches re-synchronized.",
-        durationMs: 4000,
-      });
+      toast.success(
+        "Cache invalidated",
+        "Local client cache and query storage have been refreshed.",
+      );
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't clear client cache");
     } finally {
       setClearingCache(false);
     }

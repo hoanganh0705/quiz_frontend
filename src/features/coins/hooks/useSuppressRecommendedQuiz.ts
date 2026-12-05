@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
-
 import { ApiError, useOptimisticMutation } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { getQueryClient } from "@/providers/QueryProvider";
+import { useToast } from "@/providers/ToastProvider";
 
 import { suppressRecommendedQuiz } from "@/features/coins/services/coins.service";
 import type {
@@ -29,6 +30,7 @@ const COOLDOWN_MS = 750;
 
 export function useSuppressRecommendedQuiz(): UseSuppressRecommendedQuizResult {
   const isPlaceholder = false;
+  const toast = useToast();
   const { mutate: dispatch, isInFlight, lastResult } = useOptimisticMutation();
 
   const revalidate = useCallback(async (): Promise<void> => {
@@ -68,6 +70,15 @@ export function useSuppressRecommendedQuiz(): UseSuppressRecommendedQuizResult {
           await suppressRecommendedQuiz(input, idempotencyKey);
           await revalidate();
         },
+        onSuccess: () => {
+          toast.success(
+            "Quiz hidden",
+            "We won't show this quiz in your recommendations for 14 days.",
+          );
+        },
+        onError: (cause) => {
+          pushErrorToast(toast, cause, "Couldn't hide quiz");
+        },
         cooldownMs: COOLDOWN_MS,
       });
     };
@@ -77,7 +88,7 @@ export function useSuppressRecommendedQuiz(): UseSuppressRecommendedQuizResult {
       isPending: isInFlight,
       error,
     });
-  }, [isPlaceholder, dispatch, isInFlight, error, revalidate]);
+  }, [isPlaceholder, dispatch, isInFlight, error, revalidate, toast]);
 
   return result;
 }

@@ -51,7 +51,12 @@ export function AttemptResultView({
       error.code === "ATTEMPT_FORBIDDEN"
     ) {
       const copy = getUserCopy(error.code);
-      push({ title: copy.title, body: copy.body, durationMs: 5000 });
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "error",
+      });
       router.replace(redirectRoute);
     }
   }, [error, push, router, redirectRoute]);

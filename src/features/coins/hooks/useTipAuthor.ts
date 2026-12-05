@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { ApiError, useOptimisticMutation } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
 import { getQueryClient } from "@/providers/QueryProvider";
-
-import { ApiError } from "@/lib/api";
-import { useOptimisticMutation } from "@/lib/api";
+import { useToast } from "@/providers/ToastProvider";
 
 import { tipUser } from "@/features/coins/services/coins.service";
 import type {
@@ -30,6 +30,7 @@ const COOLDOWN_MS = 750;
 
 export function useTipAuthor(): UseTipAuthorResult {
   const isPlaceholder = false;
+  const toast = useToast();
   const { mutate: dispatch, isInFlight, lastResult } = useOptimisticMutation();
 
   const revalidate = useCallback(async (): Promise<void> => {
@@ -69,6 +70,12 @@ export function useTipAuthor(): UseTipAuthorResult {
           await tipUser(input, idempotencyKey);
           await revalidate();
         },
+        onSuccess: () => {
+          toast.success("Tip sent!", "Your coins have been sent to the author.");
+        },
+        onError: (cause) => {
+          pushErrorToast(toast, cause, "Couldn't send tip");
+        },
         cooldownMs: COOLDOWN_MS,
       });
     };
@@ -78,7 +85,7 @@ export function useTipAuthor(): UseTipAuthorResult {
       isPending: isInFlight,
       error,
     });
-  }, [isPlaceholder, dispatch, isInFlight, error, revalidate]);
+  }, [isPlaceholder, dispatch, isInFlight, error, revalidate, toast]);
 
   return result;
 }

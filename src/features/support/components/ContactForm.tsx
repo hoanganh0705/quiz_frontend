@@ -7,6 +7,9 @@ import { Loader2, Send } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   isSupportCategoryId,
   SUPPORT_CATEGORIES,
@@ -48,6 +51,7 @@ const contactFormSchema = z.object({
 type ContactFormData = z.infer<typeof contactFormSchema>;
 
 export function ContactForm({ category }: { category?: string } = {}) {
+  const toast = useToast();
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -103,6 +107,10 @@ export function ContactForm({ category }: { category?: string } = {}) {
 
       setSubmitSuccess(true);
       reset();
+      toast.success(
+        "Support request sent",
+        "We'll get back to you as soon as possible.",
+      );
 
       if (successTimeoutRef.current !== null) {
         clearTimeout(successTimeoutRef.current);
@@ -111,8 +119,9 @@ export function ContactForm({ category }: { category?: string } = {}) {
         setSubmitSuccess(false);
         successTimeoutRef.current = null;
       }, 5000);
-    } catch {
+    } catch (err) {
       setSubmitSuccess(false);
+      pushErrorToast(toast, err, "Couldn't send support request");
     }
   };
 

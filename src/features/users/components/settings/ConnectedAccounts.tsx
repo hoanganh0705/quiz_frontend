@@ -5,6 +5,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { Link2, Loader2, X } from "lucide-react";
 
 import { coerceToApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import { isGoogleAuthConfigured } from "@/features/auth/config/google-identity.config";
@@ -109,6 +110,7 @@ export const ConnectedAccounts = memo(function ConnectedAccounts({
         title: "Google account linked",
         body: "You can now sign in with your Google account.",
         durationMs: 4000,
+        variant: "success",
       });
     } catch (err) {
       const apiErr = coerceToApiError(err);
@@ -117,6 +119,7 @@ export const ConnectedAccounts = memo(function ConnectedAccounts({
         body: apiErr.message || "Failed to link Google account.",
         code: apiErr.code || "GLOBAL_UNKNOWN",
       });
+      pushErrorToast(toast, apiErr, "Failed to link Google account");
     } finally {
       setIsAcquiringToken(false);
     }
@@ -131,6 +134,7 @@ export const ConnectedAccounts = memo(function ConnectedAccounts({
         title: "Google account disconnected",
         body: "Your Google account link has been removed.",
         durationMs: 4000,
+        variant: "success",
       });
     } catch (err) {
       const apiErr = coerceToApiError(err);
@@ -139,6 +143,7 @@ export const ConnectedAccounts = memo(function ConnectedAccounts({
         body: apiErr.message || "Failed to disconnect Google account.",
         code: apiErr.code || "GLOBAL_UNKNOWN",
       });
+      pushErrorToast(toast, apiErr, "Failed to disconnect Google account");
     }
   }, [toast, unlinkGoogle]);
 
@@ -169,7 +174,7 @@ export const ConnectedAccounts = memo(function ConnectedAccounts({
         />
       )}
 
-      <Card className="bg-card border-border rounded-xl gap-0 py-0 overflow-hidden">
+      <Card className="bg-card border-border rounded-xl gap-0 py-0 shadow-xs overflow-hidden">
         <CardHeader className="px-6 py-4 border-b border-border/60 flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <CardTitle>

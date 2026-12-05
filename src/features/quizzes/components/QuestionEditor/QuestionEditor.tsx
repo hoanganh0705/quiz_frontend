@@ -80,6 +80,7 @@ export const QuestionEditor = memo(function QuestionEditor({
           title: "Question updated",
           body: "Your question changes have been saved.",
           durationMs: 4000,
+          variant: "success",
         });
         onQuestionAdded();
       },
@@ -95,6 +96,7 @@ export const QuestionEditor = memo(function QuestionEditor({
         title: "Question deleted",
         body: "The question has been removed from this draft.",
         durationMs: 4000,
+        variant: "success",
       });
       onQuestionAdded();
     },

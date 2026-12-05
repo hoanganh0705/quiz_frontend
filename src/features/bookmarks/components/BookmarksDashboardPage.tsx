@@ -1,15 +1,20 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { Button } from "@/components/ui/Button";
+import { useCallback, useEffect, useState } from "react";
+
 import { FolderPlus } from "lucide-react";
-import { useToast, DEFAULT_TOAST_DURATION_MS } from "@/providers/ToastProvider";
+
+import { getUserCopy, USER_COPY } from "@/lib/api/error-codes";
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   useCollections,
   useCreateCollection,
-  useUpdateCollection,
   useDeleteCollection,
+  useUpdateCollection,
 } from "@/features/bookmarks/hooks";
+
+import { Button } from "@/components/ui/Button";
 import type { BookmarkCollection } from "@/features/bookmarks/types";
 import CollectionGrid from "./CollectionGrid";
 import EmptyBookmarks from "./EmptyBookmarks";
@@ -48,78 +53,56 @@ export default function BookmarksDashboardPage() {
     useState<BookmarkCollection | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
+  const handleMutationError = useCallback(
+    (code: string, fallbackTitle: string) => {
+      if (
+        code === "RATE_LIMIT" ||
+        code === "GLOBAL_RATE_LIMIT" ||
+        code === "GLOBAL_RATE_LIMITED"
+      ) {
+        toast.warning("Too many requests", RATE_LIMIT_MESSAGE);
+        return;
+      }
+      const body =
+        code in USER_COPY ? getUserCopy(code).body : SERVER_ERROR_MESSAGE;
+      toast.error(fallbackTitle, body);
+    },
+    [toast],
+  );
+
   const createMutation = useCreateCollection({
     onSuccess: (collection) => {
-      toast.push({
-        title: "Collection created",
-        body: `"${collection.name}" is ready to use.`,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.success(
+        "Collection created",
+        `"${collection.name}" is ready to use.`,
+      );
     },
     onError: (code) => {
-      if (code === "RATE_LIMIT" || code === "GLOBAL_RATE_LIMIT") {
-        toast.push({
-          title: "Too many requests",
-          body: RATE_LIMIT_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      } else if (code.startsWith("GLOBAL_")) {
-        toast.push({
-          title: "Server error",
-          body: SERVER_ERROR_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      }
+      handleMutationError(code, "Couldn't create collection");
     },
   });
 
   const updateMutation = useUpdateCollection({
     onSuccess: (collection) => {
-      toast.push({
-        title: "Collection updated",
-        body: `Changes to "${collection.name}" saved.`,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.success(
+        "Collection updated",
+        `Changes to "${collection.name}" saved.`,
+      );
     },
     onError: (code) => {
-      if (code === "RATE_LIMIT" || code === "GLOBAL_RATE_LIMIT") {
-        toast.push({
-          title: "Too many requests",
-          body: RATE_LIMIT_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      } else if (code.startsWith("GLOBAL_")) {
-        toast.push({
-          title: "Server error",
-          body: SERVER_ERROR_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      }
+      handleMutationError(code, "Couldn't update collection");
     },
   });
 
   const deleteMutation = useDeleteCollection({
     onSuccess: () => {
-      toast.push({
-        title: "Collection deleted",
-        body: "The collection has been permanently removed.",
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.success(
+        "Collection deleted",
+        "The collection has been permanently removed.",
+      );
     },
     onError: (code) => {
-      if (code === "RATE_LIMIT" || code === "GLOBAL_RATE_LIMIT") {
-        toast.push({
-          title: "Too many requests",
-          body: RATE_LIMIT_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      } else if (code.startsWith("GLOBAL_")) {
-        toast.push({
-          title: "Server error",
-          body: SERVER_ERROR_MESSAGE,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
-      }
+      handleMutationError(code, "Couldn't delete collection");
     },
   });
 

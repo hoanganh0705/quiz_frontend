@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { LOGIN_ROUTE } from "@/shared/config/routes";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import { AuthCardLayout } from "@/features/auth/components/auth-card-layout";
 import {
@@ -63,10 +65,27 @@ export function RecoveryEmailView({
   onSubmitEmail,
 }: RecoveryEmailViewProps) {
   const searchParams = useSearchParams();
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<string | null>(null);
   const defaultEmail = useMemo(
     () => searchParams.get("email") ?? "",
     [searchParams],
   );
+
+  useEffect(() => {
+    if (!errorCopy) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    const key = `${errorKind}::${errorCopy}`;
+    if (lastToastedErrorRef.current === key) return;
+    lastToastedErrorRef.current = key;
+    if (errorKind === "rate_limited") {
+      toast.warning("Too many requests", errorCopy);
+    } else {
+      toast.error("Request failed", errorCopy);
+    }
+  }, [errorCopy, errorKind, toast]);
 
   const {
     register,

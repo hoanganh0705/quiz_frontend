@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/Button";
 import { RotateCcwIcon } from "lucide-react";
 import { ApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import { usePermission } from "@/features/admin/hooks";
 import { PermissionDeniedNotice } from "@/features/admin/components/PermissionDeniedNotice";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
@@ -40,6 +42,7 @@ export function TagRestoreDialog({
   tag,
   onRestored,
 }: TagRestoreDialogProps) {
+  const toast = useToast();
   const { hasPermission } = usePermission(PERMISSION);
   const { restore, isPending, error, reset } = useRestoreTag();
 
@@ -58,23 +61,25 @@ export function TagRestoreDialog({
     if (tag === null) return;
     try {
       const restored = await restore(tag.tagId);
+      toast.success("Tag restored", `"${restored.name}" is active again.`);
       onRestored(restored);
       onOpenChange(false);
-    } catch {
-      // Error is surfaced below; dialog stays open.
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't restore tag");
     }
-  }, [tag, restore, onRestored, onOpenChange]);
+  }, [tag, restore, onRestored, onOpenChange, toast]);
 
   const handleConflictRename = useCallback(async () => {
     if (tag === null || !renamedSlug.trim() || isPending) return;
     try {
       const restored = await restore(tag.tagId, { renamedSlug });
+      toast.success("Tag restored", `"${restored.name}" is active again.`);
       onRestored(restored);
       onOpenChange(false);
-    } catch {
-      // Error surfaced below.
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't restore tag");
     }
-  }, [tag, renamedSlug, isPending, restore, onRestored, onOpenChange]);
+  }, [tag, renamedSlug, isPending, restore, onRestored, onOpenChange, toast]);
 
   const handleClose = useCallback(() => {
     reset();

@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/Button";
 import { Loader2, ShieldAlert } from "lucide-react";
 
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 import { TypedConfirmDialog } from "@/features/admin/components/TypedConfirmDialog";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
@@ -50,6 +52,7 @@ export function RevokeRoleDialog({
   onClose,
   onSuccess,
 }: RevokeRoleDialogProps): React.ReactElement | null {
+  const toast = useToast();
   const [showTypedConfirm, setShowTypedConfirm] = useState(false);
 
   const { revoke, isPending, error, reset } = useRevokeUserRole();
@@ -66,14 +69,16 @@ export function RevokeRoleDialog({
   const handleTypedConfirm = useCallback(async () => {
     try {
       await revoke(userId, role);
+      toast.success("Role revoked", `Revoked "${role}" from ${username}.`);
       setShowTypedConfirm(false);
       onSuccess();
       onClose();
       reset();
-    } catch {
+    } catch (err) {
       setShowTypedConfirm(false);
+      pushErrorToast(toast, err, "Couldn't revoke role");
     }
-  }, [revoke, userId, role, onSuccess, onClose, reset]);
+  }, [revoke, userId, role, username, onSuccess, onClose, reset, toast]);
 
   const handleCancel = useCallback(() => {
     if (isPending) return;

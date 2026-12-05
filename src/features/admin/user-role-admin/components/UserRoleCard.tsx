@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { User as UserIcon } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -24,13 +27,25 @@ export function UserRoleCard({
   user,
   onChanged,
 }: UserRoleCardProps): React.ReactElement {
+  const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
   const [grantOpen, setGrantOpen] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<AdminRoleOrPermission | null>(
     null,
   );
 
-  const { roles, isLoading, refetch } = useUserRoles(user.userId);
+  const { roles, isLoading, error, refetch } = useUserRoles(user.userId);
   const { hasPermission: canGrant } = usePermission("user_grant_role");
+
+  useEffect(() => {
+    if (!error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't load user roles");
+  }, [error, toast]);
 
   const handleRevokeClick = useCallback((role: AdminRoleOrPermission) => {
     setRevokeTarget(role);
@@ -120,6 +135,24 @@ export function UserRoleCard({
             <div className="space-y-2.5" data-testid="user-role-card-skeleton">
               <Skeleton className="h-16 w-full rounded-lg" />
               <Skeleton className="h-16 w-full rounded-lg" />
+            </div>
+          ) : error ? (
+            <div
+              role="alert"
+              className="flex flex-col items-center justify-center rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center space-y-2"
+              data-testid="user-role-card-error"
+            >
+              <p className="text-sm font-semibold text-destructive">
+                Couldn&apos;t load user roles
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void refetch()}
+              >
+                Retry
+              </Button>
             </div>
           ) : roles.length === 0 ? (
             <div

@@ -45,6 +45,7 @@ export function FormErrorBanner({
       title: lastError.title,
       body: lastError.body,
       durationMs: DEFAULT_TOAST_DURATION_MS,
+      variant: "error",
     });
   }, [lastError, toast]);
 

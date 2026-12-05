@@ -13,7 +13,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ScrollArea } from "@/components/ui/ScrollArea";
-import { Search, X, Loader2 } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import type { BulkOperationResult } from "@/features/bookmarks/types";
 import BulkResultList from "./BulkResultList";
 
@@ -49,6 +52,7 @@ export default function CollectionAddQuizzesDialog({
   isAdding = false,
   maxSelection = 100,
 }: CollectionAddQuizzesDialogProps) {
+  const toast = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -142,25 +146,39 @@ export default function CollectionAddQuizzesDialog({
       ).length;
       if (addedCount > 0) {
         onSuccess(quizIds, addedCount);
+      } else {
+        toast.warning(
+          "No quizzes were added",
+          "Review the failed items below and try again.",
+        );
       }
-    } catch {
-      // Error is handled by parent
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't add quizzes");
     }
-  }, [selectedIds, onAddQuizzes, onSuccess]);
+  }, [selectedIds, onAddQuizzes, onSuccess, toast]);
 
   const handleRetry = useCallback(
     async (quizIds: string[]) => {
-      const response = await onAddQuizzes(quizIds);
-      setResults(response.results);
+      try {
+        const response = await onAddQuizzes(quizIds);
+        setResults(response.results);
 
-      const addedCount = response.results.filter(
-        (r) => r.status === "success",
-      ).length;
-      if (addedCount > 0) {
-        onSuccess(quizIds, addedCount);
+        const addedCount = response.results.filter(
+          (r) => r.status === "success",
+        ).length;
+        if (addedCount > 0) {
+          onSuccess(quizIds, addedCount);
+        } else {
+          toast.warning(
+            "Retry did not add any quizzes",
+            "Review the failed items below.",
+          );
+        }
+      } catch (err) {
+        pushErrorToast(toast, err, "Couldn't retry adding quizzes");
       }
     },
-    [onAddQuizzes, onSuccess],
+    [onAddQuizzes, onSuccess, toast],
   );
 
   const handleDismissResult = useCallback((_index: number) => {

@@ -18,7 +18,8 @@ import {
   X,
 } from "lucide-react";
 
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { useStartConversation } from "@/features/chat/hooks/useStartConversation";
@@ -465,7 +466,16 @@ const SearchResultRow = memo(function SearchResultRow({
   isFriendUser: boolean;
 }) {
   const [isLocallySent, setIsLocallySent] = useState(false);
-  const mut = useSendFriendRequest(user.userId);
+  const toast = useToast();
+  const mut = useSendFriendRequest(user.userId, {
+    onSuccess: () => {
+      toast.success("Friend request sent", `Sent a friend request to ${name}.`);
+    },
+    onError: (err) => {
+      setIsLocallySent(false);
+      pushErrorToast(toast, err, "Couldn't send friend request");
+    },
+  });
   const name = displayNameOf(user);
 
   useEffect(() => {
@@ -656,7 +666,7 @@ function IncomingRequestActions({
   request: SocialFriendRequestDto;
   name: string;
 }) {
-  const { push } = useToast();
+  const toast = useToast();
   const mut = useRespondFriendRequest(request.requesterId, {
     assumeCanRespond: true,
   });
@@ -664,36 +674,32 @@ function IncomingRequestActions({
   const handleAccept = useCallback(async () => {
     const ok = await mut.respond({ friendshipId: request.id, action: "accept" });
     if (ok) {
-      push({
-        title: "Friend request accepted",
-        body: `You are now friends with ${name}.`,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.success(
+        "Friend request accepted",
+        `You are now friends with ${name}.`,
+      );
     } else {
-      push({
-        title: "Unable to accept request",
-        body: "Please try again in a moment.",
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.error(
+        "Unable to accept request",
+        "Please try again in a moment.",
+      );
     }
-  }, [mut, request.id, name, push]);
+  }, [mut, request.id, name, toast]);
 
   const handleDecline = useCallback(async () => {
     const ok = await mut.respond({ friendshipId: request.id, action: "decline" });
     if (ok) {
-      push({
-        title: "Request declined",
-        body: `Friend request from ${name} has been declined.`,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.info(
+        "Request declined",
+        `Friend request from ${name} has been declined.`,
+      );
     } else {
-      push({
-        title: "Unable to decline request",
-        body: "Please try again in a moment.",
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.error(
+        "Unable to decline request",
+        "Please try again in a moment.",
+      );
     }
-  }, [mut, request.id, name, push]);
+  }, [mut, request.id, name, toast]);
 
   return (
     <div
@@ -739,7 +745,7 @@ function OutgoingRequestActions({
   request: SocialFriendRequestDto;
   name: string;
 }) {
-  const { push } = useToast();
+  const toast = useToast();
   const mut = useCancelFriendRequest(request.addresseeId, {
     assumeCanCancel: true,
   });
@@ -747,19 +753,17 @@ function OutgoingRequestActions({
   const handleCancel = useCallback(async () => {
     const ok = await mut.cancel(request.id);
     if (ok) {
-      push({
-        title: "Request cancelled",
-        body: `Friend request to ${name} has been cancelled.`,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.info(
+        "Request cancelled",
+        `Friend request to ${name} has been cancelled.`,
+      );
     } else {
-      push({
-        title: "Unable to cancel request",
-        body: "Please try again in a moment.",
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      toast.error(
+        "Unable to cancel request",
+        "Please try again in a moment.",
+      );
     }
-  }, [mut, request.id, name, push]);
+  }, [mut, request.id, name, toast]);
 
   return (
     <Button
@@ -855,20 +859,16 @@ const FriendRow = memo(function FriendRow({
   quizOptions: ReadonlyArray<{ id: string; title: string }>;
 }) {
   const name = displayNameOf(friend);
-  const { push } = useToast();
+  const toast = useToast();
   const { startConversation, isStarting } = useStartConversation();
   const [inviteSent, setInviteSent] = useState(false);
 
   const handleSendInvite = useCallback(() => {
     if (!selection) return;
     setInviteSent(true);
-    push({
-      title: "Invite sent!",
-      body: `Quiz invite sent to ${name}.`,
-      durationMs: DEFAULT_TOAST_DURATION_MS,
-    });
+    toast.success("Invite sent!", `Quiz invite sent to ${name}.`);
     setTimeout(() => setInviteSent(false), 3000);
-  }, [selection, name, push]);
+  }, [selection, name, toast]);
 
   return (
     <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-xl border border-border bg-card/60 p-4 backdrop-blur-xs transition-colors hover:border-brand/30">

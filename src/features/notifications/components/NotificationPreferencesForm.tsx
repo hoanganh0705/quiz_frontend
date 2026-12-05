@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useNotificationPreferences } from "@/features/notifications/hooks";
 
@@ -41,13 +43,15 @@ function CategoryRow({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-3 px-3 sm:px-4 py-3 border-b border-border last:border-b-0",
+        "flex items-center justify-between gap-4 px-6 py-3.5 border-b border-border/60 last:border-b-0",
         disabled && "opacity-60",
       )}
     >
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+          {description}
+        </p>
       </div>
       <Switch
         checked={checked}
@@ -81,10 +85,12 @@ function NumberRow({
   max = 1000,
 }: NumberRowProps) {
   return (
-    <div className="flex items-start justify-between gap-3 px-3 sm:px-4 py-3 border-b border-border last:border-b-0">
+    <div className="flex items-center justify-between gap-4 px-6 py-3.5 border-b border-border/60 last:border-b-0">
       <div className="flex-1 min-w-0">
         <Label className="text-sm font-medium text-foreground">{title}</Label>
-        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+          {description}
+        </p>
       </div>
       <Input
         type="number"
@@ -97,7 +103,7 @@ function NumberRow({
           const next = Number.parseInt(e.target.value, 10);
           onValueChange(Number.isFinite(next) ? next : value);
         }}
-        className="w-20 sm:w-24"
+        className="w-20 sm:w-24 font-mono tabular-nums"
         aria-label={title}
       />
     </div>
@@ -124,10 +130,12 @@ function TimeRow({
   const safeValue = typeof value === "string" ? value : "";
 
   return (
-    <div className="flex items-start justify-between gap-3 px-3 sm:px-4 py-3 border-b border-border last:border-b-0">
+    <div className="flex items-center justify-between gap-4 px-6 py-3.5 border-b border-border/60 last:border-b-0">
       <div className="flex-1 min-w-0">
         <Label className="text-sm font-medium text-foreground">{title}</Label>
-        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+          {description}
+        </p>
       </div>
       <TimeInput
         value={safeValue}
@@ -142,6 +150,7 @@ function TimeRow({
 
 export interface NotificationPreferencesFormProps {
   className?: string;
+  hideHeader?: boolean;
 }
 
 const CATEGORY_CONFIG: ReadonlyArray<{
@@ -199,7 +208,10 @@ const CATEGORY_CONFIG: ReadonlyArray<{
 
 export function NotificationPreferencesForm({
   className,
+  hideHeader = false,
 }: NotificationPreferencesFormProps) {
+  const toast = useToast();
+  const lastUpdateErrorRef = useRef<unknown>(null);
   const {
     preferences,
     isLoading,
@@ -210,6 +222,20 @@ export function NotificationPreferencesForm({
     update,
     reset,
   } = useNotificationPreferences();
+
+  useEffect(() => {
+    if (!updateError) {
+      lastUpdateErrorRef.current = null;
+      return;
+    }
+    if (lastUpdateErrorRef.current === updateError) return;
+    lastUpdateErrorRef.current = updateError;
+    pushErrorToast(
+      toast,
+      updateError,
+      "Couldn't save notification preferences",
+    );
+  }, [updateError, toast]);
 
   const local = preferences ?? null;
 
@@ -236,12 +262,16 @@ export function NotificationPreferencesForm({
       return;
     }
     dispatchShowSuccess({ type: "show" });
+    toast.success(
+      "Preferences saved",
+      "Your notification preferences have been updated.",
+    );
     const t = setTimeout(() => {
       dispatchShowSuccess({ type: "hide" });
       reset();
     }, 3_000);
     return () => clearTimeout(t);
-  }, [isUpdated, reset]);
+  }, [isUpdated, reset, toast]);
 
   const handleToggle = useCallback(
     (key: keyof NotificationPreferences, value: boolean) => {
@@ -335,17 +365,19 @@ export function NotificationPreferencesForm({
 
   return (
     <div
-      className={cn("space-y-4", className)}
+      className={cn("space-y-6", className)}
       data-testid="notification-preferences-form"
     >
-      <header>
-        <h2 className="text-base sm:text-lg font-semibold text-foreground">
-          Notification preferences
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Choose how and when you&apos;d like to be notified.
-        </p>
-      </header>
+      {!hideHeader && (
+        <header className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            Notification preferences
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Choose how and when you&apos;d like to be notified.
+          </p>
+        </header>
+      )}
 
       {/* ─── Read error ─────────────────────────────────────────────────────── */}
       {error && (
@@ -355,16 +387,16 @@ export function NotificationPreferencesForm({
       {/* ─── Update feedback ───────────────────────────────────────────────── */}
       {updateError && errorCopy && (
         <div
-          className="flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 px-3 py-2"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3"
           role="alert"
           data-testid="notification-preferences-update-error"
         >
           <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
           <div>
-            <p className="text-sm font-medium text-red-700 dark:text-red-300">
+            <p className="text-sm font-medium text-destructive">
               {errorCopy.title}
             </p>
-            <p className="text-xs text-red-700 dark:text-red-400 mt-0.5">
+            <p className="text-xs text-destructive/90 mt-0.5">
               {errorCopy.body}
             </p>
           </div>
@@ -372,11 +404,11 @@ export function NotificationPreferencesForm({
       )}
       {showSuccess && !updateError && (
         <div
-          className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-2"
+          className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5"
           role="status"
           data-testid="notification-preferences-update-success"
         >
-          <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+          <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
             Saved
           </p>
@@ -384,10 +416,10 @@ export function NotificationPreferencesForm({
       )}
 
       {/* ─── Global channels ───────────────────────────────────────────────── */}
-      <section className="rounded-lg border bg-card text-card-foreground overflow-hidden">
-        <header className="px-3 sm:px-4 py-2 border-b border-border bg-muted/40">
-          <h3 className="text-sm font-semibold">Channels</h3>
-          <p className="text-xs text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
+        <header className="px-6 py-4 border-b border-border/60">
+          <h3 className="text-base font-semibold text-foreground">Channels</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Choose how you&apos;d like to receive notifications.
           </p>
         </header>
@@ -418,10 +450,12 @@ export function NotificationPreferencesForm({
       </section>
 
       {/* ─── Category toggles ──────────────────────────────────────────────── */}
-      <section className="rounded-lg border bg-card text-card-foreground overflow-hidden">
-        <header className="px-3 sm:px-4 py-2 border-b border-border bg-muted/40">
-          <h3 className="text-sm font-semibold">Categories</h3>
-          <p className="text-xs text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
+        <header className="px-6 py-4 border-b border-border/60">
+          <h3 className="text-base font-semibold text-foreground">
+            Categories
+          </h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Pick which notification types you&apos;d like to receive.
           </p>
         </header>
@@ -439,10 +473,12 @@ export function NotificationPreferencesForm({
       </section>
 
       {/* ─── Rank threshold ────────────────────────────────────────────────── */}
-      <section className="rounded-lg border bg-card text-card-foreground overflow-hidden">
-        <header className="px-3 sm:px-4 py-2 border-b border-border bg-muted/40">
-          <h3 className="text-sm font-semibold">Rank improvement threshold</h3>
-          <p className="text-xs text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
+        <header className="px-6 py-4 border-b border-border/60">
+          <h3 className="text-base font-semibold text-foreground">
+            Rank improvement threshold
+          </h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Notify me when my rank improves by at least this many positions.
           </p>
         </header>
@@ -457,10 +493,12 @@ export function NotificationPreferencesForm({
       </section>
 
       {/* ─── Quiet hours ───────────────────────────────────────────────────── */}
-      <section className="rounded-lg border bg-card text-card-foreground overflow-hidden">
-        <header className="px-3 sm:px-4 py-2 border-b border-border bg-muted/40">
-          <h3 className="text-sm font-semibold">Quiet hours</h3>
-          <p className="text-xs text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
+        <header className="px-6 py-4 border-b border-border/60">
+          <h3 className="text-base font-semibold text-foreground">
+            Quiet hours
+          </h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Pause notifications during the selected hours.
           </p>
         </header>

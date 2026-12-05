@@ -6,6 +6,15 @@ import { wrapWithFormProvider } from "@/components/primitives/form/__tests__/for
 
 import { ImageUploadField } from "../ImageUploadField";
 
+const toastPushMock = vi.fn();
+
+vi.mock("@/providers/ToastProvider", () => ({
+  useToast: () => ({
+    push: toastPushMock,
+    dismiss: vi.fn(),
+  }),
+}));
+
 vi.mock("@/features/uploads/hooks/useUpload", () => {
   const uploadMock = vi.fn();
   return {
@@ -64,6 +73,7 @@ describe("<ImageUploadField />", () => {
   beforeEach(async () => {
     const mock = await getUploadMock();
     mock.mockReset();
+    toastPushMock.mockReset();
   });
 
   it('(a) renders an <input type="file"> when no value is present', () => {
@@ -178,5 +188,41 @@ describe("<ImageUploadField />", () => {
     };
     expect(callArg.file).toBeInstanceOf(File);
     expect(callArg.file.name).toBe("avatar.png");
+  });
+
+  it("(f) notifies via toast on upload failure without rendering an inline Retry button", async () => {
+    const uploadMock = await getUploadMock();
+    uploadMock.mockRejectedValueOnce(new Error("Unsupported image format."));
+
+    const { methods } = wrapWithFormProvider(
+      <ImageUploadField<typeof schema>
+        name="imagePublicId"
+        label="Image"
+        purpose="quiz"
+      />,
+      { schema, defaultValues: { imagePublicId: "" } },
+    );
+
+    const input = screen.getByTestId(
+      "image-upload-field-input-imagePublicId",
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [makeFile("cover.png", 1024)] },
+    });
+
+    await waitFor(() => {
+      expect(toastPushMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Upload failed",
+          body: "Unsupported image format.",
+        }),
+      );
+    });
+
+    expect(methods.getValues("imagePublicId")).toBe("");
+    expect(
+      screen.queryByTestId("image-upload-field-error-imagePublicId"),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /retry/i })).toBeNull();
   });
 });

@@ -115,6 +115,7 @@ export function InstanceRoomPage({
           title: "Room Closed",
           body: "The host has left the room. You have been redirected to active matches.",
           durationMs: 4000,
+          variant: "info",
         });
       } catch {
         // ignore

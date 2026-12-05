@@ -2,13 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
+
 import { Gamepad2, Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import {
-  InstanceList,
-} from "@/features/instances/components";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import { InstanceList } from "@/features/instances/components";
 import { useListInstances } from "@/features/instances/hooks/useListInstances";
+
+import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
 export interface InstancesPageProps {
@@ -16,6 +20,7 @@ export interface InstancesPageProps {
 }
 
 export function InstancesPage({ className }: InstancesPageProps) {
+  const toast = useToast();
   const [statusFilter, setStatusFilter] = React.useState<
     "all" | "open" | "running"
   >("all");
@@ -27,6 +32,8 @@ export function InstancesPage({ className }: InstancesPageProps) {
     setIsRefreshing(true);
     try {
       await refresh();
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't refresh live rooms");
     } finally {
       setIsRefreshing(false);
     }

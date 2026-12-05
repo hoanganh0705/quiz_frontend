@@ -23,6 +23,8 @@ export interface UseSendFriendRequestResult {
 
 export interface UseSendFriendRequestOptions {
   currentUserId?: string | null;
+  onSuccess?: () => void;
+  onError?: (cause: unknown) => void;
 }
 
 const COOLDOWN_MS = 500;
@@ -131,6 +133,12 @@ export function useSendFriendRequest(
           }
           await revalidate(targetUserId);
         },
+        onSuccess: () => {
+          options.onSuccess?.();
+        },
+        onError: (cause) => {
+          options.onError?.(cause);
+        },
         cooldownMs: COOLDOWN_MS,
       });
     };
@@ -140,12 +148,14 @@ export function useSendFriendRequest(
       isPending: isInFlight,
       error,
     });
-  }, [targetUserId,
+  }, [
+    targetUserId,
     permissions.canFriendRequest,
     dispatchMutation,
     isInFlight,
     error,
     revalidate,
+    options,
   ]);
 
   return result;

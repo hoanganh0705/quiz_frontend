@@ -2,6 +2,8 @@
 
 import { useCallback } from "react";
 
+import { useToast } from "@/providers/ToastProvider";
+
 import { FriendRequestEmptyState } from "@/features/social/components/FriendRequestEmptyState";
 import { FriendRequestItem } from "@/features/social/components/FriendRequestItem";
 import { FriendRequestSkeleton } from "@/features/social/components/FriendRequestSkeleton";
@@ -26,17 +28,40 @@ function IncomingRowActions({
   targetUserId: string;
   requesterLabel: string;
 }): ReactElement {
+  const toast = useToast();
   const { respond, isPending } = useRespondFriendRequest(targetUserId, {
     assumeCanRespond: true,
   });
 
-  const handleAccept = useCallback(() => {
-    void respond({ friendshipId, action: "accept" });
-  }, [friendshipId, respond]);
+  const handleAccept = useCallback(async () => {
+    const ok = await respond({ friendshipId, action: "accept" });
+    if (ok) {
+      toast.success(
+        "Friend request accepted",
+        `You are now friends with ${requesterLabel}.`,
+      );
+    } else {
+      toast.error(
+        "Unable to accept request",
+        "Please try again in a moment.",
+      );
+    }
+  }, [friendshipId, requesterLabel, respond, toast]);
 
-  const handleDecline = useCallback(() => {
-    void respond({ friendshipId, action: "decline" });
-  }, [friendshipId, respond]);
+  const handleDecline = useCallback(async () => {
+    const ok = await respond({ friendshipId, action: "decline" });
+    if (ok) {
+      toast.info(
+        "Request declined",
+        `Friend request from ${requesterLabel} has been declined.`,
+      );
+    } else {
+      toast.error(
+        "Unable to decline request",
+        "Please try again in a moment.",
+      );
+    }
+  }, [friendshipId, requesterLabel, respond, toast]);
 
   return (
     <>

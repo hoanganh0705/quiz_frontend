@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+import { ApiError } from "@/lib/api/core/ApiError";
+import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import { usePermission } from "@/features/admin/hooks/usePermission";
 
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/loading-states/LoadingSpinner";
-import { ApiError } from "@/lib/api/core/ApiError";
-import { getUserCopy } from "@/lib/api/error-codes";
-
-import { usePermission } from "@/features/admin/hooks/usePermission";
 
 import { useReevaluateUserAchievements } from "../hooks";
 
@@ -21,15 +24,40 @@ export function ReevaluateButton({
   userId,
   onCompleted,
 }: ReevaluateButtonProps) {
+  const toast = useToast();
+  const prevLifecycleRef = useRef<string>("idle");
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { hasPermission, isLoading } = usePermission("achievement_reevaluate");
   const { reevaluate, lifecycle, isPending, error, reset } =
     useReevaluateUserAchievements(userId);
 
   useEffect(() => {
-    if (lifecycle === "completed") {
+    if (
+      prevLifecycleRef.current !== "completed" &&
+      lifecycle === "completed"
+    ) {
+      toast.success(
+        "Re-evaluation complete",
+        "User achievements have been re-evaluated.",
+      );
       onCompleted?.();
     }
-  }, [lifecycle, onCompleted]);
+    prevLifecycleRef.current = lifecycle;
+  }, [lifecycle, onCompleted, toast]);
+
+  useEffect(() => {
+    if (!error) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === error) return;
+    lastToastedErrorRef.current = error;
+    if (error.code === "REVAL_RUNNING") {
+      toast.warning("Re-evaluation in progress", getUserCopy(error.code).body);
+    } else {
+      pushErrorToast(toast, error, "Couldn't re-evaluate achievements");
+    }
+  }, [error, toast]);
 
   useEffect(() => {
     return () => {
@@ -53,8 +81,6 @@ export function ReevaluateButton({
   }
 
   const isRunning = lifecycle === "running";
-  const isCompleted = lifecycle === "completed";
-  const isFailed = lifecycle === "failed";
 
   const label =
     lifecycle === "idle"

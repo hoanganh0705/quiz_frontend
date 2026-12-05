@@ -73,13 +73,23 @@ export function AttemptStartCta(
     }
     if (outcome.kind === "already_started") {
       const copy = getUserCopy("ATTEMPT_ALREADY_STARTED");
-      push({ title: copy.title, body: copy.body, durationMs: 5000 });
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "info",
+      });
       onAlreadyStarted?.();
       return;
     }
     if (outcome.kind === "quiz_unpublished") {
       const copy = getUserCopy("ATTEMPT_QUIZ_NOT_PUBLISHED");
-      push({ title: copy.title, body: copy.body, durationMs: 5000 });
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "error",
+      });
       if (idOrSlug) {
         router.replace(`/quizzes/${encodeURIComponent(idOrSlug)}`);
       }
@@ -88,7 +98,12 @@ export function AttemptStartCta(
     if (outcome.kind === "retryable") {
       const apiError = outcome.error as ApiError;
       const copy = getUserCopy(apiError.code ?? "GLOBAL_INTERNAL_ERROR");
-      push({ title: copy.title, body: copy.body, durationMs: 5000 });
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "error",
+      });
       return;
     }
   };

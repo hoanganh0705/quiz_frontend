@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 import { Plus, Sparkles } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
@@ -17,6 +21,9 @@ import { MyQuizzesTable } from "./MyQuizzesTable";
 import { MyQuizzesTabs } from "./MyQuizzesTabs";
 
 export function MyQuizzesDashboardPage(): React.ReactElement {
+  const toast = useToast();
+  const lastListErrorRef = useRef<unknown>(null);
+  const lastAnalyticsErrorRef = useRef<unknown>(null);
   const activeTab = useMyQuizzesActiveTab();
 
   const isAll = activeTab === "all";
@@ -31,6 +38,40 @@ export function MyQuizzesDashboardPage(): React.ReactElement {
     enabled: isPublished,
   });
   const analyticsResult = useMyQuizzesAnalytics({ enabled: isAnalytics });
+
+  const activeListResult = isAll
+    ? allResult
+    : isDrafts
+      ? draftsResult
+      : isPublished
+        ? publishedResult
+        : null;
+
+  useEffect(() => {
+    const listError = activeListResult?.error;
+    const itemCount = activeListResult?.items.length ?? 0;
+    if (!listError || itemCount === 0) {
+      lastListErrorRef.current = null;
+      return;
+    }
+    if (lastListErrorRef.current === listError) return;
+    lastListErrorRef.current = listError;
+    pushErrorToast(toast, listError, "Couldn't load more quizzes");
+  }, [activeListResult?.error, activeListResult?.items.length, toast]);
+
+  useEffect(() => {
+    if (!isAnalytics || !analyticsResult.error) {
+      lastAnalyticsErrorRef.current = null;
+      return;
+    }
+    if (lastAnalyticsErrorRef.current === analyticsResult.error) return;
+    lastAnalyticsErrorRef.current = analyticsResult.error;
+    pushErrorToast(
+      toast,
+      analyticsResult.error,
+      "Couldn't load quiz analytics",
+    );
+  }, [isAnalytics, analyticsResult.error, toast]);
 
   return (
     <div className={`${PAGE_CONTAINER_CLASS} space-y-6`}>

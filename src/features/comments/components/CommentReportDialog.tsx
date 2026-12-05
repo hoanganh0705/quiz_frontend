@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Send } from "lucide-react";
 
 import {
@@ -17,6 +17,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useReportComment } from "@/features/comments/hooks/useReportComment";
 
@@ -74,6 +76,8 @@ function CommentReportDialogBody({
 }: CommentReportDialogBodyProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
 
   const { report, isLoading, reported, isAlreadyReported, error } =
     useReportComment(commentId);
@@ -82,14 +86,28 @@ function CommentReportDialogBody({
   const [description, setDescription] = useState("");
 
   useEffect(() => {
+    if (!error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't submit report");
+  }, [error, toast]);
+
+  useEffect(() => {
     if (reported && !isAlreadyReported) {
+      toast.success(
+        "Comment reported",
+        "Thanks — a moderator will review it shortly.",
+      );
       onReported?.();
 
       const t = setTimeout(() => onClose(), 100);
       return () => clearTimeout(t);
     }
     return undefined;
-  }, [reported, isAlreadyReported, onReported, onClose]);
+  }, [reported, isAlreadyReported, onReported, onClose, toast]);
 
   const trimmedDescription = description.trim();
   const descriptionValid =

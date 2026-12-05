@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import { isApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   completeAttempt,
@@ -132,6 +134,7 @@ export function InstanceGameView({
 
   const currentQuestionId = bundle?.question.id ?? null;
   const { submit } = useSubmitInstanceAnswer(instanceId, currentQuestionId);
+  const toast = useToast();
 
   const [showIncompleteDialog, setShowIncompleteDialog] = useState(false);
   const completedAttemptRef = useRef(false);
@@ -326,10 +329,11 @@ export function InstanceGameView({
               ? completed.correctCount
               : null,
       };
-    } catch {
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't finalize your answers");
       return { resolvedAttemptId: activeAttemptId };
     }
-  }, [attemptId, instanceId]);
+  }, [attemptId, instanceId, toast]);
 
   const syncFinishedToBackend = useCallback(
     async (resolvedAttemptId?: string | null) => {
@@ -347,7 +351,10 @@ export function InstanceGameView({
           refreshServerFinalLeaderboard();
         }
       } catch {
-        // WS and 3s polling continue to reconcile
+        toast.warning(
+          "Sync delayed",
+          "We couldn't confirm your finish with the server yet — retrying in the background.",
+        );
       }
     },
     [
@@ -356,6 +363,7 @@ export function InstanceGameView({
       emitPlayerFinished,
       finishBattle,
       refreshServerFinalLeaderboard,
+      toast,
     ],
   );
 
@@ -513,10 +521,16 @@ export function InstanceGameView({
   );
 
   const handleHostEndBattle = useCallback(() => {
-    void emitEndGame();
+    void Promise.resolve(emitEndGame())
+      .then(() => {
+        toast.info("Battle ended", "Finalizing standings for all players.");
+      })
+      .catch((err) => {
+        pushErrorToast(toast, err, "Couldn't end battle");
+      });
     finishBattle(instanceId, "normal");
     refreshServerFinalLeaderboard();
-  }, [emitEndGame, finishBattle, instanceId, refreshServerFinalLeaderboard]);
+  }, [emitEndGame, finishBattle, instanceId, refreshServerFinalLeaderboard, toast]);
 
   const handleRequestFinish = useCallback(() => {
     if (!allAnswered) {

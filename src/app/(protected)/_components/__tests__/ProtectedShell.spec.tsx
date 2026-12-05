@@ -140,6 +140,35 @@ describe("ProtectedShell integration", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
+  it("does not clear token or redirect on hydration frame when token exists and /auth/me has not errored yet", () => {
+    const replace = vi.fn();
+    mockedUseRouter.mockReturnValue({
+      replace,
+      back: vi.fn(),
+      forward: vi.fn(),
+      push: vi.fn(),
+      refresh: vi.fn(),
+      prefetch: vi.fn(),
+    } as never);
+    mockedUseAuth.mockReturnValue({
+      currentUser: null,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    mockedGetAuthToken.mockReturnValue("valid-token");
+
+    render(
+      <ProtectedShell>
+        <div data-testid="protected-child">child</div>
+      </ProtectedShell>,
+    );
+
+    expect(mockedClearAuthToken).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
   it("clears stale cookie and redirects on 401 auth failure instead of hanging forever", async () => {
     const replace = vi.fn();
     mockedUseRouter.mockReturnValue({

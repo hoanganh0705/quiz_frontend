@@ -6,6 +6,9 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/shared/utils/merge-class-names";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useVoteComment } from "@/features/comments/hooks/useVoteComment";
 import type {
   CommentUserVote,
@@ -47,9 +50,16 @@ export function CommentVoteButtons({
   showCounts = true,
   className,
 }: CommentVoteButtonsProps) {
-  const { toggleVote, isLoading } = useVoteComment(commentId, { quizId });
-
+  const toast = useToast();
   const [announcement, setAnnouncement] = useState<string>("");
+
+  const { toggleVote, isLoading } = useVoteComment(commentId, {
+    quizId,
+    onError: (err) => {
+      setAnnouncement("Vote could not be recorded");
+      pushErrorToast(toast, err, "Couldn't record vote");
+    },
+  });
 
   if (isOwner || !isAuthenticated) {
     return (

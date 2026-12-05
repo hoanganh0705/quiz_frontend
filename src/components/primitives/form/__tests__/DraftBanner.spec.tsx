@@ -44,7 +44,7 @@ describe("<DraftBanner />", () => {
     expect(container.querySelector('[data-testid="draft-banner"]')).toBeNull();
   });
 
-  it("(d) clicking Restore calls restore()", () => {
+  it("(d) clicking Restore calls restore() and hides the banner", () => {
     const restore = vi.fn();
     render(
       <DraftBanner
@@ -55,6 +55,7 @@ describe("<DraftBanner />", () => {
     );
     fireEvent.click(screen.getByTestId("draft-banner-restore"));
     expect(restore).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("draft-banner")).toBeNull();
   });
 
   it("(e) clicking Dismiss calls dismiss()", () => {

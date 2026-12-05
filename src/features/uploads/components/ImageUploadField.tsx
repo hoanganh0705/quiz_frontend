@@ -2,10 +2,11 @@
 
 import * as React from "react";
 
-import { Loader2, X } from "lucide-react";
+import { ImageIcon, Loader2, X } from "lucide-react";
 import { useController } from "react-hook-form";
 
 import { deriveUrlClient } from "@/lib/storage/public-id-pattern";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useUpload } from "@/features/uploads/hooks/useUpload";
 
@@ -71,12 +72,40 @@ export function ImageUploadField<T extends z.ZodTypeAny>(
   } = props;
 
   const { field, fieldState, formState } = useController({ name });
+  const toast = useToast();
   const [oversize, setOversize] = React.useState<{
     fileName: string;
     fileSize: number;
   } | null>(null);
+  const [uploadedPreviewUrl, setUploadedPreviewUrl] = React.useState<
+    string | null
+  >(null);
+  const [previewFailedUrl, setPreviewFailedUrl] = React.useState<string | null>(
+    null,
+  );
+  const [localFallbackUrl, setLocalFallbackUrl] = React.useState<string | null>(
+    null,
+  );
+  const localFallbackUrlRef = React.useRef<string | null>(null);
 
-  const { upload, isUploading, progress, error, retry } = useUpload();
+  const revokeLocalFallback = React.useCallback(() => {
+    if (localFallbackUrlRef.current) {
+      URL.revokeObjectURL(localFallbackUrlRef.current);
+      localFallbackUrlRef.current = null;
+    }
+    setLocalFallbackUrl(null);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (localFallbackUrlRef.current) {
+        URL.revokeObjectURL(localFallbackUrlRef.current);
+        localFallbackUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const { upload, isUploading, progress } = useUpload();
 
   const inputDisabled =
     disabled === true
@@ -106,13 +135,28 @@ export function ImageUploadField<T extends z.ZodTypeAny>(
       setOversize(null);
       try {
         const result = await upload({ file, purpose });
+        revokeLocalFallback();
+        if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+          const objectUrl = URL.createObjectURL(file);
+          localFallbackUrlRef.current = objectUrl;
+          setLocalFallbackUrl(objectUrl);
+        }
+        setUploadedPreviewUrl(result.url || null);
         field.onChange(result.publicId);
-      } catch {
-        // Error is surfaced via `useUpload`'s `error` state and will
-        // render below. Do not write `field.value` on failure.
+      } catch (err: unknown) {
+        const rawMessage =
+          err instanceof Error && err.message.trim().length > 0
+            ? err.message.trim()
+            : "Could not upload the image. Please try another file.";
+        toast.push({
+          title: "Upload failed",
+          body: rawMessage,
+          durationMs: 5000,
+          variant: "error",
+        });
       }
     },
-    [field, maxBytes, purpose, upload],
+    [field, maxBytes, purpose, revokeLocalFallback, toast, upload],
   );
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>): void {
@@ -124,11 +168,16 @@ export function ImageUploadField<T extends z.ZodTypeAny>(
   function handleRemove(): void {
     field.onChange("");
     setOversize(null);
+    setUploadedPreviewUrl(null);
+    setPreviewFailedUrl(null);
+    revokeLocalFallback();
   }
 
   const previewUrl = isPublicIdShape(value)
-    ? deriveUrlClient(value, purpose)
+    ? (uploadedPreviewUrl ?? deriveUrlClient(value, purpose))
     : null;
+  const isPreviewBroken =
+    previewUrl !== null && previewFailedUrl === previewUrl;
 
   return (
     <div
@@ -147,12 +196,29 @@ export function ImageUploadField<T extends z.ZodTypeAny>(
           className="relative inline-block rounded-md border bg-muted p-2"
           data-testid={`image-upload-field-preview-${name}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={previewUrl}
-            alt={`${label} preview`}
-            className="max-h-40 max-w-xs rounded"
-          />
+          {isPreviewBroken ? (
+            <div className="flex items-center gap-2.5 px-2 py-2 text-xs text-muted-foreground">
+              <ImageIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Image attached (preview unavailable)</span>
+            </div>
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={previewUrl}
+              alt={`${label} preview`}
+              className="max-h-40 max-w-xs rounded"
+              onError={() => {
+                if (
+                  localFallbackUrl &&
+                  uploadedPreviewUrl !== localFallbackUrl
+                ) {
+                  setUploadedPreviewUrl(localFallbackUrl);
+                  return;
+                }
+                setPreviewFailedUrl(previewUrl);
+              }}
+            />
+          )}
           <button
             type="button"
             onClick={handleRemove}
@@ -200,25 +266,6 @@ export function ImageUploadField<T extends z.ZodTypeAny>(
           (selected {oversize.fileName} is{" "}
           {(oversize.fileSize / (1024 * 1024)).toFixed(1)} MB).
         </p>
-      ) : null}
-
-      {error && !isUploading ? (
-        <div
-          className="flex items-center gap-2 text-xs text-destructive"
-          role="alert"
-          data-testid={`image-upload-field-error-${name}`}
-        >
-          <span>Upload failed: {error.message}</span>
-          <button
-            type="button"
-            onClick={() => {
-              void retry();
-            }}
-            className="rounded border border-destructive/40 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide hover:bg-destructive/10"
-          >
-            Retry
-          </button>
-        </div>
       ) : null}
 
       {errorMessage ? (

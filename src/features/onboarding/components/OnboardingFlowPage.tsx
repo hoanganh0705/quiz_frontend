@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   InterestSelectionStep,
   ProfileSetupStep,
@@ -22,6 +24,7 @@ const TOTAL_STEPS = 4;
 
 const OnboardingPage = function OnboardingPage() {
   const router = useRouter();
+  const toast = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [onboardingData, setOnboardingData] = useLocalStorage<OnboardingData>(
     "onboarding-data",
@@ -64,6 +67,7 @@ const OnboardingPage = function OnboardingPage() {
   const handleComplete = useCallback(async () => {
     const displayName = onboardingData.profile.displayName.trim();
     const bio = onboardingData.profile.bio.trim();
+    let profileSyncFailed = false;
 
     if (displayName.length > 0 || bio.length > 0) {
       try {
@@ -72,8 +76,17 @@ const OnboardingPage = function OnboardingPage() {
           ...(bio.length > 0 ? { bio } : {}),
         });
       } catch {
-        // Non-blocking: allow user to proceed even if profile sync fails transiently.
+        profileSyncFailed = true;
       }
+    }
+
+    if (profileSyncFailed) {
+      toast.warning(
+        "Profile details not saved",
+        "We couldn't save your profile details right now. You can update them anytime in Settings.",
+      );
+    } else {
+      toast.success("Welcome to QuizHub!", "Your profile is all set up.");
     }
 
     setOnboardingData((prev) => ({
@@ -88,6 +101,7 @@ const OnboardingPage = function OnboardingPage() {
     setOnboardingData,
     setHasCompletedOnboarding,
     router,
+    toast,
   ]);
 
   const handleSkip = useCallback(() => {

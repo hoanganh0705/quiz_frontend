@@ -9,6 +9,8 @@ import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDial
 import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useEditComment } from "@/features/comments/hooks/useEditComment";
 import { useDeleteComment } from "@/features/comments/hooks/useDeleteComment";
@@ -39,11 +41,14 @@ export function CommentEditInline({
   onDeleted,
   className,
 }: CommentEditInlineProps) {
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [draftBody, setDraftBody] = useState(initialBody);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const seenInitialRef = useRef(initialBody);
+  const lastEditErrorRef = useRef<unknown>(null);
+  const lastDeleteErrorRef = useRef<unknown>(null);
 
   const {
     editComment,
@@ -69,6 +74,26 @@ export function CommentEditInline({
     }
   }, [initialBody, editing]);
 
+  useEffect(() => {
+    if (!editError) {
+      lastEditErrorRef.current = null;
+      return;
+    }
+    if (lastEditErrorRef.current === editError) return;
+    lastEditErrorRef.current = editError;
+    pushErrorToast(toast, editError, "Couldn't update comment");
+  }, [editError, toast]);
+
+  useEffect(() => {
+    if (!deleteError) {
+      lastDeleteErrorRef.current = null;
+      return;
+    }
+    if (lastDeleteErrorRef.current === deleteError) return;
+    lastDeleteErrorRef.current = deleteError;
+    pushErrorToast(toast, deleteError, "Couldn't delete comment");
+  }, [deleteError, toast]);
+
   if (!isOwner) return null;
 
   const trimmed = draftBody.trim();
@@ -81,6 +106,7 @@ export function CommentEditInline({
     const ok = await editComment({ body: trimmed });
     if (ok) {
       setEditing(false);
+      toast.success("Comment updated");
     }
   };
 
@@ -88,6 +114,7 @@ export function CommentEditInline({
     const ok = await deleteComment();
     if (ok) {
       setConfirmOpen(false);
+      toast.success("Comment deleted");
       onDeleted?.();
     }
   };

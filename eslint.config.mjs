@@ -182,6 +182,7 @@ const eslintConfig = [
       "src/features/admin/review-moderation/hooks/useReviewReports.ts",
       "src/features/admin/comment-moderation/hooks/useCommentReports.ts",
       "src/features/social/services/feed.service.ts",
+      "src/features/payments/services/payments.service.ts",
     ],
     rules: {
       "no-restricted-syntax": "off",

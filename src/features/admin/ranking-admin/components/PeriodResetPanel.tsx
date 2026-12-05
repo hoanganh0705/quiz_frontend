@@ -3,6 +3,9 @@
 import { useCallback, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -39,6 +42,7 @@ export function PeriodResetPanel({
   const [periodIdentifier, setPeriodIdentifier] = useState(
     initialPeriodIdentifier,
   );
+  const toast = useToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const {
@@ -59,12 +63,18 @@ export function PeriodResetPanel({
         periodIdentifier: periodIdentifier || undefined,
         confirmString: RANKING_RESET_CONFIRM_STRING,
       });
-    } catch {
-      // Error is captured via the hook's `error` state.
+      toast.success(
+        "Ranking period reset",
+        periodIdentifier
+          ? `Reset rankings for period "${periodIdentifier}".`
+          : "Ranking period has been reset.",
+      );
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't reset ranking period");
     } finally {
       setConfirmOpen(false);
     }
-  }, [trigger, periodIdentifier]);
+  }, [trigger, periodIdentifier, toast]);
 
   const isButtonDisabled = isRunning || cooldownRemaining !== null;
 

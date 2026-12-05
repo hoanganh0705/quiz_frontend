@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { coerceToApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 
 import { Button } from "@/components/ui/Button";
@@ -113,14 +113,10 @@ function AuditLogPageContent(): React.ReactElement {
           title: "Audit log exported",
           body: `Downloaded ${filename}`,
           durationMs: DEFAULT_TOAST_DURATION_MS,
+          variant: "success",
         });
       } catch (err) {
-        const apiError = coerceToApiError(err);
-        toast.push({
-          title: "Export failed",
-          body: apiError.message || "Unable to export audit log.",
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
+        pushErrorToast(toast, err, "Export failed");
       }
     },
     [toast],

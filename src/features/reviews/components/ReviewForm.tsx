@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { reviewFormSchema } from "@/lib/forms/presets";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { StarRatingInput } from "@/features/reviews/components/StarRatingInput";
 import { ReviewGateNotice } from "@/features/reviews/components/ReviewGateState";
@@ -78,6 +80,8 @@ export function ReviewForm({
   startAttemptHref,
   onCreateSuccess,
 }: ReviewFormProps) {
+  const toast = useToast();
+  const lastSubmitErrorRef = useRef<unknown>(null);
   const gateParams: UseReviewGateParams = useMemo(() => ({ quizId }), [quizId]);
   const { state, isLoading, revalidate } = useReviewGate(gateParams);
 
@@ -97,9 +101,20 @@ export function ReviewForm({
       setComment("");
       setLocalErrors({});
       resetSubmit();
+      toast.success("Review posted", "Thanks for sharing your feedback!");
       onCreateSuccess?.();
     },
   });
+
+  useEffect(() => {
+    if (!submitError) {
+      lastSubmitErrorRef.current = null;
+      return;
+    }
+    if (lastSubmitErrorRef.current === submitError) return;
+    lastSubmitErrorRef.current = submitError;
+    pushErrorToast(toast, submitError, "Couldn't post review");
+  }, [submitError, toast]);
 
   const handleSubmit = useCallback(async () => {
     const trimmed = comment.trim();

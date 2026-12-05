@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   ConversationList,
@@ -28,7 +29,9 @@ import type { DirectMessage } from "@/features/chat/types";
 export function MessagesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { push } = useToast();
+  const toast = useToast();
+  const lastConversationsErrorRef = useRef<unknown>(null);
+  const lastMessagesErrorRef = useRef<unknown>(null);
   const currentUser = useUser();
   const currentUserId = currentUser?.userId ?? null;
 
@@ -42,6 +45,7 @@ export function MessagesPage() {
     isLoadingMore: isLoadingMoreConversations,
     hasMore: hasMoreConversations,
     loadMore: loadMoreConversations,
+    error: conversationsError,
   } = useConversations(debouncedSearch);
 
   const activeConversation = useMemo(
@@ -58,7 +62,28 @@ export function MessagesPage() {
     isLoadingOlder,
     hasOlder,
     loadOlder,
+    error: messagesError,
   } = useMessages(activeConversationId);
+
+  useEffect(() => {
+    if (!conversationsError) {
+      lastConversationsErrorRef.current = null;
+      return;
+    }
+    if (lastConversationsErrorRef.current === conversationsError) return;
+    lastConversationsErrorRef.current = conversationsError;
+    pushErrorToast(toast, conversationsError, "Couldn't load conversations");
+  }, [conversationsError, toast]);
+
+  useEffect(() => {
+    if (!messagesError) {
+      lastMessagesErrorRef.current = null;
+      return;
+    }
+    if (lastMessagesErrorRef.current === messagesError) return;
+    lastMessagesErrorRef.current = messagesError;
+    pushErrorToast(toast, messagesError, "Couldn't load messages");
+  }, [messagesError, toast]);
 
   const { send } = useSendMessage();
   const { markRead } = useMarkConversationRead();
@@ -114,29 +139,32 @@ export function MessagesPage() {
         },
         {
           onError: (err) => {
-            push({
-              title: "Message failed to send",
-              body: err.message,
-              durationMs: DEFAULT_TOAST_DURATION_MS,
-            });
+            pushErrorToast(toast, err, "Message failed to send");
           },
         },
       );
     },
-    [activeConversationId, currentUserId, send, push],
+    [activeConversationId, currentUserId, send, toast],
   );
 
   const handleRetryMessage = useCallback(
     (message: DirectMessage) => {
       if (!activeConversationId || !currentUserId) return;
-      send({
-        conversationId: activeConversationId,
-        content: message.content,
-        senderId: currentUserId,
-        clientMessageId: message.clientMessageId ?? undefined,
-      });
+      send(
+        {
+          conversationId: activeConversationId,
+          content: message.content,
+          senderId: currentUserId,
+          clientMessageId: message.clientMessageId ?? undefined,
+        },
+        {
+          onError: (err) => {
+            pushErrorToast(toast, err, "Message failed to send");
+          },
+        },
+      );
     },
-    [activeConversationId, currentUserId, send],
+    [activeConversationId, currentUserId, send, toast],
   );
 
   const handleDeleteMessage = useCallback(
@@ -146,16 +174,12 @@ export function MessagesPage() {
         { conversationId: activeConversationId, messageId },
         {
           onError: (err) => {
-            push({
-              title: "Could not delete message",
-              body: err.message,
-              durationMs: DEFAULT_TOAST_DURATION_MS,
-            });
+            pushErrorToast(toast, err, "Couldn't delete message");
           },
         },
       );
     },
-    [activeConversationId, deleteMessage, push],
+    [activeConversationId, deleteMessage, toast],
   );
 
   const hasActiveThread = Boolean(activeConversationId);

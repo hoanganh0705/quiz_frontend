@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useCallback } from "react";
+import { createElement, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -20,10 +20,13 @@ import {
 import { cn } from "@/shared/utils/merge-class-names";
 import { Button } from "@/components/ui/Button";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import {
+  useDeleteNotification,
   useMarkNotificationRead,
   useMarkNotificationUnread,
-  useDeleteNotification,
 } from "@/features/notifications/hooks";
 import type { Notification } from "@/features/notifications/types";
 
@@ -161,14 +164,55 @@ export function NotificationItem({
   className,
 }: NotificationItemProps) {
   const router = useRouter();
-  const { markRead, state: readState } = useMarkNotificationRead(
-    notification.isRead ? null : notification.id,
-  );
-  const { markUnread, state: unreadState } = useMarkNotificationUnread(
-    notification.isRead ? notification.id : null,
-  );
-  const { deleteNotification: removeNotification, state: deleteState } =
-    useDeleteNotification(notification.id);
+  const toast = useToast();
+  const lastReadErrorRef = useRef<unknown>(null);
+  const lastUnreadErrorRef = useRef<unknown>(null);
+  const lastDeleteErrorRef = useRef<unknown>(null);
+  const {
+    markRead,
+    state: readState,
+    error: readError,
+  } = useMarkNotificationRead(notification.isRead ? null : notification.id);
+  const {
+    markUnread,
+    state: unreadState,
+    error: unreadError,
+  } = useMarkNotificationUnread(notification.isRead ? notification.id : null);
+  const {
+    deleteNotification: removeNotification,
+    state: deleteState,
+    error: deleteError,
+  } = useDeleteNotification(notification.id);
+
+  useEffect(() => {
+    if (!readError) {
+      lastReadErrorRef.current = null;
+      return;
+    }
+    if (lastReadErrorRef.current === readError) return;
+    lastReadErrorRef.current = readError;
+    pushErrorToast(toast, readError, "Couldn't mark notification as read");
+  }, [readError, toast]);
+
+  useEffect(() => {
+    if (!unreadError) {
+      lastUnreadErrorRef.current = null;
+      return;
+    }
+    if (lastUnreadErrorRef.current === unreadError) return;
+    lastUnreadErrorRef.current = unreadError;
+    pushErrorToast(toast, unreadError, "Couldn't mark notification as unread");
+  }, [unreadError, toast]);
+
+  useEffect(() => {
+    if (!deleteError) {
+      lastDeleteErrorRef.current = null;
+      return;
+    }
+    if (lastDeleteErrorRef.current === deleteError) return;
+    lastDeleteErrorRef.current = deleteError;
+    pushErrorToast(toast, deleteError, "Couldn't delete notification");
+  }, [deleteError, toast]);
 
   const Icon = getNotificationTypeIcon(notification.type);
   const accent = getTypeAccent(notification.type);
@@ -203,11 +247,17 @@ export function NotificationItem({
         } else {
           await markRead();
         }
-      } catch {
-        // Hook surfaces the typed error already; no additional copy needed.
+      } catch (err) {
+        pushErrorToast(
+          toast,
+          err,
+          notification.isRead
+            ? "Couldn't mark notification as unread"
+            : "Couldn't mark notification as read",
+        );
       }
     },
-    [notification.isRead, markRead, markUnread],
+    [notification.isRead, markRead, markUnread, toast],
   );
 
   const handleDelete = useCallback(
@@ -215,11 +265,11 @@ export function NotificationItem({
       e.stopPropagation();
       try {
         await removeNotification();
-      } catch {
-        // Hook surfaces the typed error already.
+      } catch (err) {
+        pushErrorToast(toast, err, "Couldn't delete notification");
       }
     },
-    [removeNotification],
+    [removeNotification, toast],
   );
 
   const stopProp = (e: React.MouseEvent) => e.stopPropagation();

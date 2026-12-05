@@ -44,6 +44,7 @@ export function TagAdminPage(_props: TagAdminPageProps) {
         title: "Tag created",
         body: `"${tag.name}" has been created successfully.`,
         durationMs: DEFAULT_TOAST_DURATION_MS,
+        variant: "success",
       });
     },
     [push],

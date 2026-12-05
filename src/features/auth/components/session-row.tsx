@@ -103,6 +103,20 @@ function buildDeviceLine(session: SessionListItemDto): string {
   return `${browser} on ${os} · ${session.deviceType}`;
 }
 
+function formatIpAddress(ip: string | null | undefined): string {
+  if (!ip) {
+    return resolveCopy(COPY_KEYS.sessionList.ipFallback);
+  }
+  const trimmed = ip.trim();
+  if (trimmed === "::1" || trimmed === "127.0.0.1") {
+    return `Localhost (${trimmed})`;
+  }
+  if (trimmed === "::ffff:127.0.0.1") {
+    return "Localhost (127.0.0.1)";
+  }
+  return trimmed;
+}
+
 function SessionRowInner({
   session,
   pending = false,
@@ -114,7 +128,7 @@ function SessionRowInner({
     [session.lastActiveAt],
   );
   const ipDisplay = useMemo(
-    () => session.ipAddress ?? resolveCopy(COPY_KEYS.sessionList.ipFallback),
+    () => formatIpAddress(session.ipAddress),
     [session.ipAddress],
   );
 

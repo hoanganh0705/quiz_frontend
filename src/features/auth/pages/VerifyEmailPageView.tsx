@@ -1,10 +1,12 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { LOGIN_ROUTE } from "@/shared/config/routes";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   AuthCardLayout,
@@ -17,10 +19,39 @@ import { Button } from "@/components/ui/Button";
 
 function VerifyEmailInner() {
   const searchParams = useSearchParams();
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<string | null>(null);
   const token = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
   const email = useMemo(() => searchParams.get("email") ?? "", [searchParams]);
 
   const { state } = useVerifyEmailAutoRun(token);
+
+  useEffect(() => {
+    if (state.status !== "error") {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (
+      state.errorKind !== "rate_limited" &&
+      state.errorKind !== "server"
+    ) {
+      return;
+    }
+    if (lastToastedErrorRef.current === state.errorKind) return;
+    lastToastedErrorRef.current = state.errorKind;
+
+    if (state.errorKind === "rate_limited") {
+      toast.warning(
+        "Too many verification attempts",
+        "Please wait a moment and try opening your verification link again.",
+      );
+    } else {
+      toast.error(
+        "Verification temporarily unavailable",
+        "We couldn't complete email verification right now. Please try again in a moment.",
+      );
+    }
+  }, [state, toast]);
 
   const isInvalid =
     state.status === "error" && state.errorKind === "invalid_link";

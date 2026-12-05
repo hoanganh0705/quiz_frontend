@@ -1,13 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Swords } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/Button";
+import { Loader2, Swords } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useCreateInstance } from "@/features/instances/hooks/useCreateInstance";
+
+import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
 export interface HostLiveRoomCtaProps {
@@ -22,6 +28,7 @@ export function HostLiveRoomCta({
   className,
 }: HostLiveRoomCtaProps) {
   const router = useRouter();
+  const toast = useToast();
   const { bootstrapState, currentUser } = useAuthSession();
   const isAuthenticated =
     bootstrapState === "authenticated" && currentUser !== null;
@@ -59,8 +66,8 @@ export function HostLiveRoomCta({
           window.location.assign(`/instances/${res.instanceId}`);
         }
       }
-    } catch {
-      // Error is captured in useCreateInstance state
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't create live room");
     }
   };
 

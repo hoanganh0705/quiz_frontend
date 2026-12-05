@@ -4,7 +4,8 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 
 import { getUserCopy } from "@/lib/api/error-codes";
-import { useToast } from "@/providers/ToastProvider";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast, type ToastVariant } from "@/providers/ToastProvider";
 
 import {
   useCreateVersion,
@@ -84,7 +85,8 @@ export const QuizEditPage = memo(function QuizEditPage({
 }: QuizEditPageProps): React.ReactElement {
   const params = useParams();
   const router = useRouter();
-  const { push } = useToast();
+  const toast = useToast();
+  const { push } = toast;
 
   const quizId = quizIdProp ?? (params.id as string | undefined) ?? null;
 
@@ -100,8 +102,8 @@ export const QuizEditPage = memo(function QuizEditPage({
   const [showPublishConfirm, setShowPublishConfirm] = useState(false);
 
   const showToast = useCallback(
-    (title: string, body: string) => {
-      push({ title, body, durationMs: 5000 });
+    (title: string, body: string, variant: ToastVariant = "default") => {
+      push({ title, body, durationMs: 5000, variant });
     },
     [push],
   );
@@ -142,6 +144,11 @@ export const QuizEditPage = memo(function QuizEditPage({
 
       setActiveTab("drafts");
       setActiveVersionId(version.quizVersionId);
+      showToast(
+        "Draft created",
+        `Version ${version.versionNumber} is ready to edit.`,
+        "success",
+      );
 
       void versionsResult.refresh();
     },
@@ -159,7 +166,11 @@ export const QuizEditPage = memo(function QuizEditPage({
         {},
         { categoryPrefix: "quiz-edit", quizId },
       );
-      showToast("Changes saved", "Your changes have been saved successfully.");
+      showToast(
+        "Changes saved",
+        "Your changes have been saved successfully.",
+        "success",
+      );
       void versionsResult.refresh();
     },
   });
@@ -177,7 +188,7 @@ export const QuizEditPage = memo(function QuizEditPage({
         { versionId: version.quizVersionId },
         { categoryPrefix: "quiz-edit", quizId },
       );
-      showToast("Published", "Your quiz is now live on /quizzes!");
+      showToast("Published", "Your quiz is now live on /quizzes!", "success");
       void versionsResult.refresh();
 
       if (quiz?.slug) {
@@ -205,12 +216,15 @@ export const QuizEditPage = memo(function QuizEditPage({
       if (activeVersionId === deletedId) {
         setActiveVersionId(null);
       }
-      showToast("Draft deleted", "The draft version has been removed.");
+      showToast(
+        "Draft deleted",
+        "The draft version has been removed.",
+        "success",
+      );
       void versionsResult.refresh();
     },
     onError: (error) => {
-      const copy = getUserCopy(error.code);
-      showToast(copy.title, error.message || copy.body);
+      pushErrorToast(toast, error, "Couldn't delete draft");
     },
   });
 
@@ -380,17 +394,29 @@ export const QuizEditPage = memo(function QuizEditPage({
       showToast(
         "Too many requests",
         "Please wait a moment before trying again.",
+        "warning",
       );
     } else if ((publishError.status ?? 0) >= 500) {
       showToast(
         "Something went wrong",
         "Please try again. If the problem persists, contact support.",
+        "error",
       );
     } else {
       const copy = getUserCopy(publishError.code);
-      showToast(copy.title, copy.body);
+      showToast(copy.title, copy.body, "error");
     }
   }, [publishError, showToast, router]);
+
+  useEffect(() => {
+    if (
+      createVersionError &&
+      createVersionError.code !== "GLOBAL_RATE_LIMITED" &&
+      (createVersionError.status ?? 0) < 500
+    ) {
+      pushErrorToast(toast, createVersionError, "Couldn't create draft version");
+    }
+  }, [createVersionError, toast]);
 
   useEffect(() => {
     if (
@@ -404,8 +430,14 @@ export const QuizEditPage = memo(function QuizEditPage({
         { code: updateVersionError.code, status: updateVersionError.status },
         { categoryPrefix: "quiz-edit", quizId },
       );
+      if (
+        updateVersionError.code !== "GLOBAL_RATE_LIMITED" &&
+        (updateVersionError.status ?? 0) < 500
+      ) {
+        pushErrorToast(toast, updateVersionError, "Couldn't save changes");
+      }
     }
-  }, [updateVersionError, addSentryBreadcrumb]);
+  }, [updateVersionError, quizId, toast]);
 
   const handleEdit = useCallback(
     (versionId: string) => {
@@ -614,11 +646,20 @@ export const QuizEditPage = memo(function QuizEditPage({
                     quizId={quizId}
                     version={activeVersion as unknown as QuizVersionSummary}
                     onDraftCreated={(newVersion) => {
+                      toast.success(
+                        "Draft created",
+                        "You can now edit this new draft version.",
+                      );
                       router.push(
                         `/my-quizzes/${quizId}/edit?versionId=${newVersion.quizVersionId}`,
                       );
                     }}
                     onError={(error) => {
+                      pushErrorToast(
+                        toast,
+                        error,
+                        "Couldn't create draft from published version",
+                      );
                       addSentryBreadcrumb(
                         "error",
                         "Failed to create draft from published version",

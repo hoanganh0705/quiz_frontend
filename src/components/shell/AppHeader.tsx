@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
 import {
   Bookmark,
@@ -14,6 +14,8 @@ import {
   Shield,
   User as UserIcon,
 } from "lucide-react";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import { useAdminRole } from "@/features/admin/hooks/useAdminRole";
 import { useAuthState } from "@/features/auth/hooks";
@@ -55,9 +57,38 @@ export function AppHeader() {
   const { t } = useAppLanguage();
   const { isAuthenticated, setAuthenticated } = useAuthState();
   const router = useRouter();
+  const toast = useToast();
   const user = useUser();
   const clearUser = useClearUser();
   const isMac = useIsMac();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof document === "undefined") return;
+
+    const root = document.documentElement;
+    const syncHeight = () => {
+      const height = Math.round(el.getBoundingClientRect().height);
+      root.style.setProperty("--app-header-height", `${height}px`);
+    };
+
+    syncHeight();
+
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        root.style.removeProperty("--app-header-height");
+      };
+    }
+
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--app-header-height");
+    };
+  }, [isAuthenticated]);
 
   const { isLoading: isAdminLoading, permissions, role } = useAdminRole();
   const canSeeAdmin = !isAdminLoading && permissions.length > 0;
@@ -80,11 +111,22 @@ export function AppHeader() {
 
   const { execute: handleLogout, isLoading: isLoggingOut } = useAsyncAction(
     async () => {
+      let serverLogoutFailed = false;
       try {
         await logout();
+      } catch {
+        serverLogoutFailed = true;
       } finally {
         setAuthenticated(false);
         clearUser();
+        if (serverLogoutFailed) {
+          toast.warning(
+            "Signed out locally",
+            "We couldn't reach the server to revoke your session, but you've been signed out on this device.",
+          );
+        } else {
+          toast.success("Signed out", "You have been signed out.");
+        }
         router.replace(LOGIN_ROUTE);
       }
     },
@@ -102,6 +144,7 @@ export function AppHeader() {
   if (isAuthenticated === undefined) {
     return (
       <header
+        ref={headerRef}
         className="fixed top-0 z-50 h-16 flex items-center
                    bg-background border-b border-border px-2 sm:px-4
                    transition-all duration-300"
@@ -113,6 +156,7 @@ export function AppHeader() {
 
   return (
     <header
+      ref={headerRef}
       className="fixed top-0 z-50 h-16 flex items-center
                  bg-background border-b border-border px-2 sm:px-4
                  transition-all duration-300"

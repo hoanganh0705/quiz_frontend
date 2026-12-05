@@ -1,5 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,9 +36,18 @@ export function FriendRequestCancelDialog({
   friendshipId,
   targetUserId,
 }: FriendRequestCancelDialogProps): React.JSX.Element | null {
+  const toast = useToast();
+  const prevPendingRef = useRef(false);
   const copy = CONFIRM_DIALOGS.cancel_friend_request;
   const { cancel, isPending, error, alreadyCancelled } =
     useCancelFriendRequest(targetUserId);
+
+  useEffect(() => {
+    if (prevPendingRef.current && !isPending && error === null) {
+      toast.info("Friend request cancelled");
+    }
+    prevPendingRef.current = isPending;
+  }, [isPending, error, toast]);
 
   if (typeof friendshipId !== "string" || friendshipId.length === 0) {
     return null;

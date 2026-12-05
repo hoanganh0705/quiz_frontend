@@ -10,7 +10,8 @@ export type RealtimeInvalidationSource =
   | "achievement"
   | "relationship"
   | "friend-request"
-  | "coin";
+  | "coin"
+  | "payment";
 
 interface RealtimeInvalidationBase {
   tabId: string;
@@ -53,6 +54,11 @@ export interface CoinInvalidationEvent extends RealtimeInvalidationBase {
   type: "coin";
 }
 
+export interface PaymentInvalidationEvent extends RealtimeInvalidationBase {
+  type: "payment";
+  orderId?: string;
+}
+
 export type RealtimeInvalidationPayload =
   | NotificationInvalidationEvent
   | InstanceInvalidationEvent
@@ -60,7 +66,8 @@ export type RealtimeInvalidationPayload =
   | AchievementInvalidationEvent
   | RelationshipInvalidationEvent
   | FriendRequestInvalidationEvent
-  | CoinInvalidationEvent;
+  | CoinInvalidationEvent
+  | PaymentInvalidationEvent;
 
 export type RealtimeInvalidationEnvelope = {
   [K in RealtimeInvalidationPayload as K["type"]]: K;
@@ -81,6 +88,7 @@ const VALID_SOURCES = new Set<string>([
   "relationship",
   "friend-request",
   "coin",
+  "payment",
 ]);
 
 function validateRealtimeInvalidation(

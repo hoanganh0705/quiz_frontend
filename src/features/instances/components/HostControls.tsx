@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   LoaderCircle,
@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 import { ApiError, coerceToApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useCloseInstance } from "@/features/instances/hooks/useCloseInstance";
 import { useInstance } from "@/features/instances/hooks/useInstance";
@@ -57,6 +59,10 @@ export function HostControls({
   className,
 }: HostControlsProps) {
   useInstanceRealtimeBridge(instanceId);
+  const toast = useToast();
+  const lastStartErrorRef = useRef<unknown>(null);
+  const lastCloseErrorRef = useRef<unknown>(null);
+  const prevCloseStateRef = useRef<string>("idle");
 
   const permissions = useInstancePermissions(instanceId, {
     ...(currentUserId !== null ? { currentUserId } : {}),
@@ -90,6 +96,33 @@ export function HostControls({
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<ApiError | null>(null);
 
+  useEffect(() => {
+    if (!startError) {
+      lastStartErrorRef.current = null;
+      return;
+    }
+    if (lastStartErrorRef.current === startError) return;
+    lastStartErrorRef.current = startError;
+    pushErrorToast(toast, startError, "Couldn't start match");
+  }, [startError, toast]);
+
+  useEffect(() => {
+    if (!closeError) {
+      lastCloseErrorRef.current = null;
+      return;
+    }
+    if (lastCloseErrorRef.current === closeError) return;
+    lastCloseErrorRef.current = closeError;
+    pushErrorToast(toast, closeError, "Couldn't close room");
+  }, [closeError, toast]);
+
+  useEffect(() => {
+    if (prevCloseStateRef.current !== "success" && closeState === "success") {
+      toast.info("Room closed", "This live room has been closed.");
+    }
+    prevCloseStateRef.current = closeState;
+  }, [closeState, toast]);
+
   const handleStart = useCallback(async () => {
     resetClose();
     setCancelError(null);
@@ -112,13 +145,19 @@ export function HostControls({
         eventSequence: Date.now(),
         status: "open",
       });
+      toast.info(
+        "Countdown cancelled",
+        "The match returned to the open lobby.",
+      );
       void refreshInstance();
     } catch (cause: unknown) {
-      setCancelError(coerceToApiError(cause));
+      const apiErr = coerceToApiError(cause);
+      setCancelError(apiErr);
+      pushErrorToast(toast, apiErr, "Couldn't cancel countdown");
     } finally {
       setIsCancelling(false);
     }
-  }, [instanceId, isCancelling, resetStart, resetClose, refreshInstance]);
+  }, [instanceId, isCancelling, resetStart, resetClose, refreshInstance, toast]);
 
   const handleClose = useCallback(async () => {
     resetStart();

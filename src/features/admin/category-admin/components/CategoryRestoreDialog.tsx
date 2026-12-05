@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/Button";
 import { RotateCcwIcon } from "lucide-react";
 import { ApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import { usePermission } from "@/features/admin/hooks";
 import { PermissionDeniedNotice } from "@/features/admin/components/PermissionDeniedNotice";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
@@ -40,6 +42,7 @@ export function CategoryRestoreDialog({
   category,
   onRestored,
 }: CategoryRestoreDialogProps) {
+  const toast = useToast();
   const { hasPermission } = usePermission(PERMISSION);
   const { restore, isPending, error, reset } = useRestoreCategory();
 
@@ -58,23 +61,31 @@ export function CategoryRestoreDialog({
     if (category === null) return;
     try {
       const restored = await restore(category.categoryId);
+      toast.success(
+        "Category restored",
+        `"${restored.name}" is active again.`,
+      );
       onRestored(restored);
       onOpenChange(false);
-    } catch {
-      // Error is surfaced below; dialog stays open.
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't restore category");
     }
-  }, [category, restore, onRestored, onOpenChange]);
+  }, [category, restore, onRestored, onOpenChange, toast]);
 
   const handleConflictRename = useCallback(async () => {
     if (category === null || !renamedSlug.trim() || isPending) return;
     try {
       const restored = await restore(category.categoryId, { renamedSlug });
+      toast.success(
+        "Category restored",
+        `"${restored.name}" is active again.`,
+      );
       onRestored(restored);
       onOpenChange(false);
-    } catch {
-      // Error surfaced below.
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't restore category");
     }
-  }, [category, renamedSlug, isPending, restore, onRestored, onOpenChange]);
+  }, [category, renamedSlug, isPending, restore, onRestored, onOpenChange, toast]);
 
   const handleClose = useCallback(() => {
     reset();

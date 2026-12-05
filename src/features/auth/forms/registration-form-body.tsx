@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
 import { LEGAL_ROUTES, LOGIN_ROUTE } from "@/shared/config/routes";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import { AuthSplitLayout } from "@/features/auth/components/auth-split-layout";
 import { PasswordInput } from "@/features/auth/components/password-input";
@@ -31,7 +33,9 @@ import { Label } from "@/components/ui/Label";
 
 export function RegistrationFormBody() {
   const router = useRouter();
+  const toast = useToast();
   const { state, start, reset } = useRegistrationSubmit();
+  const lastToastedErrorRef = useRef<unknown>(null);
 
   const {
     register,
@@ -59,9 +63,44 @@ export function RegistrationFormBody() {
 
   useEffect(() => {
     if (state.status === "success") {
+      toast.success(
+        "Account created",
+        "Check your inbox to verify your email.",
+      );
       router.replace(state.nextRoute);
     }
-  }, [state, router]);
+  }, [state, router, toast]);
+
+  useEffect(() => {
+    if (state.status !== "error") {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === state.result) return;
+    lastToastedErrorRef.current = state.result;
+
+    const copyKey = ((): string => {
+      switch (state.result.errorKind) {
+        case "validation":
+          return COPY_KEYS.submit.error.validation;
+        case "rate_limited":
+          return COPY_KEYS.submit.error.rate_limited;
+        case "server":
+          return COPY_KEYS.submit.error.server;
+        case "forbidden":
+          return COPY_KEYS.submit.error.forbidden;
+      }
+    })();
+
+    const body =
+      resolveCopy(copyKey) || registrationCopy.submit.error.globalFallback;
+
+    if (state.result.errorKind === "rate_limited") {
+      toast.warning("Too many attempts", body);
+    } else {
+      toast.error("Couldn't create account", body);
+    }
+  }, [state, toast]);
 
   useEffect(() => {
     if (state.status !== "error") return;

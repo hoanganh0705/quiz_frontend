@@ -7,6 +7,8 @@ import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { reviewFormSchema } from "@/lib/forms/presets";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { StarRatingInput } from "@/features/reviews/components/StarRatingInput";
 import { useDeleteReview } from "@/features/reviews/hooks/useDeleteReview";
@@ -34,6 +36,7 @@ export function ReviewEditInline({
   onDeleted,
   className,
 }: ReviewEditInlineProps): React.ReactElement | null {
+  const toast = useToast();
   const reviewId = review.reviewId;
   const quizId = review.quizId;
   const initialRating = review.rating;
@@ -49,6 +52,8 @@ export function ReviewEditInline({
   }>({});
 
   const seenRef = useRef({ rating: initialRating, comment: initialComment });
+  const lastEditErrorRef = useRef<unknown>(null);
+  const lastDeleteErrorRef = useRef<unknown>(null);
 
   const {
     update,
@@ -90,14 +95,37 @@ export function ReviewEditInline({
   }, [editOutcome]);
 
   useEffect(() => {
+    if (!editError) {
+      lastEditErrorRef.current = null;
+      return;
+    }
+    if (lastEditErrorRef.current === editError) return;
+    lastEditErrorRef.current = editError;
+    pushErrorToast(toast, editError, "Couldn't update review");
+  }, [editError, toast]);
+
+  useEffect(() => {
+    if (!deleteError) {
+      lastDeleteErrorRef.current = null;
+      return;
+    }
+    if (lastDeleteErrorRef.current === deleteError) return;
+    lastDeleteErrorRef.current = deleteError;
+    pushErrorToast(toast, deleteError, "Couldn't delete review");
+  }, [deleteError, toast]);
+
+  useEffect(() => {
     if (
       deleteOutcome?.kind === "success" ||
       deleteOutcome?.kind === "not-found"
     ) {
       setConfirmOpen(false);
+      if (deleteOutcome.kind === "success") {
+        toast.success("Review deleted");
+      }
       onDeleted?.();
     }
-  }, [deleteOutcome, onDeleted]);
+  }, [deleteOutcome, onDeleted, toast]);
 
   if (!editing) {
     const trimmedDraft = draftComment.trim();
@@ -271,6 +299,7 @@ export function ReviewEditInline({
     });
     if (ok) {
       setEditing(false);
+      toast.success("Review updated");
     }
   };
 

@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback } from "react";
-import { LogIn, LogOut, LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useRef } from "react";
+import { LoaderCircle, LogIn, LogOut } from "lucide-react";
 
 import { ApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/shared/utils/merge-class-names";
@@ -64,6 +66,11 @@ export function JoinLeaveCta({
   currentUserId = null,
   className,
 }: JoinLeaveCtaProps) {
+  const toast = useToast();
+  const lastJoinErrorRef = useRef<unknown>(null);
+  const lastLeaveErrorRef = useRef<unknown>(null);
+  const prevJoinStateRef = useRef<string>("idle");
+  const prevLeaveStateRef = useRef<string>("idle");
   const auth = useAuthSession();
   const isAuthenticated = auth.isAuthenticated;
 
@@ -89,6 +96,40 @@ export function JoinLeaveCta({
   } = useLeaveInstance(instanceId, {
     ...(emitLeaveFn !== null ? { emitLeave: emitLeaveFn } : {}),
   });
+
+  useEffect(() => {
+    if (!joinError) {
+      lastJoinErrorRef.current = null;
+      return;
+    }
+    if (lastJoinErrorRef.current === joinError) return;
+    lastJoinErrorRef.current = joinError;
+    pushErrorToast(toast, joinError, "Couldn't join room");
+  }, [joinError, toast]);
+
+  useEffect(() => {
+    if (!leaveError) {
+      lastLeaveErrorRef.current = null;
+      return;
+    }
+    if (lastLeaveErrorRef.current === leaveError) return;
+    lastLeaveErrorRef.current = leaveError;
+    pushErrorToast(toast, leaveError, "Couldn't leave room");
+  }, [leaveError, toast]);
+
+  useEffect(() => {
+    if (prevJoinStateRef.current !== "success" && joinState === "success") {
+      toast.success("Joined match", "You're in the lobby.");
+    }
+    prevJoinStateRef.current = joinState;
+  }, [joinState, toast]);
+
+  useEffect(() => {
+    if (prevLeaveStateRef.current !== "success" && leaveState === "success") {
+      toast.info("Left room", "You have left this match.");
+    }
+    prevLeaveStateRef.current = leaveState;
+  }, [leaveState, toast]);
 
   const handleSignIn = useCallback(() => {
     const returnUrl = encodeURIComponent(

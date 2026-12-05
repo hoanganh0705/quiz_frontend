@@ -44,6 +44,7 @@ export function CategoryAdminPage(_props: CategoryAdminPageProps) {
         title: "Category created",
         body: `"${category.name}" has been created successfully.`,
         durationMs: DEFAULT_TOAST_DURATION_MS,
+        variant: "success",
       });
     },
     [push],

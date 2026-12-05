@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpen,
+  CreditCard,
   LayoutDashboard,
   MessageSquare,
   ScrollText,
@@ -131,6 +132,18 @@ export const ADMIN_MAIN_NAV_ENTRIES: readonly AdminNavEntry[] = [
     icon: Star,
     requiredPermissions: ["review_report_read", "review_report_update"],
   },
+  {
+    href: "/admin/payments",
+    label: "Payments",
+    quickActionLabel: "Manage Payments",
+    description: "Review orders, reconcile PayOS transfers, and issue refunds",
+    icon: CreditCard,
+    requiredPermissions: [
+      "payment_read",
+      "payment_refund",
+      "payment_catalog_manage",
+    ],
+  },
 ];
 
 export const ADMIN_BOTTOM_NAV_ENTRIES: readonly AdminNavEntry[] = [
@@ -174,6 +187,7 @@ export const ADMIN_ROUTE_LABELS: Readonly<Record<string, string>> =
     reports: "Reports",
     rankings: "Rankings",
     audit: "Audit log",
+    payments: "Payments",
     settings: "Settings",
     "review-moderation": "Review moderation",
   });

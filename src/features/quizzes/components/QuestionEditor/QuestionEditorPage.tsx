@@ -7,6 +7,7 @@ import { notFound, useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
 
@@ -71,17 +72,10 @@ export const QuestionEditorPage = memo(
   function QuestionEditorPage(): React.ReactElement {
     const params = useParams();
     const router = useRouter();
-    const { push } = useToast();
+    const toast = useToast();
 
     const quizId = (params.id as string | undefined) ?? null;
     const versionId = (params.versionId as string | undefined) ?? null;
-
-    const showToast = useCallback(
-      (title: string, body: string) => {
-        push({ title, body, durationMs: 5000 });
-      },
-      [push],
-    );
 
     const {
       data: quiz,
@@ -207,9 +201,19 @@ export const QuestionEditorPage = memo(
             questions={questions}
             publishReadiness={publishReadiness}
             isDraft={isDraft}
-            onQuestionAdded={refreshQuestions}
+            onQuestionAdded={() => {
+              toast.success(
+                "Questions saved",
+                "Your question list has been updated.",
+              );
+              void refreshQuestions();
+            }}
             onError={(error) => {
-              showToast("Error", getUserCopy(error.code).body);
+              if (error.message && error.message.trim().length > 0) {
+                toast.error("Couldn't save question", error.message);
+              } else {
+                pushErrorToast(toast, error, "Couldn't save question");
+              }
               addSentryBreadcrumb(
                 "error",
                 "Question editor error",

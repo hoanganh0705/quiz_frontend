@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ArrowLeft, Lock } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { ChangePasswordCard } from "@/features/auth/components/change-password-card";
 import { SecuritySummaryCard } from "@/features/auth/components/security-summary-card";
@@ -64,12 +67,42 @@ function useVerifiedFlagState(actionId: string, tick: number): boolean {
 }
 
 export default function SecuritySettingsPage() {
+  const toast = useToast();
+  const prevOthersStatusRef = useRef<string>("idle");
+  const lastOthersErrorRef = useRef<unknown>(null);
   const dashboard = useSecurityDashboard();
   const sessions = useActiveSessions();
 
   const others = useRevokeOtherSessions({
     listOps: { revalidate: sessions.revalidate },
   });
+
+  useEffect(() => {
+    if (
+      prevOthersStatusRef.current !== "success" &&
+      others.status === "success"
+    ) {
+      toast.success(
+        "Other sessions revoked",
+        "All other devices have been signed out.",
+      );
+    }
+    prevOthersStatusRef.current = others.status;
+  }, [others.status, toast]);
+
+  useEffect(() => {
+    if (others.status !== "error" || !others.error) {
+      lastOthersErrorRef.current = null;
+      return;
+    }
+    if (lastOthersErrorRef.current === others.error) return;
+    lastOthersErrorRef.current = others.error;
+    pushErrorToast(
+      toast,
+      others.error.cause ?? others.error,
+      "Couldn't revoke other sessions",
+    );
+  }, [others.status, others.error, toast]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [verifiedTick, setVerifiedTick] = useState(0);
@@ -94,8 +127,9 @@ export default function SecuritySettingsPage() {
   }, []);
 
   const handleCollapseAfterSuccess = useCallback(() => {
+    toast.success("Password updated", "Your account password has been changed.");
     setIsCardMounted(false);
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     if (isVerified) {

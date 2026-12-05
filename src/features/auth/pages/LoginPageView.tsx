@@ -12,6 +12,8 @@ import {
   resolveSafeRedirectPath,
 } from "@/shared/config/routes";
 
+import { useToast } from "@/providers/ToastProvider";
+
 import { AuthSplitLayout } from "@/features/auth/components/auth-split-layout";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { LoginSkeleton } from "@/features/auth/components/login-skeleton";
@@ -32,54 +34,67 @@ import { Label } from "@/components/ui/Label";
 
 import type { GoogleLoginErrorKind } from "@/features/auth/errors/oauth-error-mapper";
 
-function RenderOAuthError({ errorKind }: { errorKind: GoogleLoginErrorKind }) {
+function getOAuthErrorCopy(errorKind: GoogleLoginErrorKind): {
+  title: string;
+  body: string;
+} {
   switch (errorKind) {
     case "invalid_token":
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.google.invalidToken.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.google.invalidToken.body)}
-          </p>
-        </>
-      );
+      return {
+        title: resolveCopy(COPY_KEYS.error.google.invalidToken.title),
+        body: resolveCopy(COPY_KEYS.error.google.invalidToken.body),
+      };
     case "account_conflict":
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.google.accountConflict.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.google.accountConflict.body)}
-          </p>
-        </>
-      );
+      return {
+        title: resolveCopy(COPY_KEYS.error.google.accountConflict.title),
+        body: resolveCopy(COPY_KEYS.error.google.accountConflict.body),
+      };
     case "linking_required":
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.google.linkingRequired.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.google.linkingRequired.body)}
-          </p>
-        </>
-      );
+      return {
+        title: resolveCopy(COPY_KEYS.error.google.linkingRequired.title),
+        body: resolveCopy(COPY_KEYS.error.google.linkingRequired.body),
+      };
     case "retryable":
     default:
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.google.retryable.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.google.retryable.body)}
-          </p>
-        </>
-      );
+      return {
+        title: resolveCopy(COPY_KEYS.error.google.retryable.title),
+        body: resolveCopy(COPY_KEYS.error.google.retryable.body),
+      };
   }
+}
+
+function getCredentialErrorCopy(
+  errorKind: "invalid_credentials" | "rate_limited" | "validation" | "server",
+): { title: string; body: string } {
+  switch (errorKind) {
+    case "invalid_credentials":
+      return {
+        title: resolveCopy(COPY_KEYS.error.invalidCredentials.title),
+        body: resolveCopy(COPY_KEYS.error.invalidCredentials.body),
+      };
+    case "rate_limited":
+      return {
+        title: resolveCopy(COPY_KEYS.error.rateLimited.title),
+        body: resolveCopy(COPY_KEYS.error.rateLimited.body),
+      };
+    case "server":
+    case "validation":
+    default:
+      return {
+        title: resolveCopy(COPY_KEYS.error.server.title),
+        body: resolveCopy(COPY_KEYS.error.server.body),
+      };
+  }
+}
+
+function RenderOAuthError({ errorKind }: { errorKind: GoogleLoginErrorKind }) {
+  const copy = getOAuthErrorCopy(errorKind);
+  return (
+    <>
+      <p className="font-medium">{copy.title}</p>
+      <p className="mt-1 opacity-80">{copy.body}</p>
+    </>
+  );
 }
 
 function RenderCredentialError({
@@ -87,48 +102,19 @@ function RenderCredentialError({
 }: {
   errorKind: "invalid_credentials" | "rate_limited" | "validation" | "server";
 }) {
-  switch (errorKind) {
-    case "invalid_credentials":
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.invalidCredentials.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.invalidCredentials.body)}
-          </p>
-        </>
-      );
-    case "rate_limited":
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.rateLimited.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.rateLimited.body)}
-          </p>
-        </>
-      );
-    case "server":
-    case "validation":
-    default:
-      return (
-        <>
-          <p className="font-medium">
-            {resolveCopy(COPY_KEYS.error.server.title)}
-          </p>
-          <p className="mt-1 opacity-80">
-            {resolveCopy(COPY_KEYS.error.server.body)}
-          </p>
-        </>
-      );
-  }
+  const copy = getCredentialErrorCopy(errorKind);
+  return (
+    <>
+      <p className="font-medium">{copy.title}</p>
+      <p className="mt-1 opacity-80">{copy.body}</p>
+    </>
+  );
 }
 
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const toast = useToast();
   const fetchCurrentUser = useFetchCurrentUser();
   const { state, start, reset } = useLogin();
   const {
@@ -154,12 +140,17 @@ function LoginPageContent() {
     googleState.status === "error" ? googleState.errorKind : null;
 
   const handleGoogleSignIn = async () => {
+    if (isPending || isGooglePending) return;
     reset();
     resetGoogle();
     const result = await startGoogle();
     if (result.kind === "success") {
       await fetchCurrentUser();
+      toast.success("Signed in", "Welcome back to QuizHub.");
       router.replace(redirectTo);
+    } else if (result.kind === "error") {
+      const copy = getOAuthErrorCopy(result.errorKind);
+      toast.error(copy.title, copy.body);
     }
   };
 
@@ -178,11 +169,19 @@ function LoginPageContent() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    reset();
+    if (isPending || isGooglePending) return;
     const result = await start(values);
     if (result.kind === "success") {
       await fetchCurrentUser();
+      toast.success("Signed in", "Welcome back to QuizHub.");
       router.replace(redirectTo);
+    } else if (result.kind === "error") {
+      const copy = getCredentialErrorCopy(result.errorKind);
+      if (result.errorKind === "rate_limited") {
+        toast.warning(copy.title, copy.body);
+      } else {
+        toast.error(copy.title, copy.body);
+      }
     }
   });
 

@@ -325,13 +325,17 @@ export const COINS_NAMESPACE = "/coins" as const;
 
 export const COIN_BALANCE_CHANGED = "coin:balance_changed" as const;
 export const COIN_TRANSACTION_RECORDED = "coin:transaction_recorded" as const;
+export const PAYMENT_ORDER_UPDATED = "payment:order_updated" as const;
 
 export type CoinEventName =
-  typeof COIN_BALANCE_CHANGED | typeof COIN_TRANSACTION_RECORDED;
+  | typeof COIN_BALANCE_CHANGED
+  | typeof COIN_TRANSACTION_RECORDED
+  | typeof PAYMENT_ORDER_UPDATED;
 
 export const COIN_EVENT_NAMES = [
   COIN_BALANCE_CHANGED,
   COIN_TRANSACTION_RECORDED,
+  PAYMENT_ORDER_UPDATED,
 ] as const;
 
 export interface CoinBalanceChangedPayload {
@@ -374,8 +378,21 @@ export interface CoinTransactionRecordedPayload {
   eventType: "coin.transaction_recorded";
 }
 
+export interface PaymentOrderUpdatedPayload {
+  userId: string;
+  orderId: string;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  coinsCredited?: number;
+  newBalance?: number;
+  timestamp: string;
+}
+
 export type CoinEventPayload =
-  CoinBalanceChangedPayload | CoinTransactionRecordedPayload;
+  | CoinBalanceChangedPayload
+  | CoinTransactionRecordedPayload
+  | PaymentOrderUpdatedPayload;
 
 export interface CoinSocketEvent {
   event: CoinEventName;

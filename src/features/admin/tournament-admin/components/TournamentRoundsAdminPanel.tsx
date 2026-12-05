@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 
 import { getQueryClient } from "@/providers/QueryProvider";
+import { pushErrorToast } from "@/lib/toast";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 
 import { useCreateTournamentRound } from "@/features/admin/tournament-admin/hooks/useCreateTournamentRound";
@@ -115,6 +116,7 @@ export function TournamentRoundsAdminPanel({
         title: "Round added",
         body: `"${trimmedName}" has been added to the tournament.`,
         durationMs: DEFAULT_TOAST_DURATION_MS,
+        variant: "success",
       });
 
       setName("");
@@ -129,6 +131,7 @@ export function TournamentRoundsAdminPanel({
       setLocalError(
         err instanceof Error ? err.message : "Failed to create round.",
       );
+      pushErrorToast(toast, err, "Couldn't add tournament round");
     } finally {
       setResolvingVersion(false);
     }

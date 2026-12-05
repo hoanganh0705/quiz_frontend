@@ -18,10 +18,13 @@ import { Button } from "@/components/ui/Button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { cn } from "@/shared/utils/merge-class-names";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import {
-  useNotifications,
-  useMarkAllNotificationsRead,
   useDeleteAllNotifications,
+  useMarkAllNotificationsRead,
+  useNotifications,
 } from "@/features/notifications/hooks";
 
 import {
@@ -49,6 +52,11 @@ export function NotificationCenterPage({
 function NotificationCenterPageLive({
   className,
 }: NotificationCenterPageProps) {
+  const toast = useToast();
+  const prevMarkAllStateRef = useRef<string>("idle");
+  const prevDeleteAllStateRef = useRef<string>("idle");
+  const lastMarkAllErrorRef = useRef<unknown>(null);
+  const lastDeleteAllErrorRef = useRef<unknown>(null);
   const [tab, setTab] = useState<FilterTab>("all");
 
   const unreadOnly =
@@ -88,6 +96,46 @@ function NotificationCenterPageLive({
     state: deleteAllState,
     error: deleteAllError,
   } = useDeleteAllNotifications();
+
+  useEffect(() => {
+    if (
+      prevMarkAllStateRef.current !== "success" &&
+      markAllState === "success"
+    ) {
+      toast.success("All notifications marked as read");
+    }
+    prevMarkAllStateRef.current = markAllState;
+  }, [markAllState, toast]);
+
+  useEffect(() => {
+    if (
+      prevDeleteAllStateRef.current !== "success" &&
+      deleteAllState === "success"
+    ) {
+      toast.success("All notifications deleted");
+    }
+    prevDeleteAllStateRef.current = deleteAllState;
+  }, [deleteAllState, toast]);
+
+  useEffect(() => {
+    if (!markAllError) {
+      lastMarkAllErrorRef.current = null;
+      return;
+    }
+    if (lastMarkAllErrorRef.current === markAllError) return;
+    lastMarkAllErrorRef.current = markAllError;
+    pushErrorToast(toast, markAllError, "Couldn't mark all as read");
+  }, [markAllError, toast]);
+
+  useEffect(() => {
+    if (!deleteAllError) {
+      lastDeleteAllErrorRef.current = null;
+      return;
+    }
+    if (lastDeleteAllErrorRef.current === deleteAllError) return;
+    lastDeleteAllErrorRef.current = deleteAllError;
+    pushErrorToast(toast, deleteAllError, "Couldn't delete notifications");
+  }, [deleteAllError, toast]);
 
   const handleDeleteAll = async () => {
     setIsConfirmOpen(false);

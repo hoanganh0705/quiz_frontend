@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, QrCode, Share2, Link as LinkIcon } from "lucide-react";
+import { Check, Copy, Link as LinkIcon, QrCode, Share2 } from "lucide-react";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +22,7 @@ export function InstanceShareCard({
   quizTitle,
   className,
 }: InstanceShareCardProps) {
+  const toast = useToast();
   const [isQrOpen, setIsQrOpen] = React.useState(false);
   const [hasCopiedUrl, setHasCopiedUrl] = React.useState(false);
   const [hasCopiedPin, setHasCopiedPin] = React.useState(false);
@@ -52,25 +55,43 @@ export function InstanceShareCard({
 
   const handleCopyUrl = async () => {
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(roomUrl);
-        setHasCopiedUrl(true);
-        setTimeout(() => setHasCopiedUrl(false), 2000);
+      if (typeof navigator === "undefined" || !navigator.clipboard) {
+        toast.error(
+          "Couldn't copy invite link",
+          "Clipboard access is unavailable. Please copy the URL manually.",
+        );
+        return;
       }
+      await navigator.clipboard.writeText(roomUrl);
+      setHasCopiedUrl(true);
+      toast.success("Invite link copied");
+      setTimeout(() => setHasCopiedUrl(false), 2000);
     } catch {
-      // Fallback
+      toast.error(
+        "Couldn't copy invite link",
+        "Clipboard permission was denied. Please copy the URL manually.",
+      );
     }
   };
 
   const handleCopyPin = async () => {
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(roomCode);
-        setHasCopiedPin(true);
-        setTimeout(() => setHasCopiedPin(false), 2000);
+      if (typeof navigator === "undefined" || !navigator.clipboard) {
+        toast.error(
+          "Couldn't copy room code",
+          "Clipboard access is unavailable. Please copy the code manually.",
+        );
+        return;
       }
+      await navigator.clipboard.writeText(roomCode);
+      setHasCopiedPin(true);
+      toast.success("Room code copied", `Room code ${roomCode} copied.`);
+      setTimeout(() => setHasCopiedPin(false), 2000);
     } catch {
-      // Fallback
+      toast.error(
+        "Couldn't copy room code",
+        "Clipboard permission was denied. Please copy the code manually.",
+      );
     }
   };
 
@@ -84,8 +105,14 @@ export function InstanceShareCard({
           text: `Join my live quiz room on QuizHub! Room Code: ${roomCode}`,
           url: roomUrl,
         });
-      } catch {
-        // User cancelled or share failed
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        toast.error(
+          "Couldn't open share menu",
+          "Try copying the invite link instead.",
+        );
       }
     }
   };

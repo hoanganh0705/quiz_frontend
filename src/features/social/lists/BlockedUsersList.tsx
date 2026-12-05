@@ -2,6 +2,9 @@
 
 import { type ReactElement, useEffect, useRef, useState } from "react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useBlockedUsers } from "@/features/social/hooks/useBlockedUsers";
 import { useSocialListVisibility } from "@/features/social/hooks/useSocialListVisibility";
@@ -43,8 +46,28 @@ function BlockedUserRowWithUnblock({
   userId: string;
   displayName: string;
 }): ReactElement {
+  const toast = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const { unblock, isPending, error } = useUnblock(userId);
+  const prevPendingRef = useRef(false);
+  const lastErrorRef = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (!error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't unblock user");
+  }, [error, toast]);
+
+  useEffect(() => {
+    if (prevPendingRef.current && !isPending && !error) {
+      toast.success("User unblocked", `Unblocked ${displayName}.`);
+    }
+    prevPendingRef.current = isPending;
+  }, [isPending, error, displayName, toast]);
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-sm text-muted-foreground">
