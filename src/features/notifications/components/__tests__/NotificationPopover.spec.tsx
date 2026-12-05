@@ -292,4 +292,30 @@ describe("NotificationPopover", () => {
       expect(link.getAttribute("href")).toBe("/notifications");
     });
   });
+
+  describe("refresh on open", () => {
+    it("refreshes notifications each time the popover opens", () => {
+      const refresh = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useNotifications.mockReturnValue({
+        items: [],
+        isLoading: false,
+        isLoadingMore: false,
+        hasMore: false,
+        loadMore: vi.fn(),
+        error: null,
+        refresh,
+        isStale: false,
+      });
+
+      const { rerender } = render(<NotificationPopover isOpen={false} />);
+      expect(refresh).not.toHaveBeenCalled();
+
+      rerender(<NotificationPopover isOpen={true} />);
+      expect(refresh).toHaveBeenCalledTimes(1);
+
+      rerender(<NotificationPopover isOpen={false} />);
+      rerender(<NotificationPopover isOpen={true} />);
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+  });
 });
