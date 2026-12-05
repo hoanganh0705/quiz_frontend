@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Bell } from "lucide-react";
+
 import {
   DropdownMenu,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-
+import { useNotificationSocket } from "@/features/notifications/hooks/useNotificationSocket";
 
 import { UnreadBadge } from "./UnreadBadge";
 import { NotificationPopover } from "./NotificationPopover";
@@ -16,13 +18,16 @@ export interface NotificationBellProps {
 
 export function NotificationBell({ className }: NotificationBellProps) {
   const suppressBadge = false;
+  const [open, setOpen] = useState(false);
+
+  useNotificationSocket();
 
   return (
     <div
       className={`flex items-center gap-2 ${className ?? ""}`}
       data-testid="notification-bell"
     >
-      <DropdownMenu>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
@@ -33,7 +38,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
             {suppressBadge ? null : <UnreadBadge />}
           </button>
         </DropdownMenuTrigger>
-        {suppressBadge ? null : <NotificationPopover />}
+        {suppressBadge ? null : <NotificationPopover isOpen={open} />}
       </DropdownMenu>
     </div>
   );

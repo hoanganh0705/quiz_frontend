@@ -39,16 +39,23 @@ const POPOVER_FILTERS: NotificationListFilters = {
   limit: DEFAULT_LIMIT,
 };
 
-export function NotificationPopover() {
+export interface NotificationPopoverProps {
+  isOpen?: boolean;
+}
+
+export function NotificationPopover({
+  isOpen = true,
+}: NotificationPopoverProps) {
   const { items, isLoading, error, refresh, loadMore, hasMore } =
     useNotifications(POPOVER_FILTERS);
 
-  const refreshedOnMountRef = useRef(false);
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (refreshedOnMountRef.current) return;
-    refreshedOnMountRef.current = true;
-    void refresh();
-  }, [refresh]);
+    if (isOpen && !wasOpenRef.current) {
+      void refresh();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, refresh]);
 
   const [markAllState, setMarkAllState] = useState<{
     pending: boolean;

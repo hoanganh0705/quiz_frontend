@@ -96,5 +96,11 @@ describe("NotificationBell", () => {
 
       expect(screen.getByTestId("unread-badge-stub")).toBeInTheDocument();
     });
+
+    it("subscribes to live notification socket updates", () => {
+      render(<NotificationBell />);
+
+      expect(mocks.useNotificationSocket).toHaveBeenCalledTimes(1);
+    });
   });
 });
