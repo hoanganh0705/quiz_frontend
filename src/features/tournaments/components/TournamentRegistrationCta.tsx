@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { Button } from "@/components/ui/Button";
@@ -80,6 +83,11 @@ export function TournamentRegistrationCta({
   className,
 }: TournamentRegistrationCtaProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const toast = useToast();
+  const prevRegisterStateRef = useRef<string>("idle");
+  const prevWithdrawStateRef = useRef<string>("idle");
+  const lastRegisterErrorRef = useRef<unknown>(null);
+  const lastWithdrawErrorRef = useRef<unknown>(null);
   const { bootstrapState } = useAuthSession();
   const isAuthenticated = bootstrapState === "authenticated";
 
@@ -97,6 +105,56 @@ export function TournamentRegistrationCta({
   } = useTournamentRegistration(tournamentId);
 
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
+
+  useEffect(() => {
+    if (
+      prevRegisterStateRef.current !== "success" &&
+      registerState === "success"
+    ) {
+      toast.success(
+        "Registered for tournament",
+        tournamentName
+          ? `You're registered for "${tournamentName}".`
+          : "You're registered for this tournament.",
+      );
+    }
+    prevRegisterStateRef.current = registerState;
+  }, [registerState, tournamentName, toast]);
+
+  useEffect(() => {
+    if (
+      prevWithdrawStateRef.current !== "success" &&
+      withdrawState === "success"
+    ) {
+      toast.info(
+        "Withdrawn from tournament",
+        tournamentName
+          ? `You have withdrawn from "${tournamentName}".`
+          : "You have withdrawn from this tournament.",
+      );
+    }
+    prevWithdrawStateRef.current = withdrawState;
+  }, [withdrawState, tournamentName, toast]);
+
+  useEffect(() => {
+    if (registerState !== "error" || !registerError) {
+      lastRegisterErrorRef.current = null;
+      return;
+    }
+    if (lastRegisterErrorRef.current === registerError) return;
+    lastRegisterErrorRef.current = registerError;
+    pushErrorToast(toast, registerError, "Couldn't register for tournament");
+  }, [registerState, registerError, toast]);
+
+  useEffect(() => {
+    if (withdrawState !== "error" || !withdrawError) {
+      lastWithdrawErrorRef.current = null;
+      return;
+    }
+    if (lastWithdrawErrorRef.current === withdrawError) return;
+    lastWithdrawErrorRef.current = withdrawError;
+    pushErrorToast(toast, withdrawError, "Couldn't withdraw from tournament");
+  }, [withdrawState, withdrawError, toast]);
 
   const ctaState = useMemo(() => {
     return getCtaState({

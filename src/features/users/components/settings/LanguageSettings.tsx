@@ -1,7 +1,8 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import {
@@ -128,6 +129,7 @@ export const LanguageSettings = memo(function LanguageSettings({
 }: LanguageSettingsProps) {
   const updateSettings = useUpdateMySettings({});
   const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
   const { setLanguage } = useAppLanguage();
 
   const defaultLocale = useMemo<LocaleData>(() => {
@@ -164,11 +166,26 @@ export const LanguageSettings = memo(function LanguageSettings({
   }, [updateSettings.isError, defaultLocale]);
 
   useEffect(() => {
+    if (!updateSettings.lastApiError) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === updateSettings.lastApiError) return;
+    lastErrorRef.current = updateSettings.lastApiError;
+    pushErrorToast(
+      toast,
+      updateSettings.lastApiError,
+      "Couldn't save language preferences",
+    );
+  }, [updateSettings.lastApiError, toast]);
+
+  useEffect(() => {
     if (updateSettings.isSuccess) {
       toast.push({
         title: "Language preferences saved",
         body: "Your changes have been saved.",
         durationMs: 3000,
+        variant: "success",
       });
       updateSettings.resetError();
     }
@@ -242,7 +259,7 @@ export const LanguageSettings = memo(function LanguageSettings({
         />
       )}
 
-      <Card className="bg-card border-border rounded-xl gap-0 py-0 overflow-hidden">
+      <Card className="bg-card border-border rounded-xl gap-0 py-0 shadow-xs overflow-hidden">
         <CardHeader className="px-6 py-4 border-b border-border/60">
           <CardTitle>
             <h3 className="text-base font-semibold text-foreground">

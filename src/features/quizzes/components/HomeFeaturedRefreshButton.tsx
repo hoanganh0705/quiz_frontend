@@ -1,16 +1,19 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
+
 import { RefreshCw } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { getQueryClient } from "@/providers/QueryProvider";
+import { useToast } from "@/providers/ToastProvider";
+
+import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
+import { refreshHomeBundle } from "@/features/quizzes/services/quizzes.service";
 
 import { Button } from "@/components/ui/Button";
 
-import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
-import {
-  refreshHomeBundle,
-  type FeaturedRefreshHandle,
-} from "@/features/quizzes/services/quizzes.service";
+import type { FeaturedRefreshHandle } from "@/features/quizzes/services/quizzes.service";
 
 export function HomeFeaturedRefreshButton({
   onRefreshed,
@@ -20,6 +23,7 @@ export function HomeFeaturedRefreshButton({
   className?: string;
 }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const toast = useToast();
 
   const handleClick = useCallback(async () => {
     setIsRefreshing(true);
@@ -27,12 +31,16 @@ export function HomeFeaturedRefreshButton({
       const data = await refreshHomeBundle();
       getQueryClient().setQueryData(QUIZ_KEYS.homeBundle(), data);
       onRefreshed?.(data);
-    } catch {
-      // Fail gracefully without unhandled promise rejection
+      toast.success(
+        "Featured quizzes updated",
+        "Showing the latest featured picks.",
+      );
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't refresh featured quizzes");
     } finally {
       setIsRefreshing(false);
     }
-  }, [onRefreshed]);
+  }, [onRefreshed, toast]);
 
   return (
     <Button

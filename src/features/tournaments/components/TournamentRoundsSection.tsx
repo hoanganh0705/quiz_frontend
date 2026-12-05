@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 
 import { Clock, Flame, Loader2, Play, Trophy } from "lucide-react";
 
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useStartRoundAttempt } from "@/features/tournaments/hooks/useStartRoundAttempt";
 
@@ -84,21 +85,19 @@ export function TournamentRoundsSection({
     try {
       const result = await start(tournamentId, round.roundId);
       if (result?.attemptId) {
-        toast.push({
-          title: `Round ${round.roundNumber} started`,
-          body: result.message || `Entering "${round.name}".`,
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-        });
+        toast.success(
+          `Round ${round.roundNumber} started`,
+          result.message || `Entering "${round.name}".`,
+        );
         router.push(`/quiz-history/${result.attemptId}`);
+      } else {
+        toast.error(
+          "Unable to start round",
+          "Could not start this round. Please try again.",
+        );
       }
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Could not start this round.";
-      toast.push({
-        title: "Unable to start round",
-        body: message,
-        durationMs: DEFAULT_TOAST_DURATION_MS,
-      });
+      pushErrorToast(toast, err, "Unable to start round");
     } finally {
       setStartingRoundId(null);
     }

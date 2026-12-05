@@ -61,7 +61,7 @@ export const DangerZone = memo(function DangerZone({
         </div>
       )}
 
-      <div className="rounded-xl border border-border bg-card px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl border border-border bg-card px-6 py-4 shadow-xs flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-0.5">
           <h3 className="text-sm font-semibold text-foreground">
             Export Your Data
@@ -82,7 +82,7 @@ export const DangerZone = memo(function DangerZone({
         </Button>
       </div>
 
-      <Card className="bg-card border-destructive/40 rounded-xl gap-0 py-0 overflow-hidden">
+      <Card className="bg-card border-destructive/40 rounded-xl gap-0 py-0 shadow-xs overflow-hidden">
         <CardHeader className="px-6 py-4 border-b border-destructive/20 bg-destructive/5">
           <CardTitle>
             <h3 className="text-base font-semibold text-destructive">

@@ -2,8 +2,10 @@
 
 import * as React from "react";
 
-import { useTournamentFilters } from "@/features/tournaments/hooks";
-import { useTournaments } from "@/features/tournaments/hooks";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import { useTournamentFilters, useTournaments } from "@/features/tournaments/hooks";
 
 import {
   TournamentFilters,
@@ -15,9 +17,24 @@ export interface TournamentsPageProps {
 }
 
 export function TournamentsPage({ className }: TournamentsPageProps) {
-
+  const toast = useToast();
+  const lastLoadMoreErrorRef = React.useRef<unknown>(null);
   const { filters, setFilter, resetFilters } = useTournamentFilters();
   const tournamentsResult = useTournaments(filters);
+
+  React.useEffect(() => {
+    if (!tournamentsResult.error || tournamentsResult.items.length === 0) {
+      lastLoadMoreErrorRef.current = null;
+      return;
+    }
+    if (lastLoadMoreErrorRef.current === tournamentsResult.error) return;
+    lastLoadMoreErrorRef.current = tournamentsResult.error;
+    pushErrorToast(
+      toast,
+      tournamentsResult.error,
+      "Couldn't load more tournaments",
+    );
+  }, [tournamentsResult.error, tournamentsResult.items.length, toast]);
 
   return (
     <div className={className}>

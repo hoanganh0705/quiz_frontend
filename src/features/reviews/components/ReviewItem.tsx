@@ -1,6 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { Star } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -40,11 +45,28 @@ export function ReviewItem({
 
   const isAuthenticated = typeof currentUserId === "string";
 
+  const toast = useToast();
+  const lastHelpfulErrorRef = useRef<unknown>(null);
+
   const helpful = useHelpfulReview({
     quizId: review.quizId,
     reviewId: review.reviewId,
     initialViewerMarkedHelpful: review.viewerMarkedHelpful ?? false,
   });
+
+  useEffect(() => {
+    if (!helpful.lastError) {
+      lastHelpfulErrorRef.current = null;
+      return;
+    }
+    if (lastHelpfulErrorRef.current === helpful.lastError) return;
+    lastHelpfulErrorRef.current = helpful.lastError;
+    pushErrorToast(
+      toast,
+      helpful.lastError.cause,
+      "Couldn't update helpful vote",
+    );
+  }, [helpful.lastError, toast]);
 
   return (
     <article

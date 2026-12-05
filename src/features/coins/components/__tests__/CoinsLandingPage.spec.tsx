@@ -32,6 +32,39 @@ vi.mock("@/features/coins/hooks/useCoinTransactions", () => ({
   useCoinTransactions: () => mockTransactions(),
 }));
 
+vi.mock("@/features/payments/hooks/usePaymentProducts", () => ({
+  usePaymentProducts: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock("@/features/payments/hooks/usePaymentOrders", () => ({
+  usePaymentOrders: () => ({
+    items: [],
+    isLoading: false,
+    isLoadingMore: false,
+    hasMore: false,
+    loadMore: vi.fn(),
+    error: null,
+    refresh: vi.fn(),
+  }),
+}));
+
+vi.mock("@/features/payments/hooks/useCreatePaymentOrder", () => ({
+  useCreatePaymentOrder: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    resetIdempotencyIntent: vi.fn(),
+  }),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 function makeWallet(overrides: Partial<CoinWallet> = {}): CoinWallet {
   return {
     userId: "u-1",

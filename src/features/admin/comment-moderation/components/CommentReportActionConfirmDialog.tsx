@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   AlertDialog,
@@ -14,6 +14,9 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
@@ -94,7 +97,20 @@ export function CommentReportActionConfirmDialog({
   action,
   onClose,
 }: CommentReportActionConfirmDialogProps): React.ReactElement | null {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { resolve, isPending, error, lastOutcome } = useResolveCommentReport();
+
+  useEffect(() => {
+    const failureErr = lastOutcome?.cause ?? error ?? null;
+    if (!failureErr) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === failureErr) return;
+    lastToastedErrorRef.current = failureErr;
+    pushErrorToast(toast, failureErr, "Couldn't resolve comment report");
+  }, [error, lastOutcome, toast]);
 
   const isActive = open && report !== null && action !== null;
   const metadata = action !== null ? COMMENT_REPORT_ACTIONS[action] : null;
@@ -126,10 +142,14 @@ export function CommentReportActionConfirmDialog({
   const handleShellComplete = useCallback(
     (result: unknown) => {
       if (result !== undefined && result !== null) {
+        toast.success(
+          "Report resolved",
+          "The comment report action has been applied.",
+        );
         onClose();
       }
     },
-    [onClose],
+    [onClose, toast],
   );
 
   const handleOpenChange = useCallback(

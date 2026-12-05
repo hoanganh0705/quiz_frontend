@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   AlertTriangle,
@@ -14,6 +14,9 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { DeleteAccountModal } from "@/features/auth/components/delete-account-modal";
 import { useDeleteAccount } from "@/features/auth/hooks/use-delete-account";
@@ -48,12 +51,22 @@ function SettingsLoadingSkeleton() {
       aria-busy="true"
       aria-label="Loading settings"
     >
-      <div className="space-y-2 border-b border-border pb-6">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-4 w-80 max-w-full" />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-36" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+        </div>
+        <Skeleton className="h-10 sm:h-9 w-44 rounded-md" />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-8">
-        <Skeleton className="h-64 w-full rounded-xl" />
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)] gap-6 lg:gap-10 items-start">
+        <div className="flex flex-row gap-1.5 overflow-hidden border-b border-border pb-2.5 lg:flex-col lg:border-b-0 lg:pb-0 lg:gap-1">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton
+              key={index}
+              className="h-9 w-28 shrink-0 lg:w-full rounded-md"
+            />
+          ))}
+        </div>
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
     </div>
@@ -115,11 +128,27 @@ function useIsDesktopTabs(): boolean {
 }
 
 const SettingsPage = memo(function SettingsPage() {
+  const toast = useToast();
+  const lastLogoutAllErrorRef = useRef<unknown>(null);
   const { profile, isHydrated, isLoading, error, refetch } = useMyProfile();
   const logoutAll = useLogoutAll();
   const router = useRouter();
   const isDesktopTabs = useIsDesktopTabs();
   const [activeTab, setActiveTab] = useState("account");
+
+  useEffect(() => {
+    if (!logoutAll.error) {
+      lastLogoutAllErrorRef.current = null;
+      return;
+    }
+    if (lastLogoutAllErrorRef.current === logoutAll.error) return;
+    lastLogoutAllErrorRef.current = logoutAll.error;
+    pushErrorToast(
+      toast,
+      logoutAll.error.cause ?? logoutAll.error,
+      "Couldn't sign out of all sessions",
+    );
+  }, [logoutAll.error, toast]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -178,7 +207,11 @@ const SettingsPage = memo(function SettingsPage() {
     link.download = "quizhub-account-data.json";
     link.click();
     URL.revokeObjectURL(url);
-  }, [profile]);
+    toast.success(
+      "Account data exported",
+      "Your JSON export download has started.",
+    );
+  }, [profile, toast]);
 
   const isDeleteTerminal =
     deletion.state.kind === "cleanup" || deletion.state.kind === "completed";
@@ -274,12 +307,12 @@ const SettingsPage = memo(function SettingsPage() {
         value={activeTab}
         onValueChange={handleTabChange}
         orientation={isDesktopTabs ? "vertical" : "horizontal"}
-        className="grid grid-cols-1 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)] gap-6 lg:gap-8 items-start"
+        className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)] gap-6 lg:gap-10 items-start"
       >
         <TabsList
           aria-label="Settings sections"
           aria-orientation={isDesktopTabs ? "vertical" : "horizontal"}
-          className="h-auto w-full grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col items-stretch gap-1 rounded-xl border border-border bg-card p-1.5 shadow-xs lg:sticky lg:top-24"
+          className="h-auto w-full flex flex-row items-center justify-start gap-1 overflow-x-auto scrollbar-none rounded-none border-b border-border bg-transparent p-0 pb-2.5 lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible lg:border-b-0 lg:pb-0 lg:sticky lg:top-24"
         >
           {settingsTabs.map((tab) => {
             const isDanger = tab.id === "danger";
@@ -288,10 +321,10 @@ const SettingsPage = memo(function SettingsPage() {
                 key={tab.id}
                 value={tab.id}
                 className={cn(
-                  "w-full min-w-0 flex items-center justify-start gap-2.5 min-h-10 px-3 py-2 rounded-md text-sm font-medium transition-colors data-[state=active]:shadow-xs",
+                  "group relative flex-none h-9 shrink-0 lg:w-full min-w-0 justify-start gap-2.5 px-3 py-1.5 rounded-md border-0 text-sm font-medium transition-colors duration-150 shadow-none data-[state=active]:shadow-none [&_svg]:transition-opacity",
                   isDanger
-                    ? "text-destructive/90 hover:bg-destructive/10 hover:text-destructive data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=active]:bg-brand data-[state=active]:text-brand-foreground",
+                    ? "lg:mt-4 before:hidden lg:before:block before:content-[''] before:pointer-events-none before:absolute before:-top-2 before:inset-x-1 before:h-px before:bg-border/70 text-destructive/80 hover:bg-destructive/10 hover:text-destructive data-[state=active]:bg-destructive/12 data-[state=active]:text-destructive data-[state=active]:font-semibold"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:font-semibold [&_svg]:opacity-70 data-[state=active]:[&_svg]:opacity-100 hover:[&_svg]:opacity-100",
                 )}
               >
                 {tab.icon}
@@ -315,7 +348,7 @@ const SettingsPage = memo(function SettingsPage() {
                 activity updates.
               </p>
             </div>
-            <NotificationPreferencesForm />
+            <NotificationPreferencesForm hideHeader />
           </TabsContent>
           <TabsContent value="privacy" className="mt-0">
             <PrivacySettings profile={profile} />

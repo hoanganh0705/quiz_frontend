@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback } from "react";
+import { memo, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,9 @@ import {
   UserMinus,
   UserPlus,
 } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useStartConversation } from "@/features/chat/hooks/useStartConversation";
@@ -55,17 +58,97 @@ export const ProfileHero = memo(function ProfileHero({
   isSelf,
 }: ProfileHeroProps) {
   const router = useRouter();
+  const toast = useToast();
   const auth = useAuthSession();
 
   const { relationship } = useRelationship(resolvedUserId);
   const { send: sendFriendRequest, isPending: isSendPending } =
-    useSendFriendRequest(resolvedUserId);
-  const { unfriend, isPending: isUnfriendPending } =
-    useUnfriend(resolvedUserId);
-  const { block, isPending: isBlockPending } = useBlock(resolvedUserId);
-  const { unblock, isPending: isUnblockPending } = useUnblock(resolvedUserId);
+    useSendFriendRequest(resolvedUserId, {
+      onSuccess: () => {
+        toast.success(
+          "Friend request sent",
+          `Sent a friend request to @${username}.`,
+        );
+      },
+      onError: (err) => {
+        pushErrorToast(toast, err, "Couldn't send friend request");
+      },
+    });
+  const {
+    unfriend,
+    isPending: isUnfriendPending,
+    error: unfriendError,
+  } = useUnfriend(resolvedUserId);
+  const {
+    block,
+    isPending: isBlockPending,
+    error: blockError,
+  } = useBlock(resolvedUserId);
+  const {
+    unblock,
+    isPending: isUnblockPending,
+    error: unblockError,
+  } = useUnblock(resolvedUserId);
   const { startConversation, isStarting: isStartingChat } =
     useStartConversation();
+
+  const lastUnfriendErrorRef = useRef<unknown>(null);
+  const lastBlockErrorRef = useRef<unknown>(null);
+  const lastUnblockErrorRef = useRef<unknown>(null);
+  const prevUnfriendPendingRef = useRef(false);
+  const prevBlockPendingRef = useRef(false);
+  const prevUnblockPendingRef = useRef(false);
+
+  useEffect(() => {
+    if (!unfriendError) {
+      lastUnfriendErrorRef.current = null;
+      return;
+    }
+    if (lastUnfriendErrorRef.current === unfriendError) return;
+    lastUnfriendErrorRef.current = unfriendError;
+    pushErrorToast(toast, unfriendError, "Couldn't remove friend");
+  }, [unfriendError, toast]);
+
+  useEffect(() => {
+    if (!blockError) {
+      lastBlockErrorRef.current = null;
+      return;
+    }
+    if (lastBlockErrorRef.current === blockError) return;
+    lastBlockErrorRef.current = blockError;
+    pushErrorToast(toast, blockError, "Couldn't block user");
+  }, [blockError, toast]);
+
+  useEffect(() => {
+    if (!unblockError) {
+      lastUnblockErrorRef.current = null;
+      return;
+    }
+    if (lastUnblockErrorRef.current === unblockError) return;
+    lastUnblockErrorRef.current = unblockError;
+    pushErrorToast(toast, unblockError, "Couldn't unblock user");
+  }, [unblockError, toast]);
+
+  useEffect(() => {
+    if (prevUnfriendPendingRef.current && !isUnfriendPending && !unfriendError) {
+      toast.info("Friend removed", `Removed @${username} from your friends.`);
+    }
+    prevUnfriendPendingRef.current = isUnfriendPending;
+  }, [isUnfriendPending, unfriendError, username, toast]);
+
+  useEffect(() => {
+    if (prevBlockPendingRef.current && !isBlockPending && !blockError) {
+      toast.info("User blocked", `Blocked @${username}.`);
+    }
+    prevBlockPendingRef.current = isBlockPending;
+  }, [isBlockPending, blockError, username, toast]);
+
+  useEffect(() => {
+    if (prevUnblockPendingRef.current && !isUnblockPending && !unblockError) {
+      toast.success("User unblocked", `Unblocked @${username}.`);
+    }
+    prevUnblockPendingRef.current = isUnblockPending;
+  }, [isUnblockPending, unblockError, username, toast]);
 
   const isFriend = relationship === "friend";
   const isOutgoingRequest = relationship === "outgoing_request";

@@ -1,6 +1,10 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { SessionRow } from "@/features/auth/components/session-row";
 import { useRevokeSession } from "@/features/auth/hooks/use-revoke-session";
 import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
@@ -26,12 +30,32 @@ function SessionRowWithActionInner({
   session,
   listOps,
 }: SessionRowWithActionProps) {
+  const toast = useToast();
+  const prevStatusRef = useRef<string>("idle");
+  const lastErrorRef = useRef<unknown>(null);
   const { revoke, status, error } = useRevokeSession({
     sessionId: session.sessionId,
     isCurrentSession: session.isCurrentSession,
     session,
     listOps,
   });
+
+  useEffect(() => {
+    if (prevStatusRef.current !== "success" && status === "success") {
+      toast.success("Session revoked", "That device has been signed out.");
+    }
+    prevStatusRef.current = status;
+  }, [status, toast]);
+
+  useEffect(() => {
+    if (status !== "error" || !error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error.cause ?? error, "Couldn't revoke session");
+  }, [status, error, toast]);
 
   const pending = status === "pending";
   const showBanner =

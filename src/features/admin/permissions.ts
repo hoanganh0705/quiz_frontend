@@ -32,6 +32,10 @@ export const PERMISSIONS = {
   user_revoke_role: "user_revoke_role",
 
   audit_log_read: "audit_log_read",
+
+  payment_read: "payment_read",
+  payment_refund: "payment_refund",
+  payment_catalog_manage: "payment_catalog_manage",
 } as const;
 
 export type AdminPermission = keyof typeof PERMISSIONS;
@@ -68,6 +72,9 @@ export const ADMIN_PERMISSION_DESCRIPTIONS: Readonly<
   user_grant_role: "Grant roles to users",
   user_revoke_role: "Revoke roles from users",
   audit_log_read: "Inspect administrative audit logs",
+  payment_read: "View payment orders and trigger gateway reconciliation",
+  payment_refund: "Initiate/complete refunds and retry failed fulfillments",
+  payment_catalog_manage: "Create and update payment coin packs",
 });
 
 export function getAdminPermissionLabel(name: AdminPermission): string {

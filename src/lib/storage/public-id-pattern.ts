@@ -31,7 +31,7 @@ export const STORAGE_PUBLIC_ID_PATTERN = new RegExp(
 );
 
 export const STORAGE_PUBLIC_ID_TAIL_PATTERN = new RegExp(
-  `^(${UUID_V7_PATTERN})/(${UUID_V7_PATTERN})$`,
+  `(?:^|/)(${UUID_V7_PATTERN})/(${UUID_V7_PATTERN})$`,
 );
 
 export const STORAGE_PUBLIC_ID_INVALID_MESSAGE =

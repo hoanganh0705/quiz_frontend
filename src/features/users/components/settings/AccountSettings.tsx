@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useCallback, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, AtSign, Loader2, Lock, Mail, User } from "lucide-react";
-import { FormProvider, useForm } from "react-hook-form";
+import {
+  Controller,
+  FormProvider,
+  useForm,
+  useFormState,
+  useWatch,
+} from "react-hook-form";
 import { z } from "zod";
 
 import { updateMyProfileSchema } from "@/lib/forms";
-import { useToast } from "@/providers/ToastProvider";
 import { deriveUrlClient } from "@/lib/storage/public-id-pattern";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useUpdateMyProfile } from "@/features/users/hooks/useUpdateMyProfile";
 
@@ -36,10 +43,7 @@ export interface AccountSettingsProps {
   profile: UserMeResponseDto | null;
 }
 
-type AccountSettingsFormValues = z.infer<typeof updateMyProfileSchema> & {
-  username: string;
-  email: string;
-};
+type AccountSettingsFormValues = z.infer<typeof updateMyProfileSchema>;
 
 const AvatarRow = memo(function AvatarRow({
   profile,
@@ -62,7 +66,10 @@ const AvatarRow = memo(function AvatarRow({
       .slice(0, 2);
   }, [displayName]);
 
-  const currentPublicId = form.watch("avatarPublicId");
+  const currentPublicId = useWatch({
+    control: form.control,
+    name: "avatarPublicId",
+  });
   const previewUrl = currentPublicId
     ? deriveUrlClient(currentPublicId, "avatar")
     : (profile.avatarUrl ?? null);
@@ -96,6 +103,7 @@ export const AccountSettings = memo(function AccountSettings({
 }: AccountSettingsProps) {
   const updateProfile = useUpdateMyProfile({});
   const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
 
   const defaultValues = useMemo<AccountSettingsFormValues | null>(() => {
     if (!profile) return null;
@@ -103,8 +111,6 @@ export const AccountSettings = memo(function AccountSettings({
       displayName: profile.displayName ?? "",
       bio: profile.bio ?? "",
       avatarPublicId: null,
-      username: profile.username,
-      email: profile.email,
     };
   }, [profile]);
 
@@ -113,9 +119,23 @@ export const AccountSettings = memo(function AccountSettings({
     resolver: zodResolver(updateMyProfileSchema) as never,
   });
 
+  const { isDirty, isSubmitting, errors } = useFormState({
+    control: form.control,
+  });
+
   useEffect(() => {
     form.reset(defaultValues ?? undefined);
   }, [profile, defaultValues, form]);
+
+  useEffect(() => {
+    if (!updateProfile.lastApiError) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === updateProfile.lastApiError) return;
+    lastErrorRef.current = updateProfile.lastApiError;
+    pushErrorToast(toast, updateProfile.lastApiError, "Couldn't save profile");
+  }, [updateProfile.lastApiError, toast]);
 
   useEffect(() => {
     if (updateProfile.isSuccess) {
@@ -123,6 +143,7 @@ export const AccountSettings = memo(function AccountSettings({
         title: "Profile saved",
         body: "Your changes have been saved.",
         durationMs: 3000,
+        variant: "success",
       });
       form.reset(form.getValues());
       updateProfile.resetError();
@@ -149,8 +170,7 @@ export const AccountSettings = memo(function AccountSettings({
     );
   }
 
-  const { formState } = form;
-  const isSaving = formState.isSubmitting || updateProfile.isPending;
+  const isSaving = isSubmitting || updateProfile.isPending;
 
   return (
     <div className="space-y-6">
@@ -177,7 +197,7 @@ export const AccountSettings = memo(function AccountSettings({
 
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(handleFormSubmit)}>
-          <Card className="bg-card border-border rounded-xl gap-0 py-0 overflow-hidden">
+          <Card className="bg-card border-border rounded-xl gap-0 py-0 shadow-xs overflow-hidden">
             <CardHeader className="px-6 py-4 border-b border-border/60">
               <CardTitle>
                 <h3 className="text-base font-semibold text-foreground">
@@ -201,51 +221,67 @@ export const AccountSettings = memo(function AccountSettings({
                   />
                   Display Name
                 </Label>
-                <Input
-                  id="displayName"
-                  {...form.register("displayName")}
-                  disabled={isSaving}
-                  className="bg-background"
-                  aria-invalid={Boolean(form.formState.errors.displayName)}
-                  aria-describedby={
-                    form.formState.errors.displayName
-                      ? "displayName-error"
-                      : undefined
-                  }
+                <Controller
+                  control={form.control}
+                  name="displayName"
+                  render={({ field }) => (
+                    <Input
+                      id="displayName"
+                      name={field.name}
+                      ref={field.ref}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      disabled={isSaving}
+                      className="bg-background"
+                      aria-invalid={Boolean(errors.displayName)}
+                      aria-describedby={
+                        errors.displayName ? "displayName-error" : undefined
+                      }
+                    />
+                  )}
                 />
-                {form.formState.errors.displayName && (
+                {errors.displayName && (
                   <p
                     id="displayName-error"
                     className="text-xs text-destructive"
                     role="alert"
                   >
-                    {form.formState.errors.displayName.message}
+                    {errors.displayName.message}
                   </p>
                 )}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="bio">Bio</Label>
-                <Textarea
-                  id="bio"
-                  {...form.register("bio")}
-                  disabled={isSaving}
-                  rows={3}
-                  maxLength={500}
-                  placeholder="Tell other players a bit about yourself..."
-                  className="bg-background resize-none"
-                  aria-invalid={Boolean(form.formState.errors.bio)}
-                  aria-describedby={
-                    form.formState.errors.bio ? "bio-error" : undefined
-                  }
+                <Controller
+                  control={form.control}
+                  name="bio"
+                  render={({ field }) => (
+                    <Textarea
+                      id="bio"
+                      name={field.name}
+                      ref={field.ref}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      disabled={isSaving}
+                      rows={3}
+                      maxLength={500}
+                      placeholder="Tell other players a bit about yourself..."
+                      className="bg-background resize-none"
+                      aria-invalid={Boolean(errors.bio)}
+                      aria-describedby={errors.bio ? "bio-error" : undefined}
+                    />
+                  )}
                 />
-                {form.formState.errors.bio && (
+                {errors.bio && (
                   <p
                     id="bio-error"
                     className="text-xs text-destructive"
                     role="alert"
                   >
-                    {form.formState.errors.bio.message}
+                    {errors.bio.message}
                   </p>
                 )}
               </div>
@@ -297,12 +333,12 @@ export const AccountSettings = memo(function AccountSettings({
 
             <CardFooter className="px-6 py-4 border-t border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                {form.formState.isDirty
+                {isDirty
                   ? "You have unsaved profile changes."
                   : "All profile changes are saved."}
               </p>
               <div className="flex items-center gap-2 shrink-0">
-                {form.formState.isDirty && (
+                {isDirty && (
                   <Button
                     type="button"
                     variant="ghost"
@@ -315,7 +351,7 @@ export const AccountSettings = memo(function AccountSettings({
                 )}
                 <Button
                   type="submit"
-                  disabled={isSaving || !form.formState.isDirty}
+                  disabled={isSaving || !isDirty}
                   className="h-10 sm:h-9 gap-2 bg-default text-default-foreground hover:bg-default-hover"
                   aria-label="Save account changes"
                 >
@@ -333,7 +369,7 @@ export const AccountSettings = memo(function AccountSettings({
         </form>
       </FormProvider>
 
-      <div className="rounded-xl border border-border bg-card px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl border border-border bg-card px-6 py-4 shadow-xs flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3 min-w-0">
           <Lock
             className="h-4 w-4 text-muted-foreground shrink-0 mt-1"

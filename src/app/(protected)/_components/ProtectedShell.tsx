@@ -53,7 +53,7 @@ export function ProtectedShell({ children }: ProtectedShellProps) {
   const isTerminalUnauth =
     !isLoading &&
     !currentUser &&
-    (!hasToken || !error || isUnauthorizedAuthError(error));
+    (!hasToken || isUnauthorizedAuthError(error));
   const isTransientAuthError =
     !isLoading &&
     !currentUser &&

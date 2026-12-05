@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountSettings } from "../AccountSettings";
@@ -92,5 +92,33 @@ describe("AccountSettings", () => {
     const { rerender } = render(<AccountSettings profile={mockProfile} />);
     rerender(<AccountSettings profile={mockProfile} />);
     expect(screen.getByRole("button", { name: /Save/i })).toBeDisabled();
+  });
+
+  it("enables Save Changes and submits updated displayName and bio", async () => {
+    render(<AccountSettings profile={mockProfile} />);
+
+    const nameInput = screen.getByLabelText(/Display Name/i) as HTMLInputElement;
+    const bioInput = screen.getByLabelText(/Bio/i) as HTMLTextAreaElement;
+    const saveBtn = screen.getByRole("button", { name: /Save/i });
+
+    expect(saveBtn).toBeDisabled();
+
+    fireEvent.change(nameInput, { target: { value: "Jane Doe" } });
+    fireEvent.change(bioInput, { target: { value: "Quiz enthusiast" } });
+
+    expect(saveBtn).toBeEnabled();
+    expect(
+      screen.getByText(/You have unsaved profile changes\./i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(saveBtn);
+
+    await waitFor(() => {
+      expect(mockState.mutate).toHaveBeenCalledWith({
+        displayName: "Jane Doe",
+        bio: "Quiz enthusiast",
+        avatarPublicId: null,
+      });
+    });
   });
 });

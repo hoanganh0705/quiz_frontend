@@ -1,6 +1,9 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   useQuestionRevealed,
@@ -19,11 +22,23 @@ interface AnswerOptionsProps {
 }
 
 export function AnswerOptions({ instanceId, className }: AnswerOptionsProps) {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { bundle }: UseQuestionRevealedResult = useQuestionRevealed(instanceId);
   const questionId = bundle?.question.id ?? null;
 
   const { submit, selectedOptionId, canSubmit, lastError } =
     useSubmitInstanceAnswer(instanceId, questionId);
+
+  useEffect(() => {
+    if (!lastError) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === lastError) return;
+    lastToastedErrorRef.current = lastError;
+    pushErrorToast(toast, lastError, "Couldn't record answer");
+  }, [lastError, toast]);
 
   const handleOptionClick = useCallback(
     (optionId: string) => {

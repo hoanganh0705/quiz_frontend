@@ -56,6 +56,7 @@ import {
 import { Label } from "@/components/ui/Label";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 import { useAdminUserList } from "@/features/admin/hooks/useAdminUserList";
 import type { AdminUserDto } from "@/features/admin/services/user-admin.service";
@@ -86,9 +87,22 @@ export function UserAdminPage() {
     updateRole,
     removeUser,
     refresh,
+    error: listError,
   } = useAdminUserList();
 
-  const { push } = useToast();
+  const toast = useToast();
+  const { push } = toast;
+  const lastListErrorRef = React.useRef<unknown>(null);
+
+  React.useEffect(() => {
+    if (!listError) {
+      lastListErrorRef.current = null;
+      return;
+    }
+    if (lastListErrorRef.current === listError) return;
+    lastListErrorRef.current = listError;
+    pushErrorToast(toast, listError, "Couldn't load users");
+  }, [listError, toast]);
 
   // Local state for modals
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -146,6 +160,7 @@ export function UserAdminPage() {
         title: "Validation error",
         body: "Please fill in all required fields.",
         durationMs: 4000,
+        variant: "warning",
       });
       return;
     }
@@ -164,12 +179,11 @@ export function UserAdminPage() {
         title: "User created",
         body: `User "${createUsername.trim()}" has been created successfully.`,
         durationMs: 5000,
+        variant: "success",
       });
       setCreateOpen(false);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to create user account";
-      push({ title: "Creation failed", body: msg, durationMs: 5000 });
+      pushErrorToast(toast, err, "Creation failed");
     } finally {
       setIsSubmitting(false);
     }
@@ -190,12 +204,11 @@ export function UserAdminPage() {
         title: "Role updated",
         body: `Role for ${selectedUser.username} set to "${targetRole}".`,
         durationMs: 4000,
+        variant: "success",
       });
       setRoleDialogOpen(false);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to update user role";
-      push({ title: "Update failed", body: msg, durationMs: 5000 });
+      pushErrorToast(toast, err, "Update failed");
     } finally {
       setIsSubmitting(false);
     }
@@ -215,12 +228,11 @@ export function UserAdminPage() {
         title: "User deleted",
         body: `Account for ${selectedUser.username} has been soft-deleted.`,
         durationMs: 4000,
+        variant: "success",
       });
       setDeleteDialogOpen(false);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to delete user account";
-      push({ title: "Action failed", body: msg, durationMs: 5000 });
+      pushErrorToast(toast, err, "Action failed");
     } finally {
       setIsSubmitting(false);
     }

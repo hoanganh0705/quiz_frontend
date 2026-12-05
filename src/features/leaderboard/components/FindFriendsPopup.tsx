@@ -5,6 +5,9 @@ import Image from "next/image";
 
 import { Search, UserPlus, Users, X } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/features/social/discovery-invariants";
 import { useSendFriendRequest } from "@/features/social/hooks/useSendFriendRequest";
@@ -149,7 +152,18 @@ interface UserSearchRowProps {
 }
 
 function UserSearchRow({ user }: UserSearchRowProps) {
-  const { send, isPending } = useSendFriendRequest(user.userId);
+  const toast = useToast();
+  const { send, isPending } = useSendFriendRequest(user.userId, {
+    onSuccess: () => {
+      toast.success(
+        "Friend request sent",
+        `Sent a friend request to @${user.username}.`,
+      );
+    },
+    onError: (err) => {
+      pushErrorToast(toast, err, "Couldn't send friend request");
+    },
+  });
   const rawAvatarUrl: unknown = user.avatarUrl;
   const rawDisplayName: unknown = user.displayName;
   const avatarSrc =

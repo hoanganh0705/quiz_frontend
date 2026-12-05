@@ -3,6 +3,9 @@
 import { useCallback, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -38,19 +41,25 @@ export function RecalculateRankingPanel({
   const [scopeFilter, setScopeFilter] = useState(initialScopeFilter);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const toast = useToast();
   const { trigger, jobStatus, error, isRunning, cooldownRemaining } =
     useRecalculateRanking();
 
   const handleConfirm = useCallback(async () => {
     try {
       await trigger({ scopeFilter: scopeFilter || undefined });
-    } catch {
-      // Error is captured via the hook's `error` state. The dialog is
-      // closed by the parent on the next state flush.
+      toast.success(
+        "Ranking recalculation triggered",
+        scopeFilter
+          ? `Recalculating rankings for "${scopeFilter}".`
+          : "Recalculating all rankings.",
+      );
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't recalculate rankings");
     } finally {
       setConfirmOpen(false);
     }
-  }, [trigger, scopeFilter]);
+  }, [trigger, scopeFilter, toast]);
 
   const isButtonDisabled = isRunning || cooldownRemaining !== null;
 

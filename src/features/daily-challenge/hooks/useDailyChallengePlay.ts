@@ -3,7 +3,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { ApiError, isApiError, useOptimisticMutation } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
 import { getQueryClient } from "@/providers/QueryProvider";
+import { useToast } from "@/providers/ToastProvider";
 
 import { DAILY_CHALLENGE_KEYS } from "@/features/daily-challenge/query-keys";
 import { LEADERBOARD_KEYS } from "@/features/leaderboard/query-keys";
@@ -45,6 +47,7 @@ export function useDailyChallengePlay(
   params: UseDailyChallengePlayParams,
 ): UseDailyChallengePlayResult {
   const { quizId, onTodayRefresh } = params;
+  const toast = useToast();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [status, setStatus] = useState<DailyChallengePlayStatus>("idle");
@@ -110,8 +113,13 @@ export function useDailyChallengePlay(
           nextIndexRef.current = data.nextQuestionIndex;
           setLastRevealCorrect(data.correct);
           if (data.completed) {
-            setFinalScore(data.scorePercent ?? 0);
+            const score = data.scorePercent ?? 0;
+            setFinalScore(score);
             setStatus("completed");
+            toast.success(
+              "Daily Challenge complete!",
+              `You finished with a score of ${score}%.`,
+            );
             try {
               const qc = getQueryClient();
               void qc.invalidateQueries({ queryKey: DAILY_CHALLENGE_KEYS.all });
@@ -129,6 +137,7 @@ export function useDailyChallengePlay(
           const typed = isApiError(apiError) ? apiError : null;
           setLastError(typed);
           setStatus("error");
+          pushErrorToast(toast, apiError, "Couldn't submit answer");
           if (typed?.status === 409 && onTodayRefresh) {
             void onTodayRefresh();
           }
@@ -142,7 +151,7 @@ export function useDailyChallengePlay(
         setStatus("idle");
       }
     },
-    [quizId, currentIndex, status, mutation, onTodayRefresh],
+    [quizId, currentIndex, status, mutation, onTodayRefresh, toast],
   );
 
   const advance = useCallback((): void => {

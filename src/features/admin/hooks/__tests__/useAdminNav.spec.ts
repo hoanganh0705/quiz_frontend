@@ -36,7 +36,7 @@ describe("useAdminNav", () => {
     ]);
   });
 
-  it("returns all 10 main entries and 2 bottom entries for full admin role", () => {
+  it("returns all 11 main entries and 2 bottom entries for full admin role", () => {
     mockUseAdminRole.mockReturnValue({
       isLoading: false,
       error: null,
@@ -58,6 +58,7 @@ describe("useAdminNav", () => {
       "Rankings",
       "Comment Reports",
       "Review Reports",
+      "Payments",
     ]);
 
     expect(result.current.bottomEntries.map((e) => e.label)).toEqual([
@@ -89,6 +90,7 @@ describe("useAdminNav", () => {
     expect(labels).not.toContain("Tournaments");
     expect(labels).not.toContain("Users");
     expect(labels).not.toContain("Categories");
+    expect(labels).not.toContain("Payments");
   });
 
   it("returns only permissionless entries when user has no permissions", () => {

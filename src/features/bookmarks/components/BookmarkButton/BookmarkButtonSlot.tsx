@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   BookmarkButton,
   type BookmarkButtonVariant,
@@ -30,6 +33,8 @@ export function BookmarkButtonSlot({
   variant = "card",
   className,
 }: BookmarkButtonSlotProps) {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { isAuthenticated } = useAuthState();
 
   const { isBookmarked, isLoading: membershipLoading } =
@@ -85,6 +90,20 @@ export function BookmarkButtonSlot({
   }, []);
 
   const errorState = getBookmarkMutationErrorState(lastError, lastOutcome);
+
+  useEffect(() => {
+    if (!lastError || isNoCollection) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === lastError) return;
+    lastToastedErrorRef.current = lastError;
+    pushErrorToast(
+      toast,
+      lastError,
+      isBookmarked ? "Couldn't remove bookmark" : "Couldn't save bookmark",
+    );
+  }, [lastError, isNoCollection, isBookmarked, toast]);
 
   const buttonVariant: BookmarkButtonVariant =
     variant === "detail" ? "iconWithLabel" : "icon";

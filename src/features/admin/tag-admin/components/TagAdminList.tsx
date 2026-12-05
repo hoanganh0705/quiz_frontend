@@ -9,6 +9,8 @@ import { PencilIcon, RotateCcwIcon, Search, Trash2Icon, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
+import { useToast } from "@/providers/ToastProvider";
+
 import { usePermission } from "@/features/admin/hooks";
 
 import type { DeletedTagListItem, TagListItem } from "../tag-types";
@@ -222,12 +224,14 @@ export function TagAdminList({ onAddTag }: TagAdminListProps) {
     if (!open) setRestoreTarget(null);
   }, []);
 
+  const toast = useToast();
   const handleEditUpdated = useCallback(
-    (_tag: TagDto) => {
+    (tag: TagDto) => {
+      toast.success("Tag updated", `Changes to "${tag.name}" saved.`);
       setEditTarget(null);
       mutate();
     },
-    [mutate],
+    [mutate, toast],
   );
 
   const handleDeleteDeleted = useCallback(

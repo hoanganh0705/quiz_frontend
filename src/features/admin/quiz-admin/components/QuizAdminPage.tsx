@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
 
@@ -101,6 +102,7 @@ interface EditQuizDialogProps {
 }
 
 function EditQuizDialog({ quiz, onClose, onSaved }: EditQuizDialogProps) {
+  const toast = useToast();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
@@ -143,6 +145,7 @@ function EditQuizDialog({ quiz, onClose, onSaved }: EditQuizDialogProps) {
             ? err.message
             : "Failed to update quiz. Please try again.",
         );
+        pushErrorToast(toast, err, "Couldn't update quiz");
       },
     },
     getQueryClient(),
@@ -421,6 +424,7 @@ export function QuizAdminPage() {
           title: "Quiz deleted",
           body: `"${deletedTitle}" has been removed.`,
           durationMs: DEFAULT_TOAST_DURATION_MS,
+          variant: "success",
         });
       },
       onError: (err: unknown) => {
@@ -431,6 +435,7 @@ export function QuizAdminPage() {
               ? err.message
               : "Could not delete quiz. Please try again.",
           durationMs: DEFAULT_TOAST_DURATION_MS,
+          variant: "error",
         });
       },
     },
@@ -463,6 +468,7 @@ export function QuizAdminPage() {
         title: "Quiz updated",
         body: `"${quizTitle}" has been updated.`,
         durationMs: DEFAULT_TOAST_DURATION_MS,
+        variant: "success",
       });
     },
     [push],

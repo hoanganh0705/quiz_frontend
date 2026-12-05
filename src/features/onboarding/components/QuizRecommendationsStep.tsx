@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { memo } from "react";
-import { Button } from "@/components/ui/Button";
+import { memo, useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+import { ArrowLeft, Clock, HelpCircle, PartyPopper, Play } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { listQuizzes } from "@/features/quizzes/services/quizzes.service";
+
+import { Button } from "@/components/ui/Button";
 
 import { logger } from "@/shared/log";
 import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";
 import { formatDurationMs } from "@/shared/utils/format-duration";
-
-import { ArrowLeft, Clock, HelpCircle, PartyPopper, Play } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
 
 import type { QuizResponseDto } from "@/lib/api/generated/schemas";
 
@@ -26,29 +29,42 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
   onComplete,
   onBack,
 }: QuizRecommendationsStepProps) {
+  const toast = useToast();
   const [quizzes, setQuizzes] = useState<QuizResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
+    let active = true;
     async function fetchQuizzes() {
       try {
         const data = await listQuizzes({ featured: true, limit: 6 });
+        if (!active) return;
         setQuizzes(
           ((data as unknown as { data?: QuizResponseDto[] }).data ??
             []) as QuizResponseDto[],
         );
+        setLoadFailed(false);
       } catch (error) {
+        if (!active) return;
+        setLoadFailed(true);
         logger.error(
           "onboarding.recommendations",
           "Failed to fetch quizzes",
           error,
         );
+        pushErrorToast(toast, error, "Couldn't load recommended quizzes");
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
-    fetchQuizzes();
-  }, []);
+    void fetchQuizzes();
+    return () => {
+      active = false;
+    };
+  }, [toast]);
 
   const recommendedQuizzes = quizzes.slice(0, 6);
 
@@ -86,6 +102,14 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
               </div>
             </div>
           ))}
+        </div>
+      ) : loadFailed && recommendedQuizzes.length === 0 ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground"
+        >
+          We couldn&apos;t load recommendations right now. You can still finish
+          onboarding and browse quizzes from the home page.
         </div>
       ) : (
         <div

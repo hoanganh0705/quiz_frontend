@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2, MessageSquare, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { CommentItemSkeleton } from "./CommentItem";
 import { CommentThread } from "./CommentThread";
@@ -34,8 +36,20 @@ export function CommentThreadList({
   isAuthenticated,
   className,
 }: CommentThreadListProps) {
+  const toast = useToast();
+  const lastLoadMoreErrorRef = useRef<unknown>(null);
   const { items, isLoading, isLoadingMore, hasMore, loadMore, error, refresh } =
     useQuizComments({ quizId });
+
+  useEffect(() => {
+    if (!error || items.length === 0) {
+      lastLoadMoreErrorRef.current = null;
+      return;
+    }
+    if (lastLoadMoreErrorRef.current === error) return;
+    lastLoadMoreErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't load more comments");
+  }, [error, items.length, toast]);
 
   return (
     <div
@@ -103,9 +117,21 @@ function TopLevelCommentForm({
   quizId: string;
   onPosted: () => Promise<void> | void;
 }) {
+  const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
   const [body, setBody] = useState("");
   const { createComment, isLoading, error, errorCopy, resetError } =
     useCreateComment(quizId);
+
+  useEffect(() => {
+    if (!error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't post comment");
+  }, [error, toast]);
 
   const trimmed = body.trim();
   const tooLong = trimmed.length > MAX_BODY_LENGTH;
@@ -118,9 +144,10 @@ function TopLevelCommentForm({
     if (result) {
       setBody("");
       resetError();
+      toast.success("Comment posted");
       await onPosted();
     }
-  }, [createComment, onPosted, resetError, submitDisabled, trimmed]);
+  }, [createComment, onPosted, resetError, submitDisabled, toast, trimmed]);
 
   const errorMessage = useMemo(() => {
     if (error && isApiError(error)) {

@@ -1,8 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
 import { Calendar, Loader2, X } from "lucide-react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -41,6 +45,8 @@ function parseCategory(value: string | null): BadgeCategory | undefined {
 }
 
 export function AchievementHistory({ className }: AchievementHistoryProps) {
+  const toast = useToast();
+  const lastLoadMoreErrorRef = useRef<unknown>(null);
   const { isAuthenticated, bootstrapState } = useAuthSession();
 
   const searchParams = useSearchParams();
@@ -77,6 +83,16 @@ export function AchievementHistory({ className }: AchievementHistoryProps) {
     refresh,
     isStale,
   } = useAchievementHistory({ category: categoryFilter });
+
+  useEffect(() => {
+    if (!error || items.length === 0) {
+      lastLoadMoreErrorRef.current = null;
+      return;
+    }
+    if (lastLoadMoreErrorRef.current === error) return;
+    lastLoadMoreErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't load more achievement history");
+  }, [error, items.length, toast]);
 
   if (!isAuthenticated && bootstrapState !== "bootstrapping") return null;
 

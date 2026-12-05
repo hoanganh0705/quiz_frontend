@@ -9,6 +9,7 @@ import { ArrowLeft, Clock, Compass, Sparkles } from "lucide-react";
 import { quizCreateFormSchema, useQuizForm } from "@/lib/forms";
 import { useDraftAutoSave } from "@/lib/forms/useDraftAutoSave";
 import { useUnsavedChangesGuard } from "@/lib/forms/useUnsavedChangesGuard";
+import { useToast } from "@/providers/ToastProvider";
 
 import { PAGE_GUTTER_CLASS } from "@/shared/layout/constants";
 
@@ -24,6 +25,7 @@ import { DraftBanner } from "@/components/primitives/form/DraftBanner";
 
 export const CreateQuizPage = memo(function CreateQuizPage() {
   const router = useRouter();
+  const toast = useToast();
   const { currentUserId } = useAuthSession();
   const sessionId = currentUserId ?? "anonymous";
 
@@ -67,9 +69,13 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
   const handleSuccess = useCallback(
     (quizId: string) => {
       draft.clearOnSubmit();
+      toast.success(
+        "Quiz draft created",
+        "You can now add questions and publish your quiz.",
+      );
       router.push(`/my-quizzes/${quizId}/edit`);
     },
-    [draft, router],
+    [draft, router, toast],
   );
 
   const isLoadingOptions = isLoadingCategories || isLoadingTags;

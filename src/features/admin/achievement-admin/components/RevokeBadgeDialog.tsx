@@ -19,6 +19,9 @@ import { getIrreversibleConfirmString } from "@/features/admin/admin-capabilitie
 import { getUserCopy } from "@/lib/api/error-codes";
 
 import type { AdminUserBadgeDto } from "../achievement-admin-types";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useRevokeUserBadge } from "../hooks";
 
 const OPERATION = "achievement.badge_revoke" as const;
@@ -48,6 +51,7 @@ export function RevokeBadgeDialog({
   onClose,
   onRevoked,
 }: RevokeBadgeDialogProps) {
+  const toast = useToast();
   const [confirmInput, setConfirmInput] = useState("");
   const [localError, setLocalError] = useState<ApiError | null>(null);
 
@@ -63,14 +67,19 @@ export function RevokeBadgeDialog({
       await revoke(userId, badge.badgeId, {
         before: badge as unknown,
       });
+      toast.success(
+        "Badge revoked",
+        `Revoked "${badge.badgeName ?? "Badge"}" from this user.`,
+      );
       setConfirmInput("");
       onRevoked(badge.badgeId);
       onClose();
       reset();
     } catch (err) {
       setLocalError(err as ApiError);
+      pushErrorToast(toast, err, "Couldn't revoke badge");
     }
-  }, [matches, isPending, revoke, userId, badge, onRevoked, onClose, reset]);
+  }, [matches, isPending, revoke, userId, badge, onRevoked, onClose, reset, toast]);
 
   const handleCancel = useCallback(() => {
     if (isPending) return;

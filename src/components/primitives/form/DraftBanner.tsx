@@ -46,7 +46,18 @@ export function DraftBanner<_T extends FieldValues = FieldValues>(
     testId = "draft-banner",
   } = props;
 
-  if (!savedAt || !showRestorePrompt) return null;
+  const [restoredSavedAt, setRestoredSavedAt] = React.useState<string | null>(
+    null,
+  );
+
+  if (!savedAt || !showRestorePrompt || restoredSavedAt === savedAt) {
+    return null;
+  }
+
+  const handleRestore = () => {
+    setRestoredSavedAt(savedAt);
+    restore();
+  };
 
   return (
     <div
@@ -84,7 +95,7 @@ export function DraftBanner<_T extends FieldValues = FieldValues>(
         <Button
           type="button"
           size="sm"
-          onClick={restore}
+          onClick={handleRestore}
           data-testid={`${testId}-restore`}
         >
           Restore

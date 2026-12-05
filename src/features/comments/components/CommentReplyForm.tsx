@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, Loader2, MessageSquare } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { useCreateComment } from "@/features/comments/hooks/useCreateComment";
 import { REPLY_CAP } from "@/features/comments/types";
@@ -42,6 +44,8 @@ export function CommentReplyForm({
   className,
 }: CommentReplyFormProps) {
   const titleId = useId();
+  const toast = useToast();
+  const lastErrorRef = useRef<unknown>(null);
 
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
   const pendingRefocusRef = useRef<boolean>(false);
@@ -73,6 +77,16 @@ export function CommentReplyForm({
   const { createComment, isLoading, error, errorCopy, resetError } =
     useCreateComment(quizId);
 
+  useEffect(() => {
+    if (!error) {
+      lastErrorRef.current = null;
+      return;
+    }
+    if (lastErrorRef.current === error) return;
+    lastErrorRef.current = error;
+    pushErrorToast(toast, error, "Couldn't post reply");
+  }, [error, toast]);
+
   const handleBodyChange = (next: string) => {
     setBody(next);
     if (error) resetError();
@@ -95,6 +109,7 @@ export function CommentReplyForm({
       setBody("");
       resetError();
       setOpen(false);
+      toast.success("Reply posted");
       onReplied?.();
     }
   };

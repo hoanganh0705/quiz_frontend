@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   FollowButton,
@@ -37,6 +39,45 @@ export function EntityFollowButtonSlot({
   followerCount,
   className,
 }: EntityFollowButtonSlotProps): React.ReactElement | null {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<FollowButtonProps["errorKind"]>(null);
+
+  useEffect(() => {
+    if (!errorKind) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === errorKind) return;
+    lastToastedErrorRef.current = errorKind;
+
+    switch (errorKind) {
+      case "http_429":
+        toast.warning(
+          "Too many requests",
+          "Please wait a moment before updating your follow status.",
+        );
+        break;
+      case "http_404":
+        toast.error(
+          "Not found",
+          "This item could not be found. It may have been removed.",
+        );
+        break;
+      case "http_5xx":
+        toast.error(
+          "Server error",
+          "Couldn't update follow status right now. Please try again in a moment.",
+        );
+        break;
+      default:
+        toast.error(
+          "Couldn't update follow status",
+          "Please check your connection and try again.",
+        );
+        break;
+    }
+  }, [errorKind, toast]);
+
   const handleToggle = useCallback<FollowButtonProps["onToggle"]>(() => {
     if (isFollowing) {
       void onUnfollow();

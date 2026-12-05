@@ -36,6 +36,7 @@ export {
   VOTE_REMOVED,
   COIN_BALANCE_CHANGED,
   COIN_TRANSACTION_RECORDED,
+  PAYMENT_ORDER_UPDATED,
   INSTANCE_EVENT_NAMES,
   NOTIFICATION_EVENT_NAMES,
   COMMENT_EVENT_NAMES,
@@ -55,6 +56,7 @@ export {
   type WsErrorPayload,
   type CoinBalanceChangedPayload,
   type CoinTransactionRecordedPayload,
+  type PaymentOrderUpdatedPayload,
 } from "./events";
 
 export type { NormalizedBadge } from "./dto-adapters";

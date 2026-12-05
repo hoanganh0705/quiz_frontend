@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/Button";
 import { Loader2, ShieldAlert } from "lucide-react";
 
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 import { TypedConfirmDialog } from "@/features/admin/components/TypedConfirmDialog";
 
@@ -40,6 +42,7 @@ export function GrantRoleDialog({
   onClose,
   onSuccess,
 }: GrantRoleDialogProps): React.ReactElement | null {
+  const toast = useToast();
   const [selectedRole, setSelectedRole] = useState<DocumentedRole | null>(null);
   const [showTypedConfirm, setShowTypedConfirm] = useState(false);
 
@@ -60,15 +63,20 @@ export function GrantRoleDialog({
 
     try {
       await grant(userId, selectedRole.name);
+      toast.success(
+        "Role granted",
+        `Granted "${selectedRole.name}" to ${username}.`,
+      );
       setSelectedRole(null);
       setShowTypedConfirm(false);
       onSuccess();
       onClose();
       reset();
-    } catch {
+    } catch (err) {
       setShowTypedConfirm(false);
+      pushErrorToast(toast, err, "Couldn't grant role");
     }
-  }, [grant, userId, selectedRole, onSuccess, onClose, reset]);
+  }, [grant, userId, selectedRole, username, onSuccess, onClose, reset, toast]);
 
   const handleCancel = useCallback(() => {
     if (isPending) return;

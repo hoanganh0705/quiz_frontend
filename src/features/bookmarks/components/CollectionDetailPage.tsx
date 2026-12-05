@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import {
@@ -57,7 +58,7 @@ export function CollectionDetailPage({
   collectionId: id,
 }: CollectionDetailPageProps) {
   const router = useRouter();
-  const { push } = useToast();
+  const toast = useToast();
 
   const isValidId = useMemo(() => UUID_REGEX.test(id), [id]);
   const validCollectionId = isValidId ? id : null;
@@ -109,17 +110,16 @@ export function CollectionDetailPage({
 
   const handleAddSuccess = useCallback(
     (_quizIds: string[], addedCount: number) => {
-      push({
-        title: "Quizzes added",
-        body: `Added ${addedCount} ${addedCount === 1 ? "quiz" : "quizzes"} to collection`,
-        durationMs: 5000,
-      });
+      toast.success(
+        "Quizzes added",
+        `Added ${addedCount} ${addedCount === 1 ? "quiz" : "quizzes"} to collection.`,
+      );
       setShowAddDialog(false);
 
       invalidateQuizzes();
       invalidateAnalytics();
     },
-    [invalidateQuizzes, invalidateAnalytics, push],
+    [invalidateQuizzes, invalidateAnalytics, toast],
   );
 
   const handleAddQuizzes = useCallback(
@@ -131,7 +131,8 @@ export function CollectionDetailPage({
       if (result.status === "success") {
         return { results: result.results ?? [] };
       }
-      throw new Error("Failed to add quizzes");
+      throw ("error" in result && result.error) ||
+        new Error("Failed to add quizzes");
     },
     [addQuizzes, validCollectionId],
   );
@@ -141,15 +142,19 @@ export function CollectionDetailPage({
     const quizIds = Array.from(selectedQuizIds);
     const result = await removeQuizzes(quizIds);
     if (result.status !== "success") {
+      pushErrorToast(
+        toast,
+        "error" in result ? result.error : new Error("Failed to remove quizzes"),
+        "Couldn't remove quizzes",
+      );
       return;
     }
     setSelectedQuizIds(new Set());
     setShowRemoveConfirm(false);
-    push({
-      title: "Quizzes removed",
-      body: `Removed ${quizIds.length} ${quizIds.length === 1 ? "quiz" : "quizzes"} from collection`,
-      durationMs: 5000,
-    });
+    toast.success(
+      "Quizzes removed",
+      `Removed ${quizIds.length} ${quizIds.length === 1 ? "quiz" : "quizzes"} from collection.`,
+    );
     invalidateQuizzes();
     invalidateAnalytics();
   }, [
@@ -158,7 +163,7 @@ export function CollectionDetailPage({
     removeQuizzes,
     invalidateQuizzes,
     invalidateAnalytics,
-    push,
+    toast,
   ]);
 
   const handleSelectionChange = useCallback((ids: Set<string>) => {

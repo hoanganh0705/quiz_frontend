@@ -9,6 +9,8 @@ import { PencilIcon, RotateCcwIcon, Search, Trash2Icon, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
+import { useToast } from "@/providers/ToastProvider";
+
 import { usePermission } from "@/features/admin/hooks";
 
 import type {
@@ -255,12 +257,17 @@ export function CategoryAdminList({ onAddCategory }: CategoryAdminListProps) {
     if (!open) setRestoreTarget(null);
   }, []);
 
+  const toast = useToast();
   const handleEditUpdated = useCallback(
-    (_category: CategoryDto) => {
+    (category: CategoryDto) => {
+      toast.success(
+        "Category updated",
+        `Changes to "${category.name}" saved.`,
+      );
       setEditTarget(null);
       mutate();
     },
-    [mutate],
+    [mutate, toast],
   );
 
   const handleDeleteDeleted = useCallback(

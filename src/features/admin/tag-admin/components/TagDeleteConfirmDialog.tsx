@@ -18,6 +18,8 @@ import { usePermission } from "@/features/admin/hooks";
 import { PermissionDeniedNotice } from "@/features/admin/components/PermissionDeniedNotice";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 import { ApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import type { TagListItem } from "../tag-types";
 import { useDeleteTag } from "../hooks/useDeleteTag";
@@ -39,6 +41,7 @@ export function TagDeleteConfirmDialog({
   tag,
   onDeleted,
 }: TagDeleteConfirmDialogProps) {
+  const toast = useToast();
   const { hasPermission } = usePermission(PERMISSION);
   const { remove, isPending, error } = useDeleteTag();
 
@@ -46,12 +49,16 @@ export function TagDeleteConfirmDialog({
     if (tag === null) return;
     try {
       await remove(tag.tagId);
+      toast.success(
+        "Tag deleted",
+        `"${tag.name}" has been moved to soft-deleted.`,
+      );
       onDeleted(tag.tagId);
       onOpenChange(false);
-    } catch {
-      // Error is surfaced in the dialog; dialog stays open.
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't delete tag");
     }
-  }, [tag, remove, onDeleted, onOpenChange]);
+  }, [tag, remove, onDeleted, onOpenChange, toast]);
 
   if (!hasPermission) {
     return (

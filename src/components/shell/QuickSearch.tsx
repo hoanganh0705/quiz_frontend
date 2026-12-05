@@ -6,6 +6,9 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, Keyboard, Layers, Search } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { listCategories } from "@/features/categories/services";
 import { listQuizzes } from "@/features/quizzes/services/quizzes.service";
 
@@ -106,23 +109,51 @@ export function QuickSearch() {
     [],
   );
   const router = useRouter();
+  const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notifiedErrorRef = useRef(false);
 
-  const { data: categoriesData } = useQuery({
+  const {
+    data: categoriesData,
+    isError: isCategoriesError,
+    error: categoriesError,
+  } = useQuery({
     queryKey: ["quick-search", "categories"],
     queryFn: () => listCategories({ limit: 50 }),
     enabled: open,
     staleTime: QUICK_SEARCH_STALE_MS,
   });
 
-  const { data: quizzesData } = useQuery({
+  const {
+    data: quizzesData,
+    isError: isQuizzesError,
+    error: quizzesError,
+  } = useQuery({
     queryKey: ["quick-search", "quizzes"],
     queryFn: () => listQuizzes({ limit: 100 }),
     enabled: open,
     staleTime: QUICK_SEARCH_STALE_MS,
   });
+
+  const hasLoadError = isCategoriesError || isQuizzesError;
+  const firstLoadError = categoriesError ?? quizzesError;
+
+  useEffect(() => {
+    if (!open) {
+      notifiedErrorRef.current = false;
+      return;
+    }
+    if (hasLoadError && firstLoadError && !notifiedErrorRef.current) {
+      notifiedErrorRef.current = true;
+      pushErrorToast(
+        toast,
+        firstLoadError,
+        "Couldn't load search suggestions",
+      );
+    }
+  }, [open, hasLoadError, firstLoadError, toast]);
 
   const categories = useMemo<CategoryResponseDto[]>(
     () => (Array.isArray(categoriesData?.data) ? categoriesData.data : []),
@@ -408,8 +439,13 @@ export function QuickSearch() {
           className="max-h-72 overflow-y-auto p-2"
         >
           {orderedResults.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              No results found for &ldquo;{query}&rdquo;
+            <div className="py-8 text-center text-sm text-muted-foreground space-y-1">
+              <p>No results found for &ldquo;{query}&rdquo;</p>
+              {hasLoadError ? (
+                <p className="text-xs text-destructive">
+                  Some quizzes or categories couldn&apos;t be loaded right now.
+                </p>
+              ) : null}
             </div>
           ) : (
             <>

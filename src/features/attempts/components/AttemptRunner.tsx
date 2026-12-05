@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { ApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 import { cn } from "@/shared/utils/merge-class-names";
 
@@ -27,10 +28,19 @@ export type AttemptRunnerProps = UseAttemptRunnerParams;
 export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
   const runner = useAttemptRunner(props);
   const router = useRouter();
-  const { push } = useToast();
+  const toast = useToast();
+  const { push } = toast;
 
   const [abandonOpen, setAbandonOpen] = React.useState(false);
   const [activeQuestionIndex, setActiveQuestionIndex] = React.useState(0);
+
+  const handleKeyboardComplete = React.useCallback(async () => {
+    try {
+      await runner.completeQuiz();
+    } catch (err) {
+      pushErrorToast(toast, err, "Couldn't submit quiz");
+    }
+  }, [runner, toast]);
 
   const isQuestionAnswered = React.useCallback(
     (questionId: string) =>
@@ -91,20 +101,20 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
 
         if (isAll && activeQuestionIndex === total - 1) {
           e.preventDefault();
-          void runner.completeQuiz();
+          void handleKeyboardComplete();
         } else if (activeQuestionIndex < total - 1) {
           e.preventDefault();
           setActiveQuestionIndex((prev) => prev + 1);
         } else if (isAll) {
           e.preventDefault();
-          void runner.completeQuiz();
+          void handleKeyboardComplete();
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [runner, activeQuestionIndex, isQuestionAnswered]);
+  }, [runner, activeQuestionIndex, isQuestionAnswered, handleKeyboardComplete]);
 
   React.useEffect(() => {
     if (!runner.navigation) return;
@@ -127,6 +137,7 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
       title: copy.title,
       body: copy.body,
       durationMs: 5000,
+      variant: "error",
     });
   }, [runner.error, push]);
 

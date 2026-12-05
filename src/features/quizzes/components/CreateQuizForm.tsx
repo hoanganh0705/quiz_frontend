@@ -12,6 +12,9 @@ import {
 import { FormProvider } from "react-hook-form";
 
 import { quizCreateFormSchema, type QuizCreateFormValues } from "@/lib/forms";
+import { isApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import { QuizSlugField } from "@/features/quizzes/components/QuizSlugField";
 import { useCreateQuiz } from "@/features/quizzes/hooks/useCreateQuiz";
@@ -76,6 +79,18 @@ export interface CreateQuizFormProps {
   suggestedTags?: string[];
 }
 
+function extractFirstErrorMessage(errors: Record<string, unknown>): string | null {
+  for (const value of Object.values(errors)) {
+    if (!value || typeof value !== "object") continue;
+    if ("message" in value && typeof value.message === "string" && value.message.trim()) {
+      return value.message;
+    }
+    const nested = extractFirstErrorMessage(value as Record<string, unknown>);
+    if (nested) return nested;
+  }
+  return null;
+}
+
 export const CreateQuizForm = memo(function CreateQuizForm({
   form,
   onSuccess,
@@ -83,6 +98,7 @@ export const CreateQuizForm = memo(function CreateQuizForm({
   categoryOptions = [],
   suggestedTags = [],
 }: CreateQuizFormProps) {
+  const toast = useToast();
   const createQuiz = useCreateQuiz({
     onSuccess:
       onSuccess != null
@@ -96,16 +112,35 @@ export const CreateQuizForm = memo(function CreateQuizForm({
 
   const handleSubmit = useCallback(async () => {
     if (!form.getValues("acknowledgements")) {
+      const message =
+        "Please confirm that you have reviewed the settings before creating the draft.";
       form.setError("acknowledgements", {
         type: "manual",
-        message:
-          "Please confirm that you have reviewed the settings before creating the draft.",
+        message,
+      });
+      toast.push({
+        title: "Cannot create draft",
+        body: message,
+        durationMs: 4000,
+        variant: "warning",
       });
       return;
     }
 
     const valid = await form.trigger();
-    if (!valid) return;
+    if (!valid) {
+      const firstMessage =
+        extractFirstErrorMessage(
+          form.formState.errors as Record<string, unknown>,
+        ) ?? "Please fix the highlighted form fields before creating the draft.";
+      toast.push({
+        title: "Cannot create draft",
+        body: firstMessage,
+        durationMs: 5000,
+        variant: "warning",
+      });
+      return;
+    }
 
     const values = form.getValues();
 
@@ -113,6 +148,12 @@ export const CreateQuizForm = memo(function CreateQuizForm({
     if (values.tagSlugs.length > 0) {
       const result = await tagResolver.resolve(values.tagSlugs);
       if (result === null) {
+        toast.push({
+          title: "Could not resolve tags",
+          body: tagResolver.error ?? "Please check your selected tags and try again.",
+          durationMs: 5000,
+          variant: "error",
+        });
         return;
       }
       resolvedTagIds = result;
@@ -123,10 +164,19 @@ export const CreateQuizForm = memo(function CreateQuizForm({
         resolvedTagIds,
         skipAcknowledgements: true,
       });
-    } catch {
-      // Error is classified and surfaced via `createQuiz.error` by the hooks.
+    } catch (err: unknown) {
+      if (isApiError(err) && err.code === "QUIZ_SLUG_CONFLICT") {
+        toast.push({
+          title: "Slug already taken",
+          body: "Please choose a different URL slug for your quiz.",
+          durationMs: 5000,
+          variant: "error",
+        });
+      } else {
+        pushErrorToast(toast, err, "Quiz creation failed");
+      }
     }
-  }, [form, createQuiz, tagResolver]);
+  }, [form, createQuiz, tagResolver, toast]);
 
   const isSubmitting = form.formState.isSubmitting || createQuiz.isSubmitting;
 

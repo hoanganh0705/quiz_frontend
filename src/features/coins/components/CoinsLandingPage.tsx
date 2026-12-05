@@ -9,23 +9,35 @@
  *   3. `<CoinTransactionList />`        — full ledger with cursor pagination
  */
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+
 import {
+  ArrowUpRight,
   Coins,
+  Gamepad2,
+  HeartHandshake,
   Loader2,
   Receipt,
-  TrendingUp,
+  RotateCcw,
   Sparkles,
   Trophy,
-  ArrowUpRight,
-  HeartHandshake,
-  Gamepad2,
-  RotateCcw,
 } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { useCoinTransactions } from "@/features/coins/hooks/useCoinTransactions";
 import { useCoinWallet } from "@/features/coins/hooks/useCoinWallet";
+import {
+  CoinPackStoreGrid,
+  PaymentOrderHistoryList,
+  PendingPaymentBanner,
+} from "@/features/payments";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+
+import { env } from "@/shared/config/env";
 
 import { CoinEarningsSummary } from "./CoinEarningsSummary";
 import { CoinsBalanceCard } from "./CoinsBalanceCard";
@@ -38,6 +50,11 @@ export interface CoinsLandingPageProps {
 export function CoinsLandingPage({
   className,
 }: CoinsLandingPageProps): React.ReactElement {
+  const toast = useToast();
+  const [activeHistoryTab, setActiveHistoryTab] = useState<
+    "ledger" | "purchases"
+  >("ledger");
+  const lastLoadMoreErrorRef = useRef<unknown>(null);
   const {
     wallet,
     balance,
@@ -55,6 +72,35 @@ export function CoinsLandingPage({
     refresh,
     isPlaceholder: transactionsPlaceholder,
   } = useCoinTransactions();
+
+  useEffect(() => {
+    if (!transactionsError || items.length === 0) {
+      lastLoadMoreErrorRef.current = null;
+      return;
+    }
+    if (lastLoadMoreErrorRef.current === transactionsError) return;
+    lastLoadMoreErrorRef.current = transactionsError;
+    pushErrorToast(
+      toast,
+      transactionsError,
+      "Couldn't load more transactions",
+    );
+  }, [transactionsError, items.length, toast]);
+
+  const handleSync = useCallback(async () => {
+    const results = await Promise.allSettled([refreshWallet(), refresh()]);
+    const rejected = results.find(
+      (r): r is PromiseRejectedResult => r.status === "rejected",
+    );
+    if (rejected) {
+      pushErrorToast(toast, rejected.reason, "Couldn't sync wallet");
+    } else {
+      toast.success(
+        "Wallet synced",
+        "Your balance and transactions are up to date.",
+      );
+    }
+  }, [refresh, refreshWallet, toast]);
 
   const isPlaceholderMode = isPlaceholder || transactionsPlaceholder;
   const isLoading = isWalletLoading || isTransactionsLoading;
@@ -94,8 +140,7 @@ export function CoinsLandingPage({
               <button
                 type="button"
                 onClick={() => {
-                  void refreshWallet();
-                  void refresh();
+                  void handleSync();
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1 font-mono text-xs font-medium text-muted-foreground backdrop-blur-xs transition-colors hover:border-amber-500/40 hover:text-foreground cursor-pointer focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 aria-label="Refresh wallet and transaction ledger"
@@ -117,6 +162,8 @@ export function CoinsLandingPage({
       </header>
 
       <main className="w-full px-4 md:px-8 lg:px-12 pb-12 space-y-8">
+        <PendingPaymentBanner />
+
         {/* Top Financial Position Deck: Balance Hero (5-col) + Lifetime Earnings Overview (7-col) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <section
@@ -155,37 +202,84 @@ export function CoinsLandingPage({
           </section>
         </div>
 
+        {/* Top-Up Coin Pack Storefront (feature-gated via NEXT_PUBLIC_PAYMENTS_ENABLED) */}
+        <CoinPackStoreGrid currentBalance={balance ?? 0} />
+
         {/* 12-Column Responsive Layout: 8-Column Ledger + 4-Column Economy Companion Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Main Column: Transaction History Ledger */}
+          {/* Main Column: Transaction History Ledger & Purchase History */}
           <section
             aria-labelledby="coins-ledger-heading"
             data-testid="coins-ledger-section"
             className="lg:col-span-8 space-y-4"
           >
-            <div className="flex items-center justify-between pb-1 border-b border-border/40">
-              <h2
-                id="coins-ledger-heading"
-                className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2"
-              >
-                <Receipt className="h-5 w-5 text-amber-500" aria-hidden="true" />
-                <span>Transaction History</span>
-              </h2>
-              {items.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-border/40">
+              <div className="flex items-center gap-4">
+                <h2
+                  id="coins-ledger-heading"
+                  className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2"
+                >
+                  <Receipt className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                  <span>
+                    {activeHistoryTab === "purchases"
+                      ? "Purchase History"
+                      : "Transaction History"}
+                  </span>
+                </h2>
+                {env.paymentsEnabled ? (
+                  <div
+                    role="tablist"
+                    aria-label="Coins history view"
+                    className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeHistoryTab === "ledger"}
+                      onClick={() => setActiveHistoryTab("ledger")}
+                      className={`rounded-sm px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                        activeHistoryTab === "ledger"
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      Coin Ledger
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeHistoryTab === "purchases"}
+                      onClick={() => setActiveHistoryTab("purchases")}
+                      className={`rounded-sm px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                        activeHistoryTab === "purchases"
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      Purchases
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {activeHistoryTab === "ledger" && items.length > 0 ? (
                 <span className="inline-flex items-center rounded-full bg-muted/80 px-2.5 py-0.5 text-xs font-mono font-medium text-muted-foreground">
                   {items.length} records
                 </span>
               ) : null}
             </div>
-            <CoinTransactionList
-              items={items}
-              isLoading={isTransactionsLoading}
-              isPlaceholder={transactionsPlaceholder}
-              hasMore={hasMore}
-              onLoadMore={loadMore}
-              error={transactionsError}
-              onRetry={() => void refresh()}
-            />
+            {activeHistoryTab === "purchases" && env.paymentsEnabled ? (
+              <PaymentOrderHistoryList />
+            ) : (
+              <CoinTransactionList
+                items={items}
+                isLoading={isTransactionsLoading}
+                isPlaceholder={transactionsPlaceholder}
+                hasMore={hasMore}
+                onLoadMore={loadMore}
+                error={transactionsError}
+                onRetry={() => void refresh()}
+              />
+            )}
           </section>
 
           {/* Companion Sidebar: Coin Rewards & Utilities */}

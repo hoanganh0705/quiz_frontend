@@ -3,6 +3,9 @@
 import type React from "react";
 import { useCallback, useEffect, useRef } from "react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
 import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 import { TypedConfirmDialog } from "@/features/admin/components/TypedConfirmDialog";
@@ -44,6 +47,8 @@ function DeleteForm({
   onAlreadyStarted,
   onNotFound,
 }: DeleteFormProps): React.ReactElement | null {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { cascade, isLoading: isCascadeLoading } = useTournamentCascade(
     tournament.tournamentId,
   );
@@ -54,7 +59,12 @@ function DeleteForm({
   useEffect(() => {
     if (error === null) {
       handledTerminalErrorRef.current = null;
+      lastToastedErrorRef.current = null;
       return;
+    }
+    if (lastToastedErrorRef.current !== error) {
+      lastToastedErrorRef.current = error;
+      pushErrorToast(toast, error, "Couldn't delete tournament");
     }
     if (handledTerminalErrorRef.current === error.code) {
       return;
@@ -66,7 +76,7 @@ function DeleteForm({
       handledTerminalErrorRef.current = error.code;
       onNotFound?.();
     }
-  }, [error, onAlreadyStarted, onNotFound]);
+  }, [error, onAlreadyStarted, onNotFound, toast]);
 
   const handleBreadcrumb = useCallback(
     (breadcrumb: unknown) => {
@@ -76,10 +86,14 @@ function DeleteForm({
         "status" in breadcrumb &&
         (breadcrumb as { status?: string }).status === "success"
       ) {
+        toast.success(
+          "Tournament deleted",
+          `"${tournament.title}" has been deleted.`,
+        );
         onClose();
       }
     },
-    [onClose],
+    [onClose, toast, tournament.title],
   );
 
   const isTerminalError =

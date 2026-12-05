@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Check, Copy, QrCode } from "lucide-react";
 
+import { useToast } from "@/providers/ToastProvider";
+
 import {
   Dialog,
   DialogContent,
@@ -31,30 +33,49 @@ export function InstanceQrCodeDialog({
   roomCode,
   quizTitle,
 }: InstanceQrCodeDialogProps) {
+  const toast = useToast();
   const [hasCopiedUrl, setHasCopiedUrl] = React.useState(false);
   const [hasCopiedPin, setHasCopiedPin] = React.useState(false);
 
   const handleCopyUrl = async () => {
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(roomUrl);
-        setHasCopiedUrl(true);
-        setTimeout(() => setHasCopiedUrl(false), 2000);
+      if (typeof navigator === "undefined" || !navigator.clipboard) {
+        toast.error(
+          "Couldn't copy room link",
+          "Clipboard access is unavailable.",
+        );
+        return;
       }
+      await navigator.clipboard.writeText(roomUrl);
+      setHasCopiedUrl(true);
+      toast.success("Room link copied");
+      setTimeout(() => setHasCopiedUrl(false), 2000);
     } catch {
-      // Ignore clipboard write failure
+      toast.error(
+        "Couldn't copy room link",
+        "Clipboard permission was denied.",
+      );
     }
   };
 
   const handleCopyPin = async () => {
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(roomCode);
-        setHasCopiedPin(true);
-        setTimeout(() => setHasCopiedPin(false), 2000);
+      if (typeof navigator === "undefined" || !navigator.clipboard) {
+        toast.error(
+          "Couldn't copy room code",
+          "Clipboard access is unavailable.",
+        );
+        return;
       }
+      await navigator.clipboard.writeText(roomCode);
+      setHasCopiedPin(true);
+      toast.success("Room code copied", `Room code ${roomCode} copied.`);
+      setTimeout(() => setHasCopiedPin(false), 2000);
     } catch {
-      // Ignore
+      toast.error(
+        "Couldn't copy room code",
+        "Clipboard permission was denied.",
+      );
     }
   };
 

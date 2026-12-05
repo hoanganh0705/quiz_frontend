@@ -18,10 +18,13 @@ export default function SettingsLoading() {
         <Skeleton className="h-10 sm:h-9 w-44 rounded-md" />
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
-        <div className="rounded-xl border border-border bg-card p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-1">
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)] gap-6 lg:gap-10 items-start">
+        <div className="flex flex-row gap-1.5 overflow-hidden border-b border-border pb-2.5 lg:flex-col lg:border-b-0 lg:pb-0 lg:gap-1">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-10 w-full rounded-md" />
+            <Skeleton
+              key={index}
+              className="h-9 w-28 shrink-0 lg:w-full rounded-md"
+            />
           ))}
         </div>
 

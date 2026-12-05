@@ -19,6 +19,8 @@ import { PermissionDeniedNotice } from "@/features/admin/components/PermissionDe
 import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
 import { deleteCategory } from "@/features/admin/services/category-admin.service";
 import { ApiError } from "@/lib/api";
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
 
 import type { CategoryListItem } from "../category-types";
 
@@ -39,6 +41,7 @@ export function CategoryDeleteConfirmDialog({
   category,
   onDeleted,
 }: CategoryDeleteConfirmDialogProps) {
+  const toast = useToast();
   const { hasPermission } = usePermission(PERMISSION);
 
   const handleShellComplete = useCallback(
@@ -46,11 +49,15 @@ export function CategoryDeleteConfirmDialog({
       if (category === null) return;
 
       if (result !== undefined) {
+        toast.success(
+          "Category deleted",
+          `"${category.name}" has been moved to soft-deleted.`,
+        );
         onDeleted(category.categoryId);
         onOpenChange(false);
       }
     },
-    [category, onDeleted, onOpenChange],
+    [category, onDeleted, onOpenChange, toast],
   );
 
   if (!hasPermission) {
@@ -110,8 +117,8 @@ export function CategoryDeleteConfirmDialog({
                       try {
                         const result = await state.retry();
                         handleShellComplete(result);
-                      } catch {
-                        // Surfaced via the shell's `state.error`.
+                      } catch (err) {
+                        pushErrorToast(toast, err, "Couldn't delete category");
                       }
                     }}
                     disabled={state.isPending}

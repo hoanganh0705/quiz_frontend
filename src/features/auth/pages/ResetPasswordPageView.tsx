@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { LOGIN_ROUTE } from "@/shared/config/routes";
+
+import { useToast } from "@/providers/ToastProvider";
 
 import {
   AuthCardLayout,
@@ -33,6 +35,8 @@ function isWellFormedResetToken(token: string | null): boolean {
 function ResetPasswordInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<string | null>(null);
   const tokenFromUrl = useMemo(() => searchParams.get("token"), [searchParams]);
 
   const tokenIsValid = useMemo(
@@ -63,9 +67,44 @@ function ResetPasswordInner() {
 
   useEffect(() => {
     if (state.status === "success") {
+      toast.success(
+        resolveCopy(COPY_KEYS.reset.success.title),
+        resolveCopy(COPY_KEYS.reset.success.body),
+      );
       router.replace(state.nextRoute);
     }
-  }, [state, router]);
+  }, [state, router, toast]);
+
+  useEffect(() => {
+    if (state.status !== "error") {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === state.errorKind) return;
+    lastToastedErrorRef.current = state.errorKind;
+
+    if (state.errorKind === "rate_limited") {
+      toast.warning(
+        "Too many attempts",
+        resolveCopy(COPY_KEYS.reset.error.rate_limited),
+      );
+    } else if (state.errorKind === "invalid_link") {
+      toast.error(
+        resolveCopy(COPY_KEYS.reset.invalid.title),
+        resolveCopy(COPY_KEYS.reset.invalid.body),
+      );
+    } else if (state.errorKind === "validation") {
+      toast.error(
+        "Invalid password",
+        resolveCopy(COPY_KEYS.reset.error.validation),
+      );
+    } else {
+      toast.error(
+        "Couldn't update password",
+        resolveCopy(COPY_KEYS.reset.error.server),
+      );
+    }
+  }, [state, toast]);
 
   return (
     <AuthCardLayout testId="reset-password-page">

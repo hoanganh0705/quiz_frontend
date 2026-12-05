@@ -48,6 +48,7 @@ export function CompleteQuizButton({
         title: copy.title,
         body: copy.body,
         durationMs: 5000,
+        variant: "error",
       });
     } finally {
       setIsSubmitting(false);

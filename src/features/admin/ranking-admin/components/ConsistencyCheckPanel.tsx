@@ -3,6 +3,9 @@
 import { useCallback, useState } from "react";
 import { CheckCircle2, Info, Loader2, ShieldCheck } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
 import { Button } from "@/components/ui/Button";
 import {
   Card,
@@ -20,6 +23,7 @@ import { RankingInconsistencyTable } from "./RankingInconsistencyTable";
 import { RankingJobStatusPanel } from "./RankingJobStatusPanel";
 
 export function ConsistencyCheckPanel(): React.ReactElement {
+  const toast = useToast();
   const [hasTriggered, setHasTriggered] = useState(false);
 
   const {
@@ -37,10 +41,14 @@ export function ConsistencyCheckPanel(): React.ReactElement {
     setHasTriggered(true);
     try {
       await trigger();
-    } catch {
-      // Error is captured via the hook's `error` state.
+      toast.success(
+        "Consistency check complete",
+        "Leaderboard integrity scan finished.",
+      );
+    } catch (err) {
+      pushErrorToast(toast, err, "Consistency check failed");
     }
-  }, [trigger]);
+  }, [trigger, toast]);
 
   const handleReset = useCallback(() => {
     setHasTriggered(false);
