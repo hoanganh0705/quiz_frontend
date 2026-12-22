@@ -18,7 +18,7 @@ export default function QuizzesLoading() {
       </header>
 
       {/* Filter bar skeleton — 4 affordances (category / sort /
-          difficulty / tags) in the same grid layout as the live
+          difficulty filters) in the same grid layout as the live
           `<FilterBar />`. */}
       <section
         className="mb-6 rounded-lg border border-border bg-card p-4"

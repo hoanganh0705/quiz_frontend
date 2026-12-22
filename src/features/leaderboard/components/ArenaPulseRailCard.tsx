@@ -127,11 +127,11 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
               ))}
             </div>
           ) : movers.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-muted/25 px-3.5 py-6 text-center">
+            <div className="px-3.5 py-6 text-center">
               <p className="text-xs font-semibold text-foreground">
                 No rank jumps recorded yet
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground text-pretty">
                 Climbers appear as players overtake ranks across snapshots.
               </p>
             </div>
@@ -201,7 +201,7 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
               ))}
             </div>
           ) : distribution.buckets.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-muted/25 px-3.5 py-6 text-center">
+            <div className="px-3.5 py-6 text-center">
               <p className="text-xs font-semibold text-foreground">
                 Distribution calibrating
               </p>
@@ -311,12 +311,12 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
               ))}
             </div>
           ) : liveWinners.winners.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-muted/25 px-3.5 py-6 text-center">
+            <div className="px-3.5 py-6 text-center">
               <p className="text-xs font-semibold text-foreground">
-                No tournament finishes yet
+                No recent champions yet
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Completed tournament champions appear here automatically.
+                Recent quiz champions appear here automatically.
               </p>
             </div>
           ) : (
@@ -357,7 +357,7 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
                         </div>
                       </div>
 
-                      <span className="font-mono text-xs font-bold tabular-nums text-amber-600 dark:text-amber-400 shrink-0">
+                      <span className="font-mono text-xs font-bold tabular-nums text-amber-800 dark:text-amber-400 shrink-0">
                         +{winner.amountWon} XP
                       </span>
                     </button>

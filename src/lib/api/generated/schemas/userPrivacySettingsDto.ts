@@ -32,9 +32,4 @@ export interface UserPrivacySettingsDto {
    * @nullable
    */
   showRankImprovement?: boolean | null;
-  /**
-   * Show tournament participation / history / public tournament profile to other users.
-   * @nullable
-   */
-  showTournamentActivity?: boolean | null;
 }

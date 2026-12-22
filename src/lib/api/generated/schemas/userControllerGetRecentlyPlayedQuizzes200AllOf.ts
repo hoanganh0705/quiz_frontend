@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { RecentlyPlayedQuizzesResponseDto } from './recentlyPlayedQuizzesResponseDto';
+import type { RecentlyPlayedQuizItemDto } from './recentlyPlayedQuizItemDto';
 import type { UserControllerGetRecentlyPlayedQuizzes200AllOfMeta } from './userControllerGetRecentlyPlayedQuizzes200AllOfMeta';
 
 export type UserControllerGetRecentlyPlayedQuizzes200AllOf = {
-  data?: RecentlyPlayedQuizzesResponseDto[];
+  data?: RecentlyPlayedQuizItemDto[];
   meta?: UserControllerGetRecentlyPlayedQuizzes200AllOfMeta;
 };

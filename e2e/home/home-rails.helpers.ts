@@ -44,7 +44,6 @@ export interface QuizItem {
   publishedVersion: unknown | null;
   createdAt: string;
   updatedAt: string;
-  tags: unknown[];
 }
 
 export interface TrendingItem extends QuizItem {
@@ -92,7 +91,6 @@ export function makeFeaturedQuiz(i: number): QuizItem {
     publishedVersion: null,
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
-    tags: [],
   };
 }
 
@@ -114,7 +112,6 @@ export function makeTrendingQuiz(i: number): TrendingItem {
     publishedVersion: null,
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
-    tags: [],
     trendingScore: 100 - i,
     totalAttempts: 1000 - i * 10,
     recentAttempts: 50 - i,
@@ -139,7 +136,6 @@ export function makePopularQuiz(i: number): PopularItem {
     publishedVersion: null,
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
-    tags: [],
     popularityScore: 200 - i,
     totalAttempts: 5000 - i * 10,
     averageRating: 4.5,

@@ -3,7 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-import { useQuery } from "@tanstack/react-query";
 import {
   Ban,
   Check,
@@ -11,7 +10,6 @@ import {
   Loader2,
   MessageCircle,
   Search,
-  Send,
   Swords,
   UserPlus,
   Users,
@@ -20,10 +18,8 @@ import {
 
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
-import { getQueryClient } from "@/providers/QueryProvider";
 
 import { useStartConversation } from "@/features/chat/hooks/useStartConversation";
-import { listQuizzes } from "@/features/quizzes/services/quizzes.service";
 import { CompareStatsPanel } from "@/features/social/components/CompareStatsPanel";
 import {
   useCancelFriendRequest,
@@ -63,46 +59,11 @@ function coerceAvatarSrc(value: unknown): string | undefined {
   return undefined;
 }
 
-type QuizInviteOption = { id: string; title: string };
-
-function useQuizInviteOptions(): QuizInviteOption[] {
-  const { data } = useQuery(
-    {
-      queryKey: ["friends", "quiz-invite-options"] as const,
-      queryFn: async () => {
-        const result = await listQuizzes({ limit: 12 });
-        const items =
-          (
-            result as {
-              data?: Array<{
-                quizId: string;
-                title: string;
-                isHidden?: boolean;
-              }>;
-            }
-          ).data ?? [];
-        return items
-          .filter((item) => item.isHidden !== true)
-          .slice(0, 12)
-          .map((item) => ({ id: item.quizId, title: item.title }));
-      },
-      refetchOnWindowFocus: false,
-      staleTime: 60_000,
-    },
-    getQueryClient(),
-  );
-  return data ?? [];
-}
-
 export function FriendsHubPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [compareFriendId, setCompareFriendId] = useState<string>("");
-  const [inviteSelections, setInviteSelections] = useState<
-    Record<string, string>
-  >({});
 
   const user = useUser();
-  const quizOptions = useQuizInviteOptions();
   const viewerUserId = user?.userId ?? null;
 
   const friendsHook = useFriends(viewerUserId);
@@ -131,13 +92,6 @@ export function FriendsHubPage() {
     [friends, compareFriendId],
   );
 
-  const handleSelectQuiz = useCallback((friendId: string, quizId: string) => {
-    setInviteSelections((prev) => ({
-      ...prev,
-      [friendId]: quizId,
-    }));
-  }, []);
-
   const handleFocusSearch = useCallback(() => {
     document.getElementById("friends-search-input")?.focus();
   }, []);
@@ -145,7 +99,7 @@ export function FriendsHubPage() {
   return (
     <main className={`${PAGE_CONTAINER_CLASS} space-y-8`}>
       {/* Header with Title and Social Status Counter Chips */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-border/40">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20 shadow-xs">
             <Users className="h-6 w-6" aria-hidden="true" />
@@ -154,9 +108,6 @@ export function FriendsHubPage() {
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
               Friends
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Connect with friends, challenge them to quizzes, and track your head-to-head stats.
-            </p>
           </div>
         </div>
 
@@ -169,9 +120,14 @@ export function FriendsHubPage() {
             </Link>
           </Button>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1 text-xs font-medium backdrop-blur-xs transition-colors hover:border-brand/30">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span
+              className="h-2 w-2 rounded-full bg-emerald-500"
+              aria-hidden="true"
+            />
             <span className="text-muted-foreground">Friends:</span>
-            <span className="font-mono font-bold tabular-nums text-foreground">{friends.length}</span>
+            <span className="font-mono font-bold tabular-nums text-foreground">
+              {friends.length}
+            </span>
           </div>
 
           {incomingRequests.length > 0 && (
@@ -181,7 +137,9 @@ export function FriendsHubPage() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
               </span>
               <span>Pending Requests:</span>
-              <span className="font-mono font-bold tabular-nums">{incomingRequests.length}</span>
+              <span className="font-mono font-bold tabular-nums">
+                {incomingRequests.length}
+              </span>
             </div>
           )}
 
@@ -189,7 +147,9 @@ export function FriendsHubPage() {
             <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs transition-colors hover:border-border">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <span>Sent:</span>
-              <span className="font-mono font-bold tabular-nums text-foreground">{outgoingRequests.length}</span>
+              <span className="font-mono font-bold tabular-nums text-foreground">
+                {outgoingRequests.length}
+              </span>
             </div>
           )}
         </div>
@@ -199,12 +159,14 @@ export function FriendsHubPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Main Content Area: Friends List & Discovery */}
         <div className="lg:col-span-8 space-y-8">
-          {/* Card 1: Friends List & Quiz Invites (Primary Surface) */}
+          {/* Card 1: Friends List (Primary Surface) */}
           <Card className="rounded-xl border bg-card/80 p-5 sm:p-6 backdrop-blur-xs shadow-xs">
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight">Friends List & Quiz Invites</h2>
+                  <h2 className="font-display text-lg font-bold tracking-tight">
+                    Friends List
+                  </h2>
                   <span className="inline-flex items-center rounded-full bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand font-mono tabular-nums">
                     {friends.length}
                   </span>
@@ -217,9 +179,6 @@ export function FriendsHubPage() {
                 error={friendsHook.error}
                 retry={friendsHook.retry}
                 friends={friends}
-                inviteSelections={inviteSelections}
-                onSelectQuiz={handleSelectQuiz}
-                quizOptions={quizOptions}
                 onFindFriendsClick={handleFocusSearch}
               />
             </CardContent>
@@ -230,12 +189,17 @@ export function FriendsHubPage() {
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-brand" aria-hidden="true" />
-                <h2 className="font-display text-lg font-bold tracking-tight">Find Friends</h2>
+                <h2 className="font-display text-lg font-bold tracking-tight">
+                  Find Friends
+                </h2>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-4">
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
+                <Search
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
+                  aria-hidden="true"
+                />
                 <Input
                   id="friends-search-input"
                   className="pl-10 pr-9 transition-colors focus-visible:border-brand/40"
@@ -255,7 +219,10 @@ export function FriendsHubPage() {
                   </button>
                 ) : searchHook.isLoading ? (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   </div>
                 ) : null}
               </div>
@@ -282,7 +249,9 @@ export function FriendsHubPage() {
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight">Friend Requests</h2>
+                  <h2 className="font-display text-lg font-bold tracking-tight">
+                    Friend Requests
+                  </h2>
                   {incomingRequests.length > 0 && (
                     <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">
                       {incomingRequests.length} new
@@ -321,7 +290,9 @@ export function FriendsHubPage() {
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center gap-2">
                 <Swords className="h-5 w-5 text-brand" aria-hidden="true" />
-                <h2 className="font-display text-lg font-bold tracking-tight">Compare Stats</h2>
+                <h2 className="font-display text-lg font-bold tracking-tight">
+                  Compare Stats
+                </h2>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-4">
@@ -358,7 +329,7 @@ export function FriendsHubPage() {
                   viewerLabel={user?.displayName ?? user?.username ?? "You"}
                 />
               ) : friends.length > 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground text-pretty">
                   Select a friend above to see your side-by-side performance.
                 </p>
               ) : null}
@@ -411,8 +382,14 @@ const SearchResultsPanel = memo(function SearchResultsPanel({
 
   if (isLoading && items.length === 0) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-        <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+      <div
+        className="flex items-center gap-2 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Loader2
+          className="h-4 w-4 animate-spin text-brand"
+          aria-hidden="true"
+        />
         <span>Searching players…</span>
       </div>
     );
@@ -508,15 +485,15 @@ const SearchResultRow = memo(function SearchResultRow({
   }, [mut]);
 
   return (
-    <li className="flex items-center justify-between rounded-xl border border-border bg-card/60 p-3.5 backdrop-blur-xs transition-colors hover:border-brand/30">
-      <div className="flex items-center gap-3 min-w-0">
-        <Avatar className="w-10 h-10 ring-1 ring-border/50">
+    <li className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-3.5 backdrop-blur-xs transition-colors hover:border-brand/30">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <Avatar className="w-10 h-10 shrink-0 ring-1 ring-border/50">
           <AvatarImage src={coerceAvatarSrc(user.avatarUrl)} alt={name} />
           <AvatarFallback className="bg-brand/10 text-brand font-semibold text-xs">
             {name[0]}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-semibold text-sm truncate">{name}</p>
           <p className="text-xs text-muted-foreground truncate font-mono">
             @{user.username}
@@ -526,6 +503,7 @@ const SearchResultRow = memo(function SearchResultRow({
       <Button
         size="sm"
         variant={canSend ? "default" : "outline"}
+        className="shrink-0"
         onClick={handleSend}
         disabled={!canSend || mut.isPending}
         aria-label={
@@ -540,7 +518,10 @@ const SearchResultRow = memo(function SearchResultRow({
       >
         {mut.isPending ? (
           <>
-            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" aria-hidden="true" />
+            <Loader2
+              className="h-3.5 w-3.5 animate-spin mr-1.5"
+              aria-hidden="true"
+            />
             Sending…
           </>
         ) : (
@@ -573,7 +554,9 @@ const RequestsPanel = memo(function RequestsPanel({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{title}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </h3>
         {requests.length > 0 && (
           <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
             {requests.length}
@@ -582,8 +565,14 @@ const RequestsPanel = memo(function RequestsPanel({
       </div>
 
       {isLoading && requests.length === 0 ? (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />
+        <div
+          className="flex items-center gap-2 text-xs text-muted-foreground"
+          role="status"
+        >
+          <Loader2
+            className="h-3.5 w-3.5 animate-spin text-brand"
+            aria-hidden="true"
+          />
           <span>Loading requests…</span>
         </div>
       ) : error ? (
@@ -620,25 +609,24 @@ const RequestRow = memo(function RequestRow({
       ? request.addressee &&
         (request.addressee.userName || request.addressee.displayName)
         ? request.addressee
-        : {
-            id: request.addresseeId,
-            userId: request.addresseeId,
-            userName: request.addresseeId.slice(0, 8),
-            displayName: "Pending player",
-            avatarUrl: null,
-            isPrivate: false,
-            createdAt: request.createdAt,
-          }
+        : request.requester.userName || request.requester.displayName
+          ? request.requester
+          : {
+              id: request.addresseeId,
+              userId: request.addresseeId,
+              userName: "",
+              displayName: "Pending player",
+              avatarUrl: null,
+              isPrivate: false,
+              createdAt: request.createdAt,
+            }
       : request.requester;
   const name = displayNameOf(subject);
   return (
     <li className="rounded-xl border border-border bg-card/60 p-3 space-y-2.5 backdrop-blur-xs transition-colors hover:border-brand/20">
       <div className="flex items-center gap-2.5 min-w-0">
-        <Avatar className="w-8 h-8 ring-1 ring-border/50">
-          <AvatarImage
-            src={subject.avatarUrl ?? undefined}
-            alt={name}
-          />
+        <Avatar className="w-8 h-8 shrink-0 ring-1 ring-border/50">
+          <AvatarImage src={subject.avatarUrl ?? undefined} alt={name} />
           <AvatarFallback className="bg-brand/10 text-brand font-semibold text-xs">
             {name[0]}
           </AvatarFallback>
@@ -672,32 +660,32 @@ function IncomingRequestActions({
   });
 
   const handleAccept = useCallback(async () => {
-    const ok = await mut.respond({ friendshipId: request.id, action: "accept" });
+    const ok = await mut.respond({
+      friendshipId: request.id,
+      action: "accept",
+    });
     if (ok) {
       toast.success(
         "Friend request accepted",
         `You are now friends with ${name}.`,
       );
     } else {
-      toast.error(
-        "Unable to accept request",
-        "Please try again in a moment.",
-      );
+      toast.error("Unable to accept request", "Please try again in a moment.");
     }
   }, [mut, request.id, name, toast]);
 
   const handleDecline = useCallback(async () => {
-    const ok = await mut.respond({ friendshipId: request.id, action: "decline" });
+    const ok = await mut.respond({
+      friendshipId: request.id,
+      action: "decline",
+    });
     if (ok) {
       toast.info(
         "Request declined",
         `Friend request from ${name} has been declined.`,
       );
     } else {
-      toast.error(
-        "Unable to decline request",
-        "Please try again in a moment.",
-      );
+      toast.error("Unable to decline request", "Please try again in a moment.");
     }
   }, [mut, request.id, name, toast]);
 
@@ -718,7 +706,10 @@ function IncomingRequestActions({
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
         ) : (
           <>
-            <Check className="h-3.5 w-3.5 mr-1 text-emerald-400" aria-hidden="true" />
+            <Check
+              className="h-3.5 w-3.5 mr-1 text-emerald-400"
+              aria-hidden="true"
+            />
             Accept
           </>
         )}
@@ -731,7 +722,10 @@ function IncomingRequestActions({
         disabled={mut.isPending}
         aria-label={`Decline friend request from ${name}`}
       >
-        <X className="h-3.5 w-3.5 mr-1 text-muted-foreground" aria-hidden="true" />
+        <X
+          className="h-3.5 w-3.5 mr-1 text-muted-foreground"
+          aria-hidden="true"
+        />
         Decline
       </Button>
     </div>
@@ -758,10 +752,7 @@ function OutgoingRequestActions({
         `Friend request to ${name} has been cancelled.`,
       );
     } else {
-      toast.error(
-        "Unable to cancel request",
-        "Please try again in a moment.",
-      );
+      toast.error("Unable to cancel request", "Please try again in a moment.");
     }
   }, [mut, request.id, name, toast]);
 
@@ -776,7 +767,10 @@ function OutgoingRequestActions({
     >
       {mut.isPending ? (
         <>
-          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" aria-hidden="true" />
+          <Loader2
+            className="h-3.5 w-3.5 animate-spin mr-1.5"
+            aria-hidden="true"
+          />
           Cancelling…
         </>
       ) : mut.alreadyCancelled ? (
@@ -793,9 +787,6 @@ interface FriendsListPanelProps {
   error: { code?: string; message?: string } | null;
   retry: () => Promise<void> | void;
   friends: ReadonlyArray<SocialUserSummaryDto>;
-  inviteSelections: Record<string, string>;
-  onSelectQuiz: (friendId: string, quizId: string) => void;
-  quizOptions: ReadonlyArray<{ id: string; title: string }>;
   onFindFriendsClick?: () => void;
 }
 
@@ -804,15 +795,18 @@ const FriendsListPanel = memo(function FriendsListPanel({
   error,
   retry,
   friends,
-  inviteSelections,
-  onSelectQuiz,
-  quizOptions,
   onFindFriendsClick,
 }: FriendsListPanelProps) {
   if (isLoading && friends.length === 0) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground py-4" role="status">
-        <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+      <div
+        className="flex items-center gap-2 text-sm text-muted-foreground py-4"
+        role="status"
+      >
+        <Loader2
+          className="h-4 w-4 animate-spin text-brand"
+          aria-hidden="true"
+        />
         <span>Loading friends…</span>
       </div>
     );
@@ -835,13 +829,7 @@ const FriendsListPanel = memo(function FriendsListPanel({
   return (
     <ul className="space-y-3">
       {friends.map((friend) => (
-        <FriendRow
-          key={friend.userId}
-          friend={friend}
-          selection={inviteSelections[friend.userId] ?? ""}
-          onSelectQuiz={(quizId) => onSelectQuiz(friend.userId, quizId)}
-          quizOptions={quizOptions}
-        />
+        <FriendRow key={friend.userId} friend={friend} />
       ))}
     </ul>
   );
@@ -849,95 +837,48 @@ const FriendsListPanel = memo(function FriendsListPanel({
 
 const FriendRow = memo(function FriendRow({
   friend,
-  selection,
-  onSelectQuiz,
-  quizOptions,
 }: {
   friend: SocialUserSummaryDto;
-  selection: string;
-  onSelectQuiz: (quizId: string) => void;
-  quizOptions: ReadonlyArray<{ id: string; title: string }>;
 }) {
   const name = displayNameOf(friend);
-  const toast = useToast();
   const { startConversation, isStarting } = useStartConversation();
-  const [inviteSent, setInviteSent] = useState(false);
-
-  const handleSendInvite = useCallback(() => {
-    if (!selection) return;
-    setInviteSent(true);
-    toast.success("Invite sent!", `Quiz invite sent to ${name}.`);
-    setTimeout(() => setInviteSent(false), 3000);
-  }, [selection, name, toast]);
 
   return (
-    <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-xl border border-border bg-card/60 p-4 backdrop-blur-xs transition-colors hover:border-brand/30">
-      <div className="flex items-center gap-3 min-w-0">
-        <Avatar className="w-10 h-10 ring-1 ring-border/50">
+    <li className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-4 backdrop-blur-xs transition-colors hover:border-brand/30">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <Avatar className="w-10 h-10 shrink-0 ring-1 ring-border/50">
           <AvatarImage src={friend.avatarUrl ?? undefined} alt={name} />
           <AvatarFallback className="bg-brand/10 text-brand font-semibold text-xs">
             {name[0]}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-semibold text-sm truncate">{name}</p>
           <p className="text-xs text-muted-foreground truncate font-mono">
             @{friend.userName}
           </p>
         </div>
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 sm:items-center shrink-0">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => startConversation(friend.userId)}
-          disabled={isStarting}
-          aria-label={`Message ${name}`}
-        >
-          <MessageCircle className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-          Message
-        </Button>
-        <Select value={selection} onValueChange={onSelectQuiz}>
-          <SelectTrigger
-            className="w-full sm:w-60 transition-colors focus-visible:border-brand/40"
-            aria-label={`Choose quiz to invite ${name}`}
-          >
-            <SelectValue placeholder="Choose quiz to invite" />
-          </SelectTrigger>
-          <SelectContent>
-            {quizOptions.map((quiz) => (
-              <SelectItem key={quiz.id} value={quiz.id}>
-                {quiz.title}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button
-          size="sm"
-          variant={inviteSent ? "outline" : "default"}
-          className={inviteSent ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-medium" : ""}
-          onClick={handleSendInvite}
-          disabled={!selection || inviteSent}
-          aria-label={`Send quiz invite to ${name}`}
-        >
-          {inviteSent ? (
-            <>
-              <Check className="h-4 w-4 mr-1 text-emerald-500" aria-hidden="true" />
-              Sent!
-            </>
-          ) : (
-            <>
-              <Send className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-              Send Invite
-            </>
-          )}
-        </Button>
-      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        className="shrink-0"
+        onClick={() => startConversation(friend.userId)}
+        disabled={isStarting}
+        aria-label={`Message ${name}`}
+      >
+        <MessageCircle className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+        Message
+      </Button>
     </li>
   );
 });
 
-function EmptyFriendsState({ onFindFriendsClick }: { onFindFriendsClick?: () => void }) {
+function EmptyFriendsState({
+  onFindFriendsClick,
+}: {
+  onFindFriendsClick?: () => void;
+}) {
   return (
     <div className="flex flex-col items-center justify-center py-8 text-center space-y-3">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
@@ -946,7 +887,8 @@ function EmptyFriendsState({ onFindFriendsClick }: { onFindFriendsClick?: () => 
       <div className="space-y-1">
         <p className="font-semibold text-sm">No friends added yet</p>
         <p className="text-xs text-muted-foreground max-w-sm">
-          Connect with other players below to send quiz challenges and compare your knowledge.
+          Connect with other players below to message them and compare your
+          knowledge.
         </p>
       </div>
       {onFindFriendsClick && (

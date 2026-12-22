@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { QuizVersionResponseDto } from './quizVersionResponseDto';
+import type { QuizPublishedVersionPlayerResponseDto } from './quizPublishedVersionPlayerResponseDto';
 
 /**
- * Published version summary (excluded when listing multiple quizzes)
+ * Published version summary (player view — excludes `isCorrect`)
  * @nullable
  */
-export type QuizResponseDtoPublishedVersion = QuizVersionResponseDto | null;
+export type QuizResponseDtoPublishedVersion = QuizPublishedVersionPlayerResponseDto | null;

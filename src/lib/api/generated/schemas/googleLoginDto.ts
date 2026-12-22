@@ -7,6 +7,9 @@
  */
 
 export interface GoogleLoginDto {
-  /** The Google ID token obtained from the Google Sign-In flow. */
+  /**
+   * The Google ID token obtained from the Google Sign-In flow.
+   * @maxLength 8192
+   */
   idToken: string;
 }

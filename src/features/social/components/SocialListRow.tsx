@@ -53,11 +53,11 @@ export function SocialListRow(props: SocialListRowProps): ReactElement {
       data-user-id={summary.userId}
       aria-label={`View profile for ${summary.userName}`}
       className={cn(
-        "flex items-center gap-3 rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-w-0 items-center gap-3 rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <Avatar>
+      <Avatar className="shrink-0">
         {summary.avatarUrl !== null && (
           <AvatarImage
             src={summary.avatarUrl}
@@ -68,10 +68,10 @@ export function SocialListRow(props: SocialListRowProps): ReactElement {
           {summary.userName.slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <span className="flex flex-col">
-        <span className="font-medium leading-none">{summary.userName}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium leading-none">{summary.userName}</span>
         {summary.displayName !== null && (
-          <span className="text-sm text-muted-foreground">
+          <span className="truncate text-sm text-muted-foreground">
             {summary.displayName}
           </span>
         )}

@@ -20,9 +20,9 @@ import { useToast } from "@/providers/ToastProvider";
 import { useAdminRole } from "@/features/admin/hooks/useAdminRole";
 import { useAuthState } from "@/features/auth/hooks";
 import { logout } from "@/features/auth/services/auth.service";
-import { CoinBalancePill } from "@/features/coins/components/CoinBalancePill";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useClearUser, useUser } from "@/features/users/store/user-store";
+import { VipAvatarRing, VipBadge } from "@/features/vip";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -202,8 +202,6 @@ export function AppHeader() {
           <ModeToggle />
         </div>
 
-        <CoinBalancePill />
-
         {isAuthenticated ? (
           <div className="relative z-[55]">
             <DropdownMenu>
@@ -211,49 +209,58 @@ export function AppHeader() {
                 <Button
                   variant="ghost"
                   size="default"
-                  className="group flex h-9 items-center gap-2 rounded-full border border-border bg-transparent px-2 py-1 text-foreground hover:bg-main-hover hover:border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex h-9 items-center gap-2 rounded-full border border-border bg-transparent px-1.5 py-1 text-foreground hover:bg-main-hover hover:border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Open user menu"
                 >
-                  <Avatar className="h-7 w-7 shrink-0">
-                    {userAvatarUrl ? (
-                      <AvatarImage src={userAvatarUrl} alt={userDisplayName} />
-                    ) : null}
-                    <AvatarFallback className="bg-brand/15 text-brand font-semibold text-xs border border-brand/20 transition-colors">
-                      {avatarLabel}
-                    </AvatarFallback>
-                  </Avatar>
+                  <VipAvatarRing isVip={user?.isVip} size="sm">
+                    <Avatar className="h-7 w-7 shrink-0">
+                      {userAvatarUrl ? (
+                        <AvatarImage src={userAvatarUrl} alt={userDisplayName} />
+                      ) : null}
+                      <AvatarFallback className="bg-brand/15 text-brand font-semibold text-xs border border-brand/20 transition-colors">
+                        {avatarLabel}
+                      </AvatarFallback>
+                    </Avatar>
+                  </VipAvatarRing>
                   <ChevronDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
                 </Button>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent
                 align="end"
-                sideOffset={12}
+                sideOffset={8}
                 className="w-64 z-[60]"
               >
-                <DropdownMenuLabel className="space-y-1">
+                <DropdownMenuLabel className="px-2.5 py-2 font-normal">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9 shrink-0">
-                      {userAvatarUrl ? (
-                        <AvatarImage
-                          src={userAvatarUrl}
-                          alt={userDisplayName}
-                        />
-                      ) : null}
-                      <AvatarFallback className="bg-brand text-brand-foreground text-xs">
-                        {avatarLabel}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-semibold text-foreground">
+                    <VipAvatarRing
+                      isVip={user?.isVip}
+                      size="sm"
+                      gapClassName="bg-popover"
+                    >
+                      <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border/60">
+                        {userAvatarUrl ? (
+                          <AvatarImage
+                            src={userAvatarUrl}
+                            alt={userDisplayName}
+                          />
+                        ) : null}
+                        <AvatarFallback className="bg-brand/15 text-brand font-semibold text-xs">
+                          {avatarLabel}
+                        </AvatarFallback>
+                      </Avatar>
+                    </VipAvatarRing>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate text-sm font-semibold leading-tight text-foreground">
                           {userDisplayName}
                         </p>
+                        {user?.isVip ? <VipBadge /> : null}
                         {/* Role badges for admin/moderator */}
                         {isAdmin && (
                           <Badge
                             variant="destructive"
-                            className="text-[10px] px-1.5 py-0 h-4 font-medium"
+                            className="text-[10px] px-1.5 py-0 h-4 font-medium shrink-0"
                           >
                             Admin
                           </Badge>
@@ -261,7 +268,7 @@ export function AppHeader() {
                         {isModerator && (
                           <Badge
                             variant="secondary"
-                            className="text-[10px] px-1.5 py-0 h-4 font-medium bg-warning text-warning-foreground"
+                            className="text-[10px] px-1.5 py-0 h-4 font-medium bg-warning text-warning-foreground shrink-0"
                           >
                             Mod
                           </Badge>
@@ -279,28 +286,34 @@ export function AppHeader() {
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem asChild>
-                  <Link href="/my-profile" className="flex items-center gap-2">
+                  <Link
+                    href="/my-profile"
+                    className="flex items-center gap-2.5"
+                  >
                     <UserIcon className="h-4 w-4" />
                     <span>My profile</span>
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/bookmarks" className="flex items-center gap-2">
+                  <Link href="/bookmarks" className="flex items-center gap-2.5">
                     <Bookmark className="h-4 w-4" />
                     <span>Saved Quizzes</span>
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/quiz-history" className="flex items-center gap-2">
+                  <Link
+                    href="/quiz-history"
+                    className="flex items-center gap-2.5"
+                  >
                     <History className="h-4 w-4" />
                     <span>Quiz History</span>
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/settings" className="flex items-center gap-2">
+                  <Link href="/settings" className="flex items-center gap-2.5">
                     <Settings className="h-4 w-4" />
                     <span>Settings</span>
                   </Link>
@@ -308,7 +321,7 @@ export function AppHeader() {
 
                 {canSeeAdmin && (
                   <DropdownMenuItem asChild>
-                    <Link href="/admin" className="flex items-center gap-2">
+                    <Link href="/admin" className="flex items-center gap-2.5">
                       <Shield className="h-4 w-4" />
                       <span>Admin Console</span>
                     </Link>
@@ -319,7 +332,7 @@ export function AppHeader() {
 
                 <DropdownMenuItem
                   variant="destructive"
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2.5"
                   onSelect={(event) => {
                     event.preventDefault();
                     void handleLogout();

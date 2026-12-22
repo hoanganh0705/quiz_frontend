@@ -9,14 +9,17 @@ import { Button } from "@/components/ui/Button";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
-import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 
 import {
+  usePublishVersion,
   useQuizAuthorView,
   useQuizVersion,
   useVersionQuestions,
 } from "@/features/quizzes/hooks";
+import { PUBLISH_MIN_QUESTIONS } from "@/features/quizzes/types/publish.types";
 
+import { PublishConfirmDialog } from "../PublishConfirmDialog";
 import { QuestionEditor } from "./QuestionEditor";
 
 function QuestionEditorPageSkeleton(): React.ReactElement {
@@ -86,7 +89,6 @@ export const QuestionEditorPage = memo(
     const {
       data: version,
       isLoading: isLoadingVersion,
-      error: versionError,
       notFound: versionNotFound,
       isDraft,
     } = useQuizVersion(quizId, versionId);
@@ -94,14 +96,55 @@ export const QuestionEditorPage = memo(
     const {
       questions,
       isLoading: isLoadingQuestions,
-      isEmpty,
       error: questionsError,
       refresh: refreshQuestions,
     } = useVersionQuestions({ quizId, versionId });
 
+    const [showPublishConfirm, setShowPublishConfirm] = useState(false);
+
+    const {
+      publishVersion,
+      isLoading: isPublishing,
+      resetError: resetPublishError,
+    } = usePublishVersion({
+      onSuccess: () => {
+        setShowPublishConfirm(false);
+        toast.success("Published", "Your quiz is now live on /quizzes!");
+        if (quiz?.slug) {
+          router.push(`/quizzes/${quiz.slug}`);
+        } else if (quizId) {
+          router.push(`/my-quizzes/${quizId}/edit`);
+        }
+      },
+      onError: (error) => {
+        pushErrorToast(toast, error, "Couldn't publish quiz");
+        addTelemetryBreadcrumb(
+          "error",
+          "Publish failed from question editor",
+          { code: error.code, status: error.status },
+          { categoryPrefix: "question-editor", quizId, versionId },
+        );
+      },
+    });
+
+    const handlePublishClick = useCallback(() => {
+      resetPublishError();
+      setShowPublishConfirm(true);
+    }, [resetPublishError]);
+
+    const handlePublishConfirm = useCallback(async () => {
+      if (!quizId || !versionId) return;
+      resetPublishError();
+      try {
+        await publishVersion(quizId, versionId);
+      } catch {
+        // Error surfaced via hook onError callback
+      }
+    }, [quizId, versionId, publishVersion, resetPublishError]);
+
     useEffect(() => {
       if (quizError?.status === 403) {
-        addSentryBreadcrumb(
+        addTelemetryBreadcrumb(
           "error",
           "User forbidden from editing quiz",
           { errorCode: quizError.code, status: 403 },
@@ -147,8 +190,8 @@ export const QuestionEditorPage = memo(
     const questionCount = questions.length;
     const publishReadiness = {
       current: questionCount,
-      required: 5,
-      isReady: questionCount >= 5,
+      required: PUBLISH_MIN_QUESTIONS,
+      isReady: questionCount >= PUBLISH_MIN_QUESTIONS,
     };
 
     return (
@@ -164,7 +207,7 @@ export const QuestionEditorPage = memo(
               {quiz?.title ?? "Quiz"}
             </button>
             {" / "}
-            Version {version?.versionNumber ?? versionId}
+            {version ? `Version ${version.versionNumber}` : "Quiz Version"}
           </p>
           <h1 className="text-2xl font-bold">Question Editor</h1>
         </div>
@@ -201,6 +244,8 @@ export const QuestionEditorPage = memo(
             questions={questions}
             publishReadiness={publishReadiness}
             isDraft={isDraft}
+            onPublish={handlePublishClick}
+            isPublishing={isPublishing}
             onQuestionAdded={() => {
               toast.success(
                 "Questions saved",
@@ -214,7 +259,7 @@ export const QuestionEditorPage = memo(
               } else {
                 pushErrorToast(toast, error, "Couldn't save question");
               }
-              addSentryBreadcrumb(
+              addTelemetryBreadcrumb(
                 "error",
                 "Question editor error",
                 { code: error.code },
@@ -223,6 +268,17 @@ export const QuestionEditorPage = memo(
             }}
           />
         )}
+
+        <PublishConfirmDialog
+          open={showPublishConfirm}
+          quizTitle={quiz?.title}
+          onConfirm={handlePublishConfirm}
+          onCancel={() => {
+            setShowPublishConfirm(false);
+            resetPublishError();
+          }}
+          loading={isPublishing}
+        />
       </div>
     );
   },

@@ -1,4 +1,10 @@
-import { ApiError, getAttempts, getUsers, unwrapEnvelope } from "@/lib/api";
+import {
+  ApiError,
+  customInstance,
+  getAttempts,
+  getUsers,
+  unwrapEnvelope,
+} from "@/lib/api";
 import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import type {
@@ -10,6 +16,11 @@ import type {
   SubmitAnswerDto,
   UserAttemptStatsResponseDto,
 } from "@/lib/api/generated/schemas";
+import type {
+  CheckMissedQuestionPayload,
+  CheckMissedQuestionResponse,
+  PracticeMissedQuestionsResponse,
+} from "@/features/attempts/types/practice-missed.types";
 import type {
   AttemptControllerAbandonAttemptResult,
   AttemptControllerCompleteAttemptResult,
@@ -156,6 +167,38 @@ export async function getAttemptResult(
     }
     throw err;
   }
+}
+
+export async function getAttemptMissedQuestions(
+  attemptId: string,
+): Promise<PracticeMissedQuestionsResponse> {
+  const response = await customInstance.request<{
+    data?: PracticeMissedQuestionsResponse;
+  }>({
+    method: "GET",
+    url: `/api/v1/attempts/${encodeURIComponent(attemptId)}/missed-questions`,
+  });
+  return unwrapEnvelope(
+    response.data,
+    "Missed questions response envelope was missing the data field",
+  );
+}
+
+export async function checkAttemptMissedQuestion(
+  attemptId: string,
+  payload: CheckMissedQuestionPayload,
+): Promise<CheckMissedQuestionResponse> {
+  const response = await customInstance.request<{
+    data?: CheckMissedQuestionResponse;
+  }>({
+    method: "POST",
+    url: `/api/v1/attempts/${encodeURIComponent(attemptId)}/missed-questions/check`,
+    data: payload,
+  });
+  return unwrapEnvelope(
+    response.data,
+    "Check missed question response envelope was missing the data field",
+  );
 }
 
 export type {

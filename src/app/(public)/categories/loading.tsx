@@ -25,8 +25,8 @@ export default function CategoriesLoading() {
       </div>
 
       {/* Categories Grid Skeleton */}
-      <div className="space-y-6 pt-6 border-t border-border/60">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/80 pb-4">
+      <div className="space-y-6 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
             <Skeleton className="h-7 w-48" />
             <Skeleton className="h-4 w-72 max-w-full" />

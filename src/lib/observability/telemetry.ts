@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { logger } from "@/shared/log";
 
 export interface CaptureContext {
   tags?: Readonly<Record<string, string>>;
@@ -30,9 +30,9 @@ export interface TelemetryBreadcrumb {
   data?: Record<string, unknown>;
 }
 
-export type SentryBreadcrumbType = "api-call" | "error" | "user-action";
+export type TelemetryBreadcrumbType = "api-call" | "error" | "user-action";
 
-export interface AddSentryBreadcrumbOptions {
+export interface AddTelemetryBreadcrumbOptions {
   categoryPrefix: string;
   quizId?: string | null;
   versionId?: string | null;
@@ -87,16 +87,10 @@ export function captureException(
   context?: CaptureContext,
 ): void {
   try {
-    Sentry.captureException(error, {
-      ...(context?.tags ? { tags: { ...context.tags } } : {}),
-      ...(context?.contexts
-        ? {
-            contexts: context.contexts as Record<
-              string,
-              Record<string, unknown>
-            >,
-          }
-        : {}),
+    logger.error("telemetry.exception", "captured exception", {
+      error,
+      ...(context?.tags ? { tags: context.tags } : {}),
+      ...(context?.contexts ? { contexts: context.contexts } : {}),
     });
   } catch {
     // Telemetry is best-effort and must never throw into callers.
@@ -105,22 +99,23 @@ export function captureException(
 
 export function addBreadcrumb(crumb: TelemetryBreadcrumb): void {
   try {
-    Sentry.addBreadcrumb({
-      category: crumb.category,
-      ...(crumb.message !== undefined ? { message: crumb.message } : {}),
-      ...(crumb.level !== undefined ? { level: crumb.level } : {}),
-      ...(crumb.data !== undefined ? { data: stripUndefined(crumb.data) } : {}),
-    });
+    if (process.env.NODE_ENV === "development") {
+      logger.debug("telemetry.breadcrumb", crumb.category, {
+        ...(crumb.message !== undefined ? { message: crumb.message } : {}),
+        ...(crumb.level !== undefined ? { level: crumb.level } : {}),
+        ...(crumb.data !== undefined ? { data: stripUndefined(crumb.data) } : {}),
+      });
+    }
   } catch {
     // Telemetry is best-effort and must never throw into callers.
   }
 }
 
-export function addSentryBreadcrumb(
-  type: SentryBreadcrumbType,
+export function addTelemetryBreadcrumb(
+  type: TelemetryBreadcrumbType,
   message: string,
   data: Record<string, unknown> = {},
-  options: AddSentryBreadcrumbOptions,
+  options: AddTelemetryBreadcrumbOptions,
 ): void {
   const baseData: Record<string, unknown> = { ...data };
   if (options.quizId) baseData.quizId = options.quizId;

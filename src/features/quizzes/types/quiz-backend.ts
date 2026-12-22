@@ -50,6 +50,7 @@ export interface QuizQuestionDto {
   quizVersionId: string;
   position: number;
   questionText: string;
+  explanation?: string | null;
   imageUrl: string | null;
   createdAt: string;
   updatedAt: string;
@@ -61,6 +62,7 @@ export interface QuizAnswerOptionDto {
   position: number;
   value: string;
   isCorrect: boolean; // NEVER sent to client in production
+  explanation?: string | null;
 }
 
 export type QuizDifficultyLegacy = "Easy" | "Medium" | "Hard";
@@ -81,7 +83,6 @@ export interface QuizListItem {
   updatedAt: string;
   reward: number;
 
-  tags: string[];
   categories: string[];
   creator: QuizCreator | null;
   rating: number;
@@ -124,7 +125,6 @@ export interface QuizDetail {
   createdAt: string;
   updatedAt: string;
 
-  tags: string[];
   categories: string[];
   isFeatured: boolean;
   isVerified: boolean;
@@ -192,7 +192,6 @@ export function toQuizListItem(dto: QuizResponseDto): QuizListItem {
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
     reward: dto.publishedVersion?.rewardXp ?? 0,
-    tags: [],
     categories: [],
     creator: null,
     rating: 0,
@@ -215,7 +214,6 @@ export function toQuizDetail(dto: QuizVersionDetailDto): QuizDetail {
     creator: null,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
-    tags: [],
     categories: [],
     isFeatured: false,
     isVerified: false,

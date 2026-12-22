@@ -7,17 +7,11 @@ export type { QuizCardSkeletonProps } from "./QuizCard/QuizCardSkeleton";
 export { QuizCardGrid } from "./QuizCard/QuizCardGrid";
 export type { QuizCardGridProps } from "./QuizCard/QuizCardGrid";
 
-export { TagPill } from "./TagPill/TagPill";
-export type { TagPillProps, TagPillVariant } from "./TagPill/TagPill";
-
 export { CategoryCard } from "./CategoryCard/CategoryCard";
 export type { CategoryCardProps } from "./CategoryCard/CategoryCard";
 
 export { CategoryCardSkeleton } from "./CategoryCard/CategoryCardSkeleton";
 export type { CategoryCardSkeletonProps } from "./CategoryCard/CategoryCardSkeleton";
-
-export { TagPillSkeleton } from "./TagPill/TagPillSkeleton";
-export type { TagPillSkeletonProps } from "./TagPill/TagPillSkeleton";
 
 export { Sparkline } from "./Sparkline";
 export type { SparklineProps } from "./Sparkline";
@@ -52,7 +46,6 @@ export {
   DraftBanner,
   FormErrorBanner,
   RichTextArea,
-  TagMultiSelect,
   TextField,
   TimeInput,
   formatDateInput,
@@ -67,7 +60,6 @@ export type {
   DraftBannerProps,
   FormErrorBannerProps,
   RichTextAreaProps,
-  TagMultiSelectProps,
   TextFieldProps,
   TimeInputProps,
 } from "./form";

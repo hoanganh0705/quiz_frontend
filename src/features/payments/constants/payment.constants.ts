@@ -13,8 +13,6 @@ export const PAYMENT_QUERY_KEYS = {
   }) => ["payments", "admin", "orders", filters] as const,
 } as const;
 
-export const WALLET_BALANCE_MAX = 1_000_000;
-
 export const PAYMENT_POLL_CONNECTED_MS = 10_000;
 export const PAYMENT_POLL_DISCONNECTED_MS = 3_000;
 
@@ -51,19 +49,6 @@ export function formatMinorCurrency(
   }).format(amountMinor / 100);
 }
 
-export function getPackTotalCoins(grantConfig: {
-  coinAmount?: number;
-  bonusCoins?: number;
-}): { baseCoins: number; bonusCoins: number; totalCoins: number } {
-  const baseCoins = Number(grantConfig.coinAmount ?? 0);
-  const bonusCoins = Number(grantConfig.bonusCoins ?? 0);
-  return {
-    baseCoins,
-    bonusCoins,
-    totalCoins: baseCoins + bonusCoins,
-  };
-}
-
 export function isActivePaymentOrderStatus(
   status: PaymentOrderStatus,
 ): boolean {
@@ -77,9 +62,9 @@ export const PAYMENT_STATUS_META: Readonly<
   >
 > = Object.freeze({
   pending: { label: "Awaiting payment", tone: "amber" },
-  paid: { label: "Crediting coins", tone: "blue" },
+  paid: { label: "Processing order", tone: "blue" },
   fulfilled: { label: "Paid", tone: "emerald" },
-  fulfillment_failed: { label: "Finalizing credit", tone: "amber" },
+  fulfillment_failed: { label: "Finalizing order", tone: "amber" },
   requires_review: { label: "Under review", tone: "amber" },
   partially_refunded: { label: "Partially refunded", tone: "slate" },
   refunded: { label: "Refunded", tone: "slate" },

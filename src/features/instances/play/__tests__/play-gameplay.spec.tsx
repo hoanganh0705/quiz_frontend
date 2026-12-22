@@ -1,19 +1,25 @@
-import { fireEvent, render, screen, act } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type {
-  QuizQuestionAuthorDto,
-  InstanceDetailResponseDto,
-  QuizResponseDto,
-} from "@/lib/api/generated/schemas";
-import {
-  useInstanceGameplayStore,
-  selectGameplayBundle,
-  selectCanAdvanceQuestion,
-} from "../stores/instanceGameplay.store";
-import { InstanceGamePage } from "../pages/InstanceGamePage";
+
 import * as attemptsService from "@/features/attempts/services/attempts.service";
 import * as instancesService from "@/features/instances/services";
 import * as quizzesService from "@/features/quizzes/services/quizzes.service";
+
+import { GameClosedSummary } from "../components/shared/GameClosedSummary";
+import { GameResultSummary } from "../components/shared/GameResultSummary";
+import { InstanceGamePage } from "../pages/InstanceGamePage";
+import {
+  selectCanAdvanceQuestion,
+  selectGameplayBundle,
+  useInstanceGameplayStore,
+} from "../stores/instanceGameplay.store";
+
+import type {
+  InstanceDetailResponseDto,
+  QuizQuestionAuthorDto,
+  QuizResponseDto,
+} from "@/lib/api/generated/schemas";
+import type { FinalLeaderboardDto } from "../types/gameplay.types";
 
 
 vi.mock("@/features/auth/hooks/use-auth-session", () => ({
@@ -342,7 +348,6 @@ describe("InstanceGamePage initialization", () => {
         displayName: "Creator",
         avatarUrl: null,
       },
-      tags: [],
       publishedVersion: {
         quizVersionId: "qv-1",
         quizId: "quiz-1",
@@ -765,5 +770,175 @@ describe("InstanceGamePage initialization", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/33\.33/)).toBeNull();
     expect(screen.getByText("33 pts")).toBeInTheDocument();
+  });
+});
+
+describe("GameResultSummary podium & score rounding", () => {
+  const mockFinalLeaderboard: FinalLeaderboardDto = {
+    instanceId: "inst-123",
+    closedAt: "2026-11-23T09:18:00Z",
+    totalQuestions: 6,
+    winnerPlayerId: "user-1",
+    entries: [
+      {
+        playerId: "user-1",
+        displayName: "Quiz Admin",
+        score: 370,
+        rank: 1,
+        answeredCount: 6,
+        lastAwardedAt: null,
+        eventSequence: 1,
+      },
+      {
+        playerId: "user-2",
+        displayName: "Power User",
+        score: 350,
+        rank: 2,
+        answeredCount: 6,
+        lastAwardedAt: null,
+        eventSequence: 2,
+      },
+      {
+        playerId: "user-3",
+        displayName: "Learner User",
+        score: 100,
+        rank: 3,
+        answeredCount: 5,
+        lastAwardedAt: null,
+        eventSequence: 3,
+      },
+    ],
+  };
+
+  it("renders the 3-tier podium with winner crown, display names, and Return to Lobby action", () => {
+    render(
+      <GameResultSummary
+        finalLeaderboard={mockFinalLeaderboard}
+        playerProgress={{
+          instanceId: "inst-123",
+          playerId: "user-1",
+          answeredCount: 6,
+          totalQuestions: 6,
+          currentScore: 370,
+          rank: 1,
+          isConnected: true,
+          eventSequence: 1,
+        }}
+        currentPlayerId="user-1"
+        instanceId="inst-123"
+      />,
+    );
+
+    expect(screen.getByText("Battle Complete!")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Champion! You finished in 1st place!/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/The host has closed this game/i)).toBeNull();
+
+    expect(screen.getAllByText(/Quiz Admin/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Power User/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Learner User/i).length).toBeGreaterThanOrEqual(
+      1,
+    );
+
+    expect(screen.getByText("Final Standings")).toBeInTheDocument();
+    expect(screen.getAllByTestId("result-row")).toHaveLength(3);
+
+    const returnBtn = screen.getByTestId("return-to-instance");
+    expect(returnBtn).toBeInTheDocument();
+    expect(returnBtn.closest("a")).toHaveAttribute(
+      "href",
+      "/instances/inst-123",
+    );
+  });
+
+  it("rounds fractional scores consistently across podium, stat card, and standings rows", () => {
+    const fractionalLeaderboard: FinalLeaderboardDto = {
+      instanceId: "inst-123",
+      closedAt: "2026-11-23T09:18:00Z",
+      totalQuestions: 6,
+      winnerPlayerId: "user-1",
+      entries: [
+        {
+          playerId: "user-1",
+          displayName: "Quiz Admin",
+          score: 33.33,
+          rank: 1,
+          answeredCount: 2,
+          correctCount: 2,
+          timeTakenMs: 39000,
+          lastAwardedAt: null,
+          eventSequence: 1,
+        },
+        {
+          playerId: "user-2",
+          displayName: "Learner User",
+          score: 0,
+          rank: 2,
+          answeredCount: 0,
+          correctCount: 0,
+          timeTakenMs: 15000,
+          lastAwardedAt: null,
+          eventSequence: 2,
+        },
+      ],
+    };
+
+    render(
+      <GameResultSummary
+        finalLeaderboard={fractionalLeaderboard}
+        playerProgress={null}
+        currentPlayerId="user-1"
+        instanceId="inst-123"
+      />,
+    );
+
+    expect(screen.queryByText(/33\.33/)).toBeNull();
+    expect(screen.getByText("33 pts")).toBeInTheDocument();
+    expect(screen.getByText("2/6")).toBeInTheDocument();
+    expect(
+      screen.getByText(/2 correct · 2 answered · 39s/i),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("GameClosedSummary", () => {
+  it("renders Battle Cancelled variant when cancelled", () => {
+    render(
+      <GameClosedSummary
+        closure={{
+          instanceId: "inst-123",
+          status: "cancelled",
+          closedAt: "2026-11-23T09:18:00Z",
+          reason: "host_cancelled",
+          finalLeaderboard: null,
+          eventSequence: 1,
+        }}
+        instanceId="inst-123"
+      />,
+    );
+
+    expect(screen.getByText("Battle Cancelled")).toBeInTheDocument();
+    expect(
+      screen.getByText(/This game was cancelled before it could finish/i),
+    ).toBeInTheDocument();
+  });
+
+  it("renders friendly Battle Complete message when finished normally", () => {
+    render(
+      <GameClosedSummary
+        closure={{
+          instanceId: "inst-123",
+          status: "closed",
+          closedAt: "2026-11-23T09:18:00Z",
+          reason: "normal",
+          finalLeaderboard: null,
+          eventSequence: 1,
+        }}
+        instanceId="inst-123"
+      />,
+    );
+
+    expect(screen.getByText("Battle Complete!")).toBeInTheDocument();
   });
 });

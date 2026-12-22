@@ -89,7 +89,6 @@ const PublicProfilePageImpl = ({ identifier }: PublicProfilePageProps) => {
     averageScore,
     completionRate,
     bestCategory,
-    mostPlayedCategory,
     quizzesTaken,
     quizzesCreated,
     createdQuizzes,
@@ -345,7 +344,6 @@ const PublicProfilePageImpl = ({ identifier }: PublicProfilePageProps) => {
         <ProfileStatsAside
           completionRate={completionRate}
           bestCategory={bestCategory}
-          mostPlayedCategory={mostPlayedCategory}
         />
       </div>
     </main>

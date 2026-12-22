@@ -1,25 +1,25 @@
 import { orvalCustomInstance } from "@/lib/api/core/custom-instance";
 
-export interface RankingRecalculateRequestDto {
-  periodId?: string;
+export type AdminRankingPeriod = "daily" | "weekly" | "monthly" | "all_time";
+export type ResettableRankingPeriod = "daily" | "weekly" | "monthly";
 
-  includeArchived?: boolean;
+export interface RankingRecalculateRequestDto {
+  period?: AdminRankingPeriod;
 }
 
 export interface RankingRecalculateResponseDto {
-  jobId: string;
+  message: string;
+  period?: AdminRankingPeriod | null;
   status: "queued" | "running" | "completed" | "failed";
   startedAt: string;
-  estimatedDurationMs?: number;
 }
 
 export interface RankingPeriodResetRequestDto {
-  periodId: string;
-
-  confirmString: string;
+  period?: ResettableRankingPeriod;
 }
 
 export interface RankingPeriodResetResponseDto {
+  message: string;
   periodId: string;
   resetAt: string;
   affectedUsers: number;
@@ -44,6 +44,17 @@ export interface RankingConsistencyCheckResponseDto {
   checkedAt?: string;
 }
 
+interface RawRecalculateWireDto {
+  message?: string;
+  period?: AdminRankingPeriod | null;
+}
+
+interface RawPeriodResetWireDto {
+  message?: string;
+  period?: string;
+  usersAffected?: number;
+}
+
 /**
  * Triggers ranking recalculation.
  * @throws {ApiError} OPERATION_RUNNING
@@ -52,15 +63,23 @@ export interface RankingConsistencyCheckResponseDto {
 export async function recalculateRanking(
   input: RankingRecalculateRequestDto = {},
 ): Promise<RankingRecalculateResponseDto> {
-  const wire = await orvalCustomInstance<{
-    data: RankingRecalculateResponseDto;
-  }>({
+  const wire = await orvalCustomInstance<
+    { data?: RawRecalculateWireDto } | RawRecalculateWireDto
+  >({
     url: "/api/v1/admin/ranking/recalculate",
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    data: input,
+    params: input.period ? { period: input.period } : undefined,
   });
-  return (wire as { data: RankingRecalculateResponseDto }).data;
+  const data =
+    wire && "data" in wire && wire.data
+      ? wire.data
+      : (wire as RawRecalculateWireDto);
+  return {
+    message: data.message ?? "Ranking recalculation completed.",
+    period: data.period ?? input.period ?? null,
+    status: "completed",
+    startedAt: new Date().toISOString(),
+  };
 }
 
 /**
@@ -68,17 +87,25 @@ export async function recalculateRanking(
  * @throws {ApiError} IRREVERSIBLE_CONFIRM_REQUIRED
  */
 export async function resetRankingPeriod(
-  input: RankingPeriodResetRequestDto,
+  input: RankingPeriodResetRequestDto = {},
 ): Promise<RankingPeriodResetResponseDto> {
-  const wire = await orvalCustomInstance<{
-    data: RankingPeriodResetResponseDto;
-  }>({
+  const wire = await orvalCustomInstance<
+    { data?: RawPeriodResetWireDto } | RawPeriodResetWireDto
+  >({
     url: "/api/v1/admin/ranking/reset",
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    data: input,
+    params: input.period ? { period: input.period } : undefined,
   });
-  return (wire as { data: RankingPeriodResetResponseDto }).data;
+  const data =
+    wire && "data" in wire && wire.data
+      ? wire.data
+      : (wire as RawPeriodResetWireDto);
+  return {
+    message: data.message ?? "Ranking period reset completed.",
+    periodId: data.period ?? input.period ?? "all",
+    resetAt: new Date().toISOString(),
+    affectedUsers: data.usersAffected ?? 0,
+  };
 }
 
 export async function checkRankingConsistency(): Promise<RankingConsistencyCheckResponseDto> {

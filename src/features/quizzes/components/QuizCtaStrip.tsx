@@ -12,8 +12,6 @@ import { BookmarkButtonSlot } from "@/features/bookmarks/components/BookmarkButt
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/shared/utils/merge-class-names";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { TipAuthorButton } from "@/features/coins/components/TipAuthorButton";
-import { SuppressRecommendedControl } from "@/features/coins/components/SuppressRecommendedControl";
 import { HostLiveRoomCta } from "@/features/instances";
 
 const START_TOOLTIP = "Starting attempts opens in a later release";
@@ -25,14 +23,6 @@ export interface QuizCtaStripProps {
   quizVersionId?: string | null;
 
   idOrSlug?: string;
-
-  authorUserId?: string | null;
-
-  authorDisplayName?: string | null;
-
-  quizTitle?: string | null;
-
-  alreadySuppressed?: boolean;
   className?: string;
 }
 
@@ -40,10 +30,6 @@ export function QuizCtaStrip({
   quizId,
   quizVersionId,
   idOrSlug,
-  authorUserId,
-  authorDisplayName,
-  quizTitle,
-  alreadySuppressed,
   className,
 }: QuizCtaStripProps) {
   const { bootstrapState, currentUser } = useAuthSession();
@@ -139,23 +125,6 @@ export function QuizCtaStrip({
           variant="detail"
           className="contents"
         />
-        {isAuthenticated &&
-        authorUserId &&
-        authorUserId !== currentUser?.userId ? (
-          <TipAuthorButton
-            recipientUserId={authorUserId}
-            currentUserId={currentUser?.userId ?? null}
-            recipientDisplayName={authorDisplayName ?? null}
-            quizId={quizId}
-          />
-        ) : null}
-        {isAuthenticated ? (
-          <SuppressRecommendedControl
-            quizId={quizId}
-            quizTitle={quizTitle ?? "this quiz"}
-            alreadySuppressed={alreadySuppressed === true}
-          />
-        ) : null}
       </div>
 
       <div className="order-1 flex w-full flex-col gap-2.5 sm:order-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">

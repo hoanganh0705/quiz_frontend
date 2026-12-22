@@ -17,8 +17,6 @@ export interface UpdatePreferencesDto {
   pushEnabled?: boolean;
   /** Enable or disable achievement and badge notifications */
   achievementEnabled?: boolean;
-  /** Enable or disable tournament-related notifications */
-  tournamentEnabled?: boolean;
   /** Enable or disable rank change notifications */
   rankEnabled?: boolean;
   /** Enable or disable friend activity notifications */

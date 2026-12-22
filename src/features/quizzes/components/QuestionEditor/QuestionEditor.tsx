@@ -47,6 +47,10 @@ export interface QuestionEditorProps {
 
   isDraft: boolean;
 
+  onPublish?: () => void;
+
+  isPublishing?: boolean;
+
   onQuestionAdded: () => void;
 
   onError: (error: { code: string; message: string }) => void;
@@ -59,6 +63,8 @@ export const QuestionEditor = memo(function QuestionEditor({
   questions,
   publishReadiness,
   isDraft,
+  onPublish,
+  isPublishing = false,
   onQuestionAdded,
   onError,
 }: QuestionEditorProps): React.ReactElement {
@@ -146,10 +152,7 @@ export const QuestionEditor = memo(function QuestionEditor({
 
       onError({
         code: "GLOBAL_INTERNAL_ERROR",
-        message:
-          err instanceof AuthorDtoInvariantError
-            ? "Data integrity check failed: expected author DTO with isCorrect field"
-            : "Data integrity check failed",
+        message: "Unable to load questions safely. Please refresh and try again.",
       });
     }
   }, [questions, onError]);
@@ -207,6 +210,9 @@ export const QuestionEditor = memo(function QuestionEditor({
         current={publishReadiness.current}
         required={publishReadiness.required}
         isReady={publishReadiness.isReady}
+        isDraft={isDraft}
+        onPublish={onPublish}
+        isPublishing={isPublishing}
       />
 
       {/* Question list */}

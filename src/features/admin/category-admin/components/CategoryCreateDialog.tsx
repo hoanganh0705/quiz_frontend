@@ -48,6 +48,16 @@ export function CategoryCreateDialog({
 
   const canSubmit = !isPending && name.trim().length > 0 && !isSlugConflict;
 
+  const handleClose = useCallback(() => {
+    reset();
+    setName("");
+    setSlug("");
+    setDescription("");
+    setImageUrl("");
+    setRenamedSlug("");
+    onOpenChange(false);
+  }, [reset, onOpenChange]);
+
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -65,7 +75,7 @@ export function CategoryCreateDialog({
       }
     },
 
-    [canSubmit, create, name, slug, onCreated],
+    [canSubmit, create, name, slug, onCreated, handleClose],
   );
 
   const handleConflictRename = useCallback(
@@ -81,18 +91,8 @@ export function CategoryCreateDialog({
       }
     },
 
-    [renamedSlug, isPending, create, name, onCreated],
+    [renamedSlug, isPending, create, name, onCreated, handleClose],
   );
-
-  const handleClose = useCallback(() => {
-    reset();
-    setName("");
-    setSlug("");
-    setDescription("");
-    setImageUrl("");
-    setRenamedSlug("");
-    onOpenChange(false);
-  }, [reset, onOpenChange]);
 
   if (!hasPermission) {
     return (

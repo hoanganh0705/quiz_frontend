@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   RefreshCcw,
+  Snowflake,
   Sparkles,
   XCircle,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { cn } from "@/shared/utils/merge-class-names";
 
 import { Button } from "@/components/ui/Button";
 
+import type { DailyChallengeRevealFeedback } from "@/features/daily-challenge/hooks/useDailyChallengePlay";
 import type { PlayerQuestion } from "@/features/quizzes/lib/quiz-player-view";
 import type { ApiError } from "@/lib/api";
 
@@ -24,6 +26,7 @@ export function DailyChallengeQuestionPanel({
   onSelect,
   isSubmitting,
   revealCorrect,
+  revealFeedback = null,
   isReveal = false,
   onAdvance,
   onSubmit,
@@ -33,6 +36,7 @@ export function DailyChallengeQuestionPanel({
   onSelect: (optionId: string | null) => void;
   isSubmitting: boolean;
   revealCorrect: boolean | null;
+  revealFeedback?: DailyChallengeRevealFeedback | null;
   isReveal?: boolean;
   onAdvance?: () => void;
   onSubmit: () => void;
@@ -120,6 +124,38 @@ export function DailyChallengeQuestionPanel({
           );
         })}
       </div>
+      {isReveal && revealFeedback ? (
+        <div
+          className="space-y-2 rounded-lg border border-border/60 bg-muted/35 p-3.5 text-xs leading-relaxed"
+          data-testid="daily-challenge-play-explanation"
+        >
+          {revealFeedback.selectedOptionExplanation ? (
+            <p className="text-foreground">
+              <span className="font-semibold">
+                {revealCorrect ? "Why it's right: " : "Your choice: "}
+              </span>
+              <span className="text-muted-foreground">
+                {revealFeedback.selectedOptionExplanation}
+              </span>
+            </p>
+          ) : null}
+          {!revealCorrect && revealFeedback.correctOptionExplanation ? (
+            <p className="text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold">Correct answer: </span>
+              <span>{revealFeedback.correctOptionExplanation}</span>
+            </p>
+          ) : null}
+          {revealFeedback.explanation ? (
+            <p className="text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                Explanation:{" "}
+              </span>
+              {revealFeedback.explanation}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex items-center justify-between gap-3 pt-2">
         <p
           className="text-xs text-foreground-secondary"
@@ -171,11 +207,13 @@ export function DailyChallengeCompletionPanel({
   finalScore,
   rewardXp,
   showReward = true,
+  earnedFreezeMilestone = null,
   onDone,
 }: {
   finalScore: number;
   rewardXp: number;
   showReward?: boolean;
+  earnedFreezeMilestone?: 3 | 7 | 14 | null;
   onDone?: () => Promise<void> | void;
 }) {
   return (
@@ -196,6 +234,15 @@ export function DailyChallengeCompletionPanel({
             <span className="font-mono font-semibold tabular-nums text-foreground">
               +{rewardXp} XP
             </span>
+          </p>
+        ) : null}
+        {earnedFreezeMilestone !== null ? (
+          <p
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 mt-1"
+            data-testid="daily-challenge-completion-freeze-earned"
+          >
+            <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+            +1 Streak Freeze earned ({earnedFreezeMilestone}-day streak!)
           </p>
         ) : null}
       </div>

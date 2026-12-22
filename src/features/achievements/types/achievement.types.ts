@@ -15,7 +15,6 @@ export type BadgeCategory =
   | "PARTICIPATION"
   | "PERFORMANCE"
   | "STREAK"
-  | "TOURNAMENT"
   | "SOCIAL"
   | "SPECIAL";
 
@@ -110,7 +109,7 @@ export type AchievementHistoryEntry = {
 
   category?: BadgeCategory;
 
-  source?: "attempt" | "tournament" | "social" | "system";
+  source?: "attempt" | "social" | "system";
 };
 
 export type UserBadgeProfile = {

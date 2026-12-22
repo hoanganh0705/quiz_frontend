@@ -47,7 +47,6 @@ export interface PlayerQuizDetail {
   isVerified: boolean;
   publishedVersionId: string | null;
   publishedVersion: PlayerPublishedVersion | null;
-  tags: QuizResponseDto["tags"];
   createdAt: string;
   updatedAt: string;
 }
@@ -85,13 +84,17 @@ function hasIsCorrectKey(option: RawAnswerOptionAtBoundary): boolean {
   return Object.prototype.hasOwnProperty.call(option, "isCorrect");
 }
 
+function hasExplanationKey(record: object): boolean {
+  return Object.prototype.hasOwnProperty.call(record, "explanation");
+}
+
 function projectOption(
   option: RawAnswerOptionAtBoundary,
   quizId: string,
 ): PlayerAnswerOption {
-  if (hasIsCorrectKey(option)) {
+  if (hasIsCorrectKey(option) || hasExplanationKey(option)) {
     captureException(
-      new Error("Quiz answer option leaked isCorrect on player view"),
+      new Error("Quiz answer option leaked spoiler field on player view"),
       {
         tags: {
           surface: CAPTURE_SURFACES.useQuizByIdOrSlug,
@@ -177,7 +180,6 @@ export function projectQuizToPlayerView(
     isVerified: quiz.isVerified,
     publishedVersionId: quiz.publishedVersionId ?? null,
     publishedVersion,
-    tags: quiz.tags,
     createdAt: quiz.createdAt,
     updatedAt: quiz.updatedAt,
   };

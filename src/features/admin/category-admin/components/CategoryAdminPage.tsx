@@ -70,9 +70,6 @@ export function CategoryAdminPage(_props: CategoryAdminPageProps) {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Categories
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Organize and manage quiz categories for better discoverability.
-          </p>
         </div>
         {hasPermission && (
           <Button

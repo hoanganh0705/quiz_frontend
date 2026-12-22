@@ -1,4 +1,5 @@
 import { ApiError, getQuizzes, getReviews, getUsers } from "@/lib/api";
+import { orvalCustomInstance } from "@/lib/api/core/custom-instance";
 import { inspectEnvelope } from "@/lib/api/core/unwrap";
 
 import type {
@@ -85,6 +86,38 @@ export async function unmarkReviewHelpful(reviewId: string) {
 export async function getReviewById(reviewId: string) {
   const sdk = getReviews();
   return sdk.reviewControllerGetReviewById(reviewId);
+}
+
+export type ReviewReportReason =
+  | "spam"
+  | "harassment"
+  | "inappropriate_content"
+  | "misinformation"
+  | "other";
+
+export interface ReportReviewPayload {
+  reason: ReviewReportReason;
+  details?: string | null;
+  idempotencyKey?: string;
+}
+
+export interface ReportReviewResponse {
+  data?: {
+    reportId?: string;
+    message?: string;
+  };
+}
+
+export async function reportReview(
+  reviewId: string,
+  payload: ReportReviewPayload,
+): Promise<ReportReviewResponse> {
+  return orvalCustomInstance<ReportReviewResponse>({
+    url: `/api/v1/reviews/${reviewId}/report`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: payload,
+  });
 }
 
 export async function listReviews(quizId: string, params?: { limit?: number }) {

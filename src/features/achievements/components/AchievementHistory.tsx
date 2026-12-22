@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { createElement, useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Calendar, Loader2, X } from "lucide-react";
@@ -35,7 +35,6 @@ function parseCategory(value: string | null): BadgeCategory | undefined {
     value === "PARTICIPATION" ||
     value === "PERFORMANCE" ||
     value === "STREAK" ||
-    value === "TOURNAMENT" ||
     value === "SOCIAL" ||
     value === "SPECIAL"
   ) {
@@ -53,7 +52,9 @@ export function AchievementHistory({ className }: AchievementHistoryProps) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const categoryFilter = parseCategory(searchParams?.get(QUERY_CATEGORY) ?? null);
+  const categoryFilter = parseCategory(
+    searchParams?.get(QUERY_CATEGORY) ?? null,
+  );
 
   const setCategoryFilter = useCallback(
     (value: string | null) => {
@@ -187,7 +188,10 @@ function HistoryRow({ entry }: HistoryRowProps) {
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tierCfg.iconBg}`}
       >
-        <BadgeIcon aria-hidden="true" className="h-5 w-5" />
+        {createElement(BadgeIcon, {
+          "aria-hidden": true,
+          className: "h-5 w-5",
+        })}
       </div>
 
       <div className="min-w-0 flex-1">

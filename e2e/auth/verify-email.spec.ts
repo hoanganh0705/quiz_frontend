@@ -35,9 +35,25 @@
  * unknown) where the body byte-equality is proven.
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
 
 const PLACEHOLDER_TOKEN = "a".repeat(64); // 64-char hex placeholder
+const TOKEN_A = "a".repeat(64);
+const TOKEN_B = "b".repeat(64);
+const TOKEN_C = "c".repeat(64);
+
+const captureBody = async (page: Page, token: string): Promise<string> => {
+  await page.goto(`/verify-email?token=${token}`);
+  const body = page.getByTestId("verify-acknowledgement-body");
+  await expect(body).toBeVisible();
+  const text = await body.textContent();
+  if (text === null) {
+    throw new Error(`Body for token …${token.slice(-6)} was null`);
+  }
+  return text;
+};
 
 test("verify-email happy path renders the neutral acknowledgement", async ({
   page,
@@ -160,4 +176,27 @@ test("no axios import exists under src/features/auth", async () => {
     { encoding: "utf8" },
   );
   expect(result).toBe("");
+});
+
+test.describe("Verify-email anti-enumeration", () => {
+  test("verify-email renders the same body for three different tokens", async ({
+    page,
+  }) => {
+    const bodyA = await captureBody(page, TOKEN_A);
+    const bodyB = await captureBody(page, TOKEN_B);
+    const bodyC = await captureBody(page, TOKEN_C);
+
+    // Byte-identical across the three cases.
+    expect(bodyA).toBe(bodyB);
+    expect(bodyB).toBe(bodyC);
+  });
+
+  test("verify-email body never contains the user-supplied token", async ({
+    page,
+  }) => {
+    const token = TOKEN_A;
+    const body = await captureBody(page, token);
+    expect(body).not.toContain(token);
+    expect(body).not.toContain("a".repeat(32));
+  });
 });

@@ -114,7 +114,7 @@ function PlayerResultRow({
               isCurrentPlayer ? "text-primary" : "text-foreground",
             )}
           >
-            {entry.displayName || entry.playerId}
+            {entry.displayName || "Player"}
           </p>
           {isCurrentPlayer && (
             <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/20 text-primary">

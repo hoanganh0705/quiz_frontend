@@ -7,8 +7,6 @@
  */
 import type {
   AuthControllerChangePassword201,
-  AuthControllerCheckEmail200,
-  AuthControllerCheckEmailParams,
   AuthControllerCheckUsername200,
   AuthControllerCheckUsernameParams,
   AuthControllerDeleteAccount200,
@@ -63,8 +61,8 @@ const authControllerRegister = (
       );
     }
   /**
- * Confirms an email address using the token from the verification email. Returns the same generic acknowledgement message regardless of whether the token is valid, expired, or unknown — this prevents account/token enumeration. Clients should treat a 200 response as "your request was received" and verify the email through other means (e.g., attempting to log in).
- * @summary Verify email address
+ * Confirms an email address using the 6-digit OTP sent to the user. Returns 200 when valid, 400 (AUTH_INVALID_OTP / AUTH_OTP_EXPIRED / AUTH_OTP_MAX_ATTEMPTS) when invalid, expired, or locked after too many attempts, and 429 when rate-limited.
+ * @summary Verify email address with 6-digit OTP
  */
 const authControllerVerifyEmail = (
     verifyEmailDto: VerifyEmailDto,
@@ -77,7 +75,7 @@ const authControllerVerifyEmail = (
       );
     }
   /**
- * Sends a new verification email to the provided address if the account exists and is unverified. Returns the same generic acknowledgement message regardless of whether the email is registered, already verified, or unknown — this prevents account enumeration. Clients should treat a 200 response as "your request was received" and check the inbox (or attempt to log in) to confirm.
+ * Sends a new verification email to the provided address if the account exists and is unverified. Returns the same generic acknowledgement message regardless of whether the email is registered, already verified, or unknown — this prevents account enumeration. Clients should treat a 201 response as "your request was received" and check the inbox (or attempt to log in) to confirm.
  * @summary Resend verification email
  */
 const authControllerResendVerificationEmail = (
@@ -294,20 +292,7 @@ const authControllerGetCurrentUser = (
       );
     }
   /**
- * Checks whether an email address is available for registration. Returns the same response regardless of whether the email is registered or not, to prevent account enumeration.
- * @summary Check email availability
- */
-const authControllerCheckEmail = (
-    params: AuthControllerCheckEmailParams,
- ) => {
-      return orvalCustomInstance<AuthControllerCheckEmail200>(
-      {url: `/api/v1/auth/check-email`, method: 'GET',
-        params
-    },
-      );
-    }
-  /**
- * Checks whether a username is available for registration. Returns the same response regardless of whether the username is registered or not, to prevent account enumeration.
+ * Checks whether a username is available for registration. Rate-limited to mitigate automated enumeration.
  * @summary Check username availability
  */
 const authControllerCheckUsername = (
@@ -347,7 +332,7 @@ const authControllerDeleteAccount = (
     },
       );
     }
-  return {authControllerRegister,authControllerVerifyEmail,authControllerResendVerificationEmail,authControllerLogin,authControllerGoogleLogin,authControllerUnlinkGoogleAccount,authControllerListOAuthAccounts,authControllerLinkGoogleAccount,authControllerRefreshToken,authControllerLogout,authControllerLogoutAll,authControllerGetActiveSessions,authControllerRevokeOtherSessions,authControllerRevokeSession,authControllerGetSecurityDashboard,authControllerForgotPassword,authControllerResetPassword,authControllerChangePassword,authControllerGetCurrentUser,authControllerCheckEmail,authControllerCheckUsername,authControllerVerifyPassword,authControllerDeleteAccount}};
+  return {authControllerRegister,authControllerVerifyEmail,authControllerResendVerificationEmail,authControllerLogin,authControllerGoogleLogin,authControllerUnlinkGoogleAccount,authControllerListOAuthAccounts,authControllerLinkGoogleAccount,authControllerRefreshToken,authControllerLogout,authControllerLogoutAll,authControllerGetActiveSessions,authControllerRevokeOtherSessions,authControllerRevokeSession,authControllerGetSecurityDashboard,authControllerForgotPassword,authControllerResetPassword,authControllerChangePassword,authControllerGetCurrentUser,authControllerCheckUsername,authControllerVerifyPassword,authControllerDeleteAccount}};
 export type AuthControllerRegisterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerRegister']>>>
 export type AuthControllerVerifyEmailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerVerifyEmail']>>>
 export type AuthControllerResendVerificationEmailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerResendVerificationEmail']>>>
@@ -367,7 +352,6 @@ export type AuthControllerForgotPasswordResult = NonNullable<Awaited<ReturnType<
 export type AuthControllerResetPasswordResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerResetPassword']>>>
 export type AuthControllerChangePasswordResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerChangePassword']>>>
 export type AuthControllerGetCurrentUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerGetCurrentUser']>>>
-export type AuthControllerCheckEmailResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerCheckEmail']>>>
 export type AuthControllerCheckUsernameResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerCheckUsername']>>>
 export type AuthControllerVerifyPasswordResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerVerifyPassword']>>>
 export type AuthControllerDeleteAccountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAuth>['authControllerDeleteAccount']>>>

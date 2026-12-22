@@ -10,6 +10,7 @@ import type {
   CloseInstance202,
   CreateInstance201,
   CreateInstanceDto,
+  FinishPlayerDto,
   GetInstanceById200,
   GetInstanceLeaderboard200,
   GetInstanceLeaderboardParams,
@@ -43,7 +44,7 @@ const createInstance = (
       );
     }
   /**
- * Returns a paginated cursor-based list of quiz instances. Requires a valid JWT bearer token. Query parameters: `cursor` (opaque pagination cursor), `limit` (1–100, default 20), `status` (one of `open`, `running`, `closed`, `finished`), `difficulty` (`easy`, `medium`, `hard`), `quizId` (filter by quiz UUID), `creatorId` (filter by host UUID). 400 is returned only when the query parameters fail validation.
+ * Returns a paginated cursor-based list of quiz instances. Requires a valid JWT bearer token. Query parameters: `cursor` (opaque pagination cursor), `limit` (1–100, default 20), `status` (one of `open`, `countdown`, `running`, `closed`, `finished`), `difficulty` (`easy`, `medium`, `hard`), `quizId` (filter by quiz UUID), `creatorId` (filter by host UUID). 400 is returned only when the query parameters fail validation.
  * @summary List instances
  */
 const listInstances = (
@@ -160,9 +161,12 @@ const leaveInstance = (
  */
 const finishInstancePlayer = (
     id: string,
+    finishPlayerDto: FinishPlayerDto,
  ) => {
       return orvalCustomInstance<unknown>(
-      {url: `/api/v1/instances/${id}/finish-player`, method: 'POST'
+      {url: `/api/v1/instances/${id}/finish-player`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: finishPlayerDto
     },
       );
     }

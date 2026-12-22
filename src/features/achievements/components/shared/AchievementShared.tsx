@@ -5,7 +5,6 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
-  Coins,
   Compass,
   Crown,
   Flame,
@@ -94,13 +93,13 @@ export const TIER_CONFIG: Record<BadgeTier, TierVisualConfig> = {
   },
   DIAMOND: {
     label: "Diamond",
-    textColor: "text-brand dark:text-violet-300",
+    textColor: "text-brand dark:text-sky-300",
     badgeBg: "bg-brand/10 dark:bg-brand/20",
     badgeBorder: "border-brand/40 dark:border-brand/50",
     chipActive: "bg-brand text-white hover:bg-brand/90 font-semibold shadow-sm dark:bg-brand dark:text-white",
     cardBorder: "border-border hover:border-brand/60",
     cardHoverGlow: "hover:shadow-brand/15",
-    iconBg: "bg-violet-50 dark:bg-violet-950/60 text-brand dark:text-violet-300 border border-violet-300/60 dark:border-violet-600/50 shadow-sm",
+    iconBg: "bg-brand/10 dark:bg-sky-950/60 text-brand dark:text-sky-300 border border-brand/30 dark:border-sky-600/50 shadow-sm",
     icon: Gem,
   },
 };
@@ -132,20 +131,12 @@ export function getBadgeIconComponent(
   }
 
   // XP & points
-  if (
-    combined.includes("xp") ||
-    combined.includes("point") ||
-    combined.includes("coins")
-  ) {
-    if (combined.includes("collector") || combined.includes("coins")) {
-      return Coins;
-    }
+  if (combined.includes("xp") || combined.includes("point")) {
     return Zap;
   }
 
-  // Tournaments & competitions
+  // Battles & competitions
   if (
-    combined.includes("tournament") ||
     combined.includes("battle") ||
     combined.includes("duel") ||
     combined.includes("arena")
@@ -417,7 +408,7 @@ const ACHIEVEMENT_EMPTY_CONFIG = {
     icon: Award,
     title: "No badges earned yet",
     description:
-      "Complete quizzes, participate in tournaments, and engage with the community to earn your first badge.",
+      "Complete quizzes, join live battles, and engage with the community to earn your first badge.",
   },
   history: {
     icon: History,

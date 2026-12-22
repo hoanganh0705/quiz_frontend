@@ -1,39 +1,49 @@
 /**
- * F1 — Playwright happy path: register a brand-new account end-to-end.
- *
+ * F1/F2 — Playwright registration happy path, anti-enumeration, and
+ * error-handling E2E specs.
  *
  * ## What this spec proves
  *
- *   1. The user can open `/signup`, fill the form, and submit it.
- *   2. The submit handler issues exactly ONE `POST /auth/register`
- *      request, even under rapid double-click.
- *   3. After success, the user is navigated to `/register/check-inbox`
- *      with the acknowledgement body rendered.
- *   4. The dev backend actually accepted the registration (a
- *      verification email is queued — the test does NOT assert on
- *      the mailbox contents; F2 covers that).
- *
- * ## What this spec assumes
- *
- *   - Dev backend is running on `http://localhost:8080` (or whatever
- *     the API base URL is in the deployed environment).
- *   - The dev frontend is running on the URL pointed at by
- *     `PLAYWRIGHT_BASE_URL` (default `http://localhost:3000`).
- *   - Email provider is configured for the dev backend.
- *
- * ## Anti-enumeration footnote
- *
- * This spec is intentionally a "single email" case. F2 covers the
- * new-email-vs-existing-email anti-enumeration assertion.
+ *   1. Happy path: register a brand-new account end-to-end with a single
+ *      `POST /auth/register` request and navigate to `/register/check-inbox`.
+ *   2. Anti-enumeration: `/register/check-inbox` renders byte-identical DOM
+ *      text for brand-new and existing emails.
+ *   3. Error handling: 429 and 5xx render semantic copy, re-enable submit,
+ *      and preserve entered form values.
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page, Route } from "@playwright/test";
 
 const uniqueSuffix = (): string => {
   // `Date.now()` is fine here; the suffix is only required to be
   // unique within the test run, not across runs.
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 };
+
+async function fillForm(page: Page, opts: { email: string; username: string }) {
+  await page.goto("/signup");
+  await page.getByTestId("registration-form").waitFor();
+  await page.getByLabel("Username").fill(opts.username);
+  await page.getByLabel("Email").fill(opts.email);
+  await page.getByLabel("Password", { exact: true }).fill("Abcdef1!");
+  await page.getByLabel("Confirm password").fill("Abcdef1!");
+  await page.getByText(/I agree to the/).click();
+  await expect(
+    page
+      .getByTestId("signup-availability-strip")
+      .getByText("Available", { exact: true }),
+  ).toHaveCount(2, { timeout: 10_000 });
+}
+
+async function snapshotCheckInboxBody(page: Page): Promise<string> {
+  await page.getByTestId("check-inbox-page").waitFor({ timeout: 10_000 });
+  return page.getByTestId("check-inbox-page").evaluate((el) => {
+    const node = el as HTMLElement;
+    return node.innerText.replace(/\s+/g, " ").trim();
+  });
+}
 
 test("registers a brand-new account end-to-end", async ({ page, request }) => {
   const suffix = uniqueSuffix();
@@ -111,8 +121,105 @@ test("registers a brand-new account end-to-end", async ({ page, request }) => {
   });
 
   // 9. The dev mailbox should receive a verification email. We do
-  //    NOT assert on the mailbox contents here — that's the F2 spec.
-  //    The request fixture above is unused; kept as a future hook
-  //    for mailbox assertions.
+  //    NOT assert on the mailbox contents here.
   void request;
+});
+
+test.describe("Anti-enumeration", () => {
+  test("renders the same acknowledgement page for new and existing emails", async ({
+    page,
+  }) => {
+    const suffix = uniqueSuffix();
+    const existingEmail = `existing_f2_${suffix}@example.test`;
+    const freshEmail = `fresh_f2_${suffix}@example.test`;
+    const usernameA = `a_${suffix}`.slice(0, 50);
+    const usernameB = `b_${suffix}`.slice(0, 50);
+
+    await fillForm(page, { email: freshEmail, username: usernameA });
+    await Promise.all([
+      page.waitForURL(/\/register\/check-inbox$/),
+      page.getByTestId("registration-submit").click(),
+    ]);
+    const freshSnapshot = await snapshotCheckInboxBody(page);
+
+    await fillForm(page, { email: existingEmail, username: usernameB });
+    await Promise.all([
+      page.waitForURL(/\/register\/check-inbox$/),
+      page.getByTestId("registration-submit").click(),
+    ]);
+    const existingSnapshot = await snapshotCheckInboxBody(page);
+
+    expect(freshSnapshot).toBe(existingSnapshot);
+  });
+});
+
+test.describe("Error handling", () => {
+  function interceptRegister(
+    page: Page,
+    responder: (route: Route) => Promise<void> | void,
+  ) {
+    return page.route("**/api/v1/auth/register", async (route) => {
+      await responder(route);
+    });
+  }
+
+  test("renders rate_limited copy on 429 and re-enables the submit button", async ({
+    page,
+  }) => {
+    const suffix = uniqueSuffix();
+    const email = `rate_${suffix}@example.test`;
+    const username = `rl_${suffix}`.slice(0, 50);
+
+    await interceptRegister(page, async (route) => {
+      await route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "GLOBAL_RATE_LIMITED",
+          message: "Too many requests",
+        }),
+      });
+    });
+
+    await fillForm(page, { email, username });
+    await page.getByTestId("registration-submit").click();
+
+    await expect(page.getByTestId("registration-error")).toContainText(
+      /wait a moment/i,
+      { timeout: 5_000 },
+    );
+    await expect(page.getByTestId("registration-submit")).toBeEnabled();
+    await expect(page.getByLabel("Email")).toHaveValue(email);
+    await expect(page.getByLabel("Username")).toHaveValue(username);
+  });
+
+  test("renders server copy on 5xx and re-enables the submit button", async ({
+    page,
+  }) => {
+    const suffix = uniqueSuffix();
+    const email = `srv_${suffix}@example.test`;
+    const username = `srv_${suffix}`.slice(0, 50);
+
+    await interceptRegister(page, async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "GLOBAL_INTERNAL_ERROR",
+          message: "Service unavailable",
+        }),
+      });
+    });
+
+    await fillForm(page, { email, username });
+    await page.getByTestId("registration-submit").click();
+
+    await expect(page.getByTestId("registration-error")).toContainText(
+      /try again/i,
+      { timeout: 5_000 },
+    );
+    await expect(page.getByTestId("registration-submit")).toBeEnabled();
+    await expect(page.getByLabel("Email")).toHaveValue(email);
+    await expect(page.getByLabel("Username")).toHaveValue(username);
+  });
 });

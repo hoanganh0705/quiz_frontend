@@ -40,7 +40,7 @@ export interface AttemptReviewQuestionDto {
   /** All answer options for this question, each with an `isCorrect` flag. This is the post-completion answer-key reveal — the only place a player sees `isCorrect: true` for an option they did not select. */
   answerOptions: AttemptReviewAnswerOptionDto[];
   /**
-   * Optional explanation/rationale for the correct answer (reserved for future use; null today)
+   * Optional overall explanation/rationale for the question
    * @nullable
    */
   explanation?: string | null;

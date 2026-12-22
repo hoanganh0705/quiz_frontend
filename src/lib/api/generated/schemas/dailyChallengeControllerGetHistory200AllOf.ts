@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { DailyChallengeHistoryResponseDto } from './dailyChallengeHistoryResponseDto';
+import type { DailyChallengeHistoryItemDto } from './dailyChallengeHistoryItemDto';
 import type { DailyChallengeControllerGetHistory200AllOfMeta } from './dailyChallengeControllerGetHistory200AllOfMeta';
 
 export type DailyChallengeControllerGetHistory200AllOf = {
-  data?: DailyChallengeHistoryResponseDto[];
+  data?: DailyChallengeHistoryItemDto[];
   meta?: DailyChallengeControllerGetHistory200AllOfMeta;
 };

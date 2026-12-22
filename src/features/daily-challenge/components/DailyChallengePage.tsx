@@ -15,6 +15,7 @@ import {
   DailyChallengePlaceholder,
   DailyChallengePlaySurface,
   InfoCard,
+  StreakFreezeCard,
 } from "@/features/daily-challenge/components";
 
 import { cn } from "@/shared/utils/merge-class-names";
@@ -162,6 +163,14 @@ export function DailyChallengePage({
         streak={streak}
         isAuthenticated={isAuthenticated}
       />
+
+      {/* 1b. Earned Daily Challenge Streak Freezes (3 / 7 / 14d milestones) */}
+      {isAuthenticated && challenge.streakFreeze ? (
+        <StreakFreezeCard
+          streakFreeze={challenge.streakFreeze}
+          streak={streak ?? 0}
+        />
+      ) : null}
 
       {/* 2. Today's Featured Challenge */}
       <DailyChallengeCard

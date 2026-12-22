@@ -152,7 +152,6 @@ export interface ListQuizzesParams {
   limit?: number;
   categoryId?: string;
   difficulty?: "easy" | "medium" | "hard";
-  tagIds?: string[];
   creatorId?: string;
   featured?: boolean;
   isHidden?: boolean;
@@ -176,7 +175,6 @@ export async function listQuizzes(params?: ListQuizzesParams) {
     forwarded.categoryId = params.categoryId;
   if (params?.difficulty !== undefined)
     forwarded.difficulty = params.difficulty;
-  if (params?.tagIds !== undefined) forwarded.tagIds = params.tagIds;
   if (params?.creatorId !== undefined) forwarded.creatorId = params.creatorId;
   if (params?.featured !== undefined) forwarded.featured = params.featured;
   if (params?.isHidden !== undefined) forwarded.isHidden = params.isHidden;
@@ -253,11 +251,17 @@ export async function createVersionQuestion(
   const sdkPayload: CreateQuizQuestionDto = {
     position: payload.position,
     questionText: payload.questionText,
+    explanation: payload.explanation ?? null,
     imageUrl: payload.imageUrl,
     ...(payload.questionType !== undefined
       ? { questionType: payload.questionType }
       : {}),
-    answerOptions: payload.answerOptions,
+    answerOptions: payload.answerOptions.map((opt) => ({
+      position: opt.position,
+      value: opt.value,
+      isCorrect: opt.isCorrect,
+      explanation: opt.explanation ?? null,
+    })),
   };
 
   const response = await sdk.quizControllerCreateQuizQuestion(
@@ -285,11 +289,17 @@ export async function updateVersionQuestion(
   const sdk = getQuizzes();
   const sdkPayload: UpdateQuizQuestionDto = {
     questionText: payload.questionText,
+    explanation: payload.explanation ?? null,
     imageUrl: payload.imageUrl,
     ...(payload.questionType !== undefined
       ? { questionType: payload.questionType }
       : {}),
-    answerOptions: payload.answerOptions,
+    answerOptions: payload.answerOptions.map((opt) => ({
+      position: opt.position,
+      value: opt.value,
+      isCorrect: opt.isCorrect,
+      explanation: opt.explanation ?? null,
+    })),
   };
 
   const response = await sdk.quizControllerUpdateQuizQuestion(
@@ -341,9 +351,15 @@ export async function bulkCreateVersionQuestions(
     questions: payload.questions.map((q) => ({
       position: q.position,
       questionText: q.questionText,
+      explanation: q.explanation ?? null,
       imageUrl: q.imageUrl,
       ...(q.questionType !== undefined ? { questionType: q.questionType } : {}),
-      answerOptions: q.answerOptions,
+      answerOptions: q.answerOptions.map((opt) => ({
+        position: opt.position,
+        value: opt.value,
+        isCorrect: opt.isCorrect,
+        explanation: opt.explanation ?? null,
+      })),
     })),
   };
 

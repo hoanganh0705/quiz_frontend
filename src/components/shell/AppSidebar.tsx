@@ -71,7 +71,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent className="bg-background border border-border">
         {APP_NAV_GROUPS.map((group) => (
           <SidebarGroup key={group.id}>
-            <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 px-2">
+            <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-2">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>

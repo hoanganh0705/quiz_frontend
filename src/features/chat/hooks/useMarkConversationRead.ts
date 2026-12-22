@@ -4,8 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { coerceToApiError } from "@/lib/api";
 
-import { CHAT_KEYS } from "@/features/chat/query-keys";
 import { markConversationRead } from "@/features/chat/services";
+import {
+  clearConversationUnreadInCache,
+  scheduleChatInvalidation,
+} from "@/features/chat/utils/chat-cache";
 
 import type { ApiError } from "@/lib/api";
 
@@ -24,13 +27,9 @@ export function useMarkConversationRead() {
         throw coerceToApiError(err);
       }
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.conversations(),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.unreadCount(),
-      });
+    onSuccess: (result) => {
+      clearConversationUnreadInCache(queryClient, result.conversationId);
+      scheduleChatInvalidation(queryClient, { unreadCount: true });
     },
   });
 

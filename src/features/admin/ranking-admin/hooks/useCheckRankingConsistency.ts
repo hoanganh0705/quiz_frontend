@@ -24,6 +24,8 @@ export interface UseCheckRankingConsistencyResult {
 
   readonly totalCount: number | null;
 
+  readonly fixedCount: number | null;
+
   readonly checkedAt: Date | null;
 
   readonly error: ApiError | null;
@@ -156,6 +158,7 @@ export function useCheckRankingConsistency(): UseCheckRankingConsistencyResult {
     trigger,
     inconsistencies,
     totalCount,
+    fixedCount: audit.after?.fixed ?? null,
     checkedAt,
     error,
     isRunning,

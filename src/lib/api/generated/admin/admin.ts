@@ -7,6 +7,7 @@
  */
 import type {
   AdminAuditControllerExportAuditParams,
+  AdminAuditControllerGetAuditEntry200,
   AdminAuditControllerSearchAudit200,
   AdminAuditControllerSearchAuditParams,
   AdminDashboardControllerGetStats200
@@ -39,6 +40,17 @@ const adminAuditControllerExportAudit = (
       );
     }
   /**
+ * @summary Fetch a single audit log row by ID.
+ */
+const adminAuditControllerGetAuditEntry = (
+    id: string,
+ ) => {
+      return orvalCustomInstance<AdminAuditControllerGetAuditEntry200>(
+      {url: `/api/v1/admin/audit/${id}`, method: 'GET'
+    },
+      );
+    }
+  /**
  * @summary Get platform-wide aggregate statistics for the admin dashboard.
  */
 const adminDashboardControllerGetStats = (
@@ -49,7 +61,8 @@ const adminDashboardControllerGetStats = (
     },
       );
     }
-  return {adminAuditControllerSearchAudit,adminAuditControllerExportAudit,adminDashboardControllerGetStats}};
+  return {adminAuditControllerSearchAudit,adminAuditControllerExportAudit,adminAuditControllerGetAuditEntry,adminDashboardControllerGetStats}};
 export type AdminAuditControllerSearchAuditResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminAuditControllerSearchAudit']>>>
 export type AdminAuditControllerExportAuditResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminAuditControllerExportAudit']>>>
+export type AdminAuditControllerGetAuditEntryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminAuditControllerGetAuditEntry']>>>
 export type AdminDashboardControllerGetStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAdmin>['adminDashboardControllerGetStats']>>>

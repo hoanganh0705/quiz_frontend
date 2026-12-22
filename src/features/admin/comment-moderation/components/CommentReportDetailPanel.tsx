@@ -1,17 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { X, AlertCircle } from "lucide-react";
+
+import { AlertCircle, X } from "lucide-react";
+
+import { CommentHiddenState } from "@/features/admin/comment-moderation/components/CommentReportStates";
+import { useComment } from "@/features/admin/comment-moderation/hooks/useComment";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
+import type { CommentDto } from "@/lib/api/generated/schemas";
 import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
 import type { CommentReportDto } from "@/features/admin/comment-moderation/admin-comment-report-types";
-import { useComment } from "@/features/admin/comment-moderation/hooks/useComment";
-import { CommentHiddenState } from "@/features/admin/comment-moderation/components/CommentReportStates";
-import type { CommentDto } from "@/lib/api/generated/schemas";
 
 function formatTimestamp(value: string | null | undefined): string {
   if (typeof value !== "string" || value.length === 0) return "";
@@ -24,6 +28,14 @@ function formatTimestamp(value: string | null | undefined): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(parsed);
+}
+
+function formatReason(reason: string): string {
+  if (!reason) return "Reported comment";
+  return reason
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 function readCommentDto(value: unknown): CommentDto | null {
@@ -47,18 +59,22 @@ function resolveCommentAuthorDisplay(comment: CommentDto): string {
   if (typeof rawUsername === "string" && rawUsername.length > 0) {
     return rawUsername;
   }
-  return comment.authorId;
+  return "Unknown player";
+}
+
+function resolveCommentAuthorHandle(comment: CommentDto): string | null {
+  const rawUsername = comment.author?.username as unknown as string | null;
+  if (typeof rawUsername === "string" && rawUsername.length > 0) {
+    return `@${rawUsername}`;
+  }
+  return null;
 }
 
 export interface CommentReportDetailPanelProps {
   report: CommentReportDto;
-
   onClose: () => void;
-
   onRestore: (commentId: string) => void;
-
   onAction?: (action: CommentReportConsumerAction) => void;
-
   className?: string;
 }
 
@@ -120,28 +136,37 @@ export function CommentReportDetailPanel({
   }, [captureScroll, onRestore, report.commentId]);
 
   const isHidden = commentDto !== null && commentDto.isHidden === true;
+  const authorDisplay = commentDto
+    ? resolveCommentAuthorDisplay(commentDto)
+    : null;
+  const authorHandle = commentDto
+    ? resolveCommentAuthorHandle(commentDto)
+    : null;
 
   return (
     <aside
       role="complementary"
-      aria-label={`Offending comment for report ${report.reportId}`}
+      aria-label={`Reported comment details: ${formatReason(report.reason)}`}
       onKeyDown={handleKeyDown}
       data-testid={`comment-report-detail-panel-${report.reportId}`}
       className={cn(
-        "flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm",
+        "flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs",
         className ?? "",
       )}
     >
       <header
-        className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 bg-muted/20"
+        className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5 bg-muted/20"
         data-testid={`comment-report-detail-header-${report.reportId}`}
       >
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-base font-semibold text-foreground">
-            Offending Comment
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <h2 className="text-base font-semibold text-foreground truncate">
+            {formatReason(report.reason)}
           </h2>
-          <p className="text-2xs text-muted-foreground">
-            Report ID <span className="font-mono">{report.reportId}</span>
+          <p className="text-xs text-muted-foreground">
+            Filed{" "}
+            <span className="font-mono tabular-nums text-foreground/80">
+              {formatTimestamp(report.createdAt)}
+            </span>
           </p>
         </div>
         <Button
@@ -150,10 +175,10 @@ export function CommentReportDetailPanel({
           size="icon"
           aria-label="Close detail panel"
           onClick={handleClose}
-          className="size-8"
+          className="size-8 shrink-0"
           data-testid={`comment-report-detail-close-${report.reportId}`}
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="size-4" aria-hidden="true" />
         </Button>
       </header>
 
@@ -162,7 +187,7 @@ export function CommentReportDetailPanel({
         data-testid={`comment-report-detail-scroll-${report.reportId}`}
         className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4"
       >
-        {/* Live-fetch block — Prominently feature the offending comment */}
+        {/* Live comment content */}
         {isHidden && commentDto !== null ? (
           <CommentHiddenState
             commentId={commentDto.id}
@@ -170,15 +195,15 @@ export function CommentReportDetailPanel({
           />
         ) : (
           <section
-            className="rounded-lg border border-border/80 bg-background/80 p-4 shadow-2xs"
+            className="rounded-lg border border-border bg-background p-4"
             data-testid={`comment-report-detail-live-${report.reportId}`}
           >
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border/60">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Comment Content
-              </span>
-              <Badge variant="outline" className="text-2xs">
-                Live Status
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border/70">
+              <h3 className="text-xs font-semibold text-foreground">
+                Reported comment
+              </h3>
+              <Badge variant="outline" className="text-xs font-normal">
+                Live
               </Badge>
             </div>
 
@@ -189,33 +214,33 @@ export function CommentReportDetailPanel({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="size-6 rounded-full bg-muted animate-pulse" />
-                    <span className="h-4 w-28 rounded bg-muted animate-pulse" />
+                    <Skeleton className="size-6 rounded-full" />
+                    <Skeleton className="h-4 w-28" />
                   </div>
-                  <span className="h-3 w-16 rounded bg-muted animate-pulse" />
+                  <Skeleton className="h-3 w-20" />
                 </div>
-                <div className="h-16 w-full rounded-md bg-muted/60 animate-pulse" />
+                <Skeleton className="h-16 w-full rounded-md" />
               </div>
-            ) : commentDto !== null ? (
+            ) : commentDto !== null && authorDisplay !== null ? (
               <div className="mt-3 flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <div
-                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-2xs font-semibold text-primary"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-semibold text-brand"
                       aria-hidden="true"
                     >
-                      {resolveCommentAuthorDisplay(commentDto).charAt(0).toUpperCase()}
+                      {authorDisplay.charAt(0).toUpperCase()}
                     </div>
-                    <span className="font-medium text-foreground">
-                      {resolveCommentAuthorDisplay(commentDto)}
+                    <span className="font-medium text-foreground truncate">
+                      {authorDisplay}
                     </span>
-                    {commentDto.author?.username !== undefined ? (
-                      <span className="text-muted-foreground">
-                        (<span className="font-mono text-2xs">{commentDto.authorId}</span>)
+                    {authorHandle && authorHandle !== `@${authorDisplay}` ? (
+                      <span className="text-muted-foreground truncate">
+                        {authorHandle}
                       </span>
                     ) : null}
                   </div>
-                  <span className="text-2xs text-muted-foreground">
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground shrink-0">
                     {formatTimestamp(commentDto.createdAt)}
                   </span>
                 </div>
@@ -229,12 +254,12 @@ export function CommentReportDetailPanel({
               </div>
             ) : (
               <p
-                className="mt-3 text-xs text-muted-foreground"
+                className="mt-3 text-xs text-muted-foreground leading-relaxed"
                 data-testid={`comment-report-detail-live-empty-${report.reportId}`}
               >
                 {commentOutcome === "not-found"
-                  ? "The offending comment no longer exists. The report metadata below is still authoritative."
-                  : "The live comment could not be loaded. The report metadata below is still authoritative."}
+                  ? "The reported comment no longer exists. The report details below remain authoritative."
+                  : "The live comment could not be loaded. The report details below remain authoritative."}
               </p>
             )}
 
@@ -245,69 +270,74 @@ export function CommentReportDetailPanel({
                 data-testid={`comment-report-detail-live-error-${report.reportId}`}
               >
                 <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-                Live comment is unavailable; report metadata remains authoritative.
+                Live comment is unavailable; report details remain
+                authoritative.
               </p>
             ) : null}
           </section>
         )}
 
-        {/* Snapshot block — report metadata */}
+        {/* Report metadata */}
         <section
-          className="rounded-lg border border-border/80 bg-muted/30 p-4"
+          className="rounded-lg border border-border bg-muted/25 p-4"
           data-testid={`comment-report-detail-snapshot-${report.reportId}`}
         >
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Report Details
-          </p>
+          <h3 className="text-xs font-semibold text-foreground">
+            Report context
+          </h3>
 
-          <div className="mt-2.5 flex flex-col gap-2 text-xs text-foreground/85">
-            <p>
-              Reason:{" "}
-              <span className="font-semibold text-foreground capitalize">
-                {report.reason.replace(/_/g, " ")}
+          <div className="mt-2.5 flex flex-col gap-2.5 text-xs text-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Category</span>
+              <span className="font-medium text-foreground">
+                {formatReason(report.reason)}
               </span>
-            </p>
-            {report.details ? (
-              <p className="rounded-md border border-border/50 bg-background/50 p-2.5 text-foreground/90 italic">
-                &ldquo;{report.details}&rdquo;
-              </p>
-            ) : null}
-            <div className="mt-1 flex flex-col gap-1 text-2xs text-muted-foreground">
-              <p>
-                Filed by <span className="font-mono text-foreground">{report.reporterId}</span>
-              </p>
-              <p>Filed at {formatTimestamp(report.createdAt)}</p>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Submitted by</span>
+              <span className="font-medium text-foreground">
+                Community member
+              </span>
+            </div>
+            {report.details ? (
+              <div className="pt-1">
+                <p className="rounded-md border border-border/60 bg-background px-3 py-2.5 text-xs text-foreground leading-relaxed">
+                  &ldquo;{report.details}&rdquo;
+                </p>
+              </div>
+            ) : null}
           </div>
         </section>
 
-        {/* Audit trail block — surfaced when the report is closed */}
+        {/* Resolution summary */}
         {report.status !== "open" ? (
           <section
             className="rounded-lg border border-success/30 bg-success/10 dark:bg-success/15 p-4 text-xs text-foreground"
             data-testid={`comment-report-detail-resolved-${report.reportId}`}
           >
-            <p className="font-semibold text-success">This report has been resolved.</p>
+            <p className="font-semibold text-success">
+              This report has been resolved.
+            </p>
             {report.updatedAt ? (
-              <p className="mt-1.5 text-2xs text-muted-foreground">
+              <p className="mt-1.5 text-foreground/80">
                 Last updated:{" "}
-                <span className="font-medium text-foreground">
+                <span className="font-mono font-medium tabular-nums text-foreground">
                   {formatTimestamp(report.updatedAt)}
                 </span>
               </p>
             ) : null}
             {report.reviewedAt ? (
-              <p className="mt-1 text-2xs text-muted-foreground">
+              <p className="mt-1 text-foreground/80">
                 Reviewed at:{" "}
-                <span className="font-medium text-foreground">
+                <span className="font-mono font-medium tabular-nums text-foreground">
                   {formatTimestamp(report.reviewedAt)}
                 </span>
               </p>
             ) : null}
             {report.reviewedByUserId ? (
-              <p className="mt-1 text-2xs text-muted-foreground">
+              <p className="mt-1 text-foreground/80">
                 Reviewed by:{" "}
-                <span className="font-mono text-foreground">{report.reviewedByUserId}</span>
+                <span className="font-medium text-foreground">Moderator</span>
               </p>
             ) : null}
           </section>
@@ -320,16 +350,19 @@ export function CommentReportDetailPanel({
       >
         <p className="text-xs text-muted-foreground">
           {report.status === "open" ? (
-            <span className="inline-flex items-center gap-1.5 text-warning font-medium">
-              <span className="size-1.5 rounded-full bg-warning animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-medium">
+              <span
+                className="size-1.5 rounded-full bg-amber-500"
+                aria-hidden="true"
+              />
               Awaiting moderation action
             </span>
           ) : (
-            <span className="text-muted-foreground">This report is closed.</span>
+            <span>This report is closed.</span>
           )}
         </p>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
           {report.status === "open" && onAction ? (
             <>
               <Button

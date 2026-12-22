@@ -9,7 +9,6 @@ import type { HealthStatusDtoStatus } from './healthStatusDtoStatus';
 import type { HealthStatusDtoDatabase } from './healthStatusDtoDatabase';
 import type { ProbeResultDto } from './probeResultDto';
 import type { EmailQueueProbeDto } from './emailQueueProbeDto';
-import type { TournamentQueueProbeDto } from './tournamentQueueProbeDto';
 import type { RedisCircuitProbeDto } from './redisCircuitProbeDto';
 
 export interface HealthStatusDto {
@@ -23,8 +22,6 @@ export interface HealthStatusDto {
   storage: ProbeResultDto;
   /** Email queue depth, stalled jobs, and worker state */
   emailQueue: EmailQueueProbeDto;
-  /** Tournament-events queue depth, stalled jobs, and worker state */
-  tournamentEventsQueue: TournamentQueueProbeDto;
   /** In-process Redis circuit-breaker state */
   redisCircuit: RedisCircuitProbeDto;
 }

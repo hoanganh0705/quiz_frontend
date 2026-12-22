@@ -27,10 +27,6 @@ function getActivityColor(type: UserActivityItemDto["type"]): string {
       return "text-amber-500 bg-amber-500/10";
     case "peak_rank_achieved":
       return "text-yellow-500 bg-yellow-500/10";
-    case "tournament_joined":
-      return "text-blue-500 bg-blue-500/10";
-    case "tournament_won":
-      return "text-amber-500 bg-amber-500/10";
     case "comment_created":
       return "text-indigo-500 bg-indigo-500/10";
     case "quiz_completed":
@@ -60,10 +56,6 @@ function getActivityTitle(activity: UserActivityItemDto): string {
       return "Reached a new rank milestone!";
     case "peak_rank_achieved":
       return "Achieved a new peak rank!";
-    case "tournament_joined":
-      return "Joined a tournament";
-    case "tournament_won":
-      return "Won a tournament!";
     case "comment_created":
       return "Left a comment";
     case "quiz_completed":
@@ -91,15 +83,6 @@ function getActivityDescription(activity: UserActivityItemDto): string | null {
         return p.score !== undefined
           ? `${p.score}% on "${p.quizTitle}"`
           : `"${p.quizTitle}"`;
-      }
-      return null;
-    }
-    case "tournament_won": {
-      const p = payload as { tournamentName?: string; rank?: number };
-      if (p.tournamentName) {
-        return p.rank !== undefined
-          ? `#${p.rank} in ${p.tournamentName}`
-          : p.tournamentName;
       }
       return null;
     }

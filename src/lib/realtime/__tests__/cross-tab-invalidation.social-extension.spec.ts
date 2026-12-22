@@ -86,7 +86,7 @@ function lastPost(): Record<string, unknown> {
   return entry.payload as Record<string, unknown>;
 }
 
-describe("cross-tab-invalidation — existing four envelopes (regression baseline)", () => {
+describe("cross-tab-invalidation — existing envelopes (regression baseline)", () => {
   it("emits a 'notification' envelope with the documented payload shape", () => {
     emitRealtimeInvalidation({ type: "notification", notificationId: "n1" });
     expect(recordedPosts).toHaveLength(1);
@@ -103,13 +103,6 @@ describe("cross-tab-invalidation — existing four envelopes (regression baselin
     const posted = lastPost();
     expect(posted.type).toBe("instance");
     expect(posted.instanceId).toBe("i1");
-  });
-
-  it("emits a 'tournament' envelope with the documented payload shape", () => {
-    emitRealtimeInvalidation({ type: "tournament", tournamentId: "t1" });
-    const posted = lastPost();
-    expect(posted.type).toBe("tournament");
-    expect(posted.tournamentId).toBe("t1");
   });
 
   it("emits an 'achievement' envelope with the documented payload shape", () => {

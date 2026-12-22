@@ -9,8 +9,6 @@ import {
   Shield,
   Star,
   Swords,
-  Tag,
-  Trophy,
   Users,
 } from "lucide-react";
 
@@ -47,18 +45,6 @@ export const ADMIN_MAIN_NAV_ENTRIES: readonly AdminNavEntry[] = [
     requiredPermissions: [],
   },
   {
-    href: "/admin/tournaments",
-    label: "Tournaments",
-    quickActionLabel: "Manage Tournaments",
-    description: "Configure competitive tournaments",
-    icon: Trophy,
-    requiredPermissions: [
-      "tournament_create",
-      "tournament_update",
-      "tournament_delete",
-    ],
-  },
-  {
     href: "/admin/categories",
     label: "Categories",
     quickActionLabel: "Manage Categories",
@@ -69,19 +55,6 @@ export const ADMIN_MAIN_NAV_ENTRIES: readonly AdminNavEntry[] = [
       "category_update",
       "category_delete",
       "category_restore",
-    ],
-  },
-  {
-    href: "/admin/tags",
-    label: "Tags",
-    quickActionLabel: "Manage Tags",
-    description: "Organize quiz tags",
-    icon: Tag,
-    requiredPermissions: [
-      "tag_create",
-      "tag_update",
-      "tag_delete",
-      "tag_restore",
     ],
   },
   {
@@ -176,12 +149,10 @@ export const ADMIN_ROUTE_LABELS: Readonly<Record<string, string>> =
     admin: "Admin",
     quizzes: "Quizzes",
     categories: "Categories",
-    tags: "Tags",
     users: "Users",
     roles: "User Roles",
     badges: "Badges",
     achievements: "Achievements",
-    tournaments: "Tournaments",
     comments: "Comments",
     reviews: "Reviews",
     reports: "Reports",

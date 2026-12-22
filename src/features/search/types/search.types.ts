@@ -1,7 +1,6 @@
 import type {
   SearchQuizResultDto,
   SearchUserResultDto,
-  SearchTagResultDto,
   SearchCommentResultDto,
   SearchCategoryResultDto,
 } from "@/lib/api/generated/schemas";
@@ -9,10 +8,8 @@ import type {
 export type SearchResultKind =
   | "quiz"
   | "user"
-  | "tournament"
   | "achievement"
   | "ranking"
-  | "tag"
   | "category"
   | "comment"
   | "social";
@@ -57,14 +54,6 @@ export type UserResultDto = BaseSearchResult &
     id: string;
   };
 
-export interface TournamentResultDto extends BaseSearchResult {
-  id: string;
-
-  status?: string;
-
-  participantCount?: number;
-}
-
 export interface AchievementResultDto extends BaseSearchResult {
   id: string;
 
@@ -78,11 +67,6 @@ export interface RankingResultDto extends BaseSearchResult {
 
   score?: number;
 }
-
-export type TagResultDto = BaseSearchResult &
-  Omit<SearchTagResultDto, "tagId"> & {
-    id: string;
-  };
 
 export type CategoryResultDto = BaseSearchResult &
   Omit<SearchCategoryResultDto, "categoryId"> & {
@@ -113,10 +97,8 @@ export interface SearchGroup<T> {
 export type SearchResultDto =
   | SearchGroup<QuizResultDto>
   | SearchGroup<UserResultDto>
-  | SearchGroup<TournamentResultDto>
   | SearchGroup<AchievementResultDto>
   | SearchGroup<RankingResultDto>
-  | SearchGroup<TagResultDto>
   | SearchGroup<CategoryResultDto>
   | SearchGroup<CommentResultDto>
   | SearchGroup<SocialReadResultDto>;

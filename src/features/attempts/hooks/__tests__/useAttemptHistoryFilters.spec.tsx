@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAttemptHistoryFilters } from "@/features/attempts/hooks/useAttemptHistoryFilters";
 
@@ -129,5 +129,27 @@ describe("useAttemptHistoryFilters — resetFilters", () => {
     expect(result.current.filters.search).toBe("");
     const target = replaceMock.mock.calls[0]?.[0] as string;
     expect(target).toBe("/attempts");
+  });
+});
+
+describe("useAttemptHistoryFilters — cursor seeding", () => {
+  it("seeds cursor from the URL on first render", () => {
+    usePathnameMock.mockReturnValue("/quiz-history");
+    useSearchParamsMock.mockReturnValue(
+      makeSearchParams({ status: "completed", cursor: "page-2-cursor" }),
+    );
+
+    const { result } = renderHook(() => useAttemptHistoryFilters());
+
+    expect(result.current.filters.cursor).toBe("page-2-cursor");
+  });
+
+  it("seeds defaults when the URL has no cursor", () => {
+    usePathnameMock.mockReturnValue("/quiz-history");
+    useSearchParamsMock.mockReturnValue(makeSearchParams());
+
+    const { result } = renderHook(() => useAttemptHistoryFilters());
+
+    expect(result.current.filters.cursor).toBeNull();
   });
 });

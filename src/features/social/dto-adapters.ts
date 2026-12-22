@@ -242,7 +242,10 @@ export function toSocialUserSummaryFromFriendRow(
   return toUserSummary(input);
 }
 
-export function toFriendRequest(input: unknown): SocialFriendRequestDto {
+export function toFriendRequest(
+  input: unknown,
+  options?: { readonly direction?: "incoming" | "outgoing" },
+): SocialFriendRequestDto {
   const wire = (input ?? {}) as {
     readonly friendshipId?: string;
     readonly requesterId?: string;
@@ -281,9 +284,19 @@ export function toFriendRequest(input: unknown): SocialFriendRequestDto {
           wire.addressee?.displayName ?? wire.addresseeDisplayName,
         avatarUrl: wire.addressee?.avatarUrl ?? wire.addresseeAvatarUrl,
       })
-    : addresseeId
-      ? toUserSummary({ userId: addresseeId })
-      : undefined;
+    : options?.direction === "outgoing" &&
+        (typeof wire.requesterUsername === "string" ||
+          wire.requesterDisplayName !== undefined ||
+          wire.requesterAvatarUrl !== undefined)
+      ? toUserSummary({
+          userId: addresseeId,
+          userName: wire.requesterUsername,
+          displayName: wire.requesterDisplayName,
+          avatarUrl: wire.requesterAvatarUrl,
+        })
+      : addresseeId
+        ? toUserSummary({ userId: addresseeId })
+        : undefined;
   const createdAt =
     typeof wire.createdAt === "string"
       ? wire.createdAt

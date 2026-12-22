@@ -15,8 +15,6 @@ export interface NotificationPreferencesResponseDto {
   pushEnabled: boolean;
   /** Whether achievement notifications are enabled */
   achievementEnabled: boolean;
-  /** Whether tournament notifications are enabled */
-  tournamentEnabled: boolean;
   /** Whether rank change notifications are enabled */
   rankEnabled: boolean;
   /** Whether friend activity notifications are enabled */

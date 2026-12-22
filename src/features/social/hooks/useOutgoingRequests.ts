@@ -66,7 +66,9 @@ export function useOutgoingRequests(): UseOutgoingRequestsResult {
         }
         try {
           const wire = await getSentRequests();
-          const items = (wire.data ?? []).map((row) => toFriendRequest(row));
+          const items = (wire.data ?? []).map((row) =>
+            toFriendRequest(row, { direction: "outgoing" }),
+          );
           const limit = items.length;
           return {
             items,

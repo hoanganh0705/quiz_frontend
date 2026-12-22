@@ -39,8 +39,7 @@ import { orvalCustomInstance } from '../../core/custom-instance';
 
   export const getLeaderboards = () => {
 /**
- * Returns the global leaderboard with optional period filter. Supports offset-based pagination via `limit` (1–500, default 100) and `off set`. No 404 or 403 is possible on this endpoint. Note: `userPosition` is always `null` on this public variant.
- * @deprecated
+ * Returns the global leaderboard with optional period filter. Supports offset-based pagination via `limit` (1–500, default 100) and `offset` (0–10000). No 404 or 403 is possible on this endpoint. Note: `userPosition` is always `null` on this public variant.
  * @summary Get global leaderboard
  */
 const rankingControllerGetGlobalLeaderboard = (
@@ -79,8 +78,8 @@ const rankingControllerGetTopMovers = (
       );
     }
   /**
- * Returns the 10 most-recent tournament winners (the source rows are the `tournament_won` entries in `user_activity_events`).
- * @summary Get recent tournament winners
+ * Returns the 10 most-recent leaderboard winners (the source rows are the `rank_milestone` entries in `user_activity_events`).
+ * @summary Get recent leaderboard winners
  */
 const rankingControllerGetRecentWinners = (
     
@@ -141,7 +140,7 @@ const rankingControllerGetNearbyRanks = (
       );
     }
   /**
- * Returns the authenticated user's ranking movement compared to the previous ranking snapshot. `change` is computed as `previousRank - currentRank`. All fields are nullable — if the user has no current rank, returns nulls and `direction: "unknown"`.
+ * Returns the authenticated user's ranking movement compared to the previous ranking snapshot. `change` is computed as `previousRank - currentRank`. All fields are nullable — if the user has no current rank, returns nulls and `direction: "new"`.
  * @summary Get authenticated user rank movement
  */
 const rankingControllerGetMyRankMovement = (

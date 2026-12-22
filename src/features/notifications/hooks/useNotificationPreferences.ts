@@ -36,7 +36,6 @@ const EMPTY_PREFERENCES: NotificationPreferences = {
   emailEnabled: false,
   pushEnabled: false,
   achievementEnabled: false,
-  tournamentEnabled: false,
   rankEnabled: false,
   friendEnabled: false,
   commentEnabled: false,

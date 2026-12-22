@@ -31,7 +31,7 @@ GET /admin/audit
 | Parameter    | Type              | Required | Description                                                     |
 | ------------ | ----------------- | -------- | --------------------------------------------------------------- |
 | `actorId`    | string (UUID)     | No       | Filter by actor's user ID                                       |
-| `action`     | string            | No       | Filter by action type (e.g., `role.grant`, `tournament.delete`) |
+| `action`     | string            | No       | Filter by action type (e.g., `role.grant`, `category.delete`) |
 | `targetType` | string            | No       | Filter by target entity type                                    |
 | `targetId`   | string (UUID)     | No       | Filter by target entity ID                                      |
 | `from`       | string (ISO 8601) | No       | Start of date range                                             |
@@ -152,8 +152,8 @@ Same as `GET /admin/audit`.
 | --------------- | ----------------- | ----------------------------------------------------- |
 | `id`            | string (UUID)     | Unique identifier for the entry                       |
 | `actorId`       | string (UUID)     | ID of the admin who performed the action              |
-| `action`        | string            | Action type (e.g., `role.grant`, `tournament.delete`) |
-| `targetType`    | string            | Type of entity affected (e.g., `user`, `tournament`)  |
+| `action`        | string            | Action type (e.g., `role.grant`, `category.delete`) |
+| `targetType`    | string            | Type of entity affected (e.g., `user`, `category`)  |
 | `targetId`      | string (UUID)     | ID of the affected entity                             |
 | `requestId`     | string            | Unique request identifier for tracing                 |
 | `correlationId` | string (optional) | Correlation ID for related requests                   |

@@ -17,6 +17,7 @@ import {
   useMarkConversationRead,
   useMessages,
   useSendMessage,
+  useToggleReaction,
 } from "@/features/chat/hooks";
 import { useUser } from "@/features/users/store/user-store";
 
@@ -88,6 +89,7 @@ export function MessagesPage() {
   const { send } = useSendMessage();
   const { markRead } = useMarkConversationRead();
   const { deleteMessage } = useDeleteMessage();
+  const { toggleReaction } = useToggleReaction();
 
   const handleActiveIncomingMessage = useCallback(
     (conversationId: string) => {
@@ -119,9 +121,10 @@ export function MessagesPage() {
 
   const handleSelectConversation = useCallback(
     (conversationId: string) => {
+      if (conversationId === activeConversationId) return;
       router.replace(`/messages?c=${conversationId}`);
     },
-    [router],
+    [activeConversationId, router],
   );
 
   const handleBackMobile = useCallback(() => {
@@ -182,6 +185,26 @@ export function MessagesPage() {
     [activeConversationId, deleteMessage, toast],
   );
 
+  const handleToggleReaction = useCallback(
+    (messageId: string, emoji: string) => {
+      if (!activeConversationId || !currentUserId) return;
+      toggleReaction(
+        {
+          conversationId: activeConversationId,
+          messageId,
+          emoji,
+          userId: currentUserId,
+        },
+        {
+          onError: (err) => {
+            pushErrorToast(toast, err, "Couldn't update reaction");
+          },
+        },
+      );
+    },
+    [activeConversationId, currentUserId, toggleReaction, toast],
+  );
+
   const hasActiveThread = Boolean(activeConversationId);
 
   return (
@@ -190,9 +213,6 @@ export function MessagesPage() {
         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           Messages
         </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Private 1-on-1 conversations with your friends.
-        </p>
       </header>
 
       <div className="grid h-[calc(100vh-14rem)] min-h-[30rem] overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[320px_1fr]">
@@ -214,6 +234,7 @@ export function MessagesPage() {
             hasMore={hasMoreConversations}
             onLoadMore={loadMoreConversations}
             onlineUserIds={onlineUserIds}
+            isPeerTyping={isPeerTyping}
           />
         </aside>
 
@@ -227,12 +248,19 @@ export function MessagesPage() {
           <MessageThread
             conversation={activeConversation}
             currentUserId={currentUserId}
+            currentUserAvatarUrl={currentUser?.avatarUrl ?? null}
+            currentUserLabel={
+              currentUser?.displayName?.trim() ||
+              currentUser?.username ||
+              "You"
+            }
             messages={messages}
             isLoading={isLoadingMessages}
             isLoadingOlder={isLoadingOlder}
             hasOlder={hasOlder}
             onLoadOlder={loadOlder}
             onSend={handleSend}
+            onToggleReaction={handleToggleReaction}
             onDeleteMessage={handleDeleteMessage}
             onRetryMessage={handleRetryMessage}
             onBackMobile={handleBackMobile}

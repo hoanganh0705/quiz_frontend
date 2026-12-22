@@ -7,12 +7,15 @@
  */
 
 export interface LoginDto {
-  /** Registered email address */
+  /**
+   * Registered email address
+   * @maxLength 255
+   */
   email: string;
   /**
    * Account password
    * @minLength 6
-   * @maxLength 100
+   * @maxLength 128
    */
   password: string;
   /** Keep me signed in across browser sessions */

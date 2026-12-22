@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
-import { LEGAL_ROUTES, LOGIN_ROUTE } from "@/shared/config/routes";
+import { LOGIN_ROUTE } from "@/shared/config/routes";
 
 import { useToast } from "@/providers/ToastProvider";
 
@@ -25,6 +25,10 @@ import {
 } from "@/features/auth/forms/schemas/register.schema";
 import { SignupAvailabilityStrip } from "@/features/auth/forms/signup-availability-strip";
 import { useRegistrationSubmit } from "@/features/auth/forms/use-registration-submit";
+import {
+  LegalDocumentModal,
+  type LegalDocumentId,
+} from "@/features/legal";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -35,6 +39,7 @@ export function RegistrationFormBody() {
   const router = useRouter();
   const toast = useToast();
   const { state, start, reset } = useRegistrationSubmit();
+  const [legalDoc, setLegalDoc] = useState<LegalDocumentId | null>(null);
   const lastToastedErrorRef = useRef<unknown>(null);
 
   const {
@@ -58,14 +63,13 @@ export function RegistrationFormBody() {
   });
 
   const passwordValue = watch("password");
-  const emailValue = watch("email");
   const usernameValue = watch("username");
 
   useEffect(() => {
     if (state.status === "success") {
       toast.success(
         "Account created",
-        "Check your inbox to verify your email.",
+        "Check your inbox for your 6-digit verification code.",
       );
       router.replace(state.nextRoute);
     }
@@ -170,12 +174,12 @@ export function RegistrationFormBody() {
           </Link>
         </p>
             <p className="text-xs text-muted-foreground">
-              After signing up, we will email you a verification link.{" "}
+              After signing up, we will email you a 6-digit verification code.{" "}
               <Link
-                href="/resend-verification"
+                href="/verify-email"
                 className="text-foreground hover:text-muted-foreground font-medium transition-colors underline"
               >
-                Resend verification email
+                Already have a code? Verify email
               </Link>
             </p>
           </div>
@@ -205,6 +209,9 @@ export function RegistrationFormBody() {
                 <p className="text-xs text-muted-foreground">
                   {resolveCopy(COPY_KEYS.form.username.help)}
                 </p>
+                <div data-testid="signup-availability-strip">
+                  <SignupAvailabilityStrip username={usernameValue ?? ""} />
+                </div>
                 {errors.username && (
                   <p className="text-xs text-destructive">
                     {errors.username.message}
@@ -300,25 +307,29 @@ export function RegistrationFormBody() {
                       />
                     )}
                   />
-                  <Label
-                    htmlFor="terms"
-                    className="text-xs text-muted-foreground cursor-pointer select-none leading-relaxed"
-                  >
-                    I agree to the{" "}
-                    <Link
-                      href={LEGAL_ROUTES.terms}
-                      className="text-foreground hover:text-muted-foreground transition-colors underline"
+                  <div className="text-xs text-muted-foreground leading-relaxed">
+                    <Label
+                      htmlFor="terms"
+                      className="inline cursor-pointer select-none text-xs font-normal text-muted-foreground"
+                    >
+                      I agree to the
+                    </Label>{" "}
+                    <button
+                      type="button"
+                      onClick={() => setLegalDoc("terms")}
+                      className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
                     >
                       Terms of Service
-                    </Link>{" "}
+                    </button>{" "}
                     and{" "}
-                    <Link
-                      href={LEGAL_ROUTES.privacy}
-                      className="text-foreground hover:text-muted-foreground transition-colors underline"
+                    <button
+                      type="button"
+                      onClick={() => setLegalDoc("privacy")}
+                      className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
                     >
                       Privacy Policy
-                    </Link>
-                  </Label>
+                    </button>
+                  </div>
                 </div>
                 {errors.agreeToTerms && (
                   <p className="text-xs text-destructive">
@@ -364,18 +375,13 @@ export function RegistrationFormBody() {
                 )}
               </Button>
             </form>
-
-            {/* Availability strip */}
-            <div
-              className="mt-2 flex flex-col gap-1"
-              data-testid="signup-availability-strip"
-            >
-              <SignupAvailabilityStrip
-                email={emailValue ?? ""}
-                username={usernameValue ?? ""}
-              />
-            </div>
           </div>
+
+      <LegalDocumentModal
+        documentId={legalDoc}
+        onClose={() => setLegalDoc(null)}
+        onSelectDocument={setLegalDoc}
+      />
     </AuthSplitLayout>
   );
 }

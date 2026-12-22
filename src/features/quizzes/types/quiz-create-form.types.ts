@@ -5,15 +5,7 @@ export interface SlugAvailabilityResult {
   slug: string;
 }
 
-export interface TagResolutionResult {
-  tagIds: string[] | null;
-  isResolving: boolean;
-  error: string | null;
-}
-
-export type CreateQuizSubmitPayload = Omit<CreateQuizDto, "tagIds"> & {
-  tagIds?: string[];
-};
+export type CreateQuizSubmitPayload = CreateQuizDto;
 
 export interface CreateQuizSuccessResult {
   id: string;

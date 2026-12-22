@@ -83,7 +83,7 @@ export function MilestonesList({ className }: MilestonesListProps) {
         <h2 className="text-sm font-semibold text-foreground mb-1.5">
           Milestones
         </h2>
-        <p className="text-xs sm:text-sm text-muted-foreground">
+        <p className="text-xs sm:text-sm text-muted-foreground text-pretty">
           No milestones yet. Reach the top 100 on the global leaderboard to
           unlock your first milestone.
         </p>

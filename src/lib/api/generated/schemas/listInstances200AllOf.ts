@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { InstanceListResponseDto } from './instanceListResponseDto';
+import type { InstanceListItemDto } from './instanceListItemDto';
 import type { ListInstances200AllOfMeta } from './listInstances200AllOfMeta';
 
 export type ListInstances200AllOf = {
-  data?: InstanceListResponseDto[];
+  data?: InstanceListItemDto[];
   meta?: ListInstances200AllOfMeta;
 };

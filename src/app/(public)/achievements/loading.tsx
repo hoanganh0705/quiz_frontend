@@ -7,7 +7,7 @@ import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 export default function AchievementsLoading() {
   return (
     <main className={`${PAGE_CONTAINER_CLASS} space-y-8`}>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-border/40">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
           <Skeleton className="h-12 w-12 rounded-2xl shrink-0" />
           <div className="space-y-2">

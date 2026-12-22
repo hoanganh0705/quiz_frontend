@@ -356,9 +356,18 @@ describe("CommentsWidget — page-level composition", () => {
 
     expect(within(top).getByText(/ago|just now/)).toBeInTheDocument();
 
+    // Replies start hidden by default; expanding reveals them one-way (no hide toggle).
+    expect(screen.queryByTestId("comment-item-c-reply")).not.toBeInTheDocument();
+    const toggle = screen.getByTestId("comment-thread-toggle-c-top");
+    expect(toggle).toHaveTextContent("View 1 reply");
+    fireEvent.click(toggle);
+
     const reply = screen.getByTestId("comment-item-c-reply");
     expect(reply).toHaveAttribute("data-depth", "1");
     expect(within(reply).getByText("first reply")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("comment-thread-toggle-c-top"),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -436,7 +445,15 @@ describe("CommentsWidget — reply form", () => {
     expect(screen.getByTestId("comment-reply-body-c-top")).toBeInTheDocument();
   });
 
-  it("does NOT render a reply form on depth-1 replies", () => {
+  it("attaches replies to depth-1 comments onto the root thread with @mention prefill", async () => {
+    const createComment = vi.fn().mockResolvedValue({ commentId: "c-reply-2" });
+    useCreateCommentMock.mockReturnValue({
+      createComment,
+      isLoading: false,
+      error: null,
+      errorCopy: null,
+      resetError: vi.fn(),
+    });
     setAuthenticated();
     setReadHook({
       items: [
@@ -450,12 +467,30 @@ describe("CommentsWidget — reply form", () => {
     });
     renderWidget();
 
-    expect(
-      screen.queryByTestId(`comment-reply-open-c-reply`),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId("comment-reply-form-c-reply"),
-    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("comment-thread-toggle-c-top"));
+    const replyTrigger = screen.getByTestId("comment-reply-open-c-reply");
+    expect(replyTrigger).toHaveTextContent("Reply");
+
+    fireEvent.click(replyTrigger);
+    expect(screen.getByTestId("comment-reply-form-c-reply")).toBeInTheDocument();
+
+    const textarea = screen.getByTestId(
+      "comment-reply-body-c-reply",
+    ) as HTMLTextAreaElement;
+    expect(textarea.value).toBe("@other-user ");
+    expect(document.activeElement).toBe(textarea);
+
+    fireEvent.change(textarea, {
+      target: { value: "@other-user totally agree!" },
+    });
+    fireEvent.click(screen.getByTestId("comment-reply-submit-c-reply"));
+
+    await waitFor(() => {
+      expect(createComment).toHaveBeenCalledWith({
+        body: "@other-user totally agree!",
+        parentId: "c-top",
+      });
+    });
   });
 
   it("disables the reply submit when the thread is at the reply cap", () => {

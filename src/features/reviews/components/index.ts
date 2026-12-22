@@ -15,6 +15,9 @@ export type { ReviewEditInlineProps } from "./ReviewEditInline";
 
 export { ReviewItem, ReviewItemSkeleton } from "./ReviewItem";
 
+export { ReviewReportDialog } from "./ReviewReportDialog";
+export type { ReviewReportDialogProps } from "./ReviewReportDialog";
+
 export { ReviewsList } from "./ReviewsList";
 export type { ReviewsListProps } from "./ReviewsList";
 

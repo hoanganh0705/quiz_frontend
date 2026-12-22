@@ -24,7 +24,6 @@ import {
   adminReconcilePaymentOrder,
   adminRetryPaymentFulfillment,
   formatMinorCurrency,
-  getPackTotalCoins,
 } from "@/features/payments";
 
 import { Button } from "@/components/ui/Button";
@@ -74,8 +73,6 @@ export function AdminPaymentsPage(): React.ReactElement {
   );
   const [refundAmount, setRefundAmount] = useState<string>("");
   const [refundReason, setRefundReason] = useState<string>("");
-  const [allowPartialClawback, setAllowPartialClawback] =
-    useState<boolean>(false);
   const [activeRefund, setActiveRefund] = useState<PaymentRefund | null>(null);
   const [bankReference, setBankReference] = useState<string>("");
 
@@ -118,7 +115,7 @@ export function AdminPaymentsPage(): React.ReactElement {
   const retryFulfillmentMutation = useMutation({
     mutationFn: (orderId: string) => adminRetryPaymentFulfillment(orderId),
     onSuccess: () => {
-      toast.success("Fulfillment completed", "Coins were credited to user.");
+      toast.success("Fulfillment completed", "Order was fulfilled for the user.");
       invalidateOrders();
     },
     onError: (err) => {
@@ -131,18 +128,16 @@ export function AdminPaymentsPage(): React.ReactElement {
       orderId: string;
       amountMinor: number;
       reason: string;
-      allowPartialClawback: boolean;
     }) =>
       adminInitiatePaymentRefund(params.orderId, {
         amountMinor: params.amountMinor,
         reason: params.reason,
         refundMethod: "manual_bank_transfer",
-        allowPartialClawback: params.allowPartialClawback,
       }),
     onSuccess: (refund) => {
       setActiveRefund(refund);
       toast.success(
-        "Refund initiated & coins clawed back",
+        "Refund initiated",
         "Send the bank transfer, then record the reference below to complete.",
       );
       invalidateOrders();
@@ -172,7 +167,6 @@ export function AdminPaymentsPage(): React.ReactElement {
     setRefundOrder(order);
     setRefundAmount(String(remaining));
     setRefundReason("");
-    setAllowPartialClawback(false);
     setActiveRefund(null);
     setBankReference("");
   };
@@ -180,20 +174,13 @@ export function AdminPaymentsPage(): React.ReactElement {
   const orders = ordersQuery.data?.items ?? [];
 
   const previewRefundMinor = Number(refundAmount) || 0;
-  const previewClawbackCoins = refundOrder
-    ? Math.floor(
-        (getPackTotalCoins(refundOrder.grantConfig).totalCoins *
-          Math.min(previewRefundMinor, refundOrder.amountMinor)) /
-          Math.max(1, refundOrder.amountMinor),
-      )
-    : 0;
 
   return (
     <div
       className={`${PAGE_CONTAINER_CLASS} space-y-6`}
       data-testid="admin-payments-page"
     >
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/40 pb-5">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <CreditCard className="h-5 w-5" aria-hidden="true" />
@@ -202,10 +189,6 @@ export function AdminPaymentsPage(): React.ReactElement {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Payments &amp; Reconciliation
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Inspect VietQR orders, sync missed webhooks with PayOS, and manage
-              audited refunds.
-            </p>
           </div>
         </div>
         <Button
@@ -346,7 +329,7 @@ export function AdminPaymentsPage(): React.ReactElement {
                       }
                     >
                       <RotateCcw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                      Retry Credit
+                      Retry Fulfillment
                     </Button>
                   ) : null}
 
@@ -406,9 +389,6 @@ export function AdminPaymentsPage(): React.ReactElement {
                   onChange={(e) => setRefundAmount(e.target.value)}
                   className="font-mono"
                 />
-                <p className="text-xs text-muted-foreground font-mono">
-                  Estimated coin clawback: -{previewClawbackCoins.toLocaleString("en-US")} coins
-                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -421,20 +401,6 @@ export function AdminPaymentsPage(): React.ReactElement {
                   rows={3}
                 />
               </div>
-
-              <label className="flex items-start gap-2.5 text-xs text-muted-foreground cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={allowPartialClawback}
-                  onChange={(e) => setAllowPartialClawback(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Allow partial coin clawback if user already spent coins (claws
-                  back available balance down to 0 and records deficit in audit
-                  log).
-                </span>
-              </label>
 
               <DialogFooter>
                 <Button
@@ -456,14 +422,13 @@ export function AdminPaymentsPage(): React.ReactElement {
                       orderId: refundOrder.orderId,
                       amountMinor: previewRefundMinor,
                       reason: refundReason.trim(),
-                      allowPartialClawback,
                     })
                   }
                 >
                   {initiateRefundMutation.isPending ? (
                     <Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" />
                   ) : null}
-                  Initiate Refund &amp; Clawback
+                  Initiate Refund
                 </Button>
               </DialogFooter>
             </div>
@@ -473,12 +438,6 @@ export function AdminPaymentsPage(): React.ReactElement {
             <div className="space-y-4">
               <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs space-y-1 font-mono">
                 <p>Refund ID: {activeRefund.refundId}</p>
-                <p>Clawed back: -{activeRefund.clawbackCoins} coins</p>
-                {activeRefund.unrecoveredCoins > 0 ? (
-                  <p className="text-amber-700 dark:text-amber-400">
-                    Unrecovered deficit: {activeRefund.unrecoveredCoins} coins
-                  </p>
-                ) : null}
               </div>
 
               <div className="space-y-1.5">

@@ -20,6 +20,8 @@ export interface LeaderboardEntryDto {
    * @nullable
    */
   avatarUrl?: string | null;
+  /** Whether the user holds an active VIP pass */
+  isVip?: boolean;
   /** Experience points for this period */
   xp: number;
   /** Whether this user is tied with others */

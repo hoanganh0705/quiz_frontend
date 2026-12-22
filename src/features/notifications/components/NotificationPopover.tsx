@@ -41,10 +41,12 @@ const POPOVER_FILTERS: NotificationListFilters = {
 
 export interface NotificationPopoverProps {
   isOpen?: boolean;
+  onClose?: () => void;
 }
 
 export function NotificationPopover({
   isOpen = true,
+  onClose,
 }: NotificationPopoverProps) {
   const { items, isLoading, error, refresh, loadMore, hasMore } =
     useNotifications(POPOVER_FILTERS);
@@ -200,6 +202,7 @@ export function NotificationPopover({
                 <NotificationItem
                   key={notification.id}
                   notification={notification}
+                  onNavigated={onClose}
                 />
               ))}
               {hasMore && (

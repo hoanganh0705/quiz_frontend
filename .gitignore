@@ -41,10 +41,20 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# AI agent skills & vendor directories
-.agents/
+# AI agent skills & vendor directories (public skills restored via `npx skills install`)
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/form-ux-standards/
+!.agents/skills/import-order/
+!.agents/skills/no-raw-uuid-exposure/
+!.agents/skills/quizhub-feature-architecture/
+!.agents/skills/single-metric-display/
+!.agents/skills/toast-feedback-standards/
 .agent/
 .claude/
+.codex/
 .cursor/
+.impeccable/
 agent/
 !skills-lock.json

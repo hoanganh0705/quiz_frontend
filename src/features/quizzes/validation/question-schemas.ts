@@ -22,6 +22,32 @@ export const questionImageSchema = z
   .union([z.string().url().max(2048), z.null(), z.undefined()])
   .optional();
 
+export const questionExplanationSchema = z
+  .union([
+    z
+      .string()
+      .max(
+        QUESTION_VALIDATION.EXPLANATION_MAX,
+        `Explanation cannot exceed ${QUESTION_VALIDATION.EXPLANATION_MAX} characters`,
+      ),
+    z.null(),
+    z.undefined(),
+  ])
+  .optional();
+
+export const optionExplanationSchema = z
+  .union([
+    z
+      .string()
+      .max(
+        QUESTION_VALIDATION.OPTION_EXPLANATION_MAX,
+        `Option explanation cannot exceed ${QUESTION_VALIDATION.OPTION_EXPLANATION_MAX} characters`,
+      ),
+    z.null(),
+    z.undefined(),
+  ])
+  .optional();
+
 export const answerOptionTextSchema = z
   .string()
   .min(
@@ -51,6 +77,8 @@ export const answerOptionSchema = z.object({
   value: answerOptionTextSchema,
 
   isCorrect: z.boolean(),
+
+  explanation: optionExplanationSchema,
 });
 
 export const answerOptionsArraySchema = z
@@ -99,6 +127,8 @@ export const createQuestionSchema = z
   .object({
     questionText: questionTextSchema,
 
+    explanation: questionExplanationSchema,
+
     imageUrl: questionImageSchema,
 
     questionType: questionTypeSchema,
@@ -117,6 +147,8 @@ export type CreateQuestionFormValues = z.infer<typeof createQuestionSchema>;
 
 export const bulkQuestionRowSchema = z.object({
   questionText: questionTextSchema,
+
+  explanation: questionExplanationSchema,
 
   imageUrl: questionImageSchema,
 
@@ -140,6 +172,11 @@ export type BulkQuestionRow = z.infer<typeof bulkQuestionRowSchema>;
 
 export type BulkQuestionsFormValues = z.infer<typeof bulkQuestionsSchema>;
 
+export interface ParsedBulkOption {
+  value: string;
+  explanation?: string | null;
+}
+
 export interface ParsedBulkRow {
   index: number;
 
@@ -147,10 +184,25 @@ export interface ParsedBulkRow {
     questionText: string;
     questionType: string;
     options: string[];
+    optionExplanations: Array<string | null>;
     correctIndices: number[];
+    explanation?: string | null;
   } | null;
 
   error?: string;
+}
+
+function splitOptionAndExplanation(raw: string): ParsedBulkOption {
+  const separatorIdx = raw.indexOf("::");
+  if (separatorIdx === -1) {
+    return { value: raw.trim(), explanation: null };
+  }
+  const value = raw.slice(0, separatorIdx).trim();
+  const explanation = raw.slice(separatorIdx + 2).trim();
+  return {
+    value,
+    explanation: explanation.length > 0 ? explanation : null,
+  };
 }
 
 export function parseBulkText(
@@ -179,7 +231,9 @@ export function parseBulkText(
       const [questionText, questionType, ...rest] = values;
 
       const lastValue = rest[rest.length - 1];
+      const secondLastValue = rest[rest.length - 2];
       const correctIndices: number[] = [];
+      let questionExplanation: string | null = null;
 
       if (lastValue && /^\d+$/.test(lastValue)) {
         const idx = parseInt(lastValue, 10);
@@ -187,9 +241,28 @@ export function parseBulkText(
           correctIndices.push(idx);
           rest.pop();
         }
+      } else if (
+        secondLastValue &&
+        /^\d+$/.test(secondLastValue) &&
+        rest.length >= 4
+      ) {
+        const idx = parseInt(secondLastValue, 10);
+        if (idx >= 0 && idx < rest.length - 2) {
+          correctIndices.push(idx);
+          const trailingExplanation = rest.pop()?.trim() ?? "";
+          questionExplanation =
+            trailingExplanation.length > 0 ? trailingExplanation : null;
+          rest.pop();
+        }
       }
 
-      const options = rest.map((v) => v.trim()).filter(Boolean);
+      const parsedOptions = rest
+        .map((v) => splitOptionAndExplanation(v))
+        .filter((opt) => opt.value.length > 0);
+      const options = parsedOptions.map((opt) => opt.value);
+      const optionExplanations = parsedOptions.map(
+        (opt) => opt.explanation ?? null,
+      );
 
       if (!options.length) {
         results.push({
@@ -218,7 +291,9 @@ export function parseBulkText(
           questionText: questionText.trim(),
           questionType,
           options,
+          optionExplanations,
           correctIndices,
+          explanation: questionExplanation,
         },
       });
     } catch {

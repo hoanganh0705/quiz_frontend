@@ -12,8 +12,6 @@ export const BOOKMARK_KEYS = {
     ["bookmark-collections", "detail", collectionId] as const,
   quizzes: (collectionId: string) =>
     ["bookmark-collections", "quizzes", collectionId] as const,
-  analytics: (collectionId: string) =>
-    ["bookmark-collections", "analytics", collectionId] as const,
   search: (q: string) =>
     ["bookmark-collections", "search", q.trim().toLowerCase()] as const,
   recent: (limit = 6) => ["bookmark-collections", "recent", { limit }] as const,

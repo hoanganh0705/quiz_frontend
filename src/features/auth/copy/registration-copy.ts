@@ -15,7 +15,7 @@ const COPY: Readonly<Record<string, string>> = Object.freeze({
     "3–50 characters. Letters, numbers, periods, underscores, hyphens.",
   "form.email.label": "Email",
   "form.email.placeholder": "you@example.com",
-  "form.email.help": "We will email you a verification link.",
+  "form.email.help": "We will email you a 6-digit verification code.",
   "form.password.label": "Password",
   "form.password.placeholder": "At least 8 characters",
   "form.password.help":
@@ -24,12 +24,12 @@ const COPY: Readonly<Record<string, string>> = Object.freeze({
   "form.passwordConfirmation.placeholder": "Type your password again",
   "form.passwordConfirmation.help": "Re-enter the password above.",
 
-  "submit.acknowledgement.title": "Check your inbox",
+  "submit.acknowledgement.title": "Verify your email",
   "submit.acknowledgement.body":
-    "If the address you entered is eligible for a new account, you will receive an email with a verification link shortly. You can close this tab — the link works on this device.",
+    "If the address you entered is eligible for a new account, you will receive an email with a 6-digit verification code shortly.",
   "submit.acknowledgement.action":
-    "Open your email and click the verification link to continue.",
-  "submit.acknowledgement.resendLabel": "Did not get an email? Request another",
+    "Enter the 6-digit verification code on the verification screen to activate your account.",
+  "submit.acknowledgement.resendLabel": "Have a code? Verify email",
   "submit.acknowledgement.loginLabel": "Verified? Sign in",
 
   "submit.error.validation":

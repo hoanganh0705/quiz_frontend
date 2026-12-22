@@ -19,8 +19,6 @@ export interface CompareStatsPanelProps {
     totalTimeSpentMinutes: number;
     currentStreak: number;
     longestStreak: number;
-    tournamentsPlayed: number;
-    tournamentsWon: number;
   } | null;
   myAnalyticsLoading: boolean;
   viewerLabel: string;

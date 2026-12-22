@@ -17,7 +17,6 @@ const JSDOM_TS_SPECS = [
   "src/features/comments/hooks/__tests__/useCommentRealtime.spec.ts",
   "src/features/instances/stores/__tests__/instanceRealtime.store.spec.ts",
   "src/features/quizzes/hooks/__tests__/*.spec.ts",
-  "src/features/search/hooks/__tests__/useDebouncedValue.spec.ts",
   "src/features/users/hooks/__tests__/*.spec.ts",
   "src/lib/api/__tests__/useOptimisticMutation.spec.ts",
   "src/lib/forms/__tests__/useDraftAutoSave.spec.ts",

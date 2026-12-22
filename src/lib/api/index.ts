@@ -109,8 +109,6 @@ export { getSearch } from "./generated/search/search";
 export { getQuizzes } from "./generated/quizzes/quizzes";
 export { getReviews } from "./generated/reviews/reviews";
 export { getSupport } from "./generated/support/support";
-export { getTags } from "./generated/tags/tags";
-export { getTournaments } from "./generated/tournaments/tournaments";
 export { getUsers } from "./generated/users/users";
 export { getUploads } from "./generated/uploads/uploads";
 

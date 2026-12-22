@@ -20,16 +20,8 @@ export interface SlugConflictNoticeProps {
 
   onRenamedSlugChange: (slug: string) => void;
 
-  conflictingTagName?: string;
+  conflictingName?: string;
   disabled?: boolean;
-}
-
-function getConflictingTagId(error: ApiError): string | undefined {
-  return (
-    error as unknown as {
-      data?: { extensions?: { conflictingTagId?: string } };
-    }
-  ).data?.extensions?.conflictingTagId;
 }
 
 export function SlugConflictNotice({
@@ -37,12 +29,11 @@ export function SlugConflictNotice({
   mode,
   renamedSlug,
   onRenamedSlugChange,
-  conflictingTagName,
+  conflictingName,
   disabled = false,
 }: SlugConflictNoticeProps) {
   const inputId = useId();
   const requestId = error.requestId;
-  const conflictingTagId = getConflictingTagId(error);
 
   return (
     <div className="space-y-4">
@@ -61,19 +52,14 @@ export function SlugConflictNotice({
               ? "Slug conflict — rename before restoring"
               : "Slug is already taken"}
           </p>
-          {conflictingTagName ? (
+          {conflictingName ? (
             <p className="text-xs text-muted-foreground">
-              The slug &ldquo;{renamedSlug || "(pending)"}&rdquo; is taken by{" "}
-              <strong className="text-foreground">{conflictingTagName}</strong>.
+              The slug &ldquo;{renamedSlug || "(pending)"}&rdquo; is already used by{" "}
+              <strong className="text-foreground">{conflictingName}</strong>.
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
               Choose a different slug to continue.
-            </p>
-          )}
-          {conflictingTagId && (
-            <p className="text-xs text-muted-foreground font-mono">
-              Conflicting tag ID: {conflictingTagId}
             </p>
           )}
         </div>
@@ -99,7 +85,7 @@ export function SlugConflictNotice({
             type="button"
             variant="outline"
             disabled={disabled || !renamedSlug.trim()}
-            title="Auto-derive slug from the original tag name"
+            title="Auto-derive slug from the original name"
             aria-label="Derive a new slug automatically"
           >
             <RefreshCw className="h-4 w-4" aria-hidden />

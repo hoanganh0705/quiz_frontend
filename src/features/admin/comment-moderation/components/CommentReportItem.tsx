@@ -2,25 +2,27 @@
 
 import { memo, useCallback, useMemo } from "react";
 
+import { CommentReportActionMenu } from "@/features/admin/comment-moderation/components/CommentReportActionMenu";
+
 import { Badge } from "@/components/ui/Badge";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
+import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
 import type {
   CommentReportDto,
   CommentReportState,
 } from "@/features/admin/comment-moderation/admin-comment-report-types";
-import { CommentReportActionMenu } from "@/features/admin/comment-moderation/components/CommentReportActionMenu";
-import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
 
 export type CommentRowStatus = "pending" | "resolved";
 
 const STATUS_PILL_VIEW: Readonly<
   Record<
     CommentReportState,
-    { label: string; pill: CommentRowStatus; tone: "slate" | "emerald" }
+    { label: string; pill: CommentRowStatus; tone: "amber" | "emerald" }
   >
 > = Object.freeze({
-  open: { label: "Pending", pill: "pending", tone: "slate" },
+  open: { label: "Pending", pill: "pending", tone: "amber" },
   reviewed: { label: "Reviewed", pill: "resolved", tone: "emerald" },
   dismissed: { label: "Dismissed", pill: "resolved", tone: "emerald" },
   actioned: { label: "Actioned", pill: "resolved", tone: "emerald" },
@@ -40,32 +42,22 @@ function formatRowTimestamp(value: string | null | undefined): string {
 }
 
 function formatReason(reason: string): string {
-  if (!reason) return "Reported Comment";
+  if (!reason) return "Reported comment";
   return reason
     .split("_")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
 
-function formatShortId(id: string): string {
-  if (!id || id.length <= 8) return id;
-  return `${id.slice(0, 8)}…`;
-}
-
 export interface CommentReportItemProps {
   report: CommentReportDto;
-
   commentAuthorId: string | null;
-
   onSelect: (report: CommentReportDto) => void;
-
   onAction: (
     action: CommentReportConsumerAction,
     report: CommentReportDto,
   ) => void;
-
   selected?: boolean;
-
   className?: string;
 }
 
@@ -90,6 +82,11 @@ export const CommentReportItem = memo(function CommentReportItem({
     const formatted = formatRowTimestamp(timestampValue);
     return formatted.length === 0 ? "" : formatted;
   }, [timestampValue]);
+
+  const reasonLabel = useMemo(
+    () => formatReason(report.reason),
+    [report.reason],
+  );
 
   const handleRowClick = useCallback(() => {
     onSelect(report);
@@ -119,10 +116,10 @@ export const CommentReportItem = memo(function CommentReportItem({
       data-state={report.status}
       data-selected={selected ? "true" : undefined}
       className={cn(
-        "group relative flex w-full items-start gap-3 rounded-lg border border-border bg-card p-3.5 text-left transition-all duration-150 shadow-2xs",
+        "group relative flex w-full items-start gap-3 rounded-lg border border-border bg-card p-3.5 text-left transition-colors duration-150 shadow-2xs",
         "hover:border-input hover:bg-muted/40",
         selected
-          ? "border-primary/60 bg-primary/5 ring-1 ring-primary/25 shadow-xs"
+          ? "border-brand/60 bg-brand/5 ring-1 ring-brand/20 shadow-xs"
           : "",
         className ?? "",
       )}
@@ -131,54 +128,50 @@ export const CommentReportItem = memo(function CommentReportItem({
       <div
         role="button"
         tabIndex={0}
-        aria-label={`Select report ${report.reportId}`}
+        aria-label={`Inspect ${reasonLabel} report`}
         onClick={handleRowClick}
         onKeyDown={handleRowKeyDown}
         className="flex flex-1 flex-col gap-1.5 overflow-hidden cursor-pointer rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <div className="flex items-center justify-between gap-2">
           <span
-            className="font-semibold text-foreground text-sm tracking-tight capitalize truncate"
+            className="font-semibold text-foreground text-sm tracking-tight truncate"
             data-testid={`comment-report-row-reason-${report.reportId}`}
           >
-            {formatReason(report.reason)}
+            {reasonLabel}
           </span>
-          <span
-            className="text-2xs text-muted-foreground/80 shrink-0 font-medium"
-            data-testid={`comment-report-row-timestamp-${report.reportId}`}
-          >
-            {timestampLabel}
-          </span>
+          {timestampLabel ? (
+            <span
+              className="font-mono text-xs tabular-nums text-muted-foreground shrink-0"
+              data-testid={`comment-report-row-timestamp-${report.reportId}`}
+            >
+              {timestampLabel}
+            </span>
+          ) : null}
         </div>
 
         {report.details ? (
-          <p className="text-xs text-muted-foreground line-clamp-1 italic">
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
             &ldquo;{report.details}&rdquo;
           </p>
-        ) : null}
-
-        <div className="flex items-center gap-2 text-2xs text-muted-foreground">
-          <span data-testid={`comment-report-row-reporter-${report.reportId}`}>
-            Reporter <span className="font-mono">{formatShortId(report.reporterId)}</span>
-          </span>
-          <span>•</span>
-          <span data-testid={`comment-report-row-comment-${report.reportId}`}>
-            Comment <span className="font-mono">{formatShortId(report.commentId)}</span>
-          </span>
-        </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            No additional notes provided by reporter.
+          </p>
+        )}
       </div>
 
-      {/* Pill & Actions */}
-      <div className="flex items-center gap-2 shrink-0 pt-0.5">
+      {/* Status pill & actions */}
+      <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
         <Badge
-          variant={statusView.tone === "slate" ? "secondary" : "default"}
+          variant="outline"
           data-testid={`comment-report-row-pill-${report.reportId}`}
           data-pill={statusView.pill}
           className={cn(
-            "text-2xs capitalize px-1.5 py-0.5",
+            "text-xs font-medium px-2 py-0.5",
             statusView.tone === "emerald"
-              ? "border-transparent bg-success/15 text-success dark:bg-success/20 dark:text-success"
-              : "",
+              ? "border-success/30 bg-success/15 text-success dark:bg-success/20"
+              : "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300",
           )}
         >
           {statusView.label}

@@ -96,7 +96,7 @@ function ActiveCategoryCard({
           </span>
         </div>
         {category.description ? (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
             {truncate(category.description, 100)}
           </p>
         ) : (
@@ -163,7 +163,7 @@ function SoftDeletedCategoryCard({
           </span>
         </div>
         {category.description ? (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
             {truncate(category.description, 100)}
           </p>
         ) : (

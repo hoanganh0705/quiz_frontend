@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+
 import { CheckCircle2, Info, Loader2, ShieldCheck } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
@@ -15,7 +16,6 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 
 import { useCheckRankingConsistency } from "../hooks/useCheckRankingConsistency";
 
@@ -30,6 +30,7 @@ export function ConsistencyCheckPanel(): React.ReactElement {
     trigger,
     inconsistencies,
     totalCount,
+    fixedCount,
     checkedAt,
     error,
     isRunning,
@@ -55,28 +56,37 @@ export function ConsistencyCheckPanel(): React.ReactElement {
     reset();
   }, [reset]);
 
+  const formattedCheckedAt = checkedAt
+    ? checkedAt.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    : null;
+
   return (
     <Card data-testid="consistency-check-panel" className="border-border">
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex aspect-square size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
-            <ShieldCheck className="size-5" aria-hidden="true" />
+          <div className="flex aspect-square size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <ShieldCheck className="size-4" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1">
             <CardTitle
               role="heading"
               aria-level={2}
-              className="text-base font-semibold"
+              className="text-base font-semibold text-foreground"
             >
-              Consistency & Data Integrity
+              Consistency &amp; Data Integrity
             </CardTitle>
-            <CardDescription>
-              Execute a read-only scan across all user scores to identify leaderboard desynchronizations.
+            <CardDescription className="max-w-2xl">
+              Audit ranking tables for XP mismatches and missing positions,
+              automatically repairing missing ranks where possible.
             </CardDescription>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
           {!isRunning && hasTriggered && checkedAt !== null ? (
             <Button
               variant="outline"
@@ -112,13 +122,18 @@ export function ConsistencyCheckPanel(): React.ReactElement {
           <div
             data-testid="consistency-check-partial-notice"
             role="status"
-            className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 dark:bg-warning/15 p-3 text-sm text-foreground"
+            className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 dark:bg-warning/15 px-3.5 py-3 text-sm text-foreground"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+            <Info
+              className="mt-0.5 size-4 shrink-0 text-warning"
+              aria-hidden="true"
+            />
             <span>
-              The check returned a summary only — {totalCount.toLocaleString()}{" "}
-              issue{totalCount === 1 ? "" : "s"} detected. Per-item details are
-              not available at this commit.
+              The check returned a summary only —{" "}
+              <strong className="font-mono font-semibold tabular-nums">
+                {totalCount.toLocaleString()}
+              </strong>{" "}
+              issue{totalCount === 1 ? "" : "s"} detected.
             </span>
           </div>
         ) : null}
@@ -127,7 +142,7 @@ export function ConsistencyCheckPanel(): React.ReactElement {
         {isRunning ? (
           <div
             data-testid="consistency-check-skeleton"
-            className="flex flex-col gap-2.5 py-2"
+            className="flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-4"
           >
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
@@ -135,13 +150,13 @@ export function ConsistencyCheckPanel(): React.ReactElement {
           </div>
         ) : null}
 
-        {/* Job status on error */}
+        {/* Job status on error (includes RequestIdBanner) */}
         {error ? (
           <RankingJobStatusPanel
             jobStatus="failed"
             affectedUserCount={null}
             error={error}
-            requestId={error?.requestId}
+            requestId={error.requestId}
           />
         ) : null}
 
@@ -150,21 +165,29 @@ export function ConsistencyCheckPanel(): React.ReactElement {
           <div
             data-testid="consistency-check-empty-state"
             role="status"
-            className="flex items-start gap-3 rounded-lg border border-success/30 bg-success/10 dark:bg-success/15 p-4 text-sm text-foreground"
+            className="flex items-start gap-3 rounded-lg border border-success/30 bg-success/10 dark:bg-success/15 px-4 py-3.5 text-sm text-foreground"
           >
             <CheckCircle2
-              className="mt-0.5 size-5 shrink-0 text-success"
+              className="mt-0.5 size-4 shrink-0 text-success"
               aria-hidden="true"
             />
             <div className="flex flex-col gap-0.5">
               <span className="font-semibold text-success">
                 Rankings are fully consistent
               </span>
-              <span className="text-xs text-muted-foreground">
-                No discrepancies found between individual attempt scores and leaderboard rankings.
-                {checkedAt
-                  ? ` Verified at ${checkedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`
-                  : ""}
+              <span className="text-xs text-foreground/80">
+                No discrepancies found between recorded attempt XP and
+                leaderboard standings.
+                {formattedCheckedAt ? (
+                  <>
+                    {" "}
+                    Verified at{" "}
+                    <span className="font-mono tabular-nums">
+                      {formattedCheckedAt}
+                    </span>
+                    .
+                  </>
+                ) : null}
               </span>
             </div>
           </div>
@@ -173,15 +196,33 @@ export function ConsistencyCheckPanel(): React.ReactElement {
         {/* Inconsistency table */}
         {!isRunning && hasTriggered && inconsistencies.length > 0 ? (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-muted-foreground px-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground px-0.5">
               <span>
-                Found <strong className="text-foreground">{totalCount ?? inconsistencies.length}</strong> {totalCount === 1 ? "issue" : "issues"} during scan
+                Found{" "}
+                <strong className="font-mono font-semibold tabular-nums text-foreground">
+                  {(totalCount ?? inconsistencies.length).toLocaleString()}
+                </strong>{" "}
+                {(totalCount ?? inconsistencies.length) === 1
+                  ? "issue"
+                  : "issues"}
+                {fixedCount !== null && fixedCount > 0 ? (
+                  <>
+                    {" "}
+                    · Auto-repaired{" "}
+                    <strong className="font-mono font-semibold tabular-nums text-success">
+                      {fixedCount.toLocaleString()}
+                    </strong>
+                  </>
+                ) : null}
               </span>
-              {checkedAt && (
+              {formattedCheckedAt ? (
                 <span>
-                  Scanned at {checkedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                  Scanned at{" "}
+                  <span className="font-mono tabular-nums">
+                    {formattedCheckedAt}
+                  </span>
                 </span>
-              )}
+              ) : null}
             </div>
             <RankingInconsistencyTable
               inconsistencies={inconsistencies}
@@ -190,16 +231,18 @@ export function ConsistencyCheckPanel(): React.ReactElement {
           </div>
         ) : null}
 
-        {/* Initial Idle prompt when not yet triggered */}
+        {/* Quiet resting status bar before first scan */}
         {!isRunning && !hasTriggered ? (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-            <span>No scan currently in progress. Click &quot;Run Consistency Check&quot; to inspect current ranking tables.</span>
-            <span className="text-xs text-muted-foreground/75 shrink-0">Read-only • Safe anytime</span>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-border/70 bg-muted/30 px-4 py-3 text-xs sm:text-sm text-muted-foreground">
+            <span>
+              No scan executed in this session. Run a check anytime to verify
+              XP totals and assigned rank positions.
+            </span>
+            <span className="font-mono text-xs text-foreground/70 shrink-0">
+              Auto-repairs missing ranks
+            </span>
           </div>
         ) : null}
-
-        {/* Request ID banner on error */}
-        {error ? <RequestIdBanner error={error} /> : null}
       </CardContent>
     </Card>
   );

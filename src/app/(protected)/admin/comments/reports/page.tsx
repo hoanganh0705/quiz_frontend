@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { CommentReportsPage } from "@/features/admin/comment-moderation/components/CommentReportsPage";
 
-import AdminLoading from "../../loading";
+import AdminCommentReportsLoading from "./loading";
 
 import type { Metadata } from "next";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AdminCommentReportsPage() {
   return (
-    <Suspense fallback={<AdminLoading />}>
+    <Suspense fallback={<AdminCommentReportsLoading />}>
       <CommentReportsPage />
     </Suspense>
   );

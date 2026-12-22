@@ -39,10 +39,6 @@ export const env = {
     return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
   },
 
-  get sentryDsn(): string {
-    return process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
-  },
-
   get paymentsEnabled(): boolean {
     const raw = (process.env.NEXT_PUBLIC_PAYMENTS_ENABLED ?? "")
       .trim()

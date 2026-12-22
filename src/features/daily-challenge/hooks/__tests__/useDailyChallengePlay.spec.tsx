@@ -86,7 +86,6 @@ const PLAYER_QUIZ_FIXTURE = {
       },
     ],
   },
-  tags: [],
   createdAt: "2026-08-02T00:00:00.000Z",
   updatedAt: "2026-08-02T00:00:00.000Z",
 };

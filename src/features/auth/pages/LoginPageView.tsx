@@ -1,16 +1,13 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
-import {
-  LEGAL_ROUTES,
-  resolveSafeRedirectPath,
-} from "@/shared/config/routes";
+import { resolveSafeRedirectPath } from "@/shared/config/routes";
 
 import { useToast } from "@/providers/ToastProvider";
 
@@ -25,6 +22,10 @@ import {
 } from "@/features/auth/forms/schemas/login.schema";
 import { useGoogleLogin } from "@/features/auth/forms/use-google-login";
 import { useLogin } from "@/features/auth/forms/use-login";
+import {
+  LegalDocumentModal,
+  type LegalDocumentId,
+} from "@/features/legal";
 import { useFetchCurrentUser } from "@/features/users/store/user-store";
 
 import { Button } from "@/components/ui/Button";
@@ -117,10 +118,11 @@ function LoginPageContent() {
   const toast = useToast();
   const fetchCurrentUser = useFetchCurrentUser();
   const { state, start, reset } = useLogin();
+  const [legalDoc, setLegalDoc] = useState<LegalDocumentId | null>(null);
   const {
     state: googleState,
     isAvailable,
-    start: startGoogle,
+    submitCredential: submitGoogleCredential,
     reset: resetGoogle,
   } = useGoogleLogin();
 
@@ -139,11 +141,11 @@ function LoginPageContent() {
   const googleErrorKind =
     googleState.status === "error" ? googleState.errorKind : null;
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleCredential = async (idToken: string) => {
     if (isPending || isGooglePending) return;
     reset();
     resetGoogle();
-    const result = await startGoogle();
+    const result = await submitGoogleCredential(idToken);
     if (result.kind === "success") {
       await fetchCurrentUser();
       toast.success("Signed in", "Welcome back to QuizHub.");
@@ -152,6 +154,11 @@ function LoginPageContent() {
       const copy = getOAuthErrorCopy(result.errorKind);
       toast.error(copy.title, copy.body);
     }
+  };
+
+  const handleGoogleError = () => {
+    const copy = getOAuthErrorCopy("retryable");
+    toast.error(copy.title, copy.body);
   };
 
   const {
@@ -220,31 +227,6 @@ function LoginPageContent() {
             className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive mb-4"
           >
             <RenderCredentialError errorKind={errorKind} />
-          </div>
-        )}
-
-        <GoogleSignInButton
-          isAvailable={isAvailable}
-          disabled={isPending || isGooglePending}
-          isLoading={googleState.status === "exchange_pending"}
-          onClick={handleGoogleSignIn}
-          className="w-full mb-4"
-        />
-
-        {isAvailable && (
-          <div
-            className="relative mb-4"
-            role="presentation"
-            aria-label="Or continue with email"
-          >
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                {resolveCopy(COPY_KEYS.form.orContinueWith)}
-              </span>
-            </div>
           </div>
         )}
 
@@ -337,16 +319,6 @@ function LoginPageContent() {
             </Link>
           </div>
 
-          <div className="text-xs text-muted-foreground">
-            {resolveCopy(COPY_KEYS.form.needVerification)}{" "}
-            <Link
-              href="/resend-verification"
-              className="text-foreground hover:text-muted-foreground font-medium transition-colors underline"
-            >
-              {resolveCopy(COPY_KEYS.form.resendLink)}
-            </Link>
-          </div>
-
           <Button
             type="submit"
             disabled={isPending || isGooglePending}
@@ -371,23 +343,57 @@ function LoginPageContent() {
           </Button>
         </form>
 
+        {isAvailable && (
+          <div
+            className="relative my-5"
+            role="presentation"
+            aria-label="Or continue with Google"
+          >
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                {resolveCopy(COPY_KEYS.form.orContinueWith)}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <GoogleSignInButton
+          isAvailable={isAvailable}
+          disabled={isPending || isGooglePending}
+          isLoading={googleState.status === "exchange_pending"}
+          onCredential={handleGoogleCredential}
+          onError={handleGoogleError}
+          className="w-full"
+        />
+
         <footer className="text-xs text-center text-muted-foreground mt-8 leading-relaxed">
           {resolveCopy(COPY_KEYS.form.termsLabel)}{" "}
-          <Link
-            href={LEGAL_ROUTES.terms}
-            className="text-foreground hover:text-muted-foreground transition-colors underline"
+          <button
+            type="button"
+            onClick={() => setLegalDoc("terms")}
+            className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
           >
             {resolveCopy(COPY_KEYS.form.terms)}
-          </Link>{" "}
+          </button>{" "}
           {resolveCopy(COPY_KEYS.form.and)}{" "}
-          <Link
-            href={LEGAL_ROUTES.privacy}
-            className="text-foreground hover:text-muted-foreground transition-colors underline"
+          <button
+            type="button"
+            onClick={() => setLegalDoc("privacy")}
+            className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
           >
             {resolveCopy(COPY_KEYS.form.privacy)}
-          </Link>
+          </button>
         </footer>
       </section>
+
+      <LegalDocumentModal
+        documentId={legalDoc}
+        onClose={() => setLegalDoc(null)}
+        onSelectDocument={setLegalDoc}
+      />
     </AuthSplitLayout>
   );
 }

@@ -165,11 +165,18 @@ export function RankingInconsistencyTable({
                 </TableCell>
                 <TableCell className="text-right">
                   {hasUser ? (
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {item.userId}
-                    </span>
+                    <Badge
+                      variant="outline"
+                      data-user-scope="individual"
+                      className="font-normal text-xs text-foreground"
+                    >
+                      Single player
+                    </Badge>
                   ) : (
-                    <Badge variant="outline" className="font-normal text-xs text-muted-foreground">
+                    <Badge
+                      variant="outline"
+                      className="font-normal text-xs text-muted-foreground"
+                    >
                       System-wide
                     </Badge>
                   )}

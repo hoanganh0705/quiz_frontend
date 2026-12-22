@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/shared/utils/merge-class-names";
-import { TagPill } from "@/components/primitives/TagPill/TagPill";
 
 import type { PlayerQuizDetail } from "../lib/quiz-player-view";
 
@@ -19,7 +18,6 @@ const BODY = "flex min-w-0 flex-1 flex-col gap-3";
 const TITLE = "text-2xl font-bold tracking-tight sm:text-3xl";
 const CATEGORY_LINK =
   "inline-flex items-center rounded-full border bg-background px-3 py-1 text-xs font-medium text-foreground min-h-[28px] transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const TAGS_ROW = "flex flex-wrap gap-1.5";
 
 export interface QuizHeaderProps {
   quiz: PlayerQuizDetail;
@@ -72,23 +70,6 @@ export function QuizHeader({ quiz, children, className }: QuizHeaderProps) {
               </Link>
             ) : null}
 
-            {quiz.tags.length > 0 ? (
-              <div className={TAGS_ROW} data-testid="quiz-header-tags">
-                {quiz.tags.map((tag) => (
-                  <TagPill
-                    key={tag.tagId}
-                    tag={{
-                      tagId: tag.tagId,
-                      name: tag.name,
-                      slug: tag.slug,
-                      createdAt: "",
-                      updatedAt: "",
-                    }}
-                    variant="clickable"
-                  />
-                ))}
-              </div>
-            ) : null}
           </div>
 
           <h1 className={TITLE} data-testid="quiz-header-title">

@@ -1,24 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import type { MouseEvent } from "react";
 
-import { pushErrorToast } from "@/lib/toast";
-import { useToast } from "@/providers/ToastProvider";
+import { Bookmark } from "lucide-react";
 
+import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import {
   BookmarkButton,
   type BookmarkButtonVariant,
 } from "@/features/bookmarks/components/BookmarkButton";
-import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import { useBookmarkCollections } from "@/features/bookmarks/hooks/use-bookmark-collections";
-import { useDefaultCollectionId } from "@/features/bookmarks/hooks/use-default-collection-id";
-import { useBookmarkQuiz } from "@/features/bookmarks/hooks/use-bookmark-quiz";
 import { useUnbookmarkQuiz } from "@/features/bookmarks/hooks/use-unbookmark-quiz";
-import { BookmarksSetupPrompt } from "@/features/bookmarks/components/BookmarksSetupPrompt";
 import { getBookmarkMutationErrorState } from "@/features/bookmarks/utils";
 import { useIsBookmarked } from "@/features/quizzes/hooks/useIsBookmarked";
+
+import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
+
+import { BookmarkCollectionPicker } from "./BookmarkCollectionPicker";
+
+const DETAIL_BUTTON_CLASS =
+  "h-9 min-w-28 px-4 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+const ICON_BUTTON_CLASS =
+  "h-9 w-9 p-0 bg-transparent text-muted-foreground hover:bg-default/10 hover:text-default";
 
 export type BookmarkButtonSlotVariant = "card" | "detail";
 
@@ -32,81 +39,24 @@ export function BookmarkButtonSlot({
   quizId,
   variant = "card",
   className,
-}: BookmarkButtonSlotProps) {
-  const toast = useToast();
-  const lastToastedErrorRef = useRef<unknown>(null);
+}: BookmarkButtonSlotProps): React.ReactElement {
   const { isAuthenticated } = useAuthState();
-
+  const { isLoading: collectionsLoading } = useBookmarkCollections();
   const { isBookmarked, isLoading: membershipLoading } =
     useIsBookmarked(quizId);
-
   const {
-    isPending: isBookmarkedPending,
-    lastError: bookmarkError,
-    lastOutcome: bookmarkOutcome,
-    bookmark,
-  } = useBookmarkQuiz(quizId);
-  const {
-    isPending: isUnbookmarkedPending,
+    isPending: isUnbookmarkPending,
     lastError: unbookmarkError,
     lastOutcome: unbookmarkOutcome,
     unbookmark,
   } = useUnbookmarkQuiz(quizId);
 
-  const isPending = isBookmarkedPending || isUnbookmarkedPending;
-
-  const lastError = bookmarkError ?? unbookmarkError;
-
-  const handleToggle = useCallback(() => {
-    if (isBookmarked) {
-      void unbookmark();
-    } else {
-      void bookmark();
-    }
-  }, [isBookmarked, bookmark, unbookmark]);
-
-  const lastOutcome = bookmarkOutcome ?? unbookmarkOutcome;
-  const isNoCollection = lastOutcome?.kind === "no_collection";
-  const [dismissedOutcome, setDismissedOutcome] = useState<unknown>(null);
-  const setupOpen = isNoCollection && dismissedOutcome !== lastOutcome;
-
-  const handleDismiss = useCallback(() => {
-    setDismissedOutcome(lastOutcome);
-  }, [lastOutcome]);
-
-  const slotRef = useRef<HTMLDivElement | null>(null);
-  // Mark the rendered trigger once on mount so BookmarksSetupPrompt can
-  // return focus to it when the dialog closes (WCAG 2.4.3). The original
-  // implementation re-ran this effect on every render, which is wasteful
-  // and trips React Strict Mode warnings — the attribute only needs to
-  // exist once, after the inner button has mounted.
-  useEffect(() => {
-    const el = slotRef.current?.querySelector<HTMLElement>(
-      'button[data-testid^="bookmark-button"]',
-    );
-    if (el) {
-      el.setAttribute("data-bookmark-trigger", "true");
-    }
-  }, []);
-
-  const errorState = getBookmarkMutationErrorState(lastError, lastOutcome);
-
-  useEffect(() => {
-    if (!lastError || isNoCollection) {
-      lastToastedErrorRef.current = null;
-      return;
-    }
-    if (lastToastedErrorRef.current === lastError) return;
-    lastToastedErrorRef.current = lastError;
-    pushErrorToast(
-      toast,
-      lastError,
-      isBookmarked ? "Couldn't remove bookmark" : "Couldn't save bookmark",
-    );
-  }, [lastError, isNoCollection, isBookmarked, toast]);
-
   const buttonVariant: BookmarkButtonVariant =
     variant === "detail" ? "iconWithLabel" : "icon";
+
+  const unbookmarkErrorState = unbookmarkError
+    ? getBookmarkMutationErrorState(unbookmarkError, unbookmarkOutcome)
+    : null;
 
   const handleSlotClick = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
@@ -120,29 +70,21 @@ export function BookmarkButtonSlot({
     [variant],
   );
 
-  const { isLoading: collectionsLoading } = useBookmarkCollections();
-  const {
-    defaultCollectionId: derivedDefaultCollectionId,
-    isLoading: defaultCollectionLoading,
-  } = useDefaultCollectionId();
-  if (collectionsLoading && isAuthenticated) {
+  if (!isAuthenticated) {
     return (
       <div
-        ref={slotRef}
         className={cn("inline-flex", className)}
         data-testid="bookmark-button-slot"
-        data-state="loading"
+        data-state="resolved"
         data-variant={variant}
-        data-default-collection-id={derivedDefaultCollectionId ?? ""}
-        data-default-collection-loading={
-          defaultCollectionLoading ? "true" : "false"
-        }
+        data-authenticated="false"
+        data-bookmarked="false"
         onClick={handleSlotClick}
       >
         <BookmarkButton
           isBookmarked={false}
-          isLoading
-          isAuthenticated={isAuthenticated}
+          isLoading={false}
+          isAuthenticated={false}
           isPending={false}
           errorState={null}
           onToggle={() => {}}
@@ -151,31 +93,92 @@ export function BookmarkButtonSlot({
       </div>
     );
   }
+
+  if (collectionsLoading || membershipLoading) {
+    return (
+      <div
+        className={cn("inline-flex", className)}
+        data-testid="bookmark-button-slot"
+        data-state="loading"
+        data-variant={variant}
+        data-authenticated="true"
+        onClick={handleSlotClick}
+      >
+        <BookmarkButton
+          isBookmarked={false}
+          isLoading
+          isAuthenticated
+          isPending={false}
+          errorState={null}
+          onToggle={() => {}}
+          variant={buttonVariant}
+        />
+      </div>
+    );
+  }
+
+  const isDetail = variant === "detail";
+
+  if (isBookmarked) {
+    return (
+      <div
+        className={cn("inline-flex", className)}
+        data-testid="bookmark-button-slot"
+        data-state="resolved"
+        data-variant={variant}
+        data-authenticated="true"
+        data-bookmarked="true"
+        onClick={handleSlotClick}
+      >
+        <BookmarkButton
+          isBookmarked
+          isLoading={false}
+          isAuthenticated
+          isPending={isUnbookmarkPending}
+          errorState={unbookmarkErrorState}
+          onToggle={() => {
+            void unbookmark();
+          }}
+          variant={buttonVariant}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
-      ref={slotRef}
       className={cn("inline-flex", className)}
       data-testid="bookmark-button-slot"
       data-state="resolved"
       data-variant={variant}
-      data-authenticated={isAuthenticated ? "true" : "false"}
-      data-bookmarked={isBookmarked ? "true" : "false"}
-      data-default-collection-id={derivedDefaultCollectionId ?? ""}
-      data-default-collection-loading={
-        defaultCollectionLoading ? "true" : "false"
-      }
+      data-authenticated="true"
+      data-bookmarked="false"
       onClick={handleSlotClick}
     >
-      <BookmarkButton
-        isBookmarked={isBookmarked}
-        isLoading={membershipLoading}
-        isAuthenticated={isAuthenticated}
-        isPending={isPending}
-        errorState={errorState.kind === "ok" ? null : errorState}
-        onToggle={handleToggle}
-        variant={buttonVariant}
+      <BookmarkCollectionPicker
+        quizId={quizId}
+        trigger={
+          <Button
+            type="button"
+            variant={isDetail ? "outline" : "ghost"}
+            size={isDetail ? "default" : "icon"}
+            aria-label={!isDetail ? "Save to collection" : undefined}
+            data-testid="bookmark-button-not-bookmarked"
+            data-bookmarked="false"
+            data-bookmark-trigger="true"
+            className={cn(isDetail ? DETAIL_BUTTON_CLASS : ICON_BUTTON_CLASS)}
+          >
+            <Bookmark
+              aria-hidden="true"
+              className={cn(
+                isDetail ? "mr-2 h-4 w-4" : "h-4 w-4",
+                "text-muted-foreground",
+              )}
+            />
+            {isDetail ? "Bookmark" : null}
+          </Button>
+        }
       />
-      <BookmarksSetupPrompt open={setupOpen} onDismiss={handleDismiss} />
     </div>
   );
 }

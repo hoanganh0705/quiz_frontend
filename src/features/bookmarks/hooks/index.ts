@@ -59,12 +59,9 @@ export type {
 export {
   useCollectionInvalidation,
   invalidateCollectionQuizzesCache,
-  invalidateCollectionAnalyticsCache,
   invalidateCollectionCache,
   collectionQuizzesQueryKey,
-  collectionAnalyticsQueryKey,
   broadcastCollectionQuizzesInvalidated,
-  broadcastCollectionAnalyticsInvalidated,
   type CollectionInvalidationEvent,
 } from "./useCollectionInvalidation";
 export type { UseCollectionInvalidationResult } from "./useCollectionInvalidation";
@@ -78,5 +75,8 @@ export type { UseAddQuizzesToCollectionReturn } from "./useAddQuizzesToCollectio
 export { useRemoveQuizzesFromCollection } from "./useRemoveQuizzesFromCollection";
 export type { UseRemoveQuizzesFromCollectionReturn } from "./useRemoveQuizzesFromCollection";
 
-export { useCollectionAnalytics } from "./useCollectionAnalytics";
-export type { UseCollectionAnalyticsResult } from "./useCollectionAnalytics";
+export { useQuizBookmarkCollections } from "./useQuizBookmarkCollections";
+export type {
+  UseQuizBookmarkCollectionsOptions,
+  UseQuizBookmarkCollectionsResult,
+} from "./useQuizBookmarkCollections";

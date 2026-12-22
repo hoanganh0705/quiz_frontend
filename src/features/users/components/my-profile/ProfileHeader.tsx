@@ -2,6 +2,7 @@
 
 import { useState, useCallback, memo } from "react";
 
+import { VipAvatarRing, VipBadge } from "@/features/vip";
 import { Avatar } from "@/components/ui/Avatar";
 import { AvatarImage } from "@/components/ui/Avatar";
 import { AvatarFallback } from "@/components/ui/Avatar";
@@ -87,20 +88,26 @@ export const ProfileHeader = memo(function ProfileHeader({
             {/* Avatar & Info */}
             <div className="flex flex-col sm:flex-row items-start gap-6 flex-1">
               <div className="relative -mt-12">
-                <Avatar className="h-24 w-24 border-4 border-main">
-                  {user.avatarUrl && (
-                    <AvatarImage
-                      src={user.avatarUrl}
-                      alt={`${displayName}'s avatar`}
-                    />
-                  )}
-                  <AvatarFallback className="text-2xl">
-                    {displayName
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
+                <VipAvatarRing
+                  isVip={Boolean(user.isVip || summary?.isVip)}
+                  size="lg"
+                  gapClassName="bg-card"
+                >
+                  <Avatar className="h-24 w-24 border-4 border-main">
+                    {user.avatarUrl && (
+                      <AvatarImage
+                        src={user.avatarUrl}
+                        alt={`${displayName}'s avatar`}
+                      />
+                    )}
+                    <AvatarFallback className="text-2xl">
+                      {displayName
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </AvatarFallback>
+                  </Avatar>
+                </VipAvatarRing>
               </div>
 
               <div className="flex-1 pt-2">
@@ -108,6 +115,7 @@ export const ProfileHeader = memo(function ProfileHeader({
                   <h1 className="text-2xl font-bold text-foreground">
                     {displayName}
                   </h1>
+                  {user.isVip || summary?.isVip ? <VipBadge size="sm" /> : null}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-muted-foreground text-sm mb-3">

@@ -84,9 +84,6 @@ export function MyQuizzesDashboardPage(): React.ReactElement {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             My Quizzes
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your created quizzes, draft edits, and view performance analytics.
-          </p>
         </div>
         <div>
           <Button

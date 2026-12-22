@@ -7,7 +7,6 @@ import {
   BarChart3,
   Globe,
   Loader2,
-  Swords,
   TrendingUp,
   Trophy,
 } from "lucide-react";
@@ -43,7 +42,6 @@ interface PrivacyData {
   showAchievements: boolean;
   showActivity: boolean;
   showRankImprovement: boolean;
-  showTournamentActivity: boolean;
 }
 
 interface PrivacyToggle {
@@ -85,13 +83,6 @@ const PRIVACY_TOGGLES: ReadonlyArray<PrivacyToggle> = [
     description:
       "Highlight your leaderboard rank changes and progression streaks.",
     icon: <TrendingUp className="h-4 w-4" aria-hidden="true" />,
-  },
-  {
-    key: "showTournamentActivity",
-    label: "Show Tournament Activity",
-    description:
-      "Share your tournament registrations, placements, and history.",
-    icon: <Swords className="h-4 w-4" aria-hidden="true" />,
   },
 ];
 
@@ -169,7 +160,6 @@ export const PrivacySettings = memo(function PrivacySettings({
       showAchievements: readBoolean(stored?.showAchievements, true),
       showActivity: readBoolean(stored?.showActivity, true),
       showRankImprovement: readBoolean(stored?.showRankImprovement, true),
-      showTournamentActivity: readBoolean(stored?.showTournamentActivity, true),
     };
   }, [profile]);
 

@@ -37,11 +37,6 @@ quizId?: string | null;
  */
 categoryId?: string | null;
 /**
- * Filter attempts by tag identifier
- * @nullable
- */
-tagId?: string | null;
-/**
  * Filter attempts created on or after this ISO 8601 timestamp
  * @nullable
  */

@@ -5,7 +5,7 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { WrappedPaginatedDto } from './wrappedPaginatedDto';
+import type { WrappedDto } from './wrappedDto';
 import type { SocialControllerSearchUsers200AllOf } from './socialControllerSearchUsers200AllOf';
 
-export type SocialControllerSearchUsers200 = WrappedPaginatedDto & SocialControllerSearchUsers200AllOf;
+export type SocialControllerSearchUsers200 = WrappedDto & SocialControllerSearchUsers200AllOf;

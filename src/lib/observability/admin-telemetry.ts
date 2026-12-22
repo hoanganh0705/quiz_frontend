@@ -81,12 +81,6 @@ export function addAdminAuditBreadcrumb(
   });
 }
 
-export function addTagAdminBreadcrumb(
-  input: Omit<AddAdminBreadcrumbInput, "targetType">,
-): void {
-  addAdminBreadcrumb({ ...input, targetType: "tag" });
-}
-
 export function addCategoryAdminBreadcrumb(
   input: Omit<AddAdminBreadcrumbInput, "targetType">,
 ): void {
@@ -115,12 +109,6 @@ export function addAchievementAdminBreadcrumb(
   input: Omit<AddAdminBreadcrumbInput, "targetType">,
 ): void {
   addAdminBreadcrumb({ ...input, targetType: "achievement" });
-}
-
-export function addTournamentAdminBreadcrumb(
-  input: Omit<AddAdminBreadcrumbInput, "targetType">,
-): void {
-  addAdminBreadcrumb({ ...input, targetType: "tournament" });
 }
 
 export function addRoleGrantBreadcrumb(

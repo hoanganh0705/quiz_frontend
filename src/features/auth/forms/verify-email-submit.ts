@@ -1,9 +1,8 @@
-import { verifyEmail as defaultVerifyEmail } from "@/features/auth/services/auth.service";
-
 import {
   mapVerifyEmailError,
   type VerifyEmailErrorKind,
 } from "@/features/auth/errors/verify-email-error-mapper";
+import { verifyEmail as defaultVerifyEmail } from "@/features/auth/services/auth.service";
 
 export type VerifySubmitResult =
   | { kind: "done" }
@@ -14,20 +13,32 @@ export type VerifySubmitResult =
 
 export const VERIFY_ACK_IN_PLACE = null;
 
+export interface VerifyEmailPayload {
+  email: string;
+  otp: string;
+}
+
 export interface SubmitVerifyEmailDeps {
-  verifyEmail: (dto: { token: string }) => Promise<unknown>;
+  verifyEmail: (dto: VerifyEmailPayload) => Promise<unknown>;
 }
 
 export const defaultSubmitVerifyEmailDeps: SubmitVerifyEmailDeps = {
   verifyEmail: defaultVerifyEmail,
 };
 
+export function isWellFormedOtp(otp: string): boolean {
+  return typeof otp === "string" && /^\d{6}$/.test(otp.trim());
+}
+
 export async function submitVerifyEmail(
-  token: string,
+  payload: VerifyEmailPayload,
   deps: SubmitVerifyEmailDeps = defaultSubmitVerifyEmailDeps,
 ): Promise<VerifySubmitResult> {
   try {
-    await deps.verifyEmail({ token });
+    await deps.verifyEmail({
+      email: payload.email.trim(),
+      otp: payload.otp.trim(),
+    });
     return { kind: "done" };
   } catch (err: unknown) {
     const mapped = mapVerifyEmailError(err);
@@ -36,16 +47,4 @@ export async function submitVerifyEmail(
       errorKind: mapped.kind,
     };
   }
-}
-
-export const TOKEN_MIN_LEN = 32;
-export const TOKEN_MAX_LEN = 512;
-
-export function isWellFormedVerifyToken(token: string): boolean {
-  if (typeof token !== "string") return false;
-  const trimmed = token.trim();
-  if (trimmed.length === 0) return false;
-  if (trimmed.length < TOKEN_MIN_LEN) return false;
-  if (trimmed.length > TOKEN_MAX_LEN) return false;
-  return true;
 }

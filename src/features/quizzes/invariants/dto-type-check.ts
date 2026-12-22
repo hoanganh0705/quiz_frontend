@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/observability/telemetry";
 
 import type { QuizAuthorQuestionDto } from "@/features/quizzes/types/author-dtos";
 
@@ -42,7 +42,7 @@ export function assertAuthorQuestionDto(
 
     for (const option of question.answerOptions) {
       if (!hasIsCorrectField(option)) {
-        Sentry.captureException(
+        captureException(
           new AuthorDtoInvariantError(
             "Author DTO invariant violation: isCorrect field missing from answer option",
             question.questionId,
@@ -53,10 +53,12 @@ export function assertAuthorQuestionDto(
               feature: "question-editor",
               invariant: "author-dto",
             },
-            extra: {
-              questionId: question.questionId,
-              quizVersionId: question.quizVersionId,
-              position: question.position,
+            contexts: {
+              question: {
+                questionId: question.questionId,
+                quizVersionId: question.quizVersionId,
+                position: question.position,
+              },
             },
           },
         );

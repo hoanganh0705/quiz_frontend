@@ -23,7 +23,6 @@ export interface UsePublicProfilePageResult {
   averageScore: number;
   completionRate: number | null;
   bestCategory: string;
-  mostPlayedCategory: string;
 
   resolvedUserId: string | null;
 
@@ -170,7 +169,6 @@ export function usePublicProfilePage(params: {
   }, [bundleAnalytics]);
 
   const bestCategory = bundleAnalytics?.favoriteCategory?.name ?? "—";
-  const mostPlayedCategory = bundleAnalytics?.favoriteTag?.name ?? "—";
 
   const createdQuizzesQuery = useUserQuizzes(resolvedUserId, {
     status: "published",
@@ -193,7 +191,6 @@ export function usePublicProfilePage(params: {
     averageScore,
     completionRate,
     bestCategory,
-    mostPlayedCategory,
     resolvedUserId,
     quizzesTaken: quizzesTakenCount,
     quizzesCreated: quizzesCreatedCount,

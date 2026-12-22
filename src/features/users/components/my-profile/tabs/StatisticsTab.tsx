@@ -6,7 +6,6 @@ import {
   Clock,
   Target,
   TrendingUp,
-  Trophy,
   Zap,
 } from "lucide-react";
 
@@ -95,8 +94,7 @@ export const StatisticsTab = memo(function StatisticsTab() {
 
   const hasActivity =
     analytics.quizzesCompleted > 0 ||
-    analytics.totalTimeSpentMinutes > 0 ||
-    analytics.tournamentsPlayed > 0;
+    analytics.totalTimeSpentMinutes > 0;
 
   if (!hasActivity) {
     return (
@@ -152,65 +150,36 @@ export const StatisticsTab = memo(function StatisticsTab() {
         />
       </div>
 
-      {/* Streak Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <TrendingUp
-                className="w-4 h-4 text-amber-500"
-                aria-hidden="true"
-              />
-              Streaks
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">
-                Current Streak
-              </span>
-              <span className="text-lg font-bold">
-                {analytics.currentStreak} days
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">
-                Longest Streak
-              </span>
-              <span className="text-lg font-bold">
-                {analytics.longestStreak} days
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-500" aria-hidden="true" />
-              Tournaments
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">
-                Tournaments Played
-              </span>
-              <span className="text-lg font-bold">
-                {analytics.tournamentsPlayed}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">
-                Tournaments Won
-              </span>
-              <span className="text-lg font-bold">
-                {analytics.tournamentsWon}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Streak Card */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <TrendingUp
+              className="w-4 h-4 text-amber-500"
+              aria-hidden="true"
+            />
+            Streaks
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-muted-foreground">
+              Current Streak
+            </span>
+            <span className="text-lg font-bold">
+              {analytics.currentStreak} days
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-muted-foreground">
+              Longest Streak
+            </span>
+            <span className="text-lg font-bold">
+              {analytics.longestStreak} days
+            </span>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Score Distribution */}
       <Card>
@@ -247,12 +216,10 @@ export const StatisticsTab = memo(function StatisticsTab() {
             </div>
             <div className="text-center">
               <p className="font-mono tabular-nums text-2xl font-bold text-foreground">
-                {analytics.tournamentsPlayed > 0
-                  ? `${Math.round((analytics.tournamentsWon / analytics.tournamentsPlayed) * 100)}%`
-                  : "—"}
+                {analytics.longestStreak}d
               </p>
               <p className="text-xs text-muted-foreground">
-                Tournament Win Rate
+                Longest Streak
               </p>
             </div>
           </div>

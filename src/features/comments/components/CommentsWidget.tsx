@@ -1,17 +1,18 @@
 "use client";
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { AlertTriangle, MessageSquare, RefreshCw, Radio } from "lucide-react";
+import { AlertTriangle, MessageSquare, Radio, RefreshCw } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/shared/utils/merge-class-names";
-import { logger } from "@/shared/log";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
+import { logger } from "@/shared/log";
+import { cn } from "@/shared/utils/merge-class-names";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useCommentRealtime } from "@/features/comments/hooks/useCommentRealtime";
+
+import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import { CommentThreadList } from "./CommentThreadList";
 
@@ -27,7 +28,7 @@ export function CommentsWidget({ quizId, className }: CommentsWidgetProps) {
       aria-label="Comments"
       data-testid="comments-widget"
       data-quiz-id={quizId}
-      className={cn("mt-12 pt-6 border-t border-border", className)}
+      className={cn("mt-12 border-t border-border pt-8", className)}
     >
       <WidgetBody quizId={quizId} />
     </section>
@@ -52,27 +53,39 @@ function WidgetBody({ quizId }: { quizId: string }) {
         className="flex flex-col gap-4"
       >
         <Skeleton className="h-7 w-32" />
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
     <CommentsErrorBoundary>
-      <div className="mb-6 flex items-center gap-3">
-        <MessageSquare size={22} aria-hidden className="text-primary" />
-        <h2 className="text-xl font-semibold">Comments</h2>
-        {isConnected && (
-          <span
-            className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
-            title="Live updates enabled"
-          >
-            <Radio size={10} className="animate-pulse" aria-hidden />
-            Live
-          </span>
-        )}
-      </div>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <MessageSquare
+            size={20}
+            aria-hidden="true"
+            className="text-brand shrink-0"
+          />
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            Comments
+          </h2>
+          {isConnected ? (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+              title="Live updates enabled"
+            >
+              <Radio
+                size={11}
+                className="animate-pulse motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              Live
+            </span>
+          ) : null}
+        </div>
+      </header>
       <CommentThreadList
         quizId={quizId}
         currentUserId={currentUserId}
@@ -120,10 +133,10 @@ class CommentsErrorBoundary extends Component<
         <div
           role="alert"
           data-testid="comments-widget-error"
-          className="flex flex-col items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive"
+          className="flex flex-col items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle size={18} aria-hidden />
+            <AlertTriangle size={18} aria-hidden="true" />
             <p className="font-medium text-foreground">
               {copy?.title ?? "Comments failed to load"}
             </p>
@@ -139,7 +152,7 @@ class CommentsErrorBoundary extends Component<
             onClick={this.reset}
             data-testid="comments-widget-retry"
           >
-            <RefreshCw size={14} aria-hidden />
+            <RefreshCw size={14} className="mr-1.5" aria-hidden="true" />
             Retry
           </Button>
         </div>

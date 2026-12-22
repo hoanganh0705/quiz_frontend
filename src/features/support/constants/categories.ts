@@ -5,7 +5,6 @@ export const SUPPORT_CATEGORY_IDS = [
   "account",
   "billing",
   "quiz-creation",
-  "tournaments",
   "privacy",
   "technical",
 ] as const satisfies readonly ContactFormDtoCategory[];
@@ -21,7 +20,6 @@ export const SUPPORT_CATEGORIES: readonly SupportCategoryMeta[] = [
   { id: "account", label: "Account" },
   { id: "billing", label: "Billing" },
   { id: "quiz-creation", label: "Quiz Creation" },
-  { id: "tournaments", label: "Tournaments" },
   { id: "privacy", label: "Privacy" },
   { id: "technical", label: "Technical Issues" },
   { id: "general", label: "General" },

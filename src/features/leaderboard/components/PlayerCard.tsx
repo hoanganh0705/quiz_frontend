@@ -8,25 +8,27 @@ function getRankBadge(rank: number) {
   if (rank === 1) {
     return {
       label: "#1",
-      className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+      className:
+        "bg-background/90 backdrop-blur-xs text-amber-800 dark:text-amber-300 border-amber-500/40",
     };
   }
   if (rank === 2) {
     return {
       label: "#2",
       className:
-        "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/30",
+        "bg-background/90 backdrop-blur-xs text-slate-700 dark:text-slate-200 border-slate-500/30",
     };
   }
   if (rank === 3) {
     return {
       label: "#3",
-      className: "bg-amber-700/15 text-amber-600 dark:text-amber-500 border-amber-700/30",
+      className:
+        "bg-background/90 backdrop-blur-xs text-amber-900 dark:text-amber-400 border-amber-700/40",
     };
   }
   return {
     label: `#${rank}`,
-    className: "bg-muted text-muted-foreground border-border",
+    className: "bg-background/90 backdrop-blur-xs text-foreground border-border",
   };
 }
 
@@ -86,7 +88,7 @@ export function PlayerCard({
         </Link>
 
         {/* Primary XP metric */}
-        <div className="mt-3 w-full rounded-lg bg-muted/50 border border-border/60 p-2.5 flex items-center justify-around">
+        <div className="mt-3 w-full border-t border-border/60 pt-3 flex items-center justify-around">
           <div className="flex flex-col items-center">
             <span className="text-xs text-muted-foreground flex items-center gap-1">
               <Zap className="h-3 w-3 text-brand fill-brand" aria-hidden="true" />

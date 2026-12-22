@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as sentryCapture from "@/lib/observability/telemetry";
+import * as telemetry from "@/lib/observability/telemetry";
 import {
   CAPTURE_REASONS,
   CAPTURE_SURFACES,
@@ -43,7 +43,6 @@ function makeBaseQuizResponse(): QuizResponseDto {
     },
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-02T00:00:00.000Z",
-    tags: [],
   };
 }
 
@@ -75,7 +74,7 @@ function makeSafeQuestion(position: number) {
 
 beforeEach(() => {
   captureExceptionSpy = vi
-    .spyOn(sentryCapture, "captureException")
+    .spyOn(telemetry, "captureException")
     .mockImplementation(() => {});
 });
 

@@ -8,7 +8,7 @@
 import type { DailyChallengeHistoryItemDtoDifficulty } from './dailyChallengeHistoryItemDtoDifficulty';
 
 export interface DailyChallengeHistoryItemDto {
-  /** Challenge date (ISO 8601, midnight UTC) */
+  /** Challenge date (YYYY-MM-DD, UTC) */
   date: string;
   /** Quiz identifier for the day */
   quizId: string;

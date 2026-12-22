@@ -48,10 +48,4 @@ export interface UpdateQuizDto {
    * @nullable
    */
   categoryId?: string | null;
-  /**
-   * Associated tag UUIDs (max 50)
-   * @maxItems 50
-   * @nullable
-   */
-  tagIds?: string[] | null;
 }

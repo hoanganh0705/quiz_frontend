@@ -51,7 +51,7 @@ function SettingsLoadingSkeleton() {
       aria-busy="true"
       aria-label="Loading settings"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <Skeleton className="h-8 w-36" />
           <Skeleton className="h-4 w-80 max-w-full" />
@@ -233,14 +233,10 @@ const SettingsPage = memo(function SettingsPage() {
         className={cn(PAGE_CONTAINER_CLASS, "space-y-8")}
         data-testid="settings-page-error"
       >
-        <header className="space-y-1.5 border-b border-border pb-6">
+        <header className="space-y-1.5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Settings
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            Manage your account profile, notifications, privacy, regional
-            preferences, and security.
-          </p>
         </header>
 
         <div
@@ -280,15 +276,11 @@ const SettingsPage = memo(function SettingsPage() {
       className={cn(PAGE_CONTAINER_CLASS, "space-y-8")}
       data-testid="settings-page"
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Settings
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            Manage your account profile, notifications, privacy, regional
-            preferences, and security.
-          </p>
         </div>
 
         <Button

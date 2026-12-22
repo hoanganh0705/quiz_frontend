@@ -2,8 +2,22 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotificationCenterPage } from "@/features/notifications/components/NotificationCenterPage";
+import {
+  NotificationItem,
+  resolveActionTarget,
+} from "@/features/notifications/components/NotificationItem";
 
-import { notificationMocks, makeNotification } from "./test-helpers";
+import { makeNotification, notificationMocks } from "./test-helpers";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+}));
 
 vi.mock("@/features/notifications/hooks", async () => {
   const actual = await vi.importActual<
@@ -82,12 +96,6 @@ const mockMarkAllNotificationsRead = vi.fn();
 vi.mock("@/features/notifications/services/notifications.service", () => ({
   markAllNotificationsRead: (...args: unknown[]) =>
     mockMarkAllNotificationsRead(...args),
-}));
-
-vi.mock("@/features/notifications/components/NotificationItem", () => ({
-  NotificationItem: ({ notification }: { notification: { id: string } }) => (
-    <div data-testid="notification-item" data-id={notification.id} />
-  ),
 }));
 
 vi.mock("@/features/notifications/components/shared", () => ({
@@ -381,6 +389,327 @@ describe("NotificationCenterPage (integration)", () => {
 
       fireEvent.click(confirmBtn);
       expect(mockDeleteAll).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
+describe("NotificationItem", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("visual states", () => {
+    it("renders the unread visual state for isRead=false", () => {
+      const notification = makeNotification({ isRead: false });
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      expect(row.getAttribute("data-read")).toBe("false");
+    });
+
+    it("renders the read visual state for isRead=true", () => {
+      const notification = makeNotification({ isRead: true });
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      expect(row.getAttribute("data-read")).toBe("true");
+    });
+
+    it("renders the title and message", () => {
+      const notification = makeNotification({
+        title: "Hello",
+        message: "World",
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      expect(screen.getByText("Hello")).toBeInTheDocument();
+      expect(screen.getByText("World")).toBeInTheDocument();
+    });
+  });
+
+  describe("mutations", () => {
+    it("clicking mark-read button triggers markRead", () => {
+      const notification = makeNotification({ isRead: false });
+      const markRead = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead,
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useMarkNotificationUnread.mockReturnValue({
+        markUnread: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      const button = screen.getByRole("button", { name: /mark as read/i });
+      fireEvent.click(button);
+
+      expect(markRead).toHaveBeenCalled();
+    });
+
+    it("hides mark-read button for already-read notifications", () => {
+      const notification = makeNotification({ isRead: true });
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      expect(
+        screen.queryByRole("button", { name: /mark as read/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /mark as unread/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("clicking delete triggers deleteNotification", () => {
+      const notification = makeNotification();
+      const deleteNotification = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useMarkNotificationUnread.mockReturnValue({
+        markUnread: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification,
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      const button = screen.getByRole("button", {
+        name: /delete notification/i,
+      });
+      fireEvent.click(button);
+
+      expect(deleteNotification).toHaveBeenCalled();
+    });
+
+    it("hides delete button when hideDelete is true", () => {
+      const notification = makeNotification();
+
+      render(<NotificationItem notification={notification} hideDelete />);
+
+      expect(
+        screen.queryByRole("button", { name: /delete notification/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("navigation", () => {
+    it("clicking the row triggers markRead for unread notifications", () => {
+      const notification = makeNotification({ isRead: false });
+      const markRead = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead,
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useMarkNotificationUnread.mockReturnValue({
+        markUnread: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      fireEvent.click(row);
+
+      expect(markRead).toHaveBeenCalled();
+    });
+
+    it("clicking the row does not call markRead for already-read notifications", () => {
+      const notification = makeNotification({ isRead: true });
+      const markRead = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead,
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useMarkNotificationUnread.mockReturnValue({
+        markUnread: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      fireEvent.click(row);
+
+      expect(markRead).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("keyboard accessibility", () => {
+    it("renders the row as a focusable element", () => {
+      const notification = makeNotification();
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      expect(row.getAttribute("tabindex")).toBe("0");
+    });
+
+    it("responds to Enter key with markRead", () => {
+      const notification = makeNotification({ isRead: false });
+      const markRead = vi.fn().mockResolvedValue(undefined);
+      notificationMocks.useMarkNotificationRead.mockReturnValue({
+        markRead,
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useMarkNotificationUnread.mockReturnValue({
+        markUnread: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+      notificationMocks.useDeleteNotification.mockReturnValue({
+        deleteNotification: vi.fn(),
+        state: "idle",
+        error: null,
+        reset: vi.fn(),
+      });
+
+      render(<NotificationItem notification={notification} />);
+
+      const row = screen.getByTestId("notification-item");
+      fireEvent.keyDown(row, { key: "Enter" });
+
+      expect(markRead).toHaveBeenCalled();
+    });
+  });
+
+  describe("resolveActionTarget", () => {
+    it("maps all notification categories to their real frontend routes", () => {
+      expect(
+        resolveActionTarget(makeNotification({ type: "friend_request" as never })),
+      ).toBe("/friends");
+      expect(
+        resolveActionTarget(makeNotification({ type: "friend_accepted" as never })),
+      ).toBe("/friends");
+      expect(
+        resolveActionTarget(makeNotification({ type: "badge_unlocked" as never })),
+      ).toBe("/achievements");
+      expect(
+        resolveActionTarget(makeNotification({ type: "rank_improvement" as never })),
+      ).toBe("/leaderboard");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "comment_reply" as never,
+            metadata: { quizId: "q-1" },
+          }),
+        ),
+      ).toBe("/quizzes/q-1#comments");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "quiz_review_received" as never,
+            metadata: { quizSlug: "js-basics" },
+          }),
+        ),
+      ).toBe("/quizzes/js-basics#reviews");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "instance_started" as never,
+            metadata: { instanceId: "inst-1" },
+          }),
+        ),
+      ).toBe("/instances/inst-1");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "payment_succeeded" as never,
+            metadata: { orderId: "ord-1" },
+          }),
+        ),
+      ).toBe("/payments/ord-1");
+      expect(
+        resolveActionTarget(makeNotification({ type: "payment_refunded" as never })),
+      ).toBe("/vip");
+      expect(
+        resolveActionTarget(makeNotification({ type: "password_changed" as never })),
+      ).toBe("/settings/security");
+      expect(
+        resolveActionTarget(makeNotification({ type: "profile_updated" as never })),
+      ).toBe("/my-profile");
+      expect(
+        resolveActionTarget(makeNotification({ type: "settings_updated" as never })),
+      ).toBe("/settings");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "system_announcement" as never,
+            metadata: { attemptId: "att-1" },
+          }),
+        ),
+      ).toBe("/quiz-history/att-1");
+      expect(
+        resolveActionTarget(
+          makeNotification({
+            type: "system_announcement" as never,
+            metadata: { conversationId: "conv-1" },
+          }),
+        ),
+      ).toBe("/messages?c=conv-1");
     });
   });
 });

@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
+
 import { AlertTriangle, Loader2 } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
+
+import { TypedConfirmDialog } from "@/features/admin/components/TypedConfirmDialog";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -15,10 +18,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
-import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
-import { TypedConfirmDialog } from "@/features/admin/components/TypedConfirmDialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 
 import { useResetRankingPeriod } from "../hooks/useResetRankingPeriod";
 import {
@@ -32,16 +39,26 @@ import { RankingCooldownNotice } from "./RankingCooldownNotice";
 import { RankingCrossUserImpactWarning } from "./RankingCrossUserImpactWarning";
 import { RankingJobStatusPanel } from "./RankingJobStatusPanel";
 
+import type { ResettableRankingPeriod } from "../../services/ranking-admin.service";
+
+const RESET_PERIOD_OPTIONS: ReadonlyArray<{
+  value: ResettableRankingPeriod;
+  label: string;
+}> = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
+
 export interface PeriodResetPanelProps {
-  initialPeriodIdentifier?: string;
+  initialPeriodIdentifier?: ResettableRankingPeriod;
 }
 
 export function PeriodResetPanel({
-  initialPeriodIdentifier = "",
+  initialPeriodIdentifier = "weekly",
 }: PeriodResetPanelProps): React.ReactElement {
-  const [periodIdentifier, setPeriodIdentifier] = useState(
-    initialPeriodIdentifier,
-  );
+  const [periodIdentifier, setPeriodIdentifier] =
+    useState<ResettableRankingPeriod>(initialPeriodIdentifier);
   const toast = useToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -54,20 +71,18 @@ export function PeriodResetPanel({
     cooldownRemaining,
     showCrossUserWarning,
   } = useResetRankingPeriod({
-    periodIdentifier: periodIdentifier || undefined,
+    periodIdentifier,
   });
 
   const handleConfirm = useCallback(async () => {
     try {
-      await trigger({
-        periodIdentifier: periodIdentifier || undefined,
+      const result = await trigger({
+        periodIdentifier,
         confirmString: RANKING_RESET_CONFIRM_STRING,
       });
       toast.success(
         "Ranking period reset",
-        periodIdentifier
-          ? `Reset rankings for period "${periodIdentifier}".`
-          : "Ranking period has been reset.",
+        `Reset ${periodIdentifier} rankings (${result.affectedUsers} user${result.affectedUsers === 1 ? "" : "s"} affected).`,
       );
     } catch (err) {
       pushErrorToast(toast, err, "Couldn't reset ranking period");
@@ -81,80 +96,80 @@ export function PeriodResetPanel({
   return (
     <Card
       data-testid="period-reset-panel"
-      className="border-destructive/25 dark:border-destructive/30"
+      className="h-full flex flex-col border-destructive/25 dark:border-destructive/30"
     >
-      <CardHeader>
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle
-            role="heading"
-            aria-level={2}
-            className="text-base font-semibold text-destructive flex items-center gap-2"
-          >
-            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-            {RANKING_RESET_LABEL}
-          </CardTitle>
+      <CardHeader className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex aspect-square size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+              <AlertTriangle className="size-4" aria-hidden="true" />
+            </div>
+            <CardTitle
+              role="heading"
+              aria-level={2}
+              className="text-base font-semibold text-destructive"
+            >
+              {RANKING_RESET_LABEL}
+            </CardTitle>
+          </div>
           <Badge variant="destructive" className="text-xs shrink-0">
             Destructive
           </Badge>
         </div>
-        <CardDescription>
-          Clear all rankings for a period. This is irreversible and affects
-          every user.
+        <CardDescription className="leading-relaxed">
+          Roll over a competition cycle by archiving current standings and
+          resetting that period&apos;s XP to 0. Lifetime All-time XP is
+          preserved.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-1 flex-col gap-4">
         {/* Period selector */}
         <div className="flex flex-col gap-2">
-          <Label htmlFor="period-reset-period-input">Period identifier</Label>
-          <Input
-            id="period-reset-period-input"
-            aria-describedby="period-reset-period-desc"
-            data-testid="period-reset-period-input"
+          <Label htmlFor="period-reset-period-select">Competition period</Label>
+          <Select
             value={periodIdentifier}
-            onChange={(event) => setPeriodIdentifier(event.target.value)}
-            placeholder="Period identifier (e.g. current, last, all)"
-            autoComplete="off"
-            spellCheck={false}
+            onValueChange={(value) =>
+              setPeriodIdentifier(value as ResettableRankingPeriod)
+            }
             disabled={isRunning}
-          />
+          >
+            <SelectTrigger
+              id="period-reset-period-select"
+              aria-describedby="period-reset-period-desc"
+              data-testid="period-reset-period-input"
+              className="w-full"
+            >
+              <SelectValue placeholder="Select a period to reset" />
+            </SelectTrigger>
+            <SelectContent>
+              {RESET_PERIOD_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <p
             id="period-reset-period-desc"
             className="text-xs text-muted-foreground"
           >
-            Valid values: <code>current</code>, <code>last</code>,{" "}
-            <code>all</code>. Invalid values are rejected with{" "}
-            <code>INVALID_PERIOD</code>.
+            Use for missed UTC rollover recovery or starting a fresh seasonal
+            cycle.
           </p>
         </div>
 
-        {/* Cross-user impact warning */}
+        {/* Concise cross-user impact note */}
         {showCrossUserWarning ? (
-          <RankingCrossUserImpactWarning affectedUserCount={affectedUserCount} />
+          <RankingCrossUserImpactWarning
+            affectedUserCount={affectedUserCount}
+          />
         ) : null}
 
         {/* Cooldown notice */}
         <RankingCooldownNotice cooldownRemaining={cooldownRemaining} />
 
-        {/* Trigger button */}
-        <Button
-          variant="destructive"
-          data-testid="period-reset-trigger-button"
-          onClick={() => setConfirmOpen(true)}
-          disabled={isButtonDisabled}
-          className="self-start gap-2"
-        >
-          {isRunning ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              <span>Resetting…</span>
-            </>
-          ) : (
-            "Reset Period"
-          )}
-        </Button>
-
-        {/* Job status */}
+        {/* Job status (renders only while running, completed, or failed) */}
         <RankingJobStatusPanel
           jobStatus={jobStatus}
           affectedUserCount={affectedUserCount}
@@ -162,8 +177,25 @@ export function PeriodResetPanel({
           requestId={error?.requestId}
         />
 
-        {/* Request ID banner on error */}
-        {error ? <RequestIdBanner error={error} /> : null}
+        {/* Bottom-aligned action trigger */}
+        <div className="mt-auto pt-1">
+          <Button
+            variant="destructive"
+            data-testid="period-reset-trigger-button"
+            onClick={() => setConfirmOpen(true)}
+            disabled={isButtonDisabled}
+            className="gap-2"
+          >
+            {isRunning ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <span>Resetting…</span>
+              </>
+            ) : (
+              "Reset Period"
+            )}
+          </Button>
+        </div>
       </CardContent>
 
       {/* Typed-confirm dialog */}

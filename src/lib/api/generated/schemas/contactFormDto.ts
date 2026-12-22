@@ -18,6 +18,6 @@ export interface ContactFormDto {
   category: ContactFormDtoCategory;
   /** Message body */
   message: string;
-  /** Optional screenshot or attachment URL */
+  /** Optional HTTPS screenshot or attachment URL */
   attachmentUrl?: string;
 }

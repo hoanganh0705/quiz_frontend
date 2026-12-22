@@ -1,28 +1,19 @@
 export const LOGIN_ROUTE = "/login" as const;
 
-export const LEGAL_ROUTES = {
-  terms: "/terms",
-  privacy: "/privacy",
-} as const;
-
 export const PUBLIC_SHELL_PREFIXES = [
   "/achievements",
   "/categories",
   "/daily-challenge",
   "/leaderboard",
-  "/privacy",
   "/profile",
   "/quizzes",
   "/search",
   "/support",
-  "/tags",
-  "/terms",
   "/users",
 ] as const;
 
 export const PROTECTED_SHELL_PREFIXES = [
   "/bookmarks",
-  "/coins",
   "/create-quiz",
   "/friends",
   "/instances",
@@ -35,8 +26,7 @@ export const PROTECTED_SHELL_PREFIXES = [
   "/quiz-history",
   "/settings",
   "/social",
-  "/tournament",
-  "/tournaments",
+  "/vip",
 ] as const;
 
 export const ADMIN_ROUTE_PREFIXES = ["/admin"] as const;
@@ -55,10 +45,8 @@ export const SHELL_PREFIXES = [
 export const AUTH_ROUTES = [
   "/login",
   "/signup",
-  "/register",
   "/forgot-password",
   "/reset-password",
-  "/resend-verification",
   "/verify-email",
 ] as const;
 
@@ -78,13 +66,10 @@ export const PUBLIC_SITEMAP_ROUTES = [
   "/",
   "/quizzes",
   "/categories",
-  "/tags",
   "/daily-challenge",
   "/leaderboard",
   "/achievements",
   "/support",
-  "/terms",
-  "/privacy",
 ] as const;
 
 const MAX_REDIRECT_PATH_LENGTH = 2048;

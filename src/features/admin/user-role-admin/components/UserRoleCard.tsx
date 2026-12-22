@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { User as UserIcon } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
@@ -64,11 +64,6 @@ export function UserRoleCard({
     onChanged?.();
   }, [refetch, onChanged]);
 
-  const truncatedId = useMemo(() => {
-    if (user.userId.length <= 12) return user.userId;
-    return `${user.userId.slice(0, 8)}...${user.userId.slice(-4)}`;
-  }, [user.userId]);
-
   return (
     <div
       className="flex min-h-[440px] flex-col justify-between rounded-lg border border-border/80 bg-card p-6 shadow-xs"
@@ -105,12 +100,6 @@ export function UserRoleCard({
                 data-testid="user-role-card-email"
               >
                 {user.email}
-              </p>
-              <p
-                className="mt-0.5 font-mono text-xs text-muted-foreground"
-                data-testid="user-role-card-userid"
-              >
-                ID: {truncatedId}
               </p>
             </div>
           </div>

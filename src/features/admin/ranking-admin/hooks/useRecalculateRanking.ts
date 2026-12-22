@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api/core/ApiError";
 
 import {
   recalculateRanking,
+  type AdminRankingPeriod,
   type RankingRecalculateResponseDto,
 } from "../../services/ranking-admin.service";
 import { invalidateRankingCaches } from "../ranking-admin-cache";
@@ -52,10 +53,11 @@ export interface UseRecalculateRankingResult {
 const RANKING_ACTION = "ranking.recalculate";
 const RANKING_ROUTE = "rankings.recalculate";
 
-const VALID_SCOPES: readonly string[] = [
-  "current_period",
-  "last_period",
-  "all",
+const VALID_SCOPES: readonly AdminRankingPeriod[] = [
+  "daily",
+  "weekly",
+  "monthly",
+  "all_time",
 ];
 
 function makeSyntheticError(code: string, message: string): ApiError {
@@ -130,7 +132,10 @@ export function useRecalculateRanking(options?: {
       }
 
       const scope = opts?.scopeFilter ?? options?.scopeFilter;
-      if (scope !== undefined && !VALID_SCOPES.includes(scope)) {
+      if (
+        scope !== undefined &&
+        !VALID_SCOPES.includes(scope as AdminRankingPeriod)
+      ) {
         const err = makeSyntheticError(
           "INVALID_PERIOD",
           `Invalid scope filter "${scope}". Valid values are: ${VALID_SCOPES.join(", ")}.`,
@@ -162,7 +167,9 @@ export function useRecalculateRanking(options?: {
       );
       inFlightRef.current = promise;
 
-      recalculateRanking({ periodId: scope })
+      recalculateRanking({
+        period: scope as AdminRankingPeriod | undefined,
+      })
         .then((result) => {
           const durationMs = Date.now() - startedAt;
 

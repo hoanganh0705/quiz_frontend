@@ -16,9 +16,6 @@ export type UserActivityItemDtoEventType = typeof UserActivityItemDtoEventType[k
 export const UserActivityItemDtoEventType = {
   attempt_completed: 'attempt_completed',
   achievement_awarded: 'achievement_awarded',
-  tournament_joined: 'tournament_joined',
-  tournament_completed: 'tournament_completed',
-  tournament_won: 'tournament_won',
   rank_improved: 'rank_improved',
   rank_milestone: 'rank_milestone',
   streak_milestone: 'streak_milestone',

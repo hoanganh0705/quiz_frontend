@@ -115,7 +115,7 @@ function SearchResultSkeleton(): React.ReactElement {
 function EmptyState(): React.ReactElement {
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/80 p-8 text-center"
+      className="flex flex-col items-center justify-center py-8 px-4 text-center"
       data-testid="user-role-search-empty-state"
     >
       <Search
@@ -239,7 +239,7 @@ export function UserRoleSearchPanel({
         {/* Guidance state when query is short */}
         {!isLoading && !error && query.length < 2 && (
           <div
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/70 bg-muted/15 p-8 text-center"
+            className="flex flex-col items-center justify-center py-8 px-4 text-center"
             data-testid="user-role-search-guide"
           >
             <Search

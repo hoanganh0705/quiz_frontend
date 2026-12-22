@@ -1,6 +1,6 @@
 import { getSupport, unwrapEnvelope } from "@/lib/api";
 
-import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type {
   ContactFormDto,
@@ -40,7 +40,7 @@ function unwrapSupportPayload<T>(
 export async function submitContactForm(
   payload: ContactFormRequest,
 ): Promise<ContactFormResponse> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "support.submitContactForm",
     { category: payload.category },
@@ -54,7 +54,7 @@ export async function submitContactForm(
 }
 
 export async function getSupportInfo(): Promise<SupportInfo> {
-  addSentryBreadcrumb("api-call", "support.getSupportInfo", {}, BREADCRUMB_OPTIONS);
+  addTelemetryBreadcrumb("api-call", "support.getSupportInfo", {}, BREADCRUMB_OPTIONS);
   const response = await getSupport().supportControllerGetInfo();
   return unwrapSupportPayload<SupportInfo>(
     response,
@@ -63,7 +63,7 @@ export async function getSupportInfo(): Promise<SupportInfo> {
 }
 
 export async function getFAQs(): Promise<FAQCategory[]> {
-  addSentryBreadcrumb("api-call", "support.getFAQs", {}, BREADCRUMB_OPTIONS);
+  addTelemetryBreadcrumb("api-call", "support.getFAQs", {}, BREADCRUMB_OPTIONS);
   const response = await getSupport().supportControllerGetFaqs();
   return unwrapSupportPayload<FAQCategory[]>(
     response,
@@ -72,7 +72,7 @@ export async function getFAQs(): Promise<FAQCategory[]> {
 }
 
 export async function getSupportArticles(): Promise<SupportArticle[]> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "support.getSupportArticles",
     {},

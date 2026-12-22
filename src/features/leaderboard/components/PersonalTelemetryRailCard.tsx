@@ -488,11 +488,11 @@ function RivalsLadderPanel({
 
   if (!hasAnySlice && fallbackRank === null) {
     return (
-      <div className="rounded-lg border border-border/60 bg-muted/25 px-3.5 py-5 text-center space-y-2">
+      <div className="px-3.5 py-5 text-center space-y-2">
         <p className="text-xs font-semibold text-foreground">
           No nearby rivals yet
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground text-pretty">
           Complete a quiz in this period to lock onto adjacent players.
         </p>
         <Button variant="outline" size="sm" asChild>
@@ -540,7 +540,7 @@ function RivalsLadderPanel({
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-amber-700 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-amber-800 dark:text-amber-300">
                     {gap.toLocaleString()} XP ahead
                   </span>
                   <ChevronRight

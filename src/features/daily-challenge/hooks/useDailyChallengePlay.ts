@@ -29,13 +29,21 @@ export interface UseDailyChallengePlayParams {
   onTodayRefresh?: () => Promise<void> | void;
 }
 
+export interface DailyChallengeRevealFeedback {
+  explanation: string | null;
+  selectedOptionExplanation: string | null;
+  correctOptionExplanation: string | null;
+}
+
 export interface UseDailyChallengePlayResult {
   questions: readonly PlayerQuestion[];
   currentIndex: number;
   totalQuestions: number;
   status: DailyChallengePlayStatus;
   lastRevealCorrect: boolean | null;
+  lastRevealFeedback: DailyChallengeRevealFeedback | null;
   finalScore: number | null;
+  earnedFreezeMilestone: 3 | 7 | 14 | null;
   lastError: ApiError | null;
   isQuizLoading: boolean;
   submitAnswer: (selectedOptionId: string | null) => Promise<void>;
@@ -52,10 +60,15 @@ export function useDailyChallengePlay(
   const [currentIndex, setCurrentIndex] = useState(0);
   const [status, setStatus] = useState<DailyChallengePlayStatus>("idle");
   const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [earnedFreezeMilestone, setEarnedFreezeMilestone] = useState<
+    3 | 7 | 14 | null
+  >(null);
   const [lastError, setLastError] = useState<ApiError | null>(null);
   const [lastRevealCorrect, setLastRevealCorrect] = useState<boolean | null>(
     null,
   );
+  const [lastRevealFeedback, setLastRevealFeedback] =
+    useState<DailyChallengeRevealFeedback | null>(null);
 
   const nextIndexRef = useRef<number | null>(null);
 
@@ -112,14 +125,38 @@ export function useDailyChallengePlay(
         onSuccess: (data) => {
           nextIndexRef.current = data.nextQuestionIndex;
           setLastRevealCorrect(data.correct);
+          const hasFeedback =
+            Boolean(data.explanation?.trim()) ||
+            Boolean(data.selectedOptionExplanation?.trim()) ||
+            Boolean(data.correctOptionExplanation?.trim());
+          setLastRevealFeedback(
+            hasFeedback
+              ? {
+                  explanation: data.explanation ?? null,
+                  selectedOptionExplanation:
+                    data.selectedOptionExplanation ?? null,
+                  correctOptionExplanation:
+                    data.correctOptionExplanation ?? null,
+                }
+              : null,
+          );
           if (data.completed) {
             const score = data.scorePercent ?? 0;
+            const milestone = data.streakFreeze?.justEarnedMilestone ?? null;
             setFinalScore(score);
+            setEarnedFreezeMilestone(milestone);
             setStatus("completed");
-            toast.success(
-              "Daily Challenge complete!",
-              `You finished with a score of ${score}%.`,
-            );
+            if (milestone !== null) {
+              toast.success(
+                "Streak Freeze earned!",
+                `You reached a ${milestone}-day streak and earned +1 Streak Freeze.`,
+              );
+            } else {
+              toast.success(
+                "Daily Challenge complete!",
+                `You finished with a score of ${score}%.`,
+              );
+            }
             try {
               const qc = getQueryClient();
               void qc.invalidateQueries({ queryKey: DAILY_CHALLENGE_KEYS.all });
@@ -159,6 +196,7 @@ export function useDailyChallengePlay(
     if (next === null) return;
     setCurrentIndex(next);
     setLastRevealCorrect(null);
+    setLastRevealFeedback(null);
     setStatus("idle");
     nextIndexRef.current = null;
   }, []);
@@ -167,8 +205,10 @@ export function useDailyChallengePlay(
     setCurrentIndex(0);
     setStatus("idle");
     setFinalScore(null);
+    setEarnedFreezeMilestone(null);
     setLastError(null);
     setLastRevealCorrect(null);
+    setLastRevealFeedback(null);
     nextIndexRef.current = null;
   }, []);
 
@@ -178,7 +218,9 @@ export function useDailyChallengePlay(
     totalQuestions,
     status,
     lastRevealCorrect,
+    lastRevealFeedback,
     finalScore,
+    earnedFreezeMilestone,
     lastError,
     isQuizLoading,
     submitAnswer,

@@ -2,7 +2,7 @@ import type { CursorPage } from "@/lib/api/use-cursor-paginated.types";
 
 export type PaymentProvider = "payos" | "stripe" | "paddle" | "fake";
 
-export type PaymentProductType = "coin_pack" | "subscription_pass";
+export type PaymentProductType = "subscription_pass";
 
 export type PaymentCheckoutMode = "qr_inline" | "redirect";
 
@@ -28,10 +28,7 @@ export type PaymentAttemptStatus =
   | "expired"
   | "amount_mismatch";
 
-export type PaymentRefundMethod =
-  | "manual_bank_transfer"
-  | "provider_api"
-  | "coin_credit";
+export type PaymentRefundMethod = "manual_bank_transfer" | "provider_api";
 
 export type PaymentRefundStatus =
   | "requested"
@@ -48,11 +45,7 @@ export interface PaymentProduct {
   description: string | null;
   currency: string;
   amountMinor: number;
-  grantConfig: {
-    coinAmount?: number;
-    bonusCoins?: number;
-    [key: string]: unknown;
-  };
+  grantConfig: Record<string, unknown>;
   isActive: boolean;
   sortOrder: number;
 }
@@ -89,11 +82,7 @@ export interface PaymentOrderSummary {
   currency: string;
   amountMinor: number;
   refundedAmountMinor: number;
-  grantConfig: {
-    coinAmount?: number;
-    bonusCoins?: number;
-    [key: string]: unknown;
-  };
+  grantConfig: Record<string, unknown>;
   fulfillmentRef: string | null;
   failureReason: string | null;
   paidAt: string | null;
@@ -122,9 +111,6 @@ export interface PaymentRefund {
   status: PaymentRefundStatus;
   reason: string;
   externalReference: string | null;
-  coinClawbackTxId: string | null;
-  clawbackCoins: number;
-  unrecoveredCoins: number;
   initiatedByUserId: string;
   completedByUserId: string | null;
   createdAt: string;

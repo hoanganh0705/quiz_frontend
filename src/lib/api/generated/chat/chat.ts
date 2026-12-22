@@ -15,7 +15,9 @@ import type {
   ChatControllerMarkConversationRead200,
   ChatControllerSendMessage201,
   ChatControllerStartConversation201,
-  SendMessageDto
+  ChatControllerToggleReaction200,
+  SendMessageDto,
+  ToggleReactionDto
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -96,6 +98,20 @@ const chatControllerDeleteMessage = (
       );
     }
   /**
+ * @summary Toggle an emoji reaction on a direct message
+ */
+const chatControllerToggleReaction = (
+    messageId: string,
+    toggleReactionDto: ToggleReactionDto,
+ ) => {
+      return orvalCustomInstance<ChatControllerToggleReaction200>(
+      {url: `/api/v1/chat/messages/${messageId}/reactions`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: toggleReactionDto
+    },
+      );
+    }
+  /**
  * @summary Get total unread direct message count for the authenticated user
  */
 const chatControllerGetUnreadCount = (
@@ -106,11 +122,12 @@ const chatControllerGetUnreadCount = (
     },
       );
     }
-  return {chatControllerListConversations,chatControllerStartConversation,chatControllerListMessages,chatControllerSendMessage,chatControllerMarkConversationRead,chatControllerDeleteMessage,chatControllerGetUnreadCount}};
+  return {chatControllerListConversations,chatControllerStartConversation,chatControllerListMessages,chatControllerSendMessage,chatControllerMarkConversationRead,chatControllerDeleteMessage,chatControllerToggleReaction,chatControllerGetUnreadCount}};
 export type ChatControllerListConversationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerListConversations']>>>
 export type ChatControllerStartConversationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerStartConversation']>>>
 export type ChatControllerListMessagesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerListMessages']>>>
 export type ChatControllerSendMessageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerSendMessage']>>>
 export type ChatControllerMarkConversationReadResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerMarkConversationRead']>>>
 export type ChatControllerDeleteMessageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerDeleteMessage']>>>
+export type ChatControllerToggleReactionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerToggleReaction']>>>
 export type ChatControllerGetUnreadCountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getChat>['chatControllerGetUnreadCount']>>>

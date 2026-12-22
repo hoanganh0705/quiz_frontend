@@ -10,12 +10,17 @@ import { useSocket } from "@/lib/realtime/useSocket";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { CHAT_KEYS } from "@/features/chat/query-keys";
 import { CHAT_WS_EVENTS, CHAT_WS_NAMESPACE } from "@/features/chat/types";
+import {
+  applyMessageToConversationsCache,
+  scheduleChatInvalidation,
+} from "@/features/chat/utils/chat-cache";
 
 import type { InfiniteData } from "@tanstack/react-query";
 import type {
   ChatConversationsPage,
   ChatMessageDeletedEventPayload,
   ChatMessageEventPayload,
+  ChatMessageReactionEventPayload,
   ChatMessagesPage,
   ChatPresenceEventPayload,
   ChatReadEventPayload,
@@ -120,23 +125,45 @@ export function useChatSocket({
         deliveryState: "sent",
       };
 
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(
-        CHAT_KEYS.messages(payload.conversationId),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(payload.conversationId) },
         (prev) => appendOrReplaceMessage(prev, normalized),
       );
 
-      if (
-        payload.conversationId === activeConversationId &&
-        payload.message.senderId !== currentUserId
-      ) {
+      const isOwnMessage = payload.message.senderId === currentUserId;
+      const isActiveConversation =
+        payload.conversationId === activeConversationId;
+
+      if (!isOwnMessage) {
+        const existingTimer = typingTimersRef.current.get(
+          payload.conversationId,
+        );
+        if (existingTimer) {
+          clearTimeout(existingTimer);
+          typingTimersRef.current.delete(payload.conversationId);
+        }
+        setTypingMap((prev) =>
+          prev[payload.conversationId]
+            ? { ...prev, [payload.conversationId]: false }
+            : prev,
+        );
+      }
+
+      if (isActiveConversation && !isOwnMessage) {
         onActiveConversationMessage?.(payload.conversationId);
       }
 
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.conversations(),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.unreadCount(),
+      const updatedInCache = applyMessageToConversationsCache(
+        queryClient,
+        normalized,
+        { incrementUnread: !isOwnMessage && !isActiveConversation },
+      );
+
+      // Sending our own message never changes our unread count, and an
+      // already-cached conversation has its preview/timestamp patched in-place.
+      scheduleChatInvalidation(queryClient, {
+        conversations: !updatedInCache,
+        unreadCount: !isOwnMessage && !isActiveConversation,
       });
     },
     [
@@ -150,9 +177,7 @@ export function useChatSocket({
   const handleRead = useCallback(
     (payload: ChatReadEventPayload) => {
       if (payload.readerId === currentUserId) {
-        void queryClient.invalidateQueries({
-          queryKey: CHAT_KEYS.unreadCount(),
-        });
+        scheduleChatInvalidation(queryClient, { unreadCount: true });
         return;
       }
 
@@ -179,8 +204,8 @@ export function useChatSocket({
 
   const handleDeleted = useCallback(
     (payload: ChatMessageDeletedEventPayload) => {
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(
-        CHAT_KEYS.messages(payload.conversationId),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(payload.conversationId) },
         (prev) => {
           if (!prev) return prev;
           return {
@@ -189,16 +214,42 @@ export function useChatSocket({
               ...page,
               items: page.items.map((item) =>
                 item.messageId === payload.messageId
-                  ? { ...item, content: "", deletedAt: payload.deletedAt }
+                  ? {
+                      ...item,
+                      content: "",
+                      deletedAt: payload.deletedAt,
+                      reactions: [],
+                    }
                   : item,
               ),
             })),
           };
         },
       );
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.conversations(),
-      });
+      scheduleChatInvalidation(queryClient, { conversations: true });
+    },
+    [queryClient],
+  );
+
+  const handleReaction = useCallback(
+    (payload: ChatMessageReactionEventPayload) => {
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(payload.conversationId) },
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            pages: prev.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) =>
+                item.messageId === payload.messageId
+                  ? { ...item, reactions: payload.reactions }
+                  : item,
+              ),
+            })),
+          };
+        },
+      );
     },
     [queryClient],
   );
@@ -259,6 +310,11 @@ export function useChatSocket({
       handleDeleted(raw as ChatMessageDeletedEventPayload);
     }
   });
+  useRealtimeEvent(socket, CHAT_WS_EVENTS.REACTION, (raw) => {
+    if (raw && typeof raw === "object") {
+      handleReaction(raw as ChatMessageReactionEventPayload);
+    }
+  });
   useRealtimeEvent(socket, CHAT_WS_EVENTS.TYPING, (raw) => {
     if (raw && typeof raw === "object") {
       handleTyping(raw as ChatTypingEventPayload);
@@ -272,7 +328,9 @@ export function useChatSocket({
 
   const emitTyping = useCallback(
     (conversationId: string, isTyping: boolean) => {
-      if (!socket || connectionState !== "connected") return;
+      if (!socket || (!socket.connected && connectionState !== "connected")) {
+        return;
+      }
       const now = Date.now();
       const prev = lastTypingEmitRef.current;
       if (

@@ -53,18 +53,22 @@ export function QuizCardDifficulty({
           asDiv
           className="absolute top-3 right-3 shadow-xs"
         />
-        {creatorName ? (
-          <QuizCardCreator
-            imageURL={creatorImageURL ?? ""}
-            name={creatorName}
-            avatarClassName="h-8 w-8 border-2 border-white/80 shadow-xs"
-            nameClassName="text-xs font-medium text-white drop-shadow-xs truncate max-w-[140px]"
-            containerClassName="absolute bottom-3 left-3 flex items-center gap-2"
-          />
-        ) : null}
-        <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-xs px-2 py-0.5 text-xs font-semibold text-amber-300 border border-white/10">
-          <Zap className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-          <span className="font-mono tabular-nums">+{reward} XP</span>
+        <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+          {creatorName ? (
+            <QuizCardCreator
+              imageURL={creatorImageURL ?? ""}
+              name={creatorName}
+              avatarClassName="h-8 w-8 shrink-0 border-2 border-white/80 shadow-xs"
+              nameClassName="text-xs font-medium text-white drop-shadow-xs truncate"
+              containerClassName="flex min-w-0 flex-1 items-center gap-2"
+            />
+          ) : (
+            <span />
+          )}
+          <div className="shrink-0 flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-xs px-2 py-0.5 text-xs font-semibold text-amber-300 border border-white/10">
+            <Zap className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            <span className="font-mono tabular-nums">+{reward} XP</span>
+          </div>
         </div>
       </Link>
 

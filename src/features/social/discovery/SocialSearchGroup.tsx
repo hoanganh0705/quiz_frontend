@@ -32,8 +32,6 @@ function getKindLabel(kind: SocialSearchSuggestionKind): string {
       return "People";
     case "quiz":
       return "Quizzes";
-    case "tag":
-      return "Tags";
     case "group":
       return "Groups";
     case "unsupported":

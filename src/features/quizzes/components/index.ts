@@ -19,11 +19,6 @@ export { QuizMetadataRow } from "./QuizMetadataRow";
 export type { QuizMetadataRowProps } from "./QuizMetadataRow";
 export { QuizDescription } from "./QuizDescription";
 export type { QuizDescriptionProps } from "./QuizDescription";
-export { QuizStatsPanel, QuizStatsPanelSkeleton } from "./QuizStatsPanel";
-export type {
-  QuizStatsPanelProps,
-  QuizStatsPanelSkeletonProps,
-} from "./QuizStatsPanel";
 export { QuizCtaStrip, QUIZ_START_ATTEMPT_TOOLTIP } from "./QuizCtaStrip";
 export type { QuizCtaStripProps } from "./QuizCtaStrip";
 

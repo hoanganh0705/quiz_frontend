@@ -13,7 +13,6 @@ import {
   Trash2,
   Trophy,
   Users,
-  Calendar,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,7 +25,6 @@ import { useToast } from "@/providers/ToastProvider";
 import {
   useDeleteNotification,
   useMarkNotificationRead,
-  useMarkNotificationUnread,
 } from "@/features/notifications/hooks";
 import type { Notification } from "@/features/notifications/types";
 
@@ -42,13 +40,6 @@ const TYPE_ICON_MAP: Record<string, LucideIcon> = {
   rank_milestone: Trophy,
   period_winner: Trophy,
   streak_milestone: Star,
-
-  tournament_invite: Calendar,
-  tournament_starting: Calendar,
-  tournament_started: Calendar,
-  tournament_completed: Trophy,
-  tournament_won: Trophy,
-  tournament_reminder: Calendar,
 
   friend_request: Users,
   friend_accepted: Users,
@@ -77,13 +68,7 @@ function getTypeAccent(type: string | undefined): string {
     case "rank_improved":
     case "period_winner":
     case "streak_milestone":
-    case "tournament_won":
       return "text-yellow-500";
-    case "tournament_invite":
-    case "tournament_starting":
-    case "tournament_started":
-    case "tournament_reminder":
-      return "text-blue-500";
     case "friend_request":
     case "friend_accepted":
     case "followed":
@@ -116,32 +101,116 @@ function formatRelativeTime(dateString: string | null | undefined): string {
   return date.toLocaleDateString();
 }
 
-function resolveActionTarget(notification: Notification): string | null {
+export function resolveActionTarget(notification: Notification): string | null {
   const metadata = notification.metadata;
-  if (!metadata || typeof metadata !== "object") return null;
-
-  const payload = metadata as Record<string, unknown>;
+  const payload =
+    metadata && typeof metadata === "object"
+      ? (metadata as Record<string, unknown>)
+      : null;
 
   const pickString = (key: string): string | null =>
-    typeof payload[key] === "string" ? (payload[key] as string) : null;
+    payload &&
+    typeof payload[key] === "string" &&
+    payload[key].trim().length > 0
+      ? (payload[key] as string).trim()
+      : null;
 
+  const conversationId =
+    pickString("conversationId") ?? pickString("conversation_id");
+  const quizSlug = pickString("quizSlug") ?? pickString("quiz_slug");
   const quizId = pickString("quizId") ?? pickString("quiz_id");
-  const tournamentId =
-    pickString("tournamentId") ?? pickString("tournament_id");
-  const userId = pickString("userId") ?? pickString("user_id");
+  const quizTarget = quizSlug ?? quizId;
   const attemptId = pickString("attemptId") ?? pickString("attempt_id");
   const instanceId = pickString("instanceId") ?? pickString("instance_id");
+  const orderId = pickString("orderId") ?? pickString("order_id");
   const reviewId = pickString("reviewId") ?? pickString("review_id");
+  const commentId = pickString("commentId") ?? pickString("comment_id");
+  const username = pickString("username") ?? pickString("userName");
+  const userId = pickString("userId") ?? pickString("user_id");
   const action = pickString("action");
+  const type = notification.type as string | undefined;
 
-  if (quizId) return `/quizzes/${quizId}`;
-  if (tournamentId) return `/tournaments/${tournamentId}`;
-  if (attemptId) return `/attempts/${attemptId}`;
-  if (userId) return `/profile/${userId}`;
+  if (action === "open_settings_notifications") {
+    return "/notifications/preferences";
+  }
+
+  // 1. Type-specific routing with entity IDs when available
+  switch (type) {
+    case "friend_request":
+    case "friend_accepted":
+    case "followed":
+      return "/friends";
+
+    case "achievement":
+    case "achievement_earned":
+    case "badge_unlocked":
+    case "badge_earned":
+    case "badge_revoked":
+    case "streak_milestone":
+      return "/achievements";
+
+    case "rank_achievement":
+    case "rank_improvement":
+    case "rank_improved":
+    case "rank_milestone":
+    case "period_winner":
+      return "/leaderboard";
+
+    case "comment_reply":
+    case "comment_mention":
+    case "comment_created":
+      if (quizTarget) return `/quizzes/${quizTarget}#comments`;
+      break;
+
+    case "quiz_review_received":
+      if (quizTarget) return `/quizzes/${quizTarget}#reviews`;
+      return "/my-quizzes";
+
+    case "instance_player_joined":
+    case "instance_started":
+    case "instance_xp_earned":
+    case "instance_closed":
+    case "instance_player_disconnected":
+      return instanceId ? `/instances/${instanceId}` : "/instances";
+
+    case "payment_succeeded":
+    case "payment_refunded":
+    case "payment_action_required":
+      return orderId ? `/payments/${orderId}` : "/vip";
+
+    case "profile_updated":
+    case "weekly_summary":
+      return "/my-profile";
+
+    case "settings_updated":
+      return "/settings";
+
+    case "password_changed":
+    case "password_reset_requested":
+    case "password_reset_completed":
+    case "account_deleted":
+    case "session_revoked":
+    case "all_other_sessions_revoked":
+    case "oauth_linked":
+    case "oauth_unlinked":
+      return "/settings/security";
+
+    case "system_announcement":
+      break;
+  }
+
+  // 2. Metadata fallback for generic / system notifications
+  if (conversationId) return `/messages?c=${conversationId}`;
+  if (quizTarget && reviewId) return `/quizzes/${quizTarget}#reviews`;
+  if (quizTarget && commentId) return `/quizzes/${quizTarget}#comments`;
+  if (quizTarget) return `/quizzes/${quizTarget}`;
+  if (attemptId) return `/quiz-history/${attemptId}`;
   if (instanceId) return `/instances/${instanceId}`;
-  if (reviewId) return `/quizzes/${quizId ?? ""}#reviews`;
-  if (action === "open_settings_notifications")
-    return "/settings/notifications";
+  if (orderId) return `/payments/${orderId}`;
+  if (username) return `/profile/${username}`;
+  if (userId) return `/users/${userId}`;
+
+  if (type === "system_announcement") return "/notifications";
 
   return null;
 }
@@ -166,18 +235,12 @@ export function NotificationItem({
   const router = useRouter();
   const toast = useToast();
   const lastReadErrorRef = useRef<unknown>(null);
-  const lastUnreadErrorRef = useRef<unknown>(null);
   const lastDeleteErrorRef = useRef<unknown>(null);
   const {
     markRead,
     state: readState,
     error: readError,
   } = useMarkNotificationRead(notification.isRead ? null : notification.id);
-  const {
-    markUnread,
-    state: unreadState,
-    error: unreadError,
-  } = useMarkNotificationUnread(notification.isRead ? notification.id : null);
   const {
     deleteNotification: removeNotification,
     state: deleteState,
@@ -195,16 +258,6 @@ export function NotificationItem({
   }, [readError, toast]);
 
   useEffect(() => {
-    if (!unreadError) {
-      lastUnreadErrorRef.current = null;
-      return;
-    }
-    if (lastUnreadErrorRef.current === unreadError) return;
-    lastUnreadErrorRef.current = unreadError;
-    pushErrorToast(toast, unreadError, "Couldn't mark notification as unread");
-  }, [unreadError, toast]);
-
-  useEffect(() => {
     if (!deleteError) {
       lastDeleteErrorRef.current = null;
       return;
@@ -219,7 +272,6 @@ export function NotificationItem({
   const target = resolveActionTarget(notification);
 
   const isReadPending = readState === "pending";
-  const isUnreadPending = unreadState === "pending";
   const isDeletePending = deleteState === "pending";
 
   const handleRowClick = useCallback(async () => {
@@ -238,26 +290,16 @@ export function NotificationItem({
     }
   }, [notification.isRead, markRead, target, router, onNavigated]);
 
-  const handleToggleRead = useCallback(
+  const handleMarkRead = useCallback(
     async (e: React.MouseEvent) => {
       e.stopPropagation();
       try {
-        if (notification.isRead) {
-          await markUnread();
-        } else {
-          await markRead();
-        }
+        await markRead();
       } catch (err) {
-        pushErrorToast(
-          toast,
-          err,
-          notification.isRead
-            ? "Couldn't mark notification as unread"
-            : "Couldn't mark notification as read",
-        );
+        pushErrorToast(toast, err, "Couldn't mark notification as read");
       }
     },
-    [notification.isRead, markRead, markUnread, toast],
+    [markRead, toast],
   );
 
   const handleDelete = useCallback(
@@ -334,6 +376,10 @@ export function NotificationItem({
               href={target}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!notification.isRead) {
+                  void markRead().catch(() => undefined);
+                }
+                onNavigated?.();
               }}
               className="hover:underline focus:underline focus:outline-none"
             >
@@ -344,20 +390,18 @@ export function NotificationItem({
       </div>
 
       <div className="flex shrink-0 items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
-        {!hideMarkToggle && (
+        {!hideMarkToggle && !notification.isRead && (
           <Button
             variant="ghost"
             size="icon"
             className="size-9 sm:size-8"
-            aria-label={notification.isRead ? "Mark as unread" : "Mark as read"}
-            disabled={isReadPending || isUnreadPending}
-            onClick={handleToggleRead}
-            title={notification.isRead ? "Mark as unread" : "Mark as read"}
+            aria-label="Mark as read"
+            disabled={isReadPending}
+            onClick={handleMarkRead}
+            title="Mark as read"
           >
-            {isReadPending || isUnreadPending ? (
+            {isReadPending ? (
               <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
-            ) : notification.isRead ? (
-              <Circle className="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true" />
             ) : (
               <CheckCheck
                 className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500"

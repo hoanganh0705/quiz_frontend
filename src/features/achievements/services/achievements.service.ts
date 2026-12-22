@@ -1,35 +1,39 @@
 import { getAchievements, unwrapEnvelope } from "@/lib/api";
-
-import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type {
   GetBadgeDetailsResult,
   GetPublicAchievementProfileResult,
-  GetUserAchievementHistoryResult,
   ListBadgeCatalogResult,
   ListMyBadgesResult,
   ReevaluateUserBadgesResult,
 } from "@/lib/api/generated/achievements/achievements";
 import type {
   AchievementHistoryItemResponseDto,
+  AdminAchievementHistoryItemDto,
   GetMyAchievementHistoryParams,
   GetUserAchievementHistoryParams,
   ListBadgeCatalogParams,
   ListMyBadgesParams,
-  OffsetPaginationMetaDto,
+  OffsetPagination,
 } from "@/lib/api/generated/schemas";
 
 const BREADCRUMB_OPTIONS = { categoryPrefix: "achievements.service" } as const;
 
 export interface MyAchievementHistoryPageResponse {
   items: AchievementHistoryItemResponseDto[];
-  pagination?: OffsetPaginationMetaDto;
+  pagination?: OffsetPagination;
+}
+
+export interface UserAchievementHistoryPageResponse {
+  items: AdminAchievementHistoryItemDto[];
+  pagination?: OffsetPagination;
 }
 
 export async function listBadges(
   params?: ListBadgeCatalogParams,
 ): Promise<ListBadgeCatalogResult["data"]> {
-  addSentryBreadcrumb("api-call", "achievements.listBadges", {}, BREADCRUMB_OPTIONS);
+  addTelemetryBreadcrumb("api-call", "achievements.listBadges", {}, BREADCRUMB_OPTIONS);
   const response = await getAchievements().listBadgeCatalog(params);
   return unwrapEnvelope(
     response,
@@ -40,7 +44,7 @@ export async function listBadges(
 export async function getBadgeByCode(
   badgeId: string,
 ): Promise<GetBadgeDetailsResult["data"]> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.getBadgeDetails",
     { badgeId },
@@ -53,7 +57,7 @@ export async function getBadgeByCode(
 export async function getMyBadges(
   params?: ListMyBadgesParams,
 ): Promise<ListMyBadgesResult["data"]> {
-  addSentryBreadcrumb("api-call", "achievements.getMyBadges", {}, BREADCRUMB_OPTIONS);
+  addTelemetryBreadcrumb("api-call", "achievements.getMyBadges", {}, BREADCRUMB_OPTIONS);
   const response = await getAchievements().listMyBadges(params);
   return unwrapEnvelope(response, "My badges response missing data envelope");
 }
@@ -61,7 +65,7 @@ export async function getMyBadges(
 export async function getMyAchievementHistory(
   params?: GetMyAchievementHistoryParams,
 ): Promise<MyAchievementHistoryPageResponse> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.getMyAchievementHistory",
     {},
@@ -81,7 +85,7 @@ export async function getMyAchievementHistory(
 export async function getUserBadges(
   userId: string,
 ): Promise<GetPublicAchievementProfileResult["data"]> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.getUserBadges",
     { userId },
@@ -94,8 +98,8 @@ export async function getUserBadges(
 export async function getUserAchievementHistory(
   userId: string,
   params?: GetUserAchievementHistoryParams,
-): Promise<GetUserAchievementHistoryResult["data"]> {
-  addSentryBreadcrumb(
+): Promise<UserAchievementHistoryPageResponse> {
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.getUserAchievementHistory",
     { userId },
@@ -105,14 +109,18 @@ export async function getUserAchievementHistory(
     userId,
     params,
   );
-  return unwrapEnvelope(
+  const items = unwrapEnvelope(
     response,
     "User achievement history response missing data envelope",
   );
+  return {
+    items: items ?? [],
+    pagination: response.meta?.pagination,
+  };
 }
 
 export async function revokeUserBadge(userId: string, badgeId: string) {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.revokeUserBadge",
     { userId, badgeId },
@@ -124,7 +132,7 @@ export async function revokeUserBadge(userId: string, badgeId: string) {
 export async function reevaluateUserBadges(
   userId: string,
 ): Promise<ReevaluateUserBadgesResult["data"]> {
-  addSentryBreadcrumb(
+  addTelemetryBreadcrumb(
     "api-call",
     "achievements.reevaluateUserBadges",
     { userId },

@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Trophy, CheckCircle2, Zap, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles, Trophy, Zap } from "lucide-react";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 import { Badge } from "@/components/ui/Badge";
-import { cn } from "@/shared/utils/merge-class-names";
 
 import type { AttemptScoreSummaryDto } from "@/features/attempts/types/attempt-result.types";
 
@@ -12,6 +13,14 @@ export interface AttemptScoreHeroProps {
   summary: AttemptScoreSummaryDto | null;
   className?: string;
 }
+
+const FINISHED_AT_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 export function AttemptScoreHero(
   props: AttemptScoreHeroProps,
@@ -23,57 +32,77 @@ export function AttemptScoreHero(
   const { correctCount, totalQuestions, scorePercent, finishedAt, xpEarned } =
     summary;
   const hasScore = scorePercent !== null && correctCount !== null;
-  const isPassing = hasScore && scorePercent !== null && scorePercent >= 60;
+  const roundedPercent =
+    hasScore && scorePercent !== null ? Math.round(scorePercent) : null;
+  const isPassing = roundedPercent !== null && roundedPercent >= 60;
+  const isZero = roundedPercent !== null && roundedPercent === 0;
+
+  const toneIconClass = isPassing
+    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400"
+    : isZero
+      ? "bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-400"
+      : "bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400";
+
+  const toneBadgeClass = isPassing
+    ? "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+    : !hasScore
+      ? "border-border bg-muted text-muted-foreground"
+      : isZero
+        ? "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300"
+        : "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300";
+
+  const toneBarClass = isPassing
+    ? "bg-emerald-500"
+    : isZero
+      ? "bg-rose-500"
+      : "bg-amber-500";
 
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card to-card/90 p-6 text-card-foreground shadow-md space-y-5",
+        "rounded-xl border border-border bg-card p-5 sm:p-6 text-card-foreground shadow-xs space-y-5",
         className,
       )}
       aria-labelledby="attempt-score-hero-heading"
       data-testid="attempt-score-hero"
     >
-      <div
-        className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-brand/15 blur-2xl motion-reduce:hidden"
-        aria-hidden="true"
-      />
-
-      <header className="flex items-baseline justify-between gap-3 relative z-10">
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
           <div
             className={cn(
-              "flex size-8 items-center justify-center rounded-lg border",
-              isPassing
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                : "bg-brand/10 border-brand/30 text-brand",
+              "flex size-9 items-center justify-center rounded-lg border shrink-0",
+              toneIconClass,
             )}
           >
             {isPassing ? (
-              <Trophy className="size-4" />
+              <Trophy className="size-4" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="size-4" />
+              <CheckCircle2 className="size-4" aria-hidden="true" />
             )}
           </div>
           <h2
             id="attempt-score-hero-heading"
-            className="text-base sm:text-lg font-bold wrap-break-word text-foreground"
+            className="text-base sm:text-lg font-semibold tracking-tight text-foreground"
           >
             Your score
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          {typeof xpEarned === "number" && xpEarned > 0 && (
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {typeof xpEarned === "number" && xpEarned > 0 ? (
             <div
-              className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 text-xs font-mono font-semibold text-amber-600 dark:text-amber-400"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 text-xs font-mono font-semibold tabular-nums text-amber-700 dark:text-amber-400"
               data-testid="attempt-score-hero-xp"
             >
-              <Zap className="size-3 fill-amber-500/30 text-amber-500" />
-              <span>+{xpEarned} XP</span>
+              <Zap
+                className="size-3 fill-amber-500/30 text-amber-500"
+                aria-hidden="true"
+              />
+              <span>+{xpEarned.toLocaleString()} XP</span>
             </div>
-          )}
+          ) : null}
           <span
-            className="text-xs font-mono text-muted-foreground"
+            className="text-xs font-mono tabular-nums text-muted-foreground"
             data-testid="attempt-score-hero-finished-at"
           >
             {formatFinishedAt(finishedAt)}
@@ -81,44 +110,66 @@ export function AttemptScoreHero(
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 relative z-10 pt-1">
-        <div className="flex items-baseline gap-2.5">
-          <span
-            className="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight text-foreground"
-            data-testid="attempt-score-hero-correct"
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-2.5">
+            <span
+              className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-foreground"
+              data-testid="attempt-score-hero-correct"
+            >
+              {hasScore ? `${correctCount}/${totalQuestions}` : "—"}
+            </span>
+            <span className="text-sm font-medium text-muted-foreground">
+              correct answers
+            </span>
+          </div>
+
+          <Badge
+            variant="outline"
+            className={cn(
+              "text-base sm:text-lg font-mono font-bold tabular-nums px-3.5 py-1 rounded-full",
+              toneBadgeClass,
+            )}
+            data-testid="attempt-score-hero-percent"
           >
-            {hasScore ? `${correctCount}/${totalQuestions}` : "—"}
-          </span>
-          <span className="text-sm font-medium text-muted-foreground">
-            correct answers
-          </span>
+            {roundedPercent !== null ? `${roundedPercent}%` : "Pending"}
+          </Badge>
         </div>
 
-        <Badge
-          variant={isPassing ? "default" : "secondary"}
-          className={cn(
-            "text-base sm:text-lg font-mono font-bold px-3.5 py-1 rounded-xl shadow-xs",
-            isPassing && "bg-brand text-brand-foreground hover:bg-brand",
-          )}
-          data-testid="attempt-score-hero-percent"
-        >
-          {hasScore && scorePercent !== null
-            ? `${Math.round(scorePercent)}%`
-            : "Pending"}
-        </Badge>
+        {roundedPercent !== null ? (
+          <div
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-valuenow={roundedPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Score percentage"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full transition-[width] duration-300",
+                toneBarClass,
+              )}
+              style={{ width: `${Math.max(0, Math.min(100, roundedPercent))}%` }}
+            />
+          </div>
+        ) : null}
       </div>
 
-      {isPassing && (
+      {isPassing ? (
         <div
-          className="relative z-10 flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2 text-xs text-emerald-800 dark:text-emerald-300"
+          className="flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300"
           data-testid="attempt-score-hero-celebration"
         >
-          <Sparkles className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Sparkles
+            className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+            aria-hidden="true"
+          />
           <span className="font-medium">
-            Quiz Passed! Great performance on this challenge.
+            Quiz passed — solid performance on this challenge.
           </span>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -126,7 +177,8 @@ export function AttemptScoreHero(
 function formatFinishedAt(iso: string): string {
   try {
     const date = new Date(iso);
-    return date.toLocaleString();
+    if (Number.isNaN(date.getTime())) return "";
+    return FINISHED_AT_FORMATTER.format(date);
   } catch {
     return "";
   }

@@ -27,10 +27,8 @@ export interface UseSearchUrlStateResult {
 const ALL_KINDS: readonly SearchResultKind[] = [
   "quiz",
   "user",
-  "tournament",
   "achievement",
   "ranking",
-  "tag",
   "category",
   "comment",
   "social",

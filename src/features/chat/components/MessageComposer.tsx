@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Lock, Send } from "lucide-react";
+import { Lock, Reply, Send, Smile, ThumbsUp, X } from "lucide-react";
 
 import { CHAT_MESSAGE_MAX_LENGTH } from "@/features/chat/types";
 
@@ -13,24 +13,71 @@ import { cn } from "@/shared/utils/merge-class-names";
 import type { FormEvent, KeyboardEvent } from "react";
 import type { ChatReadOnlyReason } from "@/features/chat/types";
 
+export interface ReplyPreview {
+  readonly messageId: string;
+  readonly authorLabel: string;
+  readonly content: string;
+}
+
 export interface MessageComposerProps {
   readonly canSend: boolean;
   readonly readOnlyReason: ChatReadOnlyReason | null;
   readonly isSending?: boolean;
+  readonly replyingTo?: ReplyPreview | null;
+  readonly onCancelReply?: () => void;
   readonly onSend: (content: string) => void;
   readonly onTypingChange?: (isTyping: boolean) => void;
 }
 
 const COUNTER_THRESHOLD = CHAT_MESSAGE_MAX_LENGTH - 200;
+const TYPING_IDLE_MS = 2_500;
+const COMPOSER_EMOJIS = [
+  "😀",
+  "😂",
+  "😍",
+  "🥳",
+  "😎",
+  "🤔",
+  "😢",
+  "🔥",
+  "❤️",
+  "👍",
+  "👏",
+  "🎉",
+] as const;
 
 export function MessageComposer({
   canSend,
   readOnlyReason,
   isSending = false,
+  replyingTo = null,
+  onCancelReply,
   onSend,
   onTypingChange,
 }: MessageComposerProps) {
   const [draft, setDraft] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const clearIdleTimer = useCallback(() => {
+    if (idleTimerRef.current !== null) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearIdleTimer();
+    };
+  }, [clearIdleTimer]);
+
+  useEffect(() => {
+    if (replyingTo) {
+      textareaRef.current?.focus();
+    }
+  }, [replyingTo]);
 
   const trimmedLength = draft.trim().length;
   const isOverLimit = trimmedLength > CHAT_MESSAGE_MAX_LENGTH;
@@ -38,13 +85,39 @@ export function MessageComposer({
 
   const submit = useCallback(() => {
     const trimmed = draft.trim();
-    if (!canSend || trimmed.length === 0 || trimmed.length > CHAT_MESSAGE_MAX_LENGTH) {
+    if (
+      !canSend ||
+      trimmed.length === 0 ||
+      trimmed.length > CHAT_MESSAGE_MAX_LENGTH
+    ) {
       return;
     }
+    clearIdleTimer();
     onSend(trimmed);
     setDraft("");
+    setEmojiOpen(false);
     onTypingChange?.(false);
-  }, [canSend, draft, onSend, onTypingChange]);
+  }, [canSend, clearIdleTimer, draft, onSend, onTypingChange]);
+
+  const handleQuickThumbsUp = useCallback(() => {
+    if (!canSend || isSending) return;
+    clearIdleTimer();
+    onSend("👍");
+    setEmojiOpen(false);
+    onTypingChange?.(false);
+  }, [canSend, clearIdleTimer, isSending, onSend, onTypingChange]);
+
+  const handleInsertEmoji = useCallback(
+    (emoji: string) => {
+      setDraft((prev) => {
+        const next = `${prev}${emoji}`;
+        return next.length <= CHAT_MESSAGE_MAX_LENGTH ? next : prev;
+      });
+      setEmojiOpen(false);
+      textareaRef.current?.focus();
+    },
+    [],
+  );
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,6 +128,8 @@ export function MessageComposer({
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       submit();
+    } else if (e.key === "Escape" && replyingTo) {
+      onCancelReply?.();
     }
   };
 
@@ -74,33 +149,121 @@ export function MessageComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-t border-border bg-card p-3"
+      className="relative border-t border-border bg-card p-3"
     >
+      {replyingTo ? (
+        <div
+          data-testid="reply-preview-bar"
+          className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/50 px-3 py-1.5 text-xs"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <Reply
+              className="size-3.5 shrink-0 text-brand"
+              aria-hidden="true"
+            />
+            <p className="truncate text-muted-foreground">
+              {replyingTo.content}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onCancelReply}
+            aria-label="Cancel reply"
+            className="size-6 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" />
+          </Button>
+        </div>
+      ) : null}
+
+      {emojiOpen ? (
+        <div
+          role="menu"
+          aria-label="Emoji picker"
+          className="absolute bottom-16 left-3 z-20 grid grid-cols-6 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg"
+        >
+          {COMPOSER_EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => handleInsertEmoji(emoji)}
+              aria-label={`Insert ${emoji}`}
+              className="flex size-8 items-center justify-center rounded-lg text-lg transition-transform hover:scale-115 hover:bg-muted"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div className="flex items-end gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setEmojiOpen((open) => !open)}
+          aria-label="Insert emoji"
+          title="Emoji"
+          className="size-10 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Smile className="size-5" />
+        </Button>
+
         <textarea
+          ref={textareaRef}
           value={draft}
           onChange={(e) => {
             const next = e.target.value;
             setDraft(next);
-            onTypingChange?.(next.trim().length > 0);
+            clearIdleTimer();
+            if (next.trim().length > 0) {
+              onTypingChange?.(true);
+              idleTimerRef.current = setTimeout(() => {
+                idleTimerRef.current = null;
+                onTypingChange?.(false);
+              }, TYPING_IDLE_MS);
+            } else {
+              onTypingChange?.(false);
+            }
+          }}
+          onBlur={() => {
+            clearIdleTimer();
+            onTypingChange?.(false);
           }}
           onKeyDown={handleKeyDown}
           rows={1}
           maxLength={CHAT_MESSAGE_MAX_LENGTH}
-          placeholder="Write a message... (Enter to send, Shift+Enter for newline)"
+          placeholder="Aa"
           aria-label="Message input"
-          className="max-h-36 min-h-10 flex-1 resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="max-h-36 min-h-10 flex-1 resize-none rounded-2xl border border-border bg-muted/40 px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
 
-        <Button
-          type="submit"
-          size="icon"
-          disabled={!canSubmit}
-          aria-label="Send message"
-          className="size-10 shrink-0 rounded-md bg-brand text-brand-foreground hover:bg-brand-hover"
-        >
-          <Send className="size-4" />
-        </Button>
+        {trimmedLength > 0 ? (
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!canSubmit}
+            aria-label="Send message"
+            className="size-10 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand-hover"
+          >
+            <Send className="size-4" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled={isSending}
+            onClick={handleQuickThumbsUp}
+            aria-label="Send thumbs up"
+            title="Send thumbs up"
+            className="size-10 shrink-0 rounded-full text-brand hover:bg-brand/10"
+          >
+            <ThumbsUp className="size-5" />
+          </Button>
+        )}
       </div>
 
       {draft.length >= COUNTER_THRESHOLD ? (

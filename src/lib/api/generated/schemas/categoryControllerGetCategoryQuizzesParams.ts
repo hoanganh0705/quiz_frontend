@@ -25,10 +25,4 @@ limit?: number | null;
  * @nullable
  */
 difficulty?: CategoryControllerGetCategoryQuizzesDifficulty;
-/**
- * Optional list of tag UUIDs to further narrow the category quizzes (OR semantics — quiz matches if it has at least one of the given tags)
- * @maxItems 50
- * @nullable
- */
-tagIds?: string[] | null;
 };

@@ -1,5 +1,3 @@
-import * as Sentry from "@sentry/nextjs";
-
 import { getChat, unwrapEnvelope } from "@/lib/api";
 
 import type {
@@ -8,6 +6,7 @@ import type {
   ChatUnreadCount,
   ConversationSummary,
   DirectMessage,
+  DirectMessageReaction,
   SendMessageInput,
 } from "@/features/chat/types";
 
@@ -16,20 +15,12 @@ export async function listConversations(params?: {
   limit?: number;
   q?: string;
 }): Promise<ChatConversationsPage> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: "chat.listConversations",
-  });
   return getChat().listConversations(params);
 }
 
 export async function startConversation(
   friendId: string,
 ): Promise<ConversationSummary> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: `chat.startConversation(${friendId})`,
-  });
   const response = await getChat().startConversation(friendId);
   const raw = unwrapEnvelope(
     response,
@@ -42,20 +33,12 @@ export async function listMessages(
   conversationId: string,
   params?: { cursor?: string | null; limit?: number },
 ): Promise<ChatMessagesPage> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: `chat.listMessages(${conversationId})`,
-  });
   return getChat().listMessages(conversationId, params);
 }
 
 export async function sendMessage(
   input: SendMessageInput,
 ): Promise<DirectMessage> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: `chat.sendMessage(${input.conversationId})`,
-  });
   const response = await getChat().sendMessage(input.conversationId, {
     content: input.content,
     clientMessageId: input.clientMessageId,
@@ -70,10 +53,6 @@ export async function sendMessage(
 export async function markConversationRead(
   conversationId: string,
 ): Promise<{ conversationId: string; readAt: string }> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: `chat.markConversationRead(${conversationId})`,
-  });
   const response = await getChat().markConversationRead(conversationId);
   return unwrapEnvelope(
     response,
@@ -86,10 +65,6 @@ export async function deleteMessage(messageId: string): Promise<{
   messageId: string;
   deletedAt: string;
 }> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: `chat.deleteMessage(${messageId})`,
-  });
   const response = await getChat().deleteMessage(messageId);
   return unwrapEnvelope(
     response,
@@ -97,11 +72,22 @@ export async function deleteMessage(messageId: string): Promise<{
   );
 }
 
+export async function toggleMessageReaction(
+  messageId: string,
+  emoji: string,
+): Promise<{
+  conversationId: string;
+  messageId: string;
+  reactions: DirectMessageReaction[];
+}> {
+  const response = await getChat().toggleReaction(messageId, emoji);
+  return unwrapEnvelope(
+    response,
+    "Toggle reaction response missing data envelope",
+  );
+}
+
 export async function getChatUnreadCount(): Promise<ChatUnreadCount> {
-  Sentry.addBreadcrumb({
-    category: "chat:service",
-    message: "chat.getUnreadCount",
-  });
   const response = await getChat().getUnreadCount();
   return unwrapEnvelope(
     response,

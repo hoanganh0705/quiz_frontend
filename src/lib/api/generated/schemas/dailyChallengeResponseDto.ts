@@ -13,7 +13,7 @@ import type { DailyChallengeResponseDtoCategoryName } from './dailyChallengeResp
 import type { DailyChallengeResponseDtoStreak } from './dailyChallengeResponseDtoStreak';
 
 export interface DailyChallengeResponseDto {
-  /** Challenge date (ISO 8601, midnight UTC) */
+  /** Challenge date (YYYY-MM-DD, UTC) */
   date: string;
   /** Quiz identifier for the day */
   quizId: string;

@@ -1,5 +1,3 @@
-import { LEGAL_ROUTES } from "@/shared/config/routes";
-
 import type { LegalDocument } from "../types/legal-document.types";
 
 export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
@@ -59,7 +57,7 @@ export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
       number: "04",
       title: "Fair Play, Daily Challenges & Leaderboards",
       paragraphs: [
-        "QuizHub tracks scores, completion times, XP, streaks, achievements, and rankings across public quizzes, Daily Challenges, and tournaments. Competitive integrity depends on every participant playing honestly.",
+        "QuizHub tracks scores, completion times, XP, streaks, achievements, and rankings across public quizzes, Daily Challenges, and live battles. Competitive integrity depends on every participant playing honestly.",
       ],
       bullets: [
         "No scripted solvers, browser automation, API tampering, or artificial score inflation.",
@@ -68,15 +66,15 @@ export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
       ],
       callout: {
         label: "Fair-play enforcement",
-        body: "Repeated or severe attempts to manipulate Daily Challenge rankings, XP, or tournament outcomes may result in leaderboard exclusion or permanent account suspension.",
+        body: "Repeated or severe attempts to manipulate Daily Challenge rankings, XP, or leaderboard outcomes may result in leaderboard exclusion or permanent account suspension.",
       },
     },
     {
       id: "virtual-rewards",
       number: "05",
-      title: "XP, Streaks, Coins & Achievements",
+      title: "XP, Streaks & Achievements",
       paragraphs: [
-        "Experience points (XP), streaks, badges, and virtual coins earned through gameplay have no cash value, cannot be redeemed for fiat currency, and are non-transferable outside QuizHub.",
+        "Experience points (XP), streaks, and badges earned through gameplay have no cash value, cannot be redeemed for fiat currency, and are non-transferable outside QuizHub.",
         "We reserve the right to rebalance scoring formulas, XP rewards, and achievement criteria to maintain fair progression across the platform.",
       ],
     },
@@ -106,20 +104,6 @@ export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
         "QuizHub is provided on an \"as is\" and \"as available\" basis without warranties of uninterrupted availability or error-free scoring. To the maximum extent permitted by law, QuizHub is not liable for indirect or consequential damages arising from your use of the service.",
         "We may update these Terms from time to time. Material updates will be reflected by the revision date above. Questions, appeals, or legal notices can be submitted through our Support center.",
       ],
-    },
-  ],
-  relatedLinks: [
-    {
-      label: "Privacy Policy",
-      description:
-        "See how we collect, use, protect, and delete your account and gameplay data.",
-      href: LEGAL_ROUTES.privacy,
-    },
-    {
-      label: "Support Center",
-      description:
-        "Report an issue, appeal a moderation action, or ask a question about these Terms.",
-      href: "/support",
     },
   ],
 };

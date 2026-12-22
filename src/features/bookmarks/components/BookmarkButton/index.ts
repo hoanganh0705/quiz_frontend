@@ -12,3 +12,6 @@ export type {
   BookmarkButtonSlotProps,
   BookmarkButtonSlotVariant,
 } from "./BookmarkButtonSlot";
+
+export { BookmarkCollectionPicker } from "./BookmarkCollectionPicker";
+export type { BookmarkCollectionPickerProps } from "./BookmarkCollectionPicker";

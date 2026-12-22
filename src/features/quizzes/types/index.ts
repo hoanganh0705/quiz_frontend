@@ -20,8 +20,6 @@ export type {
 } from "./quiz-filter-params";
 export {
   QUIZ_SORT_VALUES,
-  TAG_SLUG_REGEX,
-  isValidTagSlug,
   parseQuizFilterUrl,
   serializeQuizFilterUrl,
 } from "./quiz-filter-params";
@@ -41,7 +39,6 @@ export type {
 
 export type {
   SlugAvailabilityResult,
-  TagResolutionResult,
   CreateQuizSubmitPayload,
   CreateQuizSuccessResult,
 } from "./quiz-create-form.types";

@@ -110,7 +110,8 @@ export const useInstanceRealtimeStore = create<InstanceRealtimeStore>(
 
         const nextRemoved = new Set(entry.removedUserIds);
         if (event.playerId) nextRemoved.add(event.playerId);
-        if ((event as any).userId) nextRemoved.add((event as any).userId);
+        const legacyUserId = (event as { userId?: string }).userId;
+        if (legacyUserId) nextRemoved.add(legacyUserId);
 
         return {
           entries: {

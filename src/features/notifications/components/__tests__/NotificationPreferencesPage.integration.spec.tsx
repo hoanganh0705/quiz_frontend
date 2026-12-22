@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { NotificationPreferencesForm } from "@/features/notifications/components/NotificationPreferencesForm";
 import { NotificationPreferencesPage } from "@/features/notifications/components/NotificationPreferencesPage";
 
-import { notificationMocks } from "./test-helpers";
+import { FULL_PREFERENCES, notificationMocks } from "./test-helpers";
 
 vi.mock("@/features/notifications/hooks", async () => {
   const actual = await vi.importActual<
@@ -72,20 +73,20 @@ vi.mock(
   },
 );
 
-vi.mock(
-  "@/features/notifications/components/NotificationPreferencesForm",
-  () => ({
-    NotificationPreferencesForm: () => (
-      <div data-testid="notification-preferences-form">Form</div>
-    ),
-  }),
-);
-
-
 describe("NotificationPreferencesPage (integration)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-      });
+    notificationMocks.useNotificationPreferences.mockReturnValue({
+      preferences: FULL_PREFERENCES,
+      isLoading: false,
+      error: null,
+      isUpdating: false,
+      isUpdated: false,
+      updateError: null,
+      update: vi.fn().mockResolvedValue(undefined),
+      reset: vi.fn(),
+    });
+  });
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -134,5 +135,165 @@ describe("NotificationPreferencesPage (integration)", () => {
     expect(
       screen.getByTestId("notification-preferences-page"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("NotificationPreferencesForm", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    notificationMocks.useNotificationPreferences.mockReturnValue({
+      preferences: FULL_PREFERENCES,
+      isLoading: false,
+      error: null,
+      isUpdating: false,
+      isUpdated: false,
+      updateError: null,
+      update: vi.fn().mockResolvedValue(undefined),
+      reset: vi.fn(),
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("loading state", () => {
+    it("renders the skeleton while loading", () => {
+      notificationMocks.useNotificationPreferences.mockReturnValue({
+        preferences: null,
+        isLoading: true,
+        error: null,
+        isUpdating: false,
+        isUpdated: false,
+        updateError: null,
+        update: vi.fn().mockResolvedValue(undefined),
+        reset: vi.fn(),
+      });
+
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByTestId("notification-preferences-form-skeleton"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("toggles", () => {
+    it("renders the in-app notifications switch", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByRole("switch", { name: /in-app notifications/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("renders the email notifications switch", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByRole("switch", { name: /email notifications/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("renders the push notifications switch", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByRole("switch", { name: /push notifications/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("renders the achievement toggle", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByRole("switch", { name: /achievement & badge updates/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("inputs", () => {
+    it("renders the rank threshold input", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(screen.getByLabelText(/positions/i)).toBeInTheDocument();
+    });
+
+    it("renders the quiet hours start input", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(screen.getByLabelText(/quiet hours start/i)).toBeInTheDocument();
+    });
+
+    it("renders the quiet hours end input", () => {
+      render(<NotificationPreferencesForm />);
+
+      expect(screen.getByLabelText(/quiet hours end/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("save success", () => {
+    it("renders the success message after a successful update", async () => {
+      notificationMocks.useNotificationPreferences.mockReturnValue({
+        preferences: FULL_PREFERENCES,
+        isLoading: false,
+        error: null,
+        isUpdating: false,
+        isUpdated: true,
+        updateError: null,
+        update: vi.fn().mockResolvedValue(undefined),
+        reset: vi.fn(),
+      });
+
+      render(<NotificationPreferencesForm />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("notification-preferences-update-success"),
+        ).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("save error", () => {
+    it("renders the update error banner after a failed update", () => {
+      notificationMocks.useNotificationPreferences.mockReturnValue({
+        preferences: FULL_PREFERENCES,
+        isLoading: false,
+        error: null,
+        isUpdating: false,
+        isUpdated: false,
+        updateError: new Error("Save failed"),
+        update: vi.fn().mockResolvedValue(undefined),
+        reset: vi.fn(),
+      });
+
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByTestId("notification-preferences-update-error"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("pending state", () => {
+    it("renders the pending indicator while updating", () => {
+      notificationMocks.useNotificationPreferences.mockReturnValue({
+        preferences: FULL_PREFERENCES,
+        isLoading: false,
+        error: null,
+        isUpdating: true,
+        isUpdated: false,
+        updateError: null,
+        update: vi.fn().mockResolvedValue(undefined),
+        reset: vi.fn(),
+      });
+
+      render(<NotificationPreferencesForm />);
+
+      expect(
+        screen.getByTestId("notification-preferences-pending"),
+      ).toBeInTheDocument();
+    });
   });
 });

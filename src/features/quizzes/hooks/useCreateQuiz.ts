@@ -11,7 +11,6 @@ import type { QuizCreateFormValues } from "@/lib/forms";
 import type {
   CreateQuizSuccessResult,
   SlugAvailabilityResult,
-  TagResolutionResult,
 } from "@/features/quizzes/types/quiz-create-form.types";
 
 export interface UseCreateQuizOptions {
@@ -24,8 +23,6 @@ export interface UseCreateQuizReturn {
   submit: (
     values: QuizCreateFormValues,
     options?: {
-      resolvedTagIds?: string[];
-
       skipAcknowledgements?: boolean;
     },
   ) => Promise<CreateQuizSuccessResult | null>;
@@ -39,7 +36,6 @@ export interface UseCreateQuizReturn {
 
 function buildPayload(
   values: QuizCreateFormValues,
-  resolvedTagIds?: string[],
 ): CreateQuizDto {
   return {
     title: values.title,
@@ -48,7 +44,6 @@ function buildPayload(
     requirements: values.requirements ?? undefined,
     imagePublicId: values.imagePublicId ?? undefined,
     categoryId: values.categoryId ?? undefined,
-    tagIds: resolvedTagIds ?? undefined,
     initialVersion: values.initialVersion,
   };
 }
@@ -69,7 +64,6 @@ export function useCreateQuiz(
     async (
       values: QuizCreateFormValues,
       opts?: {
-        resolvedTagIds?: string[];
         skipAcknowledgements?: boolean;
       },
     ): Promise<CreateQuizSuccessResult | null> => {
@@ -86,7 +80,7 @@ export function useCreateQuiz(
 
       const core = (async (): Promise<CreateQuizSuccessResult | null> => {
         try {
-          const payload = buildPayload(values, opts?.resolvedTagIds);
+          const payload = buildPayload(values);
           const response = await createQuiz(payload);
           const unwrapped = inspectEnvelope<{ quizId: string; slug: string }>(
             response,
@@ -132,4 +126,4 @@ export function useCreateQuiz(
   return { submit, isSubmitting, error, resetError };
 }
 
-export type { SlugAvailabilityResult, TagResolutionResult };
+export type { SlugAvailabilityResult };

@@ -479,14 +479,11 @@ export function QuizAdminPage() {
       className={cn(PAGE_CONTAINER_CLASS, "space-y-6")}
       data-testid="quiz-admin-page"
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Quizzes
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            Review, moderate, and manage quizzes across the platform.
-          </p>
         </div>
 
         <Button

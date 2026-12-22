@@ -58,6 +58,7 @@ export function useVersionQuestions(
       quizVersionId: versionId ?? quizId ?? "",
       position: i + 1,
       questionText: "",
+      explanation: null,
       imageUrl: null,
       createdAt: "",
       updatedAt: "",

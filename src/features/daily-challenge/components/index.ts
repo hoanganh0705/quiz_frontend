@@ -7,6 +7,7 @@ export { DailyChallengeHistoryEmptyState } from "./DailyChallengeHistoryEmptySta
 export { DailyChallengePlaceholder } from "./DailyChallengePlaceholder";
 export { DailyChallengePage } from "./DailyChallengePage";
 export { DailyChallengePlaySurface } from "./DailyChallengePlaySurface";
+export { StreakFreezeCard } from "./StreakFreezeCard";
 export {
   DailyChallengeCardSkeleton,
   DailyChallengeHistorySkeleton,

@@ -7,18 +7,16 @@
  */
 
 export interface SignUploadResponseDto {
-  /** Signed endpoint the client should upload the file to. */
+  /** Presigned PUT URL the client should upload the file bytes to directly. */
   uploadUrl: string;
-  /** Opaque `public_id` allocated server-side. The client echoes this back when patching the entity. */
+  /** Opaque `public_id` allocated server-side. The client echoes this back when binding and patching the entity. */
   publicId: string;
-  /** ISO 8601 timestamp at which the signature will no longer be accepted. */
+  /** ISO 8601 timestamp at which the presigned URL will expire. */
   expiresAt: string;
-  /** Access key identifier for signed uploads. */
-  apiKey: string;
-  /** Signature the client must include in the request, paired with `timestamp` and `public_id`. */
-  signature: string;
-  /** Unix timestamp (seconds) the client must include alongside `signature`. */
-  timestamp: number;
   /** Storage folder the upload will land in. */
   folder: string;
+  /** Required `Content-Type` header for the presigned PUT request. */
+  contentType: string;
+  /** Required `Content-Length` header (bytes) for the presigned PUT request. */
+  contentLength: number;
 }

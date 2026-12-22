@@ -20,11 +20,12 @@ import {
 
 import { Skeleton } from "@/components/ui/Skeleton";
 
-import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 
 import { EditPublishedQuizCTA } from "./EditPublishedQuizCTA";
 import { PublishConfirmDialog } from "./PublishConfirmDialog";
 import { PublishReadinessBanner } from "./PublishReadinessBanner";
+import { QuizCoverImageCard } from "./QuizCoverImageCard";
 import { QuizEditForm } from "./QuizEditForm";
 import { QuizEditHeader } from "./QuizEditHeader";
 import { QuizVersionList } from "./QuizVersionList";
@@ -132,7 +133,7 @@ export const QuizEditPage = memo(function QuizEditPage({
     error: createVersionError,
   } = useCreateVersion({
     onSuccess: (version) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Created new quiz version",
         {
@@ -160,7 +161,7 @@ export const QuizEditPage = memo(function QuizEditPage({
     error: updateVersionError,
   } = useUpdateVersion({
     onSuccess: () => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Updated quiz version metadata",
         {},
@@ -182,7 +183,7 @@ export const QuizEditPage = memo(function QuizEditPage({
     resetError: resetPublishError,
   } = usePublishVersion({
     onSuccess: (version) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Published quiz version",
         { versionId: version.quizVersionId },
@@ -196,7 +197,7 @@ export const QuizEditPage = memo(function QuizEditPage({
       }
     },
     onError: (error) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Publish failed",
         { code: error.code, status: error.status },
@@ -207,7 +208,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   const { deleteVersion, deletingVersionId } = useDeleteVersion({
     onSuccess: (deletedId) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Deleted draft quiz version",
         { versionId: deletedId },
@@ -233,7 +234,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   const handleSelectVersion = useCallback(
     (versionId: string) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Selected version",
         { versionId },
@@ -242,12 +243,12 @@ export const QuizEditPage = memo(function QuizEditPage({
       setActiveVersionId(versionId);
       setVersionNotFoundError(false);
     },
-    [addSentryBreadcrumb],
+    [addTelemetryBreadcrumb],
   );
 
   const handleNewVersion = useCallback(async () => {
     if (!quizId) return;
-    addSentryBreadcrumb(
+    addTelemetryBreadcrumb(
       "user-action",
       "Creating new version",
       {},
@@ -263,7 +264,7 @@ export const QuizEditPage = memo(function QuizEditPage({
     } catch {
       // Error is handled by the hook
     }
-  }, [quizId, createVersion, addSentryBreadcrumb]);
+  }, [quizId, createVersion, addTelemetryBreadcrumb]);
 
   useEffect(() => {
     if (versionsResult.items.length > 0 && !activeVersionId) {
@@ -280,7 +281,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   useEffect(() => {
     if (quizError?.status === 403) {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "User forbidden from editing quiz",
         { errorCode: quizError.code, status: 403 },
@@ -294,7 +295,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   useEffect(() => {
     if (activeVersionNotFound) {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Selected version not found",
         { versionId: activeVersionId },
@@ -302,11 +303,11 @@ export const QuizEditPage = memo(function QuizEditPage({
       );
       setVersionNotFoundError(true);
     }
-  }, [activeVersionNotFound, activeVersionId, addSentryBreadcrumb]);
+  }, [activeVersionNotFound, activeVersionId, addTelemetryBreadcrumb]);
 
   useEffect(() => {
     if (updateVersionError?.code === "QUIZ_VERSION_IMMUTABLE") {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Attempted to update immutable version",
         { versionId: activeVersionId },
@@ -318,11 +319,11 @@ export const QuizEditPage = memo(function QuizEditPage({
         "This version has been published and cannot be edited. Create a new draft to make changes.",
       );
     }
-  }, [updateVersionError, activeVersionId, addSentryBreadcrumb, showToast]);
+  }, [updateVersionError, activeVersionId, addTelemetryBreadcrumb, showToast]);
 
   useEffect(() => {
     if (updateVersionError?.code === "QUIZ_SLUG_CONFLICT") {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Slug conflict on update",
         { errorCode: "QUIZ_SLUG_CONFLICT" },
@@ -334,14 +335,14 @@ export const QuizEditPage = memo(function QuizEditPage({
     } else {
       setSlugConflictError(null);
     }
-  }, [updateVersionError, addSentryBreadcrumb]);
+  }, [updateVersionError, addTelemetryBreadcrumb]);
 
   useEffect(() => {
     const hasRateLimit =
       createVersionError?.code === "GLOBAL_RATE_LIMITED" ||
       updateVersionError?.code === "GLOBAL_RATE_LIMITED";
     if (hasRateLimit) {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Rate limit hit",
         { code: "GLOBAL_RATE_LIMITED" },
@@ -352,7 +353,7 @@ export const QuizEditPage = memo(function QuizEditPage({
         "Please wait a moment before trying again.",
       );
     }
-  }, [createVersionError, updateVersionError, addSentryBreadcrumb, showToast]);
+  }, [createVersionError, updateVersionError, addTelemetryBreadcrumb, showToast]);
 
   useEffect(() => {
     const hasServerError =
@@ -363,7 +364,7 @@ export const QuizEditPage = memo(function QuizEditPage({
         createVersionError?.code ??
         updateVersionError?.code ??
         "GLOBAL_INTERNAL_ERROR";
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Server error",
         { code, status: 500 },
@@ -374,7 +375,7 @@ export const QuizEditPage = memo(function QuizEditPage({
         "Please try again. If the problem persists, contact support.",
       );
     }
-  }, [createVersionError, updateVersionError, addSentryBreadcrumb, showToast]);
+  }, [createVersionError, updateVersionError, addTelemetryBreadcrumb, showToast]);
 
   useEffect(() => {
     if (!publishError) return;
@@ -424,7 +425,7 @@ export const QuizEditPage = memo(function QuizEditPage({
       updateVersionError.code !== "QUIZ_VERSION_IMMUTABLE" &&
       updateVersionError.code !== "QUIZ_SLUG_CONFLICT"
     ) {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "error",
         "Update version failed",
         { code: updateVersionError.code, status: updateVersionError.status },
@@ -441,7 +442,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   const handleEdit = useCallback(
     (versionId: string) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Edit version clicked",
         { versionId },
@@ -454,7 +455,7 @@ export const QuizEditPage = memo(function QuizEditPage({
 
   const handleAddQuestions = useCallback(
     (versionId: string) => {
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Add questions clicked",
         { versionId },
@@ -467,7 +468,7 @@ export const QuizEditPage = memo(function QuizEditPage({
   );
 
   const handlePublishClick = useCallback(() => {
-    addSentryBreadcrumb(
+    addTelemetryBreadcrumb(
       "user-action",
       "Publish clicked",
       {},
@@ -489,7 +490,7 @@ export const QuizEditPage = memo(function QuizEditPage({
   const handleDelete = useCallback(
     async (versionId: string) => {
       if (!quizId) return;
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         "user-action",
         "Delete version confirmed",
         { versionId },
@@ -565,6 +566,15 @@ export const QuizEditPage = memo(function QuizEditPage({
         isCreatingVersion={isCreatingVersion}
         canEdit={quizError === null}
       />
+
+      {/* Quiz Cover Image */}
+      {quiz && (
+        <QuizCoverImageCard
+          quizId={quizId}
+          initialImageUrl={quiz.imageUrl ?? null}
+          disabled={quizError !== null}
+        />
+      )}
 
       {/* Tabs */}
       <QuizVersionTabs
@@ -660,7 +670,7 @@ export const QuizEditPage = memo(function QuizEditPage({
                         error,
                         "Couldn't create draft from published version",
                       );
-                      addSentryBreadcrumb(
+                      addTelemetryBreadcrumb(
                         "error",
                         "Failed to create draft from published version",
                         {

@@ -54,9 +54,83 @@
  * `beforeEach` clears cookies + localStorage).
  */
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 import { SELF_USER_ID, stubLeaderboard } from "./leaderboard.helpers";
+
+import type { Page } from "@playwright/test";
+
+const AXE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
+
+const STRUCTURAL_RULES: string[] = [
+  "aria-allowed-attr",
+  "aria-required-attr",
+  "aria-required-children",
+  "aria-required-parent",
+  "aria-roles",
+  "aria-valid-attr",
+  "aria-valid-attr-value",
+  "button-name",
+  "bypass",
+  "document-title",
+  "duplicate-id",
+  "empty-heading",
+  "heading-order",
+  "html-has-lang",
+  "html-lang-valid",
+  "image-alt",
+  "input-image-alt",
+  "label",
+  "link-name",
+  "list",
+  "listitem",
+  "meta-refresh",
+  "region",
+];
+
+interface AxeViolationReport {
+  id: string;
+  impact: string | null | undefined;
+  description: string;
+  nodes: unknown[];
+}
+
+async function runAxe(page: Page): Promise<AxeViolationReport[]> {
+  const source = readFileSync(AXE_PATH, "utf8");
+  await page.addScriptTag({ content: source });
+  return page.evaluate(
+    async ([rules]) => {
+      const w = window as unknown as {
+        axe: {
+          run: (
+            root: Document,
+            options: { runOnly: { type: "rule"; values: string[] } },
+          ) => Promise<{
+            violations: {
+              id: string;
+              impact: string | null | undefined;
+              description: string;
+              nodes: { target: unknown }[];
+            }[];
+          }>;
+        };
+      };
+      const results = await w.axe.run(document, {
+        runOnly: { type: "rule", values: rules as string[] },
+      });
+      return results.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        description: v.description,
+        nodes: v.nodes.map((n) => n.target),
+      }));
+    },
+    [STRUCTURAL_RULES] as const,
+  );
+}
 
 test.describe("Leaderboard acceptance", () => {
   test.beforeEach(async ({ page }) => {
@@ -240,5 +314,99 @@ test.describe("Leaderboard acceptance", () => {
     // The self-row existence is auth-flag-driven: when
     // `authenticate: false`, the stub does not seed the SELF_USER_ID.
     await expect(selfRow).toHaveCount(0);
+  });
+});
+
+test.describe("Leaderboard a11y", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test("(a) authenticated live state: no serious or critical axe violations", async ({
+    page,
+  }) => {
+    await stubLeaderboard(page, { authenticate: true });
+
+    await page.goto("/leaderboard");
+    await expect(page.getByTestId("leaderboard-page")).toBeVisible();
+
+    const violations = await runAxe(page);
+    const blockers = violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious",
+    );
+    expect(
+      blockers,
+      `axe blockers:\n${JSON.stringify(blockers, null, 2)}`,
+    ).toHaveLength(0);
+  });
+
+  test("(b) unauthenticated state: no serious or critical axe violations", async ({
+    page,
+  }) => {
+    await stubLeaderboard(page, { authenticate: false });
+
+    await page.goto("/leaderboard");
+    await expect(page.getByTestId("leaderboard-page")).toBeVisible();
+
+    const violations = await runAxe(page);
+    const blockers = violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious",
+    );
+    expect(
+      blockers,
+      `axe blockers:\n${JSON.stringify(blockers, null, 2)}`,
+    ).toHaveLength(0);
+  });
+
+  test("(c) period selector activates via Enter key", async ({ page }) => {
+    await stubLeaderboard(page);
+
+    await page.goto("/leaderboard");
+    await expect(page.getByTestId("leaderboard-page")).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Weekly" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const monthly = page.getByRole("button", { name: "Monthly" });
+    await monthly.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(monthly).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Weekly" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+
+    const monthlyRequests = await page.evaluate(() => {
+      const perfEntries = performance.getEntriesByType("resource");
+      return perfEntries
+        .filter((entry) => entry.name.includes("/api/v1/leaderboard"))
+        .map((entry) => new URL(entry.name).searchParams.get("period"));
+    });
+    expect(monthlyRequests).toContain("monthly");
+  });
+
+  test("(d) period selector activates via Space key", async ({ page }) => {
+    await stubLeaderboard(page);
+
+    await page.goto("/leaderboard");
+    await expect(page.getByTestId("leaderboard-page")).toBeVisible();
+
+    const allTime = page.getByRole("button", { name: "All-time" });
+    await allTime.focus();
+    await page.keyboard.press(" ");
+
+    await expect(allTime).toHaveAttribute("aria-pressed", "true");
+
+    const allTimeRequests = await page.evaluate(() => {
+      const perfEntries = performance.getEntriesByType("resource");
+      return perfEntries
+        .filter((entry) => entry.name.includes("/api/v1/leaderboard"))
+        .map((entry) => new URL(entry.name).searchParams.get("period"));
+    });
+    expect(allTimeRequests).toContain("all_time");
   });
 });

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const UUIDV4_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function validateUserId(
   id: unknown,
@@ -41,6 +41,4 @@ export function isSelfRevokeAttempt(
   return targetUserId === currentUserId;
 }
 
-export const zodUuidV4 = z
-  .string()
-  .regex(UUIDV4_REGEX, "Must be a valid UUIDv4");
+export const zodUuidV4 = z.string().regex(UUIDV4_REGEX, "Must be a valid UUID");

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  TAG_SLUG_REGEX,
-  isValidTagSlug,
   parseQuizFilterUrl,
   serializeQuizFilterUrl,
 } from "@/features/quizzes/types/quiz-filter-params";
@@ -23,7 +21,6 @@ describe("round-trip identity", () => {
   it("parse ∘ serialize is the identity for a full state", () => {
     const original = {
       categoryId: "0192f4d8-0000-7000-8000-000000000abc",
-      tagSlugs: ["science", "math-2"],
       sort: "popular" as const,
       difficulty: "easy" as const,
     };
@@ -52,12 +49,10 @@ describe("parseQuizFilterUrl — unknown-value coercion", () => {
     expect(state.difficulty).toBeUndefined();
   });
 
-  it("silently drops unknown / malformed tag slugs", () => {
-    const state = parseQuizFilterUrl(
-      new URLSearchParams("tags=science,Hello%20World,hello_world,math-2"),
+  it("ignores legacy tag filter parameters", () => {
+    expect(parseQuizFilterUrl(new URLSearchParams("tags=science"))).toEqual(
+      {},
     );
-
-    expect(state.tagSlugs).toEqual(["science", "math-2"]);
   });
 
   it("preserves the empty-string case as no difficulty", () => {
@@ -72,33 +67,4 @@ describe("serializeQuizFilterUrl — minimal URL", () => {
     expect(url.toString()).toBe("sort=newest");
   });
 
-  it("serialises tagSlugs as comma-separated values", () => {
-    const url = serializeQuizFilterUrl({ tagSlugs: ["a", "b", "c"] });
-    expect(url.toString()).toBe("tags=a%2Cb%2Cc");
-  });
-});
-
-describe("TAG_SLUG_REGEX", () => {
-  it("source is asserted verbatim", () => {
-    expect(TAG_SLUG_REGEX.source).toBe("^[a-z0-9]+(?:-[a-z0-9]+)*$");
-  });
-
-  it("accepts valid slugs", () => {
-    expect(isValidTagSlug("tag")).toBe(true);
-    expect(isValidTagSlug("tag-2")).toBe(true);
-    expect(isValidTagSlug("a-b-c")).toBe(true);
-    expect(isValidTagSlug("123")).toBe(true);
-    expect(isValidTagSlug("abc123def")).toBe(true);
-  });
-
-  it("rejects invalid slugs", () => {
-    expect(isValidTagSlug("Hello")).toBe(false);
-    expect(isValidTagSlug("Hello World")).toBe(false);
-    expect(isValidTagSlug("hello_world")).toBe(false);
-    expect(isValidTagSlug("hello--world")).toBe(false);
-    expect(isValidTagSlug("hello-")).toBe(false);
-    expect(isValidTagSlug("-hello")).toBe(false);
-    expect(isValidTagSlug("hello.world")).toBe(false);
-    expect(isValidTagSlug("")).toBe(false);
-  });
 });

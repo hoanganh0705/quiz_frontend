@@ -1,3 +1,4 @@
+export { useChatPresenceSocket } from "./useChatPresenceSocket";
 export { useChatSocket } from "./useChatSocket";
 export { useChatUnreadCount } from "./useChatUnreadCount";
 export { useConversations } from "./useConversations";
@@ -6,6 +7,7 @@ export { useMarkConversationRead } from "./useMarkConversationRead";
 export { useMessages } from "./useMessages";
 export { useSendMessage } from "./useSendMessage";
 export { useStartConversation } from "./useStartConversation";
+export { useToggleReaction } from "./useToggleReaction";
 
 export type {
   UseChatSocketOptions,
@@ -14,3 +16,4 @@ export type {
 export type { UseConversationsResult } from "./useConversations";
 export type { UseMessagesResult } from "./useMessages";
 export type { UseSendMessageVariables } from "./useSendMessage";
+export type { UseToggleReactionVariables } from "./useToggleReaction";

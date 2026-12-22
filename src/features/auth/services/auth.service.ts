@@ -4,7 +4,6 @@ import {
   getAuth,
   unwrapEnvelope,
   type AccountSecurityDto,
-  type AuthControllerCheckEmailParams,
   type AuthControllerCheckUsernameParams,
   type ChangePasswordDto,
   type ChangePasswordResponseDto,
@@ -31,7 +30,6 @@ import { clearVerificationFlags } from "@/lib/auth/verification-flag";
 
 import type {
   AuthControllerChangePasswordResult,
-  AuthControllerCheckEmailResult,
   AuthControllerCheckUsernameResult,
   AuthControllerDeleteAccountResult,
   AuthControllerForgotPasswordResult,
@@ -70,12 +68,6 @@ export function broadcastAuth(
   event: Parameters<typeof broadcastAuthEvent>[0],
 ): void {
   broadcastAuthEvent(event);
-}
-
-export async function checkEmail(
-  params: AuthControllerCheckEmailParams,
-): Promise<AuthControllerCheckEmailResult> {
-  return getAuth().authControllerCheckEmail(params);
 }
 
 export async function checkUsername(

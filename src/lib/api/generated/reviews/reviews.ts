@@ -10,8 +10,10 @@ import type {
   AdminReviewControllerListPlatformReportsParams,
   AdminReviewControllerUpdateReportStatus200,
   HelpfulReviewDto,
+  ReportReviewDto,
   ReviewControllerGetReviewById200,
   ReviewControllerMarkReviewHelpful200,
+  ReviewControllerReportReview200,
   UpdateReportStatusDto
 } from '.././schemas';
 
@@ -42,6 +44,20 @@ const reviewControllerRemoveHelpfulVote = (
  ) => {
       return orvalCustomInstance<void>(
       {url: `/api/v1/reviews/${reviewId}/helpful`, method: 'DELETE'
+    },
+      );
+    }
+  /**
+ * @summary Report an inappropriate review
+ */
+const reviewControllerReportReview = (
+    reviewId: string,
+    reportReviewDto: ReportReviewDto,
+ ) => {
+      return orvalCustomInstance<ReviewControllerReportReview200>(
+      {url: `/api/v1/reviews/${reviewId}/report`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: reportReviewDto
     },
       );
     }
@@ -94,9 +110,10 @@ const adminReviewControllerAdminDeleteReview = (
     },
       );
     }
-  return {reviewControllerMarkReviewHelpful,reviewControllerRemoveHelpfulVote,reviewControllerGetReviewById,adminReviewControllerListPlatformReports,adminReviewControllerUpdateReportStatus,adminReviewControllerAdminDeleteReview}};
+  return {reviewControllerMarkReviewHelpful,reviewControllerRemoveHelpfulVote,reviewControllerReportReview,reviewControllerGetReviewById,adminReviewControllerListPlatformReports,adminReviewControllerUpdateReportStatus,adminReviewControllerAdminDeleteReview}};
 export type ReviewControllerMarkReviewHelpfulResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['reviewControllerMarkReviewHelpful']>>>
 export type ReviewControllerRemoveHelpfulVoteResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['reviewControllerRemoveHelpfulVote']>>>
+export type ReviewControllerReportReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['reviewControllerReportReview']>>>
 export type ReviewControllerGetReviewByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['reviewControllerGetReviewById']>>>
 export type AdminReviewControllerListPlatformReportsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['adminReviewControllerListPlatformReports']>>>
 export type AdminReviewControllerUpdateReportStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getReviews>['adminReviewControllerUpdateReportStatus']>>>

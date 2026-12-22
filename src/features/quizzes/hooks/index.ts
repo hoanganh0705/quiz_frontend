@@ -39,11 +39,13 @@ export type {
   UseCreateQuizOptions,
   UseCreateQuizReturn,
 } from "./useCreateQuiz";
+export { useUpdateQuiz } from "./useUpdateQuiz";
+export type {
+  UseUpdateQuizOptions,
+  UseUpdateQuizReturn,
+} from "./useUpdateQuiz";
 export { useCheckQuizSlug } from "./useCheckQuizSlug";
 export type { UseCheckQuizSlugReturn } from "./useCheckQuizSlug";
-export { useTagSlugsToIds } from "./useTagSlugsToIds";
-export type { UseTagSlugsToIdsReturn } from "./useTagSlugsToIds";
-
 export { useQuizAuthorView } from "./useQuizAuthorView";
 export type { UseQuizAuthorViewResult } from "./useQuizAuthorView";
 export { useQuizVersions } from "./useQuizVersions";

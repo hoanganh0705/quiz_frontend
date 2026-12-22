@@ -14,7 +14,7 @@ export type AdminUserRowDtoRole = typeof AdminUserRowDtoRole[keyof typeof AdminU
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const AdminUserRowDtoRole = {
-  user: 'user',
-  moderator: 'moderator',
   admin: 'admin',
+  moderator: 'moderator',
+  user: 'user',
 } as const;

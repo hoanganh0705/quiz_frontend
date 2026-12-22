@@ -18,4 +18,6 @@ export const AdminAuditControllerSearchAuditDomain = {
   social: 'social',
   quiz: 'quiz',
   comment: 'comment',
+  payment: 'payment',
+  ranking: 'ranking',
 } as const;

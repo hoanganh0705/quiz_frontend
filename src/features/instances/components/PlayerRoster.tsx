@@ -15,6 +15,7 @@ import {
   useInstanceRealtimeStore,
 } from "@/features/instances/stores/useInstanceRealtimeStore";
 import { useInstanceRealtimeBridge } from "@/features/instances/hooks/useInstanceRealtimeBridge";
+import { VipAvatarRing } from "@/features/vip";
 import type {
   InstancePlayer,
   InstanceStatus,
@@ -276,11 +277,22 @@ export function PlayerRoster({
                 : "border-border/70 bg-card hover:border-border",
             )}
           >
-            <Avatar className="h-9 w-9 border border-border/60">
-              <AvatarFallback className="font-semibold text-xs">
-                {getInitials(player.displayName ?? player.username ?? "?")}
-              </AvatarFallback>
-            </Avatar>
+            <VipAvatarRing
+              isVip={Boolean(player.isVip)}
+              size="sm"
+              gapClassName="bg-card"
+            >
+              <Avatar
+                className={cn(
+                  "h-9 w-9 shrink-0",
+                  !player.isVip && "border border-border/60",
+                )}
+              >
+                <AvatarFallback className="font-semibold text-xs">
+                  {getInitials(player.displayName ?? player.username ?? "?")}
+                </AvatarFallback>
+              </Avatar>
+            </VipAvatarRing>
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
@@ -288,7 +300,7 @@ export function PlayerRoster({
                   {player.displayName ?? player.username ?? "Unknown player"}
                 </p>
                 {player.isCurrentUser && (
-                  <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-brand/10 text-brand border border-brand/20">
+                  <span className="shrink-0 px-1.5 py-0.5 rounded text-xs font-semibold bg-brand/10 text-brand border border-brand/20">
                     You
                   </span>
                 )}
@@ -300,7 +312,7 @@ export function PlayerRoster({
 
             {player.isHost && (
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20"
+                className="inline-flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20"
                 aria-label="Host"
               >
                 <Crown className="h-3.5 w-3.5" aria-hidden />

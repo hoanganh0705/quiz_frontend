@@ -55,7 +55,7 @@ export function HomePage({
       {/* 4. Curated Spotlight */}
       <HomeFeaturedRail items={featured} />
 
-      {/* 5. Live Momentum & Social Proof (Recent Coin & XP Winners) */}
+      {/* 5. Live Momentum & Social Proof (Recent XP Winners) */}
       <RecentWinnersRail data={recentWinners} />
 
       {/* 6. Skill-Based Discovery (Quizzes by Difficulty) */}

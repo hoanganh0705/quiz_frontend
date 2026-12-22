@@ -218,7 +218,7 @@ describe("useNotifications", () => {
           },
           {
             notificationId: "n2",
-            type: "tournament",
+            type: "friend_request",
             channel: "in_app",
             isRead: true,
             title: "N2",

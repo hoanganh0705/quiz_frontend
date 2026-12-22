@@ -10,29 +10,29 @@ web
 
 - **Trivia Enthusiasts & Casual Learners:** Users seeking quick, engaging knowledge checks, discovering trivia across categories, and playing daily challenges.
 - **Community Quiz Creators:** Users authoring and sharing custom quizzes with diverse question formats, custom timers, and category tags.
-- **Competitive Players:** Users participating in tournaments, climbing global and friend leaderboards, and earning achievements and coins.
+- **Competitive Players:** Users participating in live battles, climbing global and friend leaderboards, and earning achievements and XP.
 
 ## Product Purpose
 
-QuizHub exists to make learning and trivia engaging, competitive, and social ("Play, Share, Earn!"). Success means visitors quickly discover compelling quizzes, return for daily challenges, author quality community content, and stay engaged through achievements, rankings, and reward coins.
+QuizHub exists to make learning and trivia engaging, competitive, and social ("Play, Share, Earn!"). Success means visitors quickly discover compelling quizzes, return for daily challenges, author quality community content, and stay engaged through achievements, rankings, and streaks.
 
 ## Positioning
 
-A community-driven, gamified social quiz platform that pairs user-generated quiz authoring with competitive features (daily challenges, tournaments, leaderboards, coin rewards, and social activity) rather than dry assessment or isolated flashcard drills.
+A community-driven, gamified social quiz platform that pairs user-generated quiz authoring with competitive features (daily challenges, live battles, leaderboards, achievements, and social activity) rather than dry assessment or isolated flashcard drills.
 
 ## Operating Context
 
 - **Environment:** Responsive desktop and mobile web, optimized for both touch and desktop devices with PWA support.
-- **Session Types:** Fast micro-sessions (3–5 minute daily challenges, quick trivia runs) and deeper engagement (authoring multi-question quizzes, participating in multi-round tournaments).
+- **Session Types:** Fast micro-sessions (3–5 minute daily challenges, quick trivia runs) and deeper engagement (authoring multi-question quizzes, competing in live multiplayer battles).
 - **Backend Architecture:** Integrates with NestJS API backend via Orval-generated TypeScript SDK, WebSockets for real-time interactions, and RFC 7807 problem details.
 
 ## Capabilities and Constraints
 
 - **Confirmed Capabilities:**
-  - Quiz discovery: categorized browsing, search, tags, featured/trending/popular bundles.
+  - Quiz discovery: categorized browsing, search, featured/trending/popular bundles.
   - Quiz play: timed questions, instant scoring, attempt reviews, bookmarking, and comment discussions.
   - Authoring: quiz creation workflow with question configuration, time limits, and category assignment.
-  - Gamification & Social: coins economy, daily challenges, achievements, leaderboards, rankings, tournaments, friends list, and user profiles.
+  - Gamification & Social: daily challenges, achievements, leaderboards, rankings, live battles, friends list, and user profiles.
   - Administration: management queue, content review, and platform moderation.
 - **Technical Constraints:**
   - Next.js 16 App Router with React 19.
@@ -56,7 +56,7 @@ A community-driven, gamified social quiz platform that pairs user-generated quiz
 
 ## Product Principles
 
-- **Gamification Rewards Curiosity:** Achievements, coins, and streaks should motivate learning and play without feeling exploitative or noisy.
+- **Gamification Rewards Curiosity:** Achievements, XP, and streaks should motivate learning and play without feeling exploitative or noisy.
 - **Creation Is as First-Class as Playing:** Authoring a quiz must feel intuitive, flexible, and rewarding.
 - **Social Connection Fuels Momentum:** Quizzing is elevated through friendly rivalry, leaderboards, shared quizzes, and community commentary.
 - **Uncompromising Responsiveness & Polish:** Timers, answer selections, and score reveals must be instantaneous, reliable, and accessible on any device.

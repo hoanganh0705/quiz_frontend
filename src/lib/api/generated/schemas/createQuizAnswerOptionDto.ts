@@ -20,4 +20,10 @@ export interface CreateQuizAnswerOptionDto {
   value: string;
   /** Whether this is the correct answer */
   isCorrect: boolean;
+  /**
+   * Optional explanation for why this answer option is correct or incorrect
+   * @maxLength 1000
+   * @nullable
+   */
+  explanation?: string | null;
 }

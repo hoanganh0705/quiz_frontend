@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import {
+  AuditActionShell,
+  type AuditActionBreadcrumb,
+} from "@/features/admin/components/AuditActionShell";
+import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,27 +24,19 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 
-import { pushErrorToast } from "@/lib/toast";
-import { useToast } from "@/providers/ToastProvider";
-
-import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
-import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
-
-import { useResolveCommentReport } from "../hooks/useResolveCommentReport";
 import {
   COMMENT_REPORT_ACTIONS,
   type CommentReportConsumerAction,
 } from "../action-enum";
-import type { CommentReportDto } from "../admin-comment-report-types";
+import { useResolveCommentReport } from "../hooks/useResolveCommentReport";
+
 import type { ApiError } from "@/lib/api/core/ApiError";
+import type { CommentReportDto } from "../admin-comment-report-types";
 
 export interface CommentReportActionConfirmDialogProps {
   open: boolean;
-
   report: CommentReportDto | null;
-
   action: CommentReportConsumerAction | null;
-
   onClose: () => void;
 }
 
@@ -49,6 +50,14 @@ interface OutcomeNoticeProps {
     | null;
   error: ApiError | null;
   reportId: string;
+}
+
+function formatReason(reason: string): string {
+  if (!reason) return "Reported comment";
+  return reason
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 function OutcomeNotice({
@@ -67,25 +76,25 @@ function OutcomeNotice({
   } else if (outcome === "not-found") {
     title = "Report no longer exists";
     description =
-      "Another admin already resolved this report, or the comment was deleted. The queue has been refreshed.";
+      "Another moderator already resolved this report, or the comment was deleted. The queue has been refreshed.";
   } else if (outcome === "already-resolved") {
     title = "Report already handled";
     description =
-      "Another admin already resolved this report. The queue has been refreshed.";
+      "Another moderator already resolved this report. The queue has been refreshed.";
   } else {
     title = "Could not save the action";
     description =
-      "The resolve request failed. The status was not changed. Copy the request id and retry.";
+      "The moderation request failed. The status was not changed. Copy the request ID and retry.";
   }
 
   return (
     <div
       role="alert"
-      className="rounded-md border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-3 py-2 text-xs text-foreground"
+      className="rounded-lg border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-3.5 py-2.5 text-xs text-foreground"
       data-testid={`comment-report-confirm-outcome-${reportId}`}
     >
       <p className="font-semibold text-destructive">{title}</p>
-      <p className="mt-1 text-muted-foreground">{description}</p>
+      <p className="mt-1 text-foreground/85 leading-relaxed">{description}</p>
       <RequestIdBanner error={error} />
     </div>
   );
@@ -136,16 +145,21 @@ export function CommentReportActionConfirmDialog({
     if (report === null || action === null) {
       throw new Error("Cannot resolve without a report and an action.");
     }
-    return resolve(report.reportId, action);
+    const outcome = await resolve(report.reportId, action);
+    if (outcome.kind !== "success") {
+      throw outcome.cause ?? new Error("Moderation action did not succeed.");
+    }
+    return outcome;
   }, [report, action, resolve]);
 
-  const handleShellComplete = useCallback(
-    (result: unknown) => {
-      if (result !== undefined && result !== null) {
+  const handleShellBreadcrumb = useCallback(
+    (breadcrumb: AuditActionBreadcrumb) => {
+      if (breadcrumb.status === "success") {
         toast.success(
           "Report resolved",
-          "The comment report action has been applied.",
+          "The comment moderation action has been applied.",
         );
+        setTypedInput("");
         onClose();
       }
     },
@@ -154,7 +168,10 @@ export function CommentReportActionConfirmDialog({
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
-      if (!next) onClose();
+      if (!next) {
+        setTypedInput("");
+        onClose();
+      }
     },
     [onClose],
   );
@@ -188,22 +205,27 @@ export function CommentReportActionConfirmDialog({
           <AlertDialogTitle>{metadata.label}</AlertDialogTitle>
           <AlertDialogDescription>
             {metadata.requiresCompanionHide
-              ? "This will hide the reported comment and mark the report as resolved. The comment can be restored later."
-              : `This will change the report's status to ${metadata.sdkStatus}.`}
+              ? "This will hide the reported comment from public view and mark the report as resolved. You can restore the comment later."
+              : `This will update the report status to "${metadata.sdkStatus}".`}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <div
-          className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground"
+          className="rounded-lg border border-border bg-muted/35 px-3.5 py-2.5 text-xs text-foreground space-y-1"
           data-testid={`comment-report-confirm-summary-${report.reportId}`}
         >
-          <p className="font-semibold">Offending comment</p>
-          <p className="mt-1">
-            Comment id: <span className="font-mono">{report.commentId}</span>
+          <p className="font-semibold text-foreground">Reported comment</p>
+          <p className="text-muted-foreground">
+            Reason:{" "}
+            <span className="font-medium text-foreground">
+              {formatReason(report.reason)}
+            </span>
           </p>
-          <p className="mt-2 text-foreground/80">
-            Reason: <span className="font-medium text-foreground">{report.reason}</span>
-          </p>
+          {report.details ? (
+            <p className="text-muted-foreground line-clamp-2">
+              &ldquo;{report.details}&rdquo;
+            </p>
+          ) : null}
         </div>
 
         {metadata.requiresTypedConfirm && metadata.confirmString !== null ? (
@@ -237,7 +259,10 @@ export function CommentReportActionConfirmDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending} onClick={onClose}>
+          <AlertDialogCancel
+            disabled={isPending}
+            onClick={() => handleOpenChange(false)}
+          >
             Cancel
           </AlertDialogCancel>
           <AuditActionShell
@@ -245,7 +270,7 @@ export function CommentReportActionConfirmDialog({
             before={beforeSnapshot}
             redactFields={["reporterId", "details"]}
             mutate={mutate}
-            onBreadcrumb={handleShellComplete}
+            onBreadcrumb={handleShellBreadcrumb}
           >
             {(shell) => (
               <Button
@@ -256,9 +281,7 @@ export function CommentReportActionConfirmDialog({
                     : "default"
                 }
                 disabled={confirmDisabled || shell.isPending}
-                onClick={() => {
-                  mutate().catch(() => undefined);
-                }}
+                onClick={shell.retry}
                 data-testid={`comment-report-confirm-action-${report.reportId}`}
               >
                 {isPending || shell.isPending ? "Working…" : metadata.label}

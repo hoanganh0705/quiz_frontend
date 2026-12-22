@@ -6,6 +6,10 @@ import { coerceToApiError } from "@/lib/api";
 
 import { CHAT_KEYS } from "@/features/chat/query-keys";
 import { sendMessage } from "@/features/chat/services";
+import {
+  applyMessageToConversationsCache,
+  scheduleChatInvalidation,
+} from "@/features/chat/utils/chat-cache";
 
 import type { InfiniteData } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
@@ -97,26 +101,30 @@ export function useSendMessage() {
         deliveryState: "sending",
       };
 
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(key, (prev) =>
-        upsertMessageInPages(prev, optimistic),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: key },
+        (prev) => upsertMessageInPages(prev, optimistic),
       );
 
       return { clientMessageId, conversationId: variables.conversationId };
     },
     onSuccess: (saved, _variables, context) => {
       const conversationId = context?.conversationId ?? saved.conversationId;
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(
-        CHAT_KEYS.messages(conversationId),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(conversationId) },
         (prev) => upsertMessageInPages(prev, saved),
       );
-      void queryClient.invalidateQueries({
-        queryKey: CHAT_KEYS.conversations(),
+      const updated = applyMessageToConversationsCache(queryClient, saved, {
+        incrementUnread: false,
       });
+      if (!updated) {
+        scheduleChatInvalidation(queryClient, { conversations: true });
+      }
     },
     onError: (_err, _variables, context) => {
       if (!context) return;
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(
-        CHAT_KEYS.messages(context.conversationId),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(context.conversationId) },
         (prev) => {
           if (!prev) return prev;
           return {
@@ -135,9 +143,21 @@ export function useSendMessage() {
     },
   });
 
+  const send: typeof mutation.mutate = (variables, options) => {
+    const clientMessageId =
+      variables.clientMessageId ?? createClientMessageId();
+    return mutation.mutate({ ...variables, clientMessageId }, options);
+  };
+
+  const sendAsync: typeof mutation.mutateAsync = (variables, options) => {
+    const clientMessageId =
+      variables.clientMessageId ?? createClientMessageId();
+    return mutation.mutateAsync({ ...variables, clientMessageId }, options);
+  };
+
   return {
-    send: mutation.mutate,
-    sendAsync: mutation.mutateAsync,
+    send,
+    sendAsync,
     isSending: mutation.isPending,
     error: mutation.error ?? null,
     reset: mutation.reset,

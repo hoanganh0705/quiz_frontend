@@ -7,11 +7,6 @@ export const PERMISSIONS = {
   comment_hide: "comment_hide",
   comment_restore: "comment_restore",
 
-  tag_create: "tag_create",
-  tag_update: "tag_update",
-  tag_delete: "tag_delete",
-  tag_restore: "tag_restore",
-
   category_create: "category_create",
   category_update: "category_update",
   category_delete: "category_delete",
@@ -23,10 +18,6 @@ export const PERMISSIONS = {
 
   achievement_reevaluate: "achievement_reevaluate",
   achievement_badge_revoke: "achievement_badge_revoke",
-
-  tournament_create: "tournament_create",
-  tournament_update: "tournament_update",
-  tournament_delete: "tournament_delete",
 
   user_grant_role: "user_grant_role",
   user_revoke_role: "user_revoke_role",
@@ -53,10 +44,6 @@ export const ADMIN_PERMISSION_DESCRIPTIONS: Readonly<
   comment_report_update: "Update comment moderation reports",
   comment_hide: "Hide comments",
   comment_restore: "Restore hidden comments",
-  tag_create: "Create tags",
-  tag_update: "Update tags",
-  tag_delete: "Delete tags",
-  tag_restore: "Restore deleted tags",
   category_create: "Create categories",
   category_update: "Update categories",
   category_delete: "Delete categories",
@@ -66,15 +53,12 @@ export const ADMIN_PERMISSION_DESCRIPTIONS: Readonly<
   ranking_consistency_check: "Check ranking consistency",
   achievement_reevaluate: "Re-evaluate user achievements",
   achievement_badge_revoke: "Revoke badges from users",
-  tournament_create: "Create tournaments",
-  tournament_update: "Update tournaments",
-  tournament_delete: "Delete tournaments",
   user_grant_role: "Grant roles to users",
   user_revoke_role: "Revoke roles from users",
   audit_log_read: "Inspect administrative audit logs",
   payment_read: "View payment orders and trigger gateway reconciliation",
   payment_refund: "Initiate/complete refunds and retry failed fulfillments",
-  payment_catalog_manage: "Create and update payment coin packs",
+  payment_catalog_manage: "Create and update payment products",
 });
 
 export function getAdminPermissionLabel(name: AdminPermission): string {

@@ -4,7 +4,7 @@ export default function OnboardingLoading() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Progress Header */}
-      <div className="w-full px-4 py-6 border-b border-border">
+      <div className="w-full px-4 py-6">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-3">
             <Skeleton className="h-4 w-24" />

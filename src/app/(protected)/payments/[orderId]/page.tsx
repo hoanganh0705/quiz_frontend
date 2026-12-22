@@ -8,7 +8,7 @@ import { buildMetadata } from "@/shared/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Checkout | QuizHub",
-  description: "Complete your VietQR payment and view live coin credit status.",
+  description: "Complete your payment and view live order status.",
   path: "/payments",
 });
 

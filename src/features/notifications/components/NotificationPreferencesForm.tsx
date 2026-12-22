@@ -157,7 +157,6 @@ const CATEGORY_CONFIG: ReadonlyArray<{
   key: keyof Pick<
     NotificationPreferences,
     | "achievementEnabled"
-    | "tournamentEnabled"
     | "rankEnabled"
     | "friendEnabled"
     | "commentEnabled"
@@ -172,11 +171,6 @@ const CATEGORY_CONFIG: ReadonlyArray<{
     title: "Achievement & badge updates",
     description:
       "When you earn a new badge, level up, or hit a streak milestone.",
-  },
-  {
-    key: "tournamentEnabled",
-    title: "Tournament activity",
-    description: "Invites, start reminders, and leaderboard changes.",
   },
   {
     key: "rankEnabled",

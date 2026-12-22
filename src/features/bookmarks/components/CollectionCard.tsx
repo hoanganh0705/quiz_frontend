@@ -54,38 +54,40 @@ const CollectionCard = memo(function CollectionCard({
   return (
     <div
       onClick={handleSelect}
-      className={`group relative p-4 rounded-xl border cursor-pointer transition-all ${
+      className={`group relative overflow-hidden rounded-xl border bg-card p-4 cursor-pointer transition-all ${
         isSelected
-          ? "border-default bg-default/5 shadow-sm"
-          : "border-border hover:border-ring hover:shadow-sm"
+          ? "border-brand bg-brand/5 shadow-sm"
+          : "border-border hover:border-brand/40 hover:shadow-sm"
       }`}
     >
-      {/* Color indicator */}
-      <div
-        className={`absolute top-0 left-0 w-1 h-full rounded-l-xl ${colorClasses.accentBar}`}
-      />
-
-      <div className="flex items-start justify-between pl-2">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${colorClasses.badgeBg}`}
+          >
             <FolderOpen
-              className={`h-4 w-4 shrink-0 ${colorClasses.iconText}`}
+              className={`h-5 w-5 ${colorClasses.iconText}`}
               aria-hidden="true"
             />
-            <h4 className="font-medium text-sm truncate">{collection.name}</h4>
           </div>
 
-          {collection.description && (
-            <p className="text-xs text-muted-foreground line-clamp-1 mb-2">
-              {collection.description}
-            </p>
-          )}
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-sm text-foreground truncate group-hover:text-brand transition-colors">
+              {collection.name}
+            </h3>
 
-          <span className="text-xs text-muted-foreground font-mono tabular-nums">
-            {collection.quizCount === 0
-              ? "No quizzes saved yet"
-              : `${collection.quizCount} ${collection.quizCount === 1 ? "quiz" : "quizzes"}`}
-          </span>
+            {collection.description && (
+              <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">
+                {collection.description}
+              </p>
+            )}
+
+            <p className="mt-1.5 text-xs text-muted-foreground font-mono tabular-nums">
+              {collection.quizCount === 0
+                ? "No quizzes saved yet"
+                : `${collection.quizCount} ${collection.quizCount === 1 ? "quiz" : "quizzes"}`}
+            </p>
+          </div>
         </div>
 
         {hasActions && (

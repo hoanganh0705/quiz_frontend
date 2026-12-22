@@ -8,9 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getAuthToken } from "@/lib/auth/auth-cookies";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { CoinBalanceSyncLayer } from "@/features/coins/components/CoinBalanceSyncLayer";
-import { RewardToast } from "@/features/coins/components/RewardToast";
-import { useResetCoinStore } from "@/features/coins/store/coin-store";
+import { ChatPresenceSyncLayer } from "@/features/chat/components/ChatPresenceSyncLayer";
 import {
   useFetchCurrentUser,
   useIsUserLoading,
@@ -49,13 +47,6 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
   const user = useUser();
   const isUserLoading = useIsUserLoading();
   const fetchCurrentUser = useFetchCurrentUser();
-  const resetCoinStore = useResetCoinStore();
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      resetCoinStore();
-    }
-  }, [isAuthenticated, resetCoinStore]);
 
   useEffect(() => {
     useUserStore.persist.rehydrate();
@@ -132,6 +123,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
     return (
       <div id="main-content" tabIndex={-1} className="outline-none">
         {children}
+        <ChatPresenceSyncLayer />
       </div>
     );
   }
@@ -153,8 +145,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
 
       <QuickSearch />
       <ShortcutsHelpModal />
-      <CoinBalanceSyncLayer />
-      <RewardToast />
+      <ChatPresenceSyncLayer />
     </SidebarProvider>
   );
 }

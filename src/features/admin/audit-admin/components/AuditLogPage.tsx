@@ -134,9 +134,6 @@ function AuditLogPageContent(): React.ReactElement {
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Audit Log
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Real-time administrative operations, security events, and platform activity trail.
-            </p>
           </div>
           <AuditLogExportButton filters={filters} exportSupported={false} />
         </div>
@@ -158,9 +155,6 @@ function AuditLogPageContent(): React.ReactElement {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Audit Log
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Real-time administrative operations, security events, and platform activity trail.
-          </p>
         </div>
         <AuditLogExportButton filters={filters} onExport={handleExport} />
       </div>

@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 
 import { Loader2, Swords } from "lucide-react";
 
+import { isApiError } from "@/lib/api/core/ApiError";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useCreateInstance } from "@/features/instances/hooks/useCreateInstance";
+import { VipUpgradeDialog } from "@/features/vip";
 
 import { Button } from "@/components/ui/Button";
 
@@ -34,6 +36,7 @@ export function HostLiveRoomCta({
     bootstrapState === "authenticated" && currentUser !== null;
 
   const { create, isCreating, error } = useCreateInstance();
+  const [vipDialogOpen, setVipDialogOpen] = React.useState(false);
 
   const returnPath = idOrSlug ? `/quizzes/${idOrSlug}` : `/quizzes/${quizId}`;
 
@@ -67,6 +70,10 @@ export function HostLiveRoomCta({
         }
       }
     } catch (err) {
+      if (isApiError(err) && err.code === "VIP_REQUIRED_LARGE_ROOM") {
+        setVipDialogOpen(true);
+        return;
+      }
       pushErrorToast(toast, err, "Couldn't create live room");
     }
   };
@@ -106,6 +113,11 @@ export function HostLiveRoomCta({
           {error.message || "Failed to create room. Please try again."}
         </span>
       )}
+      <VipUpgradeDialog
+        open={vipDialogOpen}
+        onOpenChange={setVipDialogOpen}
+        trigger="large-room"
+      />
     </div>
   );
 }

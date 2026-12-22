@@ -17,7 +17,7 @@ const BODY = "flex flex-1 flex-col gap-2 p-4";
 
 const TITLE = "line-clamp-2 text-base font-semibold leading-snug";
 
-const DESCRIPTION = "line-clamp-2 text-sm text-muted-foreground";
+const DESCRIPTION = "line-clamp-2 text-sm text-muted-foreground text-pretty";
 
 const META_ROW =
   "mt-auto flex items-center gap-2 text-xs text-muted-foreground";
@@ -95,7 +95,7 @@ const FALLBACK_BASE =
   "flex h-full w-full items-center justify-center font-semibold uppercase text-muted-foreground";
 
 /**
- * Shared card primitive for any clickable entity (quiz, category, tag, …)
+ * Shared card primitive for any clickable entity (quiz, category, …)
  * presented as a grid tile with a cover image, title, optional description,
  * and meta row. Renders an `<a>` so the entire tile is the navigation target.
  *

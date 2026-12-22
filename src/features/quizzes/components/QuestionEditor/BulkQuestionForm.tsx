@@ -73,7 +73,7 @@ function BulkQuestionPasteArea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        placeholder={`Paste your questions here...\n\nFormat: questionText, type, option1, option2, correctIndex\n\nExample:\n"What is 2+2?","single_choice","3","4","1"\n"Capital of France?","single_choice","Paris","London","0"`}
+        placeholder={`Paste your questions here...\n\nFormat: questionText, type, option1 [:: optionExplanation], option2 [:: optionExplanation], correctIndex [, questionExplanation]\n\nExample:\n"What is 2+2?","single_choice","3 :: Off by one","4 :: 2 plus 2 equals 4","1","Basic integer addition"\n"Capital of France?","single_choice","Paris","London","0"`}
         className={cn(
           "min-h-48 w-full rounded-md border bg-background px-3 py-2 font-mono text-sm",
           "placeholder:text-muted-foreground",
@@ -149,14 +149,10 @@ function BulkResultList({ results }: BulkResultListProps): React.ReactElement {
             {/* Message */}
             <div className="flex-1">
               {result.status === 201 ? (
-                <p className="text-sm text-green-700">
-                  Created successfully
-                  {result.questionId &&
-                    ` (${result.questionId.slice(0, 8)}...)`}
-                </p>
+                <p className="text-sm text-green-700">Created successfully</p>
               ) : (
                 <p className="text-sm text-red-700">
-                  {result.message || `Failed (${result.code})`}
+                  {result.message || "Could not save this question"}
                 </p>
               )}
             </div>
@@ -175,7 +171,7 @@ function buildBulkPayload(
     questions: Array<{
       position: number;
       questionText: string;
-      imageUrl?: string;
+      explanation?: string | null;
       answerOptions: CreateAnswerOptionDto[];
     }>;
   };
@@ -184,7 +180,7 @@ function buildBulkPayload(
   const payload: Array<{
     position: number;
     questionText: string;
-    imageUrl?: string;
+    explanation?: string | null;
     answerOptions: CreateAnswerOptionDto[];
   }> = [];
   const parseErrors: Array<{ index: number; message: string }> = [];
@@ -201,10 +197,12 @@ function buildBulkPayload(
     payload.push({
       position: startPosition + i,
       questionText: v.questionText,
+      explanation: v.explanation ?? null,
       answerOptions: v.options.map((optValue, optIdx) => ({
         position: optIdx + 1,
         value: optValue,
         isCorrect: v.correctIndices.includes(optIdx),
+        explanation: v.optionExplanations[optIdx] ?? null,
       })),
     });
   });
@@ -333,15 +331,24 @@ export const BulkQuestionForm = memo(function BulkQuestionForm({
         <div className="rounded-md bg-muted/50 p-4">
           <h4 className="text-sm font-medium">Format guide</h4>
           <p className="mt-1 text-xs text-muted-foreground">
-            Each row should contain: question text, type, options, and the
-            correct option index.
+            Each row should contain: question text, type, options (optionally
+            with{" "}
+            <code className="font-mono text-foreground">
+              Option :: Explanation
+            </code>
+            ), the 0-based correct option index, and an optional overall
+            explanation column.
           </p>
           <pre className="mt-2 overflow-x-auto text-xs text-muted-foreground">
-            {`"Question text","type","Option 1","Option 2","0"`}
+            {`"Question text","single_choice","Option 1 :: Why option 1","Option 2 :: Why option 2","0","Overall explanation"`}
           </pre>
           <p className="mt-2 text-xs text-muted-foreground">
             Valid types: single_choice, multiple_choice, true_false,
             short_answer
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Images cannot be attached during bulk import. After adding
+            questions, edit individual questions above to upload images.
           </p>
         </div>
 

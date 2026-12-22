@@ -8,10 +8,8 @@
  * |-----------------------------------|------|------------------------------------|
  * | `/api/v1/auth/me`                 | GET  | Auth bootstrap                     |
  * | `/api/v1/categories/popular`      | GET  | Category options for picker         |
- * | `/api/v1/tags/popular`            | GET  | Tag suggestions                     |
  * | `/api/v1/quizzes/:slug`           | GET  | Slug availability (404 = available) |
  * | `/api/v1/quizzes`                 | POST | Quiz creation                      |
- * | `/api/v1/tags/:slug`             | GET  | Tag resolution during submit        |
  */
 
 import type { Page, Request } from "@playwright/test";
@@ -67,47 +65,6 @@ function makeCategoriesPopular() {
         quizCount: 25,
       },
     ],
-  };
-}
-
-function makeTagsPopular() {
-  return {
-    data: [
-      {
-        rank: 1,
-        tagId: "tag-001",
-        name: "Trivia",
-        slug: "trivia",
-        totalScore: "100",
-      },
-      {
-        rank: 2,
-        tagId: "tag-002",
-        name: "Beginner",
-        slug: "beginner",
-        totalScore: "90",
-      },
-      {
-        rank: 3,
-        tagId: "tag-003",
-        name: "Multiple Choice",
-        slug: "multiple-choice",
-        totalScore: "80",
-      },
-      {
-        rank: 4,
-        tagId: "tag-004",
-        name: "Pop Culture",
-        slug: "pop-culture",
-        totalScore: "75",
-      },
-    ],
-  };
-}
-
-function makeTag(tagId: string, name: string, slug: string) {
-  return {
-    data: { tagId, name, slug },
   };
 }
 
@@ -203,45 +160,6 @@ export async function stubCreateQuiz(
         contentType: "application/json",
         body: JSON.stringify(makeCategoriesPopular()),
       });
-      return;
-    }
-
-    // ── Tag suggestions ────────────────────────────────────────────────
-    if (pathname.endsWith("/tags/popular")) {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(makeTagsPopular()),
-      });
-      return;
-    }
-
-    // ── Tag resolution (GET /tags/:slug) ───────────────────────────
-    const tagSlugMatch = pathname.match(/^\/api\/v1\/tags\/([^/]+)$/);
-    if (tagSlugMatch && method === "GET") {
-      const slug = tagSlugMatch[1]!;
-      const tagData = makeTagsPopular().data.find((t) => t.slug === slug);
-      if (tagData) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(
-            makeTag(tagData.tagId, tagData.name, tagData.slug),
-          ),
-        });
-      } else {
-        // Unknown tag slug → 404 (handled gracefully by useTagSlugsToIds)
-        await route.fulfill({
-          status: 404,
-          contentType: "application/json",
-          body: JSON.stringify({
-            type: "about:blank",
-            title: "Not Found",
-            status: 404,
-            extensions: { code: "GLOBAL_NOT_FOUND" },
-          }),
-        });
-      }
       return;
     }
 

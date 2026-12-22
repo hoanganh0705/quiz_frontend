@@ -170,7 +170,7 @@ describe("useAttemptRunner — drafts", () => {
 describe("useAttemptRunner — abandon", () => {
   it("abandon() calls confirm and emits navigation intent", async () => {
     useActiveAttemptMock.mockReturnValueOnce({
-      attempt: { attemptId: "attempt-1", status: "started" } as any,
+      attempt: { attemptId: "attempt-1", status: "started" } as never,
       isLoading: false,
       error: null,
       retry: vi.fn(async () => undefined),

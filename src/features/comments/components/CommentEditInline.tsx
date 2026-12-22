@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/Textarea";
-import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
-import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
+import { cn } from "@/shared/utils/merge-class-names";
 
-import { useEditComment } from "@/features/comments/hooks/useEditComment";
 import { useDeleteComment } from "@/features/comments/hooks/useDeleteComment";
+import { useEditComment } from "@/features/comments/hooks/useEditComment";
+
+import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
+import { Button } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/Textarea";
 
 export interface CommentEditInlineProps {
   commentId: string;
@@ -46,7 +47,6 @@ export function CommentEditInline({
   const [draftBody, setDraftBody] = useState(initialBody);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const seenInitialRef = useRef(initialBody);
   const lastEditErrorRef = useRef<unknown>(null);
   const lastDeleteErrorRef = useRef<unknown>(null);
 
@@ -64,15 +64,6 @@ export function CommentEditInline({
     quizId,
     parentId: parentCommentId,
   });
-
-  useEffect(() => {
-    if (seenInitialRef.current !== initialBody) {
-      seenInitialRef.current = initialBody;
-      if (!editing) {
-        setDraftBody(initialBody);
-      }
-    }
-  }, [initialBody, editing]);
 
   useEffect(() => {
     if (!editError) {
@@ -129,61 +120,81 @@ export function CommentEditInline({
   if (editing) {
     return (
       <div
-        className={cn("flex flex-col gap-2", className)}
+        className={cn(
+          "basis-full w-full mt-2 flex flex-col gap-2 rounded-2xl border border-border bg-muted/35 p-3",
+          className,
+        )}
         data-testid={`comment-edit-${commentId}`}
       >
         <Textarea
           data-testid={`comment-edit-body-${commentId}`}
           value={draftBody}
           onChange={(e) => setDraftBody(e.currentTarget.value)}
-          rows={4}
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              !e.shiftKey &&
+              !e.nativeEvent.isComposing &&
+              editValid &&
+              !isEditing
+            ) {
+              e.preventDefault();
+              void handleSave();
+            }
+          }}
+          rows={3}
           maxLength={maxLength}
+          disabled={isEditing}
+          autoFocus
+          className="rounded-xl bg-background text-sm"
         />
-        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
-          <span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-mono text-muted-foreground tabular-nums">
             {trimmed.length} / {maxLength}
           </span>
-          {editErrorCopy && (
+          {editErrorCopy ? (
             <span
               role="alert"
               data-testid={`comment-edit-error-${commentId}`}
-              className="text-destructive"
+              className="font-sans text-xs text-destructive"
             >
               {editErrorCopy.title}
             </span>
-          )}
-        </div>
-        <div className="flex gap-2 justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setEditing(false);
-              setDraftBody(initialBody);
-            }}
-            disabled={isEditing}
-            data-testid={`comment-edit-cancel-${commentId}`}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            disabled={!editValid || isEditing}
-            onClick={handleSave}
-            aria-busy={isEditing || undefined}
-            data-testid={`comment-edit-save-${commentId}`}
-          >
-            {isEditing && (
-              <Loader2
-                className="mr-2 animate-spin motion-reduce:animate-none"
-                size={16}
-                aria-hidden
-              />
-            )}
-            Save
-          </Button>
+          ) : null}
+          <div className="ml-auto flex gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setEditing(false);
+                setDraftBody(initialBody);
+              }}
+              disabled={isEditing}
+              className="h-7 px-2.5 text-xs"
+              data-testid={`comment-edit-cancel-${commentId}`}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!editValid || isEditing}
+              onClick={handleSave}
+              aria-busy={isEditing || undefined}
+              className="h-7 px-3 text-xs"
+              data-testid={`comment-edit-save-${commentId}`}
+            >
+              {isEditing ? (
+                <Loader2
+                  className="mr-1.5 animate-spin motion-reduce:animate-none"
+                  size={12}
+                  aria-hidden="true"
+                />
+              ) : null}
+              Save
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -192,29 +203,30 @@ export function CommentEditInline({
   return (
     <>
       <div
-        className={cn("inline-flex items-center gap-1", className)}
+        className={cn("inline-flex items-center gap-3", className)}
         data-testid={`comment-edit-actions-${commentId}`}
       >
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon"
           aria-label="Edit comment"
-          onClick={() => setEditing(true)}
+          onClick={() => {
+            setDraftBody(initialBody);
+            setEditing(true);
+          }}
+          className="font-semibold text-muted-foreground hover:text-foreground hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
           data-testid={`comment-edit-open-${commentId}`}
         >
-          <Pencil size={16} aria-hidden />
-        </Button>
-        <Button
+          Edit
+        </button>
+        <button
           type="button"
-          variant="ghost"
-          size="icon"
           aria-label="Delete comment"
           onClick={() => setConfirmOpen(true)}
+          className="font-semibold text-muted-foreground hover:text-destructive hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
           data-testid={`comment-delete-open-${commentId}`}
         >
-          <Trash2 size={16} aria-hidden />
-        </Button>
+          Delete
+        </button>
       </div>
 
       <ConfirmDialog
@@ -227,15 +239,15 @@ export function CommentEditInline({
         data-testid={`comment-delete-confirm-${commentId}`}
       />
 
-      {deleteErrorCopy && (
+      {deleteErrorCopy ? (
         <p
           role="alert"
           data-testid={`comment-delete-error-${commentId}`}
-          className="text-xs text-destructive"
+          className="basis-full text-xs text-destructive"
         >
           {deleteErrorCopy.title}: {deleteErrorCopy.body}
         </p>
-      )}
+      ) : null}
     </>
   );
 }

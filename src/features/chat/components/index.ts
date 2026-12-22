@@ -1,3 +1,4 @@
+export { ChatPresenceSyncLayer } from "./ChatPresenceSyncLayer";
 export { ConversationList } from "./ConversationList";
 export { ConversationListItem } from "./ConversationListItem";
 export { MessageBubble } from "./MessageBubble";

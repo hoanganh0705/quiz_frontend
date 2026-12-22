@@ -1,9 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-
-import { Badge } from "@/components/ui/Badge";
-import { RANKING_RESET_IRREVERSIBILITY_NOTICE } from "../ranking-confirm-strings";
+import { Info } from "lucide-react";
 
 export interface RankingCrossUserImpactWarningProps {
   affectedUserCount?: number | null;
@@ -15,38 +12,32 @@ export function RankingCrossUserImpactWarning({
   return (
     <div
       data-testid="ranking-cross-user-impact-warning"
-      role="alert"
-      className="flex flex-col gap-3 rounded-md border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 p-4"
+      role="note"
+      className="flex items-start gap-2.5 border-l-2 border-destructive pl-3 py-1 text-xs text-foreground"
     >
-      {/* Header badge */}
-      <div className="flex items-center gap-2">
-        <AlertTriangle
-          className="h-4 w-4 text-destructive"
-          aria-hidden="true"
-        />
-        <Badge variant="destructive">
-          Cross-user impact
-        </Badge>
-      </div>
-
-      {/* Irreversibility notice */}
-      <p className="text-sm font-medium text-foreground">
-        {RANKING_RESET_IRREVERSIBILITY_NOTICE}
+      <Info
+        className="mt-0.5 size-3.5 shrink-0 text-destructive"
+        aria-hidden="true"
+      />
+      <p className="leading-relaxed text-pretty">
+        Snapshots current standings to history, crowns the period leader, and
+        resets this period&apos;s XP to{" "}
+        <span className="font-mono font-semibold tabular-nums">0</span> across
+        all ranked players.
+        {affectedUserCount !== undefined && affectedUserCount !== null ? (
+          <>
+            {" "}
+            Last run affected{" "}
+            <strong
+              data-testid="ranking-affected-user-count"
+              className="font-mono font-semibold tabular-nums text-destructive"
+            >
+              {affectedUserCount.toLocaleString()}
+            </strong>{" "}
+            user{affectedUserCount === 1 ? "" : "s"}.
+          </>
+        ) : null}
       </p>
-
-      {/* Affected user count */}
-      {affectedUserCount !== undefined && affectedUserCount !== null ? (
-        <p
-          data-testid="ranking-affected-user-count"
-          className="text-sm text-destructive"
-        >
-          This action affects{" "}
-          <span className="font-semibold">
-            {affectedUserCount.toLocaleString()}
-          </span>{" "}
-          user{affectedUserCount === 1 ? "" : "s"}.
-        </p>
-      ) : null}
     </div>
   );
 }

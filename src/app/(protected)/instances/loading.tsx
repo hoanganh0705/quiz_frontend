@@ -5,7 +5,7 @@ export default function InstancesLoading() {
   return (
     <main className="min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-8">
       {/* Header Skeleton */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Skeleton className="h-9 w-72 mb-1" />
           <Skeleton className="h-5 w-96 max-w-full" />

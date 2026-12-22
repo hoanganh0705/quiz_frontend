@@ -7,8 +7,6 @@ export type UserActivityItemDtoType =
   | "badge_revoked"
   | "rank_milestone"
   | "peak_rank_achieved"
-  | "tournament_joined"
-  | "tournament_won"
   | "comment_created"
   | "quiz_completed"
   | "quiz_milestone"
@@ -58,14 +56,6 @@ export type RankMilestonePayload = UserActivityItemDtoPayload & {
   type: "rank_milestone";
 };
 
-export type TournamentJoinedPayload = UserActivityItemDtoPayload & {
-  type: "tournament_joined";
-};
-
-export type TournamentWonPayload = UserActivityItemDtoPayload & {
-  type: "tournament_won";
-};
-
 export type QuizCompletedPayload = UserActivityItemDtoPayload & {
   type: "quiz_completed";
 };
@@ -86,16 +76,6 @@ export function isBadgeActivity(
   item: UserActivityItemDto,
 ): item is UserActivityItemDto & { payload: BadgeEarnedPayload } {
   return item.type === "badge_earned";
-}
-
-export function isTournamentActivity(
-  item: UserActivityItemDto,
-): item is
-  | (UserActivityItemDto & { payload: TournamentJoinedPayload })
-  | (UserActivityItemDto & { payload: TournamentWonPayload }) {
-  return (
-    item.type === "tournament_joined" || item.type === "tournament_won"
-  );
 }
 
 export function isQuizActivity(

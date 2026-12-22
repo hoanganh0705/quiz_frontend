@@ -1,10 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  AttemptResultView,
-  type AttemptResultViewProps,
-} from "@/features/attempts/pages/AttemptResultView";
+import { AttemptResultView } from "@/features/attempts/pages/AttemptResultView";
+
+import type { AttemptResultViewProps } from "@/features/attempts/pages/AttemptResultView";
 import type { AttemptResultDto } from "@/features/attempts/types/attempt-result.types";
 
 const AttemptDetailPage = (props: Omit<AttemptResultViewProps, "mode">) => (
@@ -148,6 +147,22 @@ describe("AttemptDetailPage - read-only composition", () => {
     });
 
     render(<AttemptDetailPage attemptId="a1" />);
+
+    expect(
+      screen.getByTestId("attempt-detail-page-skeleton"),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the skeleton when attemptId is null", () => {
+    useAttemptResultMock.mockReturnValue({
+      result: null,
+      isLoading: false,
+      hasResolved: true,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    render(<AttemptDetailPage attemptId={null} />);
 
     expect(
       screen.getByTestId("attempt-detail-page-skeleton"),

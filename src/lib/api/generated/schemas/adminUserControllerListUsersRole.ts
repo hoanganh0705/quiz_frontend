@@ -11,7 +11,7 @@ export type AdminUserControllerListUsersRole = typeof AdminUserControllerListUse
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const AdminUserControllerListUsersRole = {
-  user: 'user',
-  moderator: 'moderator',
   admin: 'admin',
+  moderator: 'moderator',
+  user: 'user',
 } as const;

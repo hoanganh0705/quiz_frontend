@@ -6,7 +6,6 @@ const MOCK_ORDER_ID = "11111111-2222-4333-8444-555555555555";
 
 async function stubPaymentFlow(page: Page) {
   let orderStatus: "pending" | "fulfilled" = "pending";
-  let walletBalance = 250;
 
   await page.route("**/api/v1/auth/me", async (route) => {
     await route.fulfill({
@@ -24,37 +23,6 @@ async function stubPaymentFlow(page: Page) {
     });
   });
 
-  await page.route("**/api/v1/users/me/wallet", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        data: {
-          userId: "e2e-user-1",
-          balance: walletBalance,
-          lifetimeEarned: walletBalance,
-          lifetimeSpent: 0,
-          lastEarnedAt: "2026-12-03T10:00:00Z",
-          lastSpentAt: null,
-          updatedAt: "2026-12-03T10:00:00Z",
-        },
-      }),
-    });
-  });
-
-  await page.route("**/api/v1/users/me/coin-transactions*", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        data: [],
-        meta: {
-          pagination: { nextCursor: null, hasNextPage: false, limit: 25 },
-        },
-      }),
-    });
-  });
-
   await page.route("**/api/v1/payments/products*", async (route) => {
     await route.fulfill({
       status: 200,
@@ -62,16 +30,16 @@ async function stubPaymentFlow(page: Page) {
       body: JSON.stringify({
         data: [
           {
-            productId: "prod-popular",
-            sku: "coin_pack_popular",
-            productType: "coin_pack",
-            name: "Popular Pack",
-            description: "500 coins + 50 bonus",
+            productId: "prod-vip-monthly",
+            sku: "vip_pass_monthly",
+            productType: "subscription_pass",
+            name: "VIP Pass (Monthly)",
+            description: "30 days of VIP access",
             currency: "VND",
             amountMinor: 50000,
-            grantConfig: { coinAmount: 500, bonusCoins: 50 },
+            grantConfig: { durationDays: 30 },
             isActive: true,
-            sortOrder: 2,
+            sortOrder: 1,
           },
         ],
       }),
@@ -114,7 +82,6 @@ async function stubPaymentFlow(page: Page) {
 
   await page.route("**/api/v1/payments/dev/simulate-webhook", async (route) => {
     orderStatus = "fulfilled";
-    walletBalance = 800;
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -127,7 +94,6 @@ async function stubPaymentFlow(page: Page) {
   return {
     markFulfilled: () => {
       orderStatus = "fulfilled";
-      walletBalance = 800;
     },
   };
 }
@@ -136,16 +102,16 @@ function buildOrderPayload(status: "pending" | "fulfilled") {
   return {
     orderId: MOCK_ORDER_ID,
     userId: "e2e-user-1",
-    productId: "prod-popular",
-    productSku: "coin_pack_popular",
-    productName: "Popular Pack",
-    orderType: "coin_pack",
+    productId: "prod-vip-monthly",
+    productSku: "vip_pass_monthly",
+    productName: "VIP Pass (Monthly)",
+    orderType: "subscription_pass",
     status,
     currency: "VND",
     amountMinor: 50000,
     refundedAmountMinor: 0,
-    grantConfig: { coinAmount: 500, bonusCoins: 50 },
-    fulfillmentRef: status === "fulfilled" ? "coin-tx-1" : null,
+    grantConfig: { durationDays: 30 },
+    fulfillmentRef: status === "fulfilled" ? "vip-pass-1" : null,
     failureReason: null,
     paidAt: status === "fulfilled" ? "2026-12-03T10:01:00Z" : null,
     fulfilledAt: status === "fulfilled" ? "2026-12-03T10:01:01Z" : null,
@@ -175,16 +141,12 @@ function buildOrderPayload(status: "pending" | "fulfilled") {
 }
 
 test.describe("Payments VietQR Checkout Flow", () => {
-  test("purchases a coin pack, renders QR quiet zone, and transitions to Fulfilled without full page reload", async ({
+  test("renders QR quiet zone and transitions to Fulfilled without full page reload", async ({
     page,
   }) => {
     const controller = await stubPaymentFlow(page);
 
-    await page.goto("/coins");
-    await expect(page.getByTestId("coin-pack-store-section")).toBeVisible();
-    await page.getByTestId("buy-pack-btn-coin_pack_popular").click();
-
-    await expect(page).toHaveURL(new RegExp(`/payments/${MOCK_ORDER_ID}$`));
+    await page.goto(`/payments/${MOCK_ORDER_ID}`);
     await expect(page.getByTestId("vietqr-checkout-card")).toBeVisible();
     await expect(page.getByTestId("vietqr-quiet-zone")).toHaveClass(/bg-white/);
     await expect(page.getByText("QH100099")).toBeVisible();
@@ -199,6 +161,6 @@ test.describe("Payments VietQR Checkout Flow", () => {
     await expect(page.getByTestId("payment-status-fulfilled")).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.getByText("+550")).toBeVisible();
+    await expect(page.getByText("Payment confirmed!")).toBeVisible();
   });
 });

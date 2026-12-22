@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   Compass,
   FolderTree,
-  Tag,
   Trophy,
   Swords,
   MessageSquare,
@@ -159,11 +158,9 @@ export default function AdminSettingsPage() {
           {/* Personal User Settings Card */}
           <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
             <CardHeader className="pb-3">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-brand/10 border border-brand/20 text-brand mb-2">
-                <UserCog className="size-4.5" aria-hidden="true" />
-              </div>
-              <CardTitle className="text-base font-bold text-foreground">
-                Personal Settings
+              <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                <UserCog className="size-4.5 shrink-0 text-brand" aria-hidden="true" />
+                <span>Personal Settings</span>
               </CardTitle>
               <CardDescription className="text-xs">
                 Configure your personal account, notifications, and security credentials.
@@ -190,11 +187,9 @@ export default function AdminSettingsPage() {
           {/* Audit Logs Shortcut Card */}
           <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
             <CardHeader className="pb-3">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary mb-2">
-                <Activity className="size-4.5" aria-hidden="true" />
-              </div>
-              <CardTitle className="text-base font-bold text-foreground">
-                Security & Audit
+              <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                <Activity className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+                <span>Security & Audit</span>
               </CardTitle>
               <CardDescription className="text-xs">
                 View administrative audit logs, authentication history, and event streams.
@@ -221,11 +216,9 @@ export default function AdminSettingsPage() {
           {/* Roles & Permissions Shortcut Card */}
           <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
             <CardHeader className="pb-3">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 border border-success/20 text-success mb-2">
-                <ShieldCheck className="size-4.5" aria-hidden="true" />
-              </div>
-              <CardTitle className="text-base font-bold text-foreground">
-                Roles & Permissions
+              <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                <ShieldCheck className="size-4.5 shrink-0 text-success" aria-hidden="true" />
+                <span>Roles & Permissions</span>
               </CardTitle>
               <CardDescription className="text-xs">
                 Assign and revoke fine-grained moderation rights across platform users.
@@ -288,25 +281,11 @@ export default function AdminSettingsPage() {
             icon={FolderTree}
           />
           <SubsystemRow
-            title="Tag Administration"
-            description="Tag creation, updates, and moderation"
-            href="/admin/tags"
-            category="Taxonomy"
-            icon={Tag}
-          />
-          <SubsystemRow
             title="Rankings & Recalculation"
             description="Global and seasonal ranking recalculation tools"
             href="/admin/rankings"
             category="Operations"
             icon={Trophy}
-          />
-          <SubsystemRow
-            title="Tournament Management"
-            description="Tournament configuration and moderation"
-            href="/admin/tournaments"
-            category="Competitive"
-            icon={Swords}
           />
           <SubsystemRow
             title="Comment Moderation Queue"
@@ -351,27 +330,21 @@ export default function AdminSettingsPage() {
                 </code>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground">Architecture</span>
-                <span className="font-medium text-foreground">
-                  Next.js 16 App Router + NestJS
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground">Realtime Gateway</span>
+                <span className="text-muted-foreground">Realtime Connection</span>
                 {connectionState === "connected" ? (
                   <span className="inline-flex items-center gap-1.5 text-success font-medium">
                     <Radio className="size-3 animate-pulse" aria-hidden="true" />
-                    <span>Socket.IO (Connected)</span>
+                    <span>Connected</span>
                   </span>
                 ) : connectionState === "connecting" ? (
                   <span className="inline-flex items-center gap-1.5 text-warning font-medium">
                     <Radio className="size-3 animate-spin" aria-hidden="true" />
-                    <span>Socket.IO (Connecting…)</span>
+                    <span>Connecting…</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 text-muted-foreground font-medium">
                     <Radio className="size-3" aria-hidden="true" />
-                    <span>Socket.IO (Standby)</span>
+                    <span>Standby</span>
                   </span>
                 )}
               </div>
@@ -399,7 +372,7 @@ export default function AdminSettingsPage() {
               </CardHeader>
               <CardContent className="pt-0">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  If recent category, user role, tag, or ranking modifications are not
+                  If recent category, user role, or ranking modifications are not
                   immediately reflected on your active session, trigger an
                   immediate revalidation to purge client query caches.
                 </p>

@@ -43,7 +43,6 @@ test.describe("Quiz creation", () => {
     await expect(page.getByPlaceholder("my-quiz-slug")).toBeVisible();
     await expect(page.getByLabel("Description")).toBeVisible();
     await expect(page.getByTestId("category-select")).toBeVisible();
-    await expect(page.getByTestId("tag-multi-select")).toBeVisible();
 
     // Initial version fields.
     await expect(page.getByText("Quiz Settings")).toBeVisible();
@@ -254,28 +253,4 @@ test.describe("Quiz creation", () => {
     await expect(page.getByTestId("category-select")).toHaveValue("cat-002");
   });
 
-  // ─────────────────────────────────────────────────────────────────
-  // (9) Tag suggestion chips render
-  // ─────────────────────────────────────────────────────────────────
-
-  test("(9) tag suggestion chips render and clicking one adds the tag", async ({
-    page,
-  }) => {
-    await stubCreateQuiz(page);
-
-    await page.goto("/create-quiz");
-    await page.getByTestId("tag-multi-select").waitFor();
-
-    // Tag suggestions should appear.
-    await expect(page.getByTestId("tag-suggestion-trivia")).toBeVisible();
-    await expect(page.getByTestId("tag-suggestion-beginner")).toBeVisible();
-
-    // Click "trivia" to add it.
-    await page.getByTestId("tag-suggestion-trivia").click();
-
-    // The chip should appear in the multi-select.
-    await expect(
-      page.getByTestId("tag-multi-select").locator('[data-tag-value="trivia"]'),
-    ).toBeVisible();
-  });
 });

@@ -12,12 +12,6 @@ export interface LegalSection {
   callout?: LegalCallout;
 }
 
-export interface LegalRelatedLink {
-  label: string;
-  description: string;
-  href: string;
-}
-
 export interface LegalDocument {
   id: "terms" | "privacy";
   badge: string;
@@ -28,5 +22,4 @@ export interface LegalDocument {
   lastUpdated: string;
   summaryPoints: readonly string[];
   sections: readonly LegalSection[];
-  relatedLinks: readonly LegalRelatedLink[];
 }

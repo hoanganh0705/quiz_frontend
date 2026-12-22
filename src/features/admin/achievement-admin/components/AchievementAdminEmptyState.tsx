@@ -4,9 +4,9 @@ export interface AchievementAdminEmptyStateProps {
   userId?: string;
 }
 
-export function AchievementAdminEmptyState({
-  userId,
-}: AchievementAdminEmptyStateProps) {
+export function AchievementAdminEmptyState(
+  _props: AchievementAdminEmptyStateProps,
+) {
   return (
     <div
       className="flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-muted/20 p-8 text-center"
@@ -38,7 +38,6 @@ export function AchievementAdminEmptyState({
         data-testid="achievement-admin-empty-state-description"
       >
         This user has no badges yet.
-        {userId ? ` (${userId})` : ""}
       </p>
     </div>
   );

@@ -3,8 +3,8 @@ import {
   BarChart3,
   Bookmark,
   BookOpen,
-  Coins,
   Compass,
+  Crown,
   Gamepad2,
   Grid3X3,
   History,
@@ -13,10 +13,8 @@ import {
   MessageCircle,
   Plus,
   Settings,
-  Tag,
   Trophy,
   UserPlus,
-  Users,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -56,9 +54,7 @@ export const APP_NAV_GROUPS: readonly AppNavGroup[] = [
       { icon: Trophy, label: "Today's Challenge", href: "/daily-challenge" },
       { icon: Compass, label: "Explore Quizzes", href: "/quizzes" },
       { icon: Grid3X3, label: "Categories", href: "/categories" },
-      { icon: Tag, label: "Tags", href: "/tags" },
       { icon: Gamepad2, label: "Live Battles", href: "/instances" },
-      { icon: Users, label: "Tournaments", href: "/tournaments" },
       { icon: BarChart3, label: "Leaderboard", href: "/leaderboard" },
       { icon: Award, label: "Achievements", href: "/achievements" },
     ],
@@ -73,11 +69,11 @@ export const APP_NAV_GROUPS: readonly AppNavGroup[] = [
   },
   {
     id: "community",
-    label: "Friends & Rewards",
+    label: "Community",
     items: [
       { icon: UserPlus, label: "Friends", href: "/friends" },
       { icon: MessageCircle, label: "Messages", href: "/messages" },
-      { icon: Coins, label: "Coins", href: "/coins" },
+      { icon: Crown, label: "VIP", href: "/vip" },
     ],
   },
   {
