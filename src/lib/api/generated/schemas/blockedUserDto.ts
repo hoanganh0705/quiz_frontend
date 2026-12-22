@@ -5,14 +5,30 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
+import type { BlockedUserDtoDisplayName } from './blockedUserDtoDisplayName';
+import type { BlockedUserDtoAvatarUrl } from './blockedUserDtoAvatarUrl';
 import type { BlockedUserDtoReason } from './blockedUserDtoReason';
 
 export interface BlockedUserDto {
   /** Identifier of the blocked user */
   blockedId: string;
+  /** Username of the blocked user */
+  username?: string;
+  /**
+   * Display name of the blocked user
+   * @nullable
+   */
+  displayName?: BlockedUserDtoDisplayName;
+  /**
+   * Avatar URL of the blocked user
+   * @nullable
+   */
+  avatarUrl?: BlockedUserDtoAvatarUrl;
   /**
    * Reason provided when blocking
    * @nullable
    */
   reason?: BlockedUserDtoReason;
+  /** Timestamp when the user was blocked (ISO 8601) */
+  createdAt?: string;
 }

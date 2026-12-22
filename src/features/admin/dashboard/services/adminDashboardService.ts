@@ -8,7 +8,6 @@ export interface AdminDashboardStatsDto {
   readonly totalAttempts: number;
   readonly completedAttempts: number;
   readonly averageScore: number;
-  readonly openTournaments: number;
   readonly auditEventsLast24Hours: number;
   readonly generatedAt: string;
 }

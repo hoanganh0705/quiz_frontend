@@ -9,7 +9,7 @@ const STEP_ICONS = [Layers, BrainCircuit, Trophy];
 
 export default function HowItWorks() {
   return (
-    <section className="rounded-2xl border border-border/70 bg-linear-to-b from-card/80 to-card/40 p-5 sm:p-6 md:p-8 backdrop-blur-sm">
+    <section className="py-2">
       <div className="flex flex-col items-center justify-center text-center max-w-2xl mx-auto mb-6">
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           How It Works

@@ -22,9 +22,9 @@
   --foreground-secondary: oklch(0.45 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.49 0.22 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.55 0.16 145);
+  --success: oklch(0.46 0.15 145);
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.65 0.15 70);
   --warning-foreground: oklch(0.145 0 0);
@@ -46,14 +46,6 @@
   --default: var(--brand);
   --default-hover: var(--brand-hover);
   --default-foreground: var(--brand-foreground);
-
-  /* Tag-swatch palette: non-difficulty cool & mineral hues so topic chips
-     never collide with Easy/Medium/Hard semantic tokens (145 / 80 / 25). */
-  --tag-swatch-1: oklch(0.66 0.13 235);
-  --tag-swatch-2: oklch(0.64 0.15 268);
-  --tag-swatch-3: oklch(0.68 0.12 195);
-  --tag-swatch-4: oklch(0.66 0.14 302);
-  --tag-swatch-5: oklch(0.67 0.12 215);
 
   /* Card fallback gradients: paired light/dark variants keep the brand
      swappable by flipping --brand and re-deriving these stops. */
@@ -113,14 +105,6 @@
   --default-hover: var(--brand-hover);
   --default-foreground: var(--brand-foreground);
 
-  /* Tag swatches in dark mode lean brighter while staying distinct from
-     semantic Easy/Medium/Hard difficulty hues. */
-  --tag-swatch-1: oklch(0.76 0.12 235);
-  --tag-swatch-2: oklch(0.75 0.14 268);
-  --tag-swatch-3: oklch(0.78 0.12 195);
-  --tag-swatch-4: oklch(0.77 0.13 302);
-  --tag-swatch-5: oklch(0.77 0.11 215);
-
   --card-gradient-1-from: oklch(0.45 0.18 230);
   --card-gradient-1-to: oklch(0.5 0.18 280);
   --card-gradient-2-from: oklch(0.5 0.15 150);
@@ -179,12 +163,6 @@
   --color-default: var(--default);
   --color-default-hover: var(--default-hover);
   --color-default-foreground: var(--default-foreground);
-
-  --color-tag-swatch-1: var(--tag-swatch-1);
-  --color-tag-swatch-2: var(--tag-swatch-2);
-  --color-tag-swatch-3: var(--tag-swatch-3);
-  --color-tag-swatch-4: var(--tag-swatch-4);
-  --color-tag-swatch-5: var(--tag-swatch-5);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -264,6 +242,19 @@
 
 .app-page-transition {
   animation: page-fade-in 120ms ease-out;
+}
+
+/* Google-style smooth blue-to-lavender gradient halo for VIP avatars */
+.vip-avatar-ring {
+  background: conic-gradient(
+    from 210deg,
+    #2563eb 0deg,
+    #3b82f6 95deg,
+    #60a5fa 165deg,
+    #a5b4fc 230deg,
+    #818cf8 285deg,
+    #2563eb 360deg
+  );
 }
 
 @keyframes page-fade-in {

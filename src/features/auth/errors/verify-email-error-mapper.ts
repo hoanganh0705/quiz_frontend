@@ -1,13 +1,17 @@
 import { asApiErrorShape, containsEnumerationOracle } from "./auth-shapes";
 
 export {
+  asApiErrorShape,
   containsEnumerationOracle,
   ENUMERATION_PHRASES,
-  asApiErrorShape,
 } from "./auth-shapes";
 
 export type VerifyEmailErrorKind =
-  "pending" | "acknowledgement" | "invalid_link" | "rate_limited" | "server";
+  | "invalid_otp"
+  | "expired_otp"
+  | "max_attempts"
+  | "rate_limited"
+  | "server";
 
 export interface VerifyEmailErrorResult {
   kind: VerifyEmailErrorKind;
@@ -16,14 +20,31 @@ export interface VerifyEmailErrorResult {
 export function mapVerifyEmailError(err: unknown): VerifyEmailErrorResult {
   const shape = asApiErrorShape(err);
   if (!shape) {
-    return { kind: "acknowledgement" };
+    return { kind: "server" };
   }
 
-  if (shape.status === 429) {
+  if (shape.status === 429 || shape.code === "AUTH_RATE_LIMITED") {
     return { kind: "rate_limited" };
   }
 
-  return { kind: "acknowledgement" };
+  if (shape.code === "AUTH_OTP_EXPIRED") {
+    return { kind: "expired_otp" };
+  }
+
+  if (shape.code === "AUTH_OTP_MAX_ATTEMPTS") {
+    return { kind: "max_attempts" };
+  }
+
+  if (
+    shape.code === "AUTH_INVALID_OTP" ||
+    shape.code === "AUTH_INVALID_TOKEN" ||
+    shape.status === 400 ||
+    shape.status === 404
+  ) {
+    return { kind: "invalid_otp" };
+  }
+
+  return { kind: "server" };
 }
 
 export type ResendVerificationErrorKind = "rate_limited" | "server";
@@ -40,7 +61,7 @@ export function mapResendVerificationError(
     return { kind: "server" };
   }
 
-  if (shape.status === 429) {
+  if (shape.status === 429 || shape.code === "AUTH_RATE_LIMITED") {
     return { kind: "rate_limited" };
   }
 

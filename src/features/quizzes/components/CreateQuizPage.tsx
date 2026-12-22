@@ -19,7 +19,6 @@ import {
   CREATE_QUIZ_FORM_DEFAULT_VALUES,
   CreateQuizForm,
 } from "@/features/quizzes/components/CreateQuizForm";
-import { useTagsPopular } from "@/features/tags";
 
 import { DraftBanner } from "@/components/primitives/form/DraftBanner";
 
@@ -41,10 +40,6 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
       })),
     [categories],
   );
-
-  const { tags, isLoading: isLoadingTags } = useTagsPopular({ limit: 20 });
-
-  const suggestedTagSlugs = useMemo(() => tags.map((t) => t.slug), [tags]);
 
   const formState = useQuizForm({
     schema: quizCreateFormSchema,
@@ -78,12 +73,12 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
     [draft, router, toast],
   );
 
-  const isLoadingOptions = isLoadingCategories || isLoadingTags;
+  const isLoadingOptions = isLoadingCategories;
 
   return (
     <div className="min-h-screen bg-background" data-testid="create-quiz-page">
       {/* Authoritative Studio Header */}
-      <header className="border-b border-border/40 bg-card/30 backdrop-blur-xs">
+      <header className="bg-card/30 backdrop-blur-xs">
         <div className={`${PAGE_GUTTER_CLASS} py-6`}>
           {/* Breadcrumb / Back Navigation */}
           <div className="flex items-center gap-2 mb-3">
@@ -92,7 +87,10 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-md px-1 py-0.5 -ml-1"
               aria-label="Return to My Quizzes dashboard"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+              <ArrowLeft
+                className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
               <span>Back to My Quizzes</span>
             </Link>
           </div>
@@ -108,14 +106,13 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
                     Quiz Studio
                   </span>
                   <span className="text-muted-foreground/40">•</span>
-                  <span className="text-xs text-muted-foreground">Draft Mode</span>
+                  <span className="text-xs text-muted-foreground">
+                    Draft Mode
+                  </span>
                 </div>
                 <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                   Create New Quiz
                 </h1>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Set up your quiz identity, discovery metadata, and gameplay parameters.
-                </p>
               </div>
             </div>
 
@@ -125,12 +122,18 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1 font-mono text-xs text-muted-foreground shadow-xs"
                   data-testid="draft-status-pill"
                 >
-                  <Clock className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <Clock
+                    className="h-3.5 w-3.5 text-brand"
+                    aria-hidden="true"
+                  />
                   <span>Draft auto-saving enabled</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/20 px-3 py-1 text-xs text-muted-foreground">
-                  <Compass className="h-3.5 w-3.5 text-brand/70" aria-hidden="true" />
+                  <Compass
+                    className="h-3.5 w-3.5 text-brand/70"
+                    aria-hidden="true"
+                  />
                   <span>New Creation</span>
                 </span>
               )}
@@ -154,7 +157,6 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
           onSuccess={handleSuccess}
           isLoadingOptions={isLoadingOptions}
           categoryOptions={categoryOptions}
-          suggestedTags={suggestedTagSlugs}
         />
       </main>
     </div>

@@ -3,19 +3,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2, MessageSquare, Send } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/Textarea";
-import { cn } from "@/shared/utils/merge-class-names";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
+import { cn } from "@/shared/utils/merge-class-names";
+
+import { useCreateComment } from "@/features/comments/hooks/useCreateComment";
+import { useQuizComments } from "@/features/comments/hooks/useQuizComments";
+
+import { Button } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/Textarea";
 
 import { CommentItemSkeleton } from "./CommentItem";
 import { CommentThread } from "./CommentThread";
-import { useCreateComment } from "@/features/comments/hooks/useCreateComment";
-import { useQuizComments } from "@/features/comments/hooks/useQuizComments";
-import { type CommentThreadItem } from "@/features/comments/types";
+
+import type { CommentThreadItem } from "@/features/comments/types";
 
 export interface CommentThreadListProps {
   quizId: string;
@@ -28,7 +31,7 @@ export interface CommentThreadListProps {
 }
 
 const MAX_BODY_LENGTH = 2000;
-const TOP_LEVEL_SKELETON_COUNT = 5;
+const TOP_LEVEL_SKELETON_COUNT = 3;
 
 export function CommentThreadList({
   quizId,
@@ -53,14 +56,14 @@ export function CommentThreadList({
 
   return (
     <div
-      className={cn("flex flex-col gap-6", className)}
+      className={cn("flex flex-col gap-5", className)}
       data-testid="comment-thread-list"
       data-quiz-id={quizId}
     >
       {/* ─── Top-level composer (auth-gated) ────────────────────────── */}
-      {isAuthenticated && (
+      {isAuthenticated ? (
         <TopLevelCommentForm quizId={quizId} onPosted={refresh} />
-      )}
+      ) : null}
 
       {/* ─── List ──────────────────────────────────────────────────── */}
       {isLoading && items.length === 0 ? (
@@ -70,20 +73,25 @@ export function CommentThreadList({
       ) : items.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="flex flex-col gap-4">
-          {(items as readonly CommentThreadItem[]).map((thread) => (
-            <CommentThread
-              key={thread.id}
-              thread={thread}
-              quizId={quizId}
-              currentUserId={currentUserId ?? null}
-              isAuthenticated={isAuthenticated}
-            />
-          ))}
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+          <div
+            className="flex max-h-[32rem] flex-col gap-5 overflow-y-auto pr-1"
+            data-testid="comment-thread-list-scroll"
+          >
+            {(items as readonly CommentThreadItem[]).map((thread) => (
+              <CommentThread
+                key={thread.id}
+                thread={thread}
+                quizId={quizId}
+                currentUserId={currentUserId ?? null}
+                isAuthenticated={isAuthenticated}
+              />
+            ))}
+          </div>
 
           {/* ─── "Load more" ────────────────────────────────────────── */}
-          {hasMore && (
-            <div className="flex justify-center pt-2">
+          {hasMore ? (
+            <div className="mt-4 flex justify-center border-t border-border/60 pt-3">
               <Button
                 type="button"
                 variant="outline"
@@ -93,17 +101,17 @@ export function CommentThreadList({
                 data-testid="comment-thread-list-load-more"
                 className="text-sm"
               >
-                {isLoadingMore && (
+                {isLoadingMore ? (
                   <Loader2
                     className="mr-2 animate-spin motion-reduce:animate-none"
                     size={14}
-                    aria-hidden
+                    aria-hidden="true"
                   />
-                )}
+                ) : null}
                 Load more comments
               </Button>
             </div>
-          )}
+          ) : null}
         </div>
       )}
     </div>
@@ -158,14 +166,17 @@ function TopLevelCommentForm({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-xs"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
       data-testid="comment-top-level-form"
       onSubmit={(e) => {
         e.preventDefault();
         void handleSubmit();
       }}
     >
-      <label htmlFor="comment-top-level-body" className="text-sm font-medium">
+      <label
+        htmlFor="comment-top-level-body"
+        className="text-sm font-medium text-foreground"
+      >
         Add a comment
       </label>
       <Textarea
@@ -176,14 +187,21 @@ function TopLevelCommentForm({
           setBody(e.currentTarget.value);
           if (error) resetError();
         }}
-        placeholder="Share your thoughts (1-2000 characters)."
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            void handleSubmit();
+          }
+        }}
+        placeholder="Share a tip, question, or takeaway from this quiz..."
         rows={3}
         maxLength={MAX_BODY_LENGTH}
+        disabled={isLoading}
       />
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span
           className={cn(
-            "text-xs tabular-nums",
+            "text-xs font-mono tabular-nums",
             tooLong ? "text-destructive" : "text-muted-foreground",
           )}
           aria-live="polite"
@@ -197,18 +215,19 @@ function TopLevelCommentForm({
           aria-busy={isLoading || undefined}
           data-testid="comment-top-level-submit"
         >
-          {isLoading && (
+          {isLoading ? (
             <Loader2
-              className="mr-2 animate-spin motion-reduce:animate-none"
+              className="mr-1.5 animate-spin motion-reduce:animate-none"
               size={14}
-              aria-hidden
+              aria-hidden="true"
             />
+          ) : (
+            <Send className="mr-1.5" size={14} aria-hidden="true" />
           )}
-          <Send className="mr-2" size={14} aria-hidden />
-          Post Comment
+          {isLoading ? "Posting…" : "Post Comment"}
         </Button>
       </div>
-      {errorMessage && (
+      {errorMessage ? (
         <p
           role="alert"
           data-testid="comment-top-level-error"
@@ -216,7 +235,7 @@ function TopLevelCommentForm({
         >
           {errorMessage.title}: {errorMessage.body}
         </p>
-      )}
+      ) : null}
     </form>
   );
 }
@@ -237,16 +256,14 @@ function SkeletonList() {
 function EmptyState() {
   return (
     <div
-      className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-card/40 p-10 text-center text-sm text-muted-foreground"
+      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground"
       data-testid="comment-thread-list-empty"
     >
-      <MessageSquare
-        size={28}
-        aria-hidden
-        className="text-muted-foreground/70"
-      />
+      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <MessageSquare size={20} aria-hidden="true" />
+      </div>
       <p className="font-medium text-foreground">Be the first to comment.</p>
-      <p className="max-w-sm text-xs">
+      <p className="max-w-sm text-xs text-muted-foreground">
         Start the conversation — your reply will appear here.
       </p>
     </div>
@@ -265,12 +282,14 @@ function ListErrorBanner({
     <div
       role="alert"
       data-testid="comment-thread-list-error"
-      className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+      className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
     >
-      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden />
+      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
       <div className="flex-1">
-        <p className="font-medium">{copy?.title ?? "Comments unavailable"}</p>
-        <p className="text-xs">
+        <p className="font-medium text-foreground">
+          {copy?.title ?? "Comments unavailable"}
+        </p>
+        <p className="text-xs text-muted-foreground">
           {copy?.body ?? "Please try again in a moment."}
         </p>
       </div>

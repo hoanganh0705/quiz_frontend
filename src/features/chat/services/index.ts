@@ -6,4 +6,5 @@ export {
   markConversationRead,
   sendMessage,
   startConversation,
+  toggleMessageReaction,
 } from "./chat.service";

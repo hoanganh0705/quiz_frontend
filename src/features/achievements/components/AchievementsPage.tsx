@@ -84,17 +84,26 @@ function AchievementsTabs() {
       className="space-y-6"
     >
       <div className="flex items-center justify-between">
-        <TabsList className="bg-muted/80 p-1 inline-flex w-full sm:w-auto rounded-xl gap-1 border border-border/40 backdrop-blur-xs">
-          <TabsTrigger value="catalog" className="gap-2 rounded-lg font-medium">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <TabsList className="bg-muted/80 p-1 inline-flex w-full max-w-full justify-start sm:w-auto sm:justify-center overflow-x-auto scrollbar-none rounded-xl gap-1 border border-border/40 backdrop-blur-xs">
+          <TabsTrigger
+            value="catalog"
+            className="shrink-0 gap-2 rounded-lg font-medium"
+          >
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Badge Catalog</span>
           </TabsTrigger>
-          <TabsTrigger value="earned" className="gap-2 rounded-lg font-medium">
-            <Award className="h-4 w-4" aria-hidden="true" />
+          <TabsTrigger
+            value="earned"
+            className="shrink-0 gap-2 rounded-lg font-medium"
+          >
+            <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>My Badges</span>
           </TabsTrigger>
-          <TabsTrigger value="history" className="gap-2 rounded-lg font-medium">
-            <History className="h-4 w-4" aria-hidden="true" />
+          <TabsTrigger
+            value="history"
+            className="shrink-0 gap-2 rounded-lg font-medium"
+          >
+            <History className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>History</span>
           </TabsTrigger>
         </TabsList>
@@ -146,7 +155,7 @@ export function AchievementsPage({ className }: AchievementsPageProps) {
       data-testid="achievements-page"
       className={`${PAGE_CONTAINER_CLASS} space-y-8 ${className ?? ""}`}
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-border/40">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20 shadow-xs">
             <Trophy className="h-6 w-6" aria-hidden="true" />
@@ -155,10 +164,6 @@ export function AchievementsPage({ className }: AchievementsPageProps) {
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
               Achievements
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Browse the badge catalog, your earned badges, and your full
-              achievement history.
-            </p>
           </div>
         </div>
       </header>

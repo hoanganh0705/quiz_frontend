@@ -210,7 +210,6 @@ function makeQuiz(overrides: Partial<PlayerQuizDetail> = {}): PlayerQuizDetail {
         },
       ],
     },
-    tags: [],
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
     ...overrides,
@@ -478,7 +477,6 @@ describe("QuizDetailPage — reviews section static layout", () => {
     expect(screen.getByTestId("quiz-byline")).toBeInTheDocument();
     expect(screen.getByTestId("quiz-metadata-row")).toBeInTheDocument();
     expect(screen.getByTestId("quiz-description")).toBeInTheDocument();
-    expect(screen.getByTestId("quiz-stats-panel")).toBeInTheDocument();
     expect(screen.getByTestId("quiz-cta-strip")).toBeInTheDocument();
     expect(screen.getByTestId("quiz-related-quizzes")).toBeInTheDocument();
   });

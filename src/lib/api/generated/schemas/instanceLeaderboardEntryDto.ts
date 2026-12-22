@@ -26,6 +26,8 @@ export interface InstanceLeaderboardEntryDto {
    * @nullable
    */
   avatarUrl?: string | null;
+  /** Whether the player currently holds an active VIP pass */
+  isVip?: boolean;
   /** Player status */
   status: InstanceLeaderboardEntryDtoStatus;
   /**

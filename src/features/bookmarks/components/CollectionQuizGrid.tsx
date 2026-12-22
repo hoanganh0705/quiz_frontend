@@ -135,38 +135,53 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
   }
 
   const selectedCount = selectedQuizIds.size;
+  const isSelecting = selectedCount > 0;
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            checked={allSelected}
-            ref={(el) => {
-              if (el)
-                (el as HTMLInputElement).indeterminate = selectAllIndeterminate;
-            }}
-            onCheckedChange={handleSelectAll}
-            aria-label="Select all quizzes on this page"
-          />
-          <span className="text-sm text-muted-foreground">
-            {selectedCount > 0 ? `${selectedCount} selected` : "Select items"}
-          </span>
-        </div>
+      {/* Selection toolbar — only shown once at least one quiz is selected */}
+      {isSelecting && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-2.5">
+          <div className="flex items-center gap-3">
+            <Checkbox
+              checked={allSelected}
+              ref={(el) => {
+                if (el)
+                  (el as HTMLInputElement).indeterminate =
+                    selectAllIndeterminate;
+              }}
+              onCheckedChange={handleSelectAll}
+              aria-label="Select all quizzes on this page"
+            />
+            <span className="text-sm font-medium text-foreground font-mono tabular-nums">
+              {selectedCount} selected
+            </span>
+          </div>
 
-        {selectedCount > 0 && onRemoveSelected && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={onRemoveSelected}
-            className="gap-2"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            {removeLabel}
-          </Button>
-        )}
-      </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onSelectionChange(new Set())}
+            >
+              Clear
+            </Button>
+            {onRemoveSelected && (
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={onRemoveSelected}
+                className="gap-2"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                {removeLabel}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Quiz grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -182,8 +197,14 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
                   : "hover:shadow-md hover:border-border"
               }`}
             >
-              {/* Selection checkbox */}
-              <div className="absolute top-3 left-3 z-10">
+              {/* Selection checkbox — visible on hover/focus or while selecting */}
+              <div
+                className={`absolute top-3 left-3 z-10 transition-opacity ${
+                  isSelecting || isSelected
+                    ? "opacity-100"
+                    : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                }`}
+              >
                 <Checkbox
                   checked={isSelected}
                   onCheckedChange={(checked) =>

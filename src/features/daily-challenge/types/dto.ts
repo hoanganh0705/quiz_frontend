@@ -1,5 +1,15 @@
 import type { ApiError } from "@/lib/api/core/ApiError";
 
+export interface DailyChallengeStreakFreezeView {
+  count: number;
+  maxCount: number;
+  milestones: readonly [3, 7, 14];
+  nextMilestone: 3 | 7 | 14 | null;
+  justEarnedMilestone: 3 | 7 | 14 | null;
+  freezeAppliedForDate: string | null;
+  frozenDates: readonly string[];
+}
+
 export interface DailyChallengeView {
   id: string;
   date: string;
@@ -15,6 +25,7 @@ export interface DailyChallengeView {
   scorePercent: number | null;
   rank: number | null;
   streak?: number | null;
+  streakFreeze?: DailyChallengeStreakFreezeView | null;
 }
 
 export interface DailyChallengeHistoryItemView {
@@ -44,6 +55,10 @@ export interface DailyChallengeAnswerResponseView {
   totalQuestions: number;
   completed: boolean;
   scorePercent: number | null;
+  explanation?: string | null;
+  selectedOptionExplanation?: string | null;
+  correctOptionExplanation?: string | null;
+  streakFreeze?: DailyChallengeStreakFreezeView | null;
 }
 
 /**

@@ -1,5 +1,3 @@
-import { LEGAL_ROUTES } from "@/shared/config/routes";
-
 import type { LegalDocument } from "../types/legal-document.types";
 
 export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
@@ -26,7 +24,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
       ],
       bullets: [
         "Account details: username, display name, email address, hashed password (never stored in plaintext), avatar, and optional bio.",
-        "Gameplay & learning activity: quiz attempts, submitted answers, scores, completion times, XP, streaks, bookmarks, followed categories/tags, and tournament participation.",
+        "Gameplay & learning activity: quiz attempts, submitted answers, scores, completion times, XP, streaks, bookmarks, followed categories, and live match participation.",
         "Community contributions: authored quizzes, published versions, quiz reviews, helpful votes, comments, and moderation reports.",
         "Security & session metadata: session identifiers, user-agent/device summaries, timestamps, and rate-limit signals used to protect accounts.",
       ],
@@ -41,7 +39,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
       bullets: [
         "Authenticate your identity, verify email ownership, and complete password recovery requests.",
         "Grade attempts, resume interrupted quizzes, compute Daily Challenge rankings, and maintain accurate quiz history.",
-        "Surface relevant quizzes, categories, tags, and social discovery suggestions.",
+        "Surface relevant quizzes, categories, and social discovery suggestions.",
         "Enforce rate limits, detect abuse, investigate moderation reports, and maintain platform reliability.",
       ],
     },
@@ -110,20 +108,6 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         "Depending on your region, you may have the right to access, correct, export, or delete your personal data, or object to specific processing activities. Most profile, password, session, and deletion controls are available directly in your account Settings.",
         "For privacy inquiries, data access requests, or questions about this Privacy Policy, please reach out through our Support center.",
       ],
-    },
-  ],
-  relatedLinks: [
-    {
-      label: "Terms of Service",
-      description:
-        "Review the rules for using QuizHub, authoring quizzes, and competing on leaderboards.",
-      href: LEGAL_ROUTES.terms,
-    },
-    {
-      label: "Support Center",
-      description:
-        "Contact our team with privacy questions, data requests, or security concerns.",
-      href: "/support",
     },
   ],
 };

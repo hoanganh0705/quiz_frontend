@@ -19,14 +19,10 @@ export function buildHrefForKind(
       return `/quizzes/${item.slug ?? item.id}`;
     case "user":
       return `/profile/${item.id}`;
-    case "tournament":
-      return `/tournaments/${item.id}`;
     case "achievement":
       return `/achievements#${item.id}`;
     case "ranking":
       return `/leaderboard#${item.id}`;
-    case "tag":
-      return `/tags/${item.id}`;
     case "category":
       return `/categories/${item.id}`;
     case "comment":
@@ -48,7 +44,6 @@ type WireUser = {
   username: string;
   displayName?: string | null;
 };
-type WireTag = { tagId: string; name: string };
 type WireComment = { commentId: string; quizId: string };
 type WireCategory = {
   categoryId: string;
@@ -92,23 +87,6 @@ export function adaptWireToFeature(
     groups.user = {
       kind: "user",
       items: users,
-      visibility: "public",
-    };
-  }
-
-  const tags = (wire.tags ?? []).map((t: WireTag) => ({
-    id: t.tagId,
-    tagId: t.tagId,
-    name: t.name,
-    displayName: t.name,
-    subtitle: undefined,
-    href: buildHrefForKind("tag", { id: t.tagId }),
-    visibility: "public" as const,
-  }));
-  if (tags.length > 0) {
-    groups.tag = {
-      kind: "tag",
-      items: tags,
       visibility: "public",
     };
   }

@@ -75,6 +75,9 @@ export const QuestionListItem = memo(function QuestionListItem({
   );
   const TypeIcon = typeConfig.icon;
   const correctCount = countCorrectAnswers(question);
+  const hasExplanations =
+    Boolean(question.explanation?.trim()) ||
+    question.answerOptions.some((opt) => Boolean(opt.explanation?.trim()));
   const truncatedText = truncateText(question.questionText, 100);
   const actionsDisabled = !isDraft || isDeleting;
 
@@ -101,6 +104,7 @@ export const QuestionListItem = memo(function QuestionListItem({
           {correctCount === 1
             ? "1 correct answer"
             : `${correctCount} correct answers`}
+          {hasExplanations ? " · Has explanations" : ""}
         </p>
       </div>
 

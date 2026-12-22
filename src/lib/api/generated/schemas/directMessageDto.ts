@@ -5,6 +5,7 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
+import type { DirectMessageReactionDto } from './directMessageReactionDto';
 
 export interface DirectMessageDto {
   messageId: string;
@@ -16,4 +17,5 @@ export interface DirectMessageDto {
   /** @nullable */
   deletedAt?: string | null;
   createdAt: string;
+  reactions?: DirectMessageReactionDto[];
 }

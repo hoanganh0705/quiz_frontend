@@ -125,30 +125,6 @@ export type ErrorCode =
   | "SOCIAL_FOLLOW_NOT_FOUND"
   /** ACTIVITY module — user activity stream */
   | "ACTIVITY_RATE_LIMITED" /** 429 specific to the activity endpoint */
-  /** TAG module — 5 codes */
-  | "TAG_NOT_FOUND"
-  | "TAG_ANALYTICS_NOT_FOUND"
-  | "TAG_SLUG_CONFLICT"
-  | "TAG_ALREADY_ACTIVE"
-  | "TAG_RESTORE_INVARIANT"
-  /** TOURNAMENT module — 15 codes */
-  | "TOURNAMENT_NOT_FOUND"
-  | "TOURNAMENT_ROUND_NOT_FOUND"
-  | "TOURNAMENT_NOT_REGISTERED"
-  | "TOURNAMENT_FORBIDDEN"
-  | "TOURNAMENT_CONFLICT"
-  | "TOURNAMENT_ALREADY_REGISTERED"
-  | "TOURNAMENT_ATTEMPT_ALREADY_EXISTS"
-  | "TOURNAMENT_PARTICIPANT_STATE"
-  | "TOURNAMENT_ALREADY_WITHDRAWN"
-  | "TOURNAMENT_ALREADY_STARTED"
-  | "TOURNAMENT_HAS_PARTICIPANTS"
-  | "TOURNAMENT_VALIDATION"
-  | "TOURNAMENT_REGISTRATION_CLOSED"
-  | "TOURNAMENT_FULL"
-  | "TOURNAMENT_ROUND_NOT_OPEN"
-  | "TOURNAMENT_UNREGISTER_CLOSED"
-  | "TOURNAMENT_WITHDRAW_CLOSED"
   /** INSTANCE module */
   | "HOST_REQUIRED" // only host can perform this action
   /** USER module — 4 codes */
@@ -181,6 +157,10 @@ export type ErrorCode =
   | "SELF_ROLE_REVOKE_FORBIDDEN" /** cannot revoke own role */
   /** AUDIT_LOG module — Epic 7.11 audit log */
   | "AUDIT_LOG_NOT_EXPOSED" /** audit log endpoint not exposed by backend */
+  /** VIP module — VIP pass entitlement gates */
+  | "VIP_REQUIRED_LARGE_ROOM"
+  | "VIP_REQUIRED_COLLECTION_LIMIT"
+  | "VIP_REQUIRED_PRACTICE_MISSED"
   /** Synthesized GLOBAL_* codes for native HttpException paths (RFC 7807 §8.5) */
   | "GLOBAL_BAD_REQUEST" /** 400 */
   | "GLOBAL_VALIDATION_FAILED" /** 400 (string[] ValidationPipe) */
@@ -322,30 +302,6 @@ export const KNOWN_ERROR_CODES = [
 
   "ACTIVITY_RATE_LIMITED",
 
-  "TAG_NOT_FOUND",
-  "TAG_ANALYTICS_NOT_FOUND",
-  "TAG_SLUG_CONFLICT",
-  "TAG_ALREADY_ACTIVE",
-  "TAG_RESTORE_INVARIANT",
-
-  "TOURNAMENT_NOT_FOUND",
-  "TOURNAMENT_ROUND_NOT_FOUND",
-  "TOURNAMENT_NOT_REGISTERED",
-  "TOURNAMENT_FORBIDDEN",
-  "TOURNAMENT_CONFLICT",
-  "TOURNAMENT_ALREADY_REGISTERED",
-  "TOURNAMENT_ATTEMPT_ALREADY_EXISTS",
-  "TOURNAMENT_PARTICIPANT_STATE",
-  "TOURNAMENT_ALREADY_WITHDRAWN",
-  "TOURNAMENT_ALREADY_STARTED",
-  "TOURNAMENT_HAS_PARTICIPANTS",
-  "TOURNAMENT_VALIDATION",
-  "TOURNAMENT_REGISTRATION_CLOSED",
-  "TOURNAMENT_FULL",
-  "TOURNAMENT_ROUND_NOT_OPEN",
-  "TOURNAMENT_UNREGISTER_CLOSED",
-  "TOURNAMENT_WITHDRAW_CLOSED",
-
   "USER_NOT_FOUND",
   "USER_ANALYTICS_NOT_FOUND",
   "USER_PROFILE_PRIVATE",
@@ -375,6 +331,10 @@ export const KNOWN_ERROR_CODES = [
   "SELF_ROLE_REVOKE_FORBIDDEN",
 
   "AUDIT_LOG_NOT_EXPOSED",
+
+  "VIP_REQUIRED_LARGE_ROOM",
+  "VIP_REQUIRED_COLLECTION_LIMIT",
+  "VIP_REQUIRED_PRACTICE_MISSED",
 
   "GLOBAL_BAD_REQUEST",
   "GLOBAL_VALIDATION_FAILED",
@@ -437,9 +397,8 @@ const MODULE_NOUN: Readonly<Record<string, string>> = {
   RANKING: "Ranking",
   REVIEW: "Review",
   SOCIAL: "Friend request",
-  TAG: "Tag",
-  TOURNAMENT: "Tournament",
   USER: "User",
+  VIP: "VIP Pass",
 };
 
 const TOKEN_PHRASE: Readonly<Record<string, string>> = {
@@ -549,18 +508,6 @@ const TOKEN_PHRASE: Readonly<Record<string, string>> = {
   COMMENT_QUIZ_NOT_FOUND: "was not found",
   COMMENT_FORBIDDEN: "is not allowed",
   COMMENT_REPLY_LIMIT_EXCEEDED: "exceeds the reply limit",
-  TOURNAMENT_ROUND_NOT_FOUND: "was not found",
-  TOURNAMENT_CONFLICT: "is already in use",
-  TOURNAMENT_VALIDATION: "is invalid",
-  TOURNAMENT_REGISTRATION_CLOSED: "is closed",
-  TOURNAMENT_ALREADY_STARTED: "has already started",
-  TOURNAMENT_HAS_PARTICIPANTS:
-    "has registered participants — remove them first",
-  TOURNAMENT_ROUND_NOT_OPEN: "is not open",
-  TOURNAMENT_UNREGISTER_CLOSED: "is closed",
-  TOURNAMENT_WITHDRAW_CLOSED: "is closed",
-  TOURNAMENT_PARTICIPANT_STATE: "is not in a valid state",
-  TOURNAMENT_ATTEMPT_ALREADY_EXISTS: "already has an attempt",
   REVIEW_VALIDATION: "is invalid",
   REVIEW_ALREADY_REPORTED: "has already been reported",
 };
@@ -752,42 +699,6 @@ const INTERACTION_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
     toast: "inline",
   },
 
-  TOURNAMENT_NOT_FOUND: {
-    title: "Tournament not found",
-    body: "This tournament does not exist or has been removed.",
-    toast: "inline",
-  },
-  TOURNAMENT_FULL: {
-    title: "Tournament is full",
-    body: "This tournament has reached its maximum number of participants. Try joining another tournament.",
-    toast: "inline",
-  },
-  TOURNAMENT_REGISTRATION_CLOSED: {
-    title: "Registration is closed",
-    body: "This tournament is no longer accepting new participants.",
-    toast: "inline",
-  },
-  TOURNAMENT_ALREADY_REGISTERED: {
-    title: "Already registered",
-    body: "You are already registered for this tournament.",
-    toast: "inline",
-  },
-  TOURNAMENT_NOT_REGISTERED: {
-    title: "Not registered",
-    body: "You must be registered for this tournament to perform this action.",
-    toast: "inline",
-  },
-  TOURNAMENT_FORBIDDEN: {
-    title: "Tournament access denied",
-    body: "You do not have permission to perform this tournament action.",
-    toast: "inline",
-  },
-  TOURNAMENT_ALREADY_WITHDRAWN: {
-    title: "Already withdrawn",
-    body: "You have already withdrawn from this tournament.",
-    toast: "inline",
-  },
-
   INSTANCE_FULL: {
     title: "Instance is full",
     body: "This quiz instance has reached its maximum number of players.",
@@ -907,25 +818,28 @@ const INTERACTION_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
     body: "The consistency check detected drift. Recalculate before retrying.",
     toast: "top",
   },
+
+  VIP_REQUIRED_LARGE_ROOM: {
+    title: "VIP Pass required for large rooms",
+    body: "Free live battle rooms support up to 30 players. Upgrade to VIP to host up to 100 players.",
+    toast: "top",
+  },
+  VIP_REQUIRED_COLLECTION_LIMIT: {
+    title: "Collection limit reached",
+    body: "Free accounts can create up to 3 bookmark collections. Upgrade to VIP for unlimited collections.",
+    toast: "top",
+  },
+  VIP_REQUIRED_PRACTICE_MISSED: {
+    title: "VIP Pass required",
+    body: "Practice Missed Questions drills require an active VIP Pass.",
+    toast: "top",
+  },
 };
 
 const ATTEMPT_COMPLETION_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
   ATTEMPT_VALIDATION_FAILED: {
     title: "Submit at least one answer",
     body: "You need to answer at least one question before completing the attempt.",
-    toast: "inline",
-  },
-};
-
-const TOURNAMENT_ADMIN_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
-  TOURNAMENT_ALREADY_STARTED: {
-    title: "Tournament already started",
-    body: "This tournament has already started. You cannot edit or delete it. To stop it, cancel the tournament from the host controls.",
-    toast: "inline",
-  },
-  TOURNAMENT_HAS_PARTICIPANTS: {
-    title: "Tournament has participants",
-    body: "This tournament has registered participants. Remove them or cancel the tournament from the host controls before deleting it.",
     toast: "inline",
   },
 };
@@ -974,7 +888,7 @@ const RANKING_ADMIN_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
 const AUDIT_LOG_PRIORITY_COPY: Partial<Record<ErrorCode, UserCopyEntry>> = {
   AUDIT_LOG_NOT_EXPOSED: {
     title: "Audit log not available",
-    body: "The audit log endpoint is not exposed by the backend. Admin actions are still recorded in Sentry breadcrumbs for triage.",
+    body: "The audit log endpoint is not available right now.",
     toast: "inline",
   },
 };
@@ -988,8 +902,6 @@ function buildUserCopy(): Record<ErrorCode, UserCopyEntry> {
       out[code] = Object.freeze({ ...RANKING_ADMIN_PRIORITY_COPY[code]! });
     } else if (code in ACHIEVEMENT_ADMIN_PRIORITY_COPY) {
       out[code] = Object.freeze({ ...ACHIEVEMENT_ADMIN_PRIORITY_COPY[code]! });
-    } else if (code in TOURNAMENT_ADMIN_PRIORITY_COPY) {
-      out[code] = Object.freeze({ ...TOURNAMENT_ADMIN_PRIORITY_COPY[code]! });
     } else if (code in ATTEMPT_COMPLETION_PRIORITY_COPY) {
       out[code] = Object.freeze({ ...ATTEMPT_COMPLETION_PRIORITY_COPY[code]! });
     } else if (code in INTERACTION_PRIORITY_COPY) {

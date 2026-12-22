@@ -31,12 +31,9 @@ export default function BookmarksPage() {
     <div className={PAGE_CONTAINER_CLASS}>
       {/* Page Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
+        <h1 className="text-3xl font-bold text-foreground">
           Saved Quizzes
         </h1>
-        <p className="text-muted-foreground text-base">
-          Manage your bookmarked quizzes and collections
-        </p>
       </div>
 
       {/* Collections Dashboard */}

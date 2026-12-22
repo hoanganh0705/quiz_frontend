@@ -10,11 +10,11 @@ export interface SupportArticleDto {
   id: string;
   category: string;
   title: string;
-  excerpt: string;
-  readTime: string;
-  icon: string;
+  excerpt?: string;
+  readTime?: string;
+  icon?: string;
   slug: string;
-  content: string;
+  content?: string;
   tags?: string[];
   updatedAt?: string;
   difficulty?: string;

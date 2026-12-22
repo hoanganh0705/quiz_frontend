@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatMinorCurrency,
-  getPackTotalCoins,
   isActivePaymentOrderStatus,
   resolveBankName,
 } from "../constants/payment.constants";
@@ -14,19 +13,6 @@ describe("payment.constants", () => {
 
     const usd = formatMinorCurrency(999, "USD");
     expect(usd).toContain("9.99");
-  });
-
-  it("computes total coins from base + bonus grantConfig safely", () => {
-    expect(getPackTotalCoins({ coinAmount: 500, bonusCoins: 50 })).toEqual({
-      baseCoins: 500,
-      bonusCoins: 50,
-      totalCoins: 550,
-    });
-    expect(getPackTotalCoins({})).toEqual({
-      baseCoins: 0,
-      bonusCoins: 0,
-      totalCoins: 0,
-    });
   });
 
   it("resolves known Vietnamese bank BINs and falls back cleanly", () => {

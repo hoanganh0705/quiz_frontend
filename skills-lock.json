@@ -1,85 +1,131 @@
 {
-  "version": 2,
   "skills": {
     "banner-design": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d",
       "skillPath": ".claude/skills/banner-design/SKILL.md",
-      "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "brand": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "commit": "a998fdd65285114bf17fd79e608201307db60550",
+      "computedHash": "21542138f1c01ee69cd800b2e1260a71947ff7d0119ac45add5fd075034a20fb",
       "skillPath": ".claude/skills/brand/SKILL.md",
-      "computedHash": "d5619310b76bd204efd2f8b3832f72b5a2899712be0ab94d1b4b671271419c54"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "design": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "commit": "a998fdd65285114bf17fd79e608201307db60550",
+      "computedHash": "d6c86fc79edad8b6a2c9da656ebee30b54c00a34679da1165db1d491f36bfe5e",
       "skillPath": ".claude/skills/design/SKILL.md",
-      "computedHash": "b0500382bb6aa23e200d20f4aa7e8ffc4bc0831b56615e174ab0a54b3f3d3e46"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "design-system": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "commit": "a998fdd65285114bf17fd79e608201307db60550",
+      "computedHash": "e18c068a2f22c82aac10cd2ea946720acc54c26a6c1cb93031106fe163766730",
       "skillPath": ".claude/skills/design-system/SKILL.md",
-      "computedHash": "9efdc106c73d8d298b5a90d55c56995840a37f754fb9d498d14e6562bdaadc23"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c",
-      "sourceType": "github",
+      "commit": "e3f7ad851177ad61d699dfcb036a9337c5ba16f6",
+      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "08bd5bf141cb507f46bd8347890cd985865606f15adf88295ed3a73bc9ad5d96"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
     },
     "next-cache-components-adoption": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "cba3f9c66e81735e2bebfc9d59b03c5e866968df",
+      "computedHash": "faf158a901777faa978d0999ee785a6579ee22eea2f43447962d0b53ff183b14",
       "skillPath": "skills/next-cache-components-adoption/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "cba3f9c66e81735e2bebfc9d59b03c5e866968df",
+      "computedHash": "fb37bb1709345039ee9e172ad97df5e80d49c6066f57ba00fb80e660fac3a85f",
       "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "cba3f9c66e81735e2bebfc9d59b03c5e866968df",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "919042e5215ed670210c9e21efb029c4110a6b398c8ac5434b94043f0d43b3a7"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-adoption": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "commit": "cba3f9c66e81735e2bebfc9d59b03c5e866968df",
+      "computedHash": "1a94ef23cbb2966e1745b57a9034f6d8efb22ff01f111ca096ad023b26b862e3",
       "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-audit": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-debt": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd",
+      "skillPath": "skills/ponytail-debt/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-gain": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "8dc7d5a5314e0720ff2e2b740486314b4607765181ede820f6b7e86a3d5fd814",
+      "skillPath": "skills/ponytail-gain/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-help": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "9e9a4a4b9a6f2b10d136e3336f06ed8cbcde047c96e585b010d5e2ca2df15bbd",
+      "skillPath": "skills/ponytail-help/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-review": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "d3129d8175cfd80911ffae9c0ee8685688a679dbe5c02428fc2bbce6de8e900d",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "slides": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287",
       "skillPath": ".claude/skills/slides/SKILL.md",
-      "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "ui-styling": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "commit": "a998fdd65285114bf17fd79e608201307db60550",
+      "computedHash": "350af38fe20aa46c8730831aade285b7e8061c949747bc1b9ee64d6e2162e611",
       "skillPath": ".claude/skills/ui-styling/SKILL.md",
-      "computedHash": "a598d8ad69832a394d4040e4c94e4b9c7b8daf2b1fdca050929058f7b70bc816"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "commit": "f76d1653d7467fc11fb9d9d79295a421c92ab958",
-      "sourceType": "github",
+      "commit": "a998fdd65285114bf17fd79e608201307db60550",
+      "computedHash": "0ce062b3d0509b10d40c72124b8df5c8d5e820a694fa4012e563b4aaaa8ee9b4",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "e521187cf7538619acb336c79ba3dc12f7b2670e6a8f03db59167b5f1c603906"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

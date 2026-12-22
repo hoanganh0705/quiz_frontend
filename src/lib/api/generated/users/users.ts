@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0
  */
 import type {
+  QuizHistoryControllerGetMyQuizHistoryStats200,
   UpdateMeDto,
   UpdateMeSettingsDto,
-  UserAttemptStatsResponseDto,
   UserCategoryControllerListFollowedCategories200,
   UserCategoryControllerListFollowedCategoriesParams,
   UserControllerGetMyAnalytics200,
@@ -99,7 +99,7 @@ const userControllerGetMyProfileBundle = (
       );
     }
   /**
- * Returns a cursor-paginated list of activity events for the authenticated user. Honours the `showActivity` privacy flag (403 when the flag is false and the requester is not the owner).
+ * Returns a cursor-paginated list of activity events for the authenticated user.
  * @summary List my activity events
  */
 const userControllerListMyActivity = (
@@ -176,13 +176,13 @@ const userControllerGetUserProfileBundle = (
       );
     }
   /**
- * Returns aggregated stats for the authenticated user: total attempts, completed / abandoned counts, average score, total time spent, favorite category and tag, and the last attempt timestamp.
+ * Returns aggregated stats for the authenticated user: total attempts, completed / abandoned counts, average score, total time spent, favorite category, and the last attempt timestamp.
  * @summary Get my quiz-history stats
  */
 const quizHistoryControllerGetMyQuizHistoryStats = (
     
  ) => {
-      return orvalCustomInstance<UserAttemptStatsResponseDto>(
+      return orvalCustomInstance<QuizHistoryControllerGetMyQuizHistoryStats200>(
       {url: `/api/v1/users/me/quiz-history/stats`, method: 'GET'
     },
       );

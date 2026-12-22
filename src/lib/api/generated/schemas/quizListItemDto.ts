@@ -7,7 +7,6 @@
  */
 import type { QuizListItemDtoCreator } from './quizListItemDtoCreator';
 import type { QuizListItemDtoPublishedVersion } from './quizListItemDtoPublishedVersion';
-import type { QuizTagDto } from './quizTagDto';
 
 export interface QuizListItemDto {
   /** Unique quiz identifier */
@@ -72,7 +71,7 @@ export interface QuizListItemDto {
   /** Last update timestamp */
   updatedAt: string;
   /**
-   * Published version summary (excluded when listing multiple quizzes)
+   * Published version summary (player view — excludes `isCorrect`)
    * @nullable
    */
   publishedVersion?: QuizListItemDtoPublishedVersion;
@@ -84,6 +83,4 @@ export interface QuizListItemDto {
   reviewCount: number;
   /** Total attempts across every version of this quiz. Sourced from `quiz_stats.total_attempts`; counts both completed and in-flight attempts. */
   attemptCount: number;
-  /** Tags attached to the quiz. folds the tag batch into the list projection so cards can render tag chips without a second fetch. */
-  tags: QuizTagDto[];
 }

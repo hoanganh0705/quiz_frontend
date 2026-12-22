@@ -5,10 +5,8 @@ import { cn } from "@/shared/utils/merge-class-names";
 export const SEARCH_RESULT_KINDS = [
   "quiz",
   "user",
-  "tournament",
   "achievement",
   "ranking",
-  "tag",
   "category",
   "comment",
   "social",

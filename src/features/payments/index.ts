@@ -1,4 +1,3 @@
-export { CoinPackStoreGrid } from "./components/CoinPackStoreGrid";
 export { PaymentCheckoutPage } from "./components/PaymentCheckoutPage";
 export { PaymentOrderHistoryList } from "./components/PaymentOrderHistoryList";
 export { PaymentStatusBadge } from "./components/PaymentStatusBadge";

@@ -38,7 +38,9 @@ export function NotificationBell({ className }: NotificationBellProps) {
             {suppressBadge ? null : <UnreadBadge />}
           </button>
         </DropdownMenuTrigger>
-        {suppressBadge ? null : <NotificationPopover isOpen={open} />}
+        {suppressBadge ? null : (
+          <NotificationPopover isOpen={open} onClose={() => setOpen(false)} />
+        )}
       </DropdownMenu>
     </div>
   );

@@ -174,15 +174,12 @@ export type {
   BulkOperationResult,
   BulkAddResult,
   BulkRemoveResult,
-  CollectionAnalytics,
   BulkAddQuizzesPayload,
   BulkRemoveQuizzesPayload,
 } from "./collection-detail.types";
 export {
   toCollectionQuiz,
-  toCollectionAnalytics,
   collectionQuizzesKey,
-  collectionAnalyticsKey,
   BULK_OPERATION_MAX_ITEMS,
   BULK_OPERATION_MIN_ITEMS,
 } from "./collection-detail.types";

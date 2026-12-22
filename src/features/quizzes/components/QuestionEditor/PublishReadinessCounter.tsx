@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Rocket } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { cn } from "@/shared/utils/merge-class-names";
 
@@ -12,6 +13,12 @@ export interface PublishReadinessCounterProps {
   required: number;
 
   isReady: boolean;
+
+  isDraft?: boolean;
+
+  onPublish?: () => void;
+
+  isPublishing?: boolean;
 }
 
 const ProgressBar = memo(function ProgressBar({
@@ -52,13 +59,16 @@ export const PublishReadinessCounter = memo(function PublishReadinessCounter({
   current,
   required,
   isReady,
+  isDraft = true,
+  onPublish,
+  isPublishing = false,
 }: PublishReadinessCounterProps): React.ReactElement {
   const progress = Math.min(100, (current / required) * 100);
 
   return (
     <div
       className={cn(
-        "flex items-center gap-4 rounded-xl border p-4 transition-colors",
+        "flex flex-wrap items-center gap-4 rounded-xl border p-4 transition-colors",
         isReady
           ? "border-success/40 bg-success/10"
           : "border-warning/40 bg-warning/10",
@@ -75,8 +85,8 @@ export const PublishReadinessCounter = memo(function PublishReadinessCounter({
       )}
 
       {/* Content */}
-      <div className="flex-1 space-y-2">
-        <div className="flex items-baseline justify-between">
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
           <span
             className={cn(
               "text-lg font-semibold font-mono tabular-nums",
@@ -96,6 +106,20 @@ export const PublishReadinessCounter = memo(function PublishReadinessCounter({
         </div>
         <ProgressBar progress={progress} isReady={isReady} />
       </div>
+
+      {/* Publish action */}
+      {isDraft && onPublish && (
+        <Button
+          type="button"
+          size="sm"
+          onClick={onPublish}
+          disabled={!isReady || isPublishing}
+          data-testid="question-editor-publish-button"
+          className="shrink-0"
+        >
+          {isPublishing ? "Publishing…" : "Publish"}
+        </Button>
+      )}
     </div>
   );
 });

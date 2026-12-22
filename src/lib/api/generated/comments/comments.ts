@@ -54,7 +54,7 @@ const reviewReport = (
       );
     }
   /**
- * Returns the comment when it exists and is not soft-deleted. Throws `CommentNotFoundError` (404) for hidden or deleted comments.
+ * Returns the comment when it exists and is not soft-deleted. For moderator-hidden comments (`isHidden: true`), non-moderators receive a redacted placeholder (`body: ""`, `hiddenById: null`). Throws `CommentNotFoundError` (404) when soft-deleted or missing.
  * @summary Get a comment by id
  */
 const getComment = (

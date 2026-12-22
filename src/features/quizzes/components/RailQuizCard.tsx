@@ -10,7 +10,7 @@ import { initialsFromId } from "@/shared/utils/entity-decoration";
 /**
  * The minimal wire shape every rail-quiz-card variant accepts. Each rail's
  * DTO maps onto this shape so the card never has to fabricate fields that
- * the wire does not ship (description, ratings, tags, etc.).
+ * the wire does not ship (description, ratings, etc.).
  */
 export interface RailQuiz {
   quizId: string;

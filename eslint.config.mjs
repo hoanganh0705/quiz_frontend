@@ -37,9 +37,13 @@ const NO_FEATURES_IMPORT_PATTERN = {
 };
 
 const eslintConfig = [
+  {
+    ignores: [".agent/**", ".agents/**", "agent/**"],
+  },
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
@@ -183,6 +187,19 @@ const eslintConfig = [
       "src/features/admin/comment-moderation/hooks/useCommentReports.ts",
       "src/features/social/services/feed.service.ts",
       "src/features/payments/services/payments.service.ts",
+      "src/features/attempts/types/attempt-history.types.ts",
+      "src/features/daily-challenge/services/daily-challenge.service.spec.ts",
+      "src/features/notifications/hooks/useNotifications.ts",
+      "src/features/notifications/hooks/__tests__/useNotifications.spec.tsx",
+      "src/features/notifications/services/__tests__/notifications.service.spec.ts",
+      "src/features/notifications/types/notification.types.ts",
+      "src/features/quizzes/hooks/useQuizVersions.ts",
+      "src/features/quizzes/hooks/__tests__/useMyQuizzes.spec.tsx",
+      "src/features/quizzes/hooks/__tests__/useMyQuizzesDrafts.spec.tsx",
+      "src/features/quizzes/hooks/__tests__/useMyQuizzesPublished.spec.tsx",
+      "src/features/users/hooks/useMyActivity.ts",
+      "src/features/users/hooks/useUserQuizzes.ts",
+      "src/features/users/services/users.profile.service.ts",
     ],
     rules: {
       "no-restricted-syntax": "off",

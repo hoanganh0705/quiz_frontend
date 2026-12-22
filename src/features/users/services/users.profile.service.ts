@@ -48,8 +48,6 @@ export type GetMyAnalyticsResult = {
   totalTimeSpentMinutes?: number;
   currentStreak?: number;
   longestStreak?: number;
-  tournamentsPlayed?: number;
-  tournamentsWon?: number;
 };
 
 export interface ListUserQuizzesResult {
@@ -133,14 +131,6 @@ export async function getMyAnalytics(): Promise<GetMyAnalyticsResult> {
     longestStreak:
       typeof payload?.longestStreak === "number"
         ? payload.longestStreak
-        : undefined,
-    tournamentsPlayed:
-      typeof payload?.tournamentsPlayed === "number"
-        ? payload.tournamentsPlayed
-        : undefined,
-    tournamentsWon:
-      typeof payload?.tournamentsWon === "number"
-        ? payload.tournamentsWon
         : undefined,
   };
 }

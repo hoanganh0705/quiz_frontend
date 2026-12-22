@@ -21,8 +21,6 @@ export interface AdminDashboardStatsDto {
   completedAttempts: number;
   /** Mean score percentage across completed quiz attempts. */
   averageScore: number;
-  /** Tournaments currently upcoming, open for registration, or ongoing. */
-  openTournaments: number;
   /** Audit events recorded in the last 24 hours. */
   auditEventsLast24Hours: number;
   /** ISO 8601 timestamp when these stats were computed. */

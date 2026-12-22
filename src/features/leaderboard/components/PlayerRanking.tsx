@@ -78,7 +78,7 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
 
   return (
     <section
-      className="bg-linear-to-b from-card/90 to-card/50 border border-border/70 p-4 sm:p-6 text-foreground rounded-2xl shadow-xs backdrop-blur-sm"
+      className="w-full text-foreground"
       aria-busy={isLoading}
       role="region"
       aria-roledescription="carousel"

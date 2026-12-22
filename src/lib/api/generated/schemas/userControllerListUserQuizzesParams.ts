@@ -54,27 +54,10 @@ difficulty?: UserControllerListUserQuizzesDifficulty;
  */
 categoryId?: string | null;
 /**
- * Filter by one or more tag UUIDs (OR semantics — quiz matches if it has at least one of the given tags). Must be valid UUID v4 values.
- * @maxItems 50
- * @nullable
- */
-tagIds?: string[] | null;
-/**
- * Filter by tag slugs (OR semantics). Transport-agnostic alias of `tagIds`: the listing filters on identifiers, so slugs are translated before the query runs. Ignored when `tagIds` is supplied.
- * @maxItems 50
- * @nullable
- */
-tagSlugs?: string[] | null;
-/**
  * Filter by creator/owner UUID
  * @nullable
  */
 creatorId?: string | null;
-/**
- * Filter by quiz status (draft or published)
- * @nullable
- */
-status?: string | null;
 /**
  * Filter to featured quizzes only
  * @nullable

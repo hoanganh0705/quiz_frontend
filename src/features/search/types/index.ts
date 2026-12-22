@@ -20,7 +20,5 @@ export type {
   SearchResultKind,
   SearchVisibility,
   SocialReadResultDto,
-  TagResultDto,
-  TournamentResultDto,
   UserResultDto,
 } from "./search.types";

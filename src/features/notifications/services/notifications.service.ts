@@ -1,5 +1,3 @@
-import * as Sentry from "@sentry/nextjs";
-
 import { ApiError, customInstance, getNotifications, unwrapEnvelope } from "@/lib/api";
 
 import type {
@@ -16,10 +14,6 @@ import type {
 export async function listNotifications(
   params?: GetNotificationsParams,
 ): Promise<GetNotificationsResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.listNotifications",
-  });
   const data = await getNotifications().getNotifications(params);
   if (!data || (data.data === undefined && data.meta === undefined)) {
     throw ApiError.fromInput({
@@ -32,10 +26,6 @@ export async function listNotifications(
 }
 
 export async function getUnreadCount(): Promise<GetUnreadCountResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.getUnreadCount",
-  });
   const response = await getNotifications().getUnreadCount();
   return unwrapEnvelope(
     response,
@@ -46,10 +36,6 @@ export async function getUnreadCount(): Promise<GetUnreadCountResult["data"]> {
 export async function getNotificationPreferences(): Promise<
   GetNotificationPreferencesResult["data"]
 > {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.getNotificationPreferences",
-  });
   const response = await getNotifications().getNotificationPreferences();
   return unwrapEnvelope(
     response,
@@ -60,10 +46,6 @@ export async function getNotificationPreferences(): Promise<
 export async function updateNotificationPreferences(
   params: UpdatePreferencesDto,
 ): Promise<UpdateNotificationPreferencesResult["data"]> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.updateNotificationPreferences",
-  });
   const response = await getNotifications().updateNotificationPreferences(params);
   return unwrapEnvelope(
     response,
@@ -72,44 +54,24 @@ export async function updateNotificationPreferences(
 }
 
 export async function deleteNotification(id: string): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: `notifications.deleteNotification(${id})`,
-  });
   const _data =
     await getNotifications().notificationControllerDeleteNotification(id);
   void _data;
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: `notifications.markNotificationRead(${id})`,
-  });
   await getNotifications().notificationControllerMarkAsRead(id);
 }
 
 export async function markNotificationUnread(id: string): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: `notifications.markNotificationUnread(${id})`,
-  });
   await getNotifications().notificationControllerMarkAsUnread(id);
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.markAllNotificationsRead",
-  });
   await getNotifications().notificationControllerMarkAllAsRead();
 }
 
 export async function deleteAllNotifications(): Promise<void> {
-  Sentry.addBreadcrumb({
-    category: "notifications:service",
-    message: "notifications.deleteAllNotifications",
-  });
   await customInstance.request<void>({
     url: "/api/v1/notifications",
     method: "DELETE",

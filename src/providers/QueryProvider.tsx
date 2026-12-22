@@ -14,16 +14,19 @@ import { ApiError } from "@/lib/api";
 
 import type { ReactNode } from "react";
 
-const ReactQueryDevtools =
-  process.env.NODE_ENV === "development"
-    ? dynamic(
-        () =>
-          import("@tanstack/react-query-devtools").then(
-            (mod) => mod.ReactQueryDevtools,
-          ),
-        { ssr: false },
-      )
-    : () => null;
+const ENABLE_RQ_DEVTOOLS =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_RQ_DEVTOOLS === "true";
+
+const ReactQueryDevtools = ENABLE_RQ_DEVTOOLS
+  ? dynamic(
+      () =>
+        import("@tanstack/react-query-devtools").then(
+          (mod) => mod.ReactQueryDevtools,
+        ),
+      { ssr: false },
+    )
+  : () => null;
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -69,9 +72,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {process.env.NODE_ENV === "development" && (
-        <ReactQueryDevtools initialIsOpen={false} />
-      )}
+      {ENABLE_RQ_DEVTOOLS && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   );
 }

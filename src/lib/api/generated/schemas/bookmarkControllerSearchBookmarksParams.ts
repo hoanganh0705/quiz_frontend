@@ -9,7 +9,8 @@
 export type BookmarkControllerSearchBookmarksParams = {
 /**
  * Search term matched against quiz title and slug
- * @minLength 2
+ * @minLength 3
+ * @maxLength 64
  */
 q: string;
 /**

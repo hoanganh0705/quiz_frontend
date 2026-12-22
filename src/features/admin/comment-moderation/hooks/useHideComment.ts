@@ -271,7 +271,7 @@ export function useHideComment(): UseHideCommentResult {
   const inner = useCommentVisibilityMutation<HideCommentOutcome>({
     verb: "hide_comment",
     breadcrumbAction: HIDE_BREADCRUMB_ACTION,
-    doMutate: async (commentId) => hideComment(commentId, {}),
+    doMutate: async (commentId) => hideComment(commentId),
     classify: (apiError) => {
       const code = apiError.code as string;
       if (code === COMMENT_ALREADY_HIDDEN) {
@@ -312,7 +312,7 @@ export function useRestoreComment(): UseRestoreCommentResult {
   const inner = useCommentVisibilityMutation<RestoreCommentOutcome>({
     verb: "restore_comment",
     breadcrumbAction: RESTORE_BREADCRUMB_ACTION,
-    doMutate: async (commentId) => restoreComment(commentId, {}),
+    doMutate: async (commentId) => restoreComment(commentId),
     classify: (apiError) => {
       const code = apiError.code as string;
       if (code === COMMENT_NOT_HIDDEN) {

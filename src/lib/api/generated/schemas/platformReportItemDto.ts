@@ -17,7 +17,7 @@ export interface PlatformReportItemDto {
   quizId: string;
   /** Quiz title */
   quizTitle: string;
-  /** Username of the person who reported the review */
+  /** Username of the review author */
   reviewerUsername: string;
   /** User ID of the review author who was reported */
   reportedUserId: string;

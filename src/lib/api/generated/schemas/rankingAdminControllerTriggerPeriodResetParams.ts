@@ -9,7 +9,7 @@ import type { RankingAdminControllerTriggerPeriodResetPeriod } from './rankingAd
 
 export type RankingAdminControllerTriggerPeriodResetParams = {
 /**
- * Limit reset to a specific period (defaults to all due periods)
+ * Reset a specific competition period immediately (daily, weekly, monthly). All-time rankings cannot be reset. Omit to run only due UTC scheduled resets.
  */
 period?: RankingAdminControllerTriggerPeriodResetPeriod;
 };

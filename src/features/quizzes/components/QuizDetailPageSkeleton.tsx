@@ -3,8 +3,6 @@ import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 import { QuizCardSkeleton } from "@/components/primitives/QuizCard/QuizCardSkeleton";
 import { Skeleton } from "@/components/ui/Skeleton";
 
-import { QuizStatsPanelSkeleton } from "./QuizStatsPanel";
-
 export function QuizDetailPageSkeleton() {
   return (
     <div
@@ -61,8 +59,6 @@ export function QuizDetailPageSkeleton() {
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/4" />
       </section>
-
-      <QuizStatsPanelSkeleton className="mt-10" />
 
       <section
         className="mt-6 flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:justify-end"

@@ -8,6 +8,8 @@
 import type { BindUploadRequestDtoPurpose } from './bindUploadRequestDtoPurpose';
 
 export interface BindUploadRequestDto {
+  /** The storage public_id returned by `POST /api/v1/uploads/sign` after uploading directly to R2. */
+  publicId: string;
   /** Logical purpose this asset will be bound under. */
   purpose: BindUploadRequestDtoPurpose;
 }

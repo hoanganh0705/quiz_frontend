@@ -1,8 +1,4 @@
-import { isValidTagSlug, TAG_SLUG_REGEX } from "@/lib/forms/regex";
-
 import type { QuizDifficulty } from "./quiz-backend";
-
-export { isValidTagSlug, TAG_SLUG_REGEX };
 
 export const QUIZ_SORT_VALUES = [
   "newest",
@@ -19,7 +15,6 @@ export type QuizDifficultyFilter = QuizDifficulty | "all" | undefined;
 
 export interface QuizFilterUrlState {
   categoryId?: string;
-  tagSlugs?: string[];
   sort?: QuizSort;
   difficulty?: QuizDifficulty | "all";
 }
@@ -38,17 +33,6 @@ export function parseQuizFilterUrl(
   const categoryId = searchParams.get("categoryId");
   if (categoryId !== null && categoryId !== "") {
     state.categoryId = categoryId;
-  }
-
-  const tagSlugsRaw = searchParams.get("tags");
-  if (tagSlugsRaw !== null && tagSlugsRaw !== "") {
-    const tagSlugs = tagSlugsRaw
-      .split(",")
-      .map((slug) => slug.trim())
-      .filter((slug) => slug.length > 0 && isValidTagSlug(slug));
-    if (tagSlugs.length > 0) {
-      state.tagSlugs = tagSlugs;
-    }
   }
 
   const sortRaw = searchParams.get("sort");
@@ -77,13 +61,6 @@ export function serializeQuizFilterUrl(
 
   if (state.categoryId !== undefined && state.categoryId !== "") {
     params.set("categoryId", state.categoryId);
-  }
-
-  if (state.tagSlugs !== undefined && state.tagSlugs.length > 0) {
-    const validSlugs = state.tagSlugs.filter(isValidTagSlug);
-    if (validSlugs.length > 0) {
-      params.set("tags", validSlugs.join(","));
-    }
   }
 
   if (state.sort !== undefined) {

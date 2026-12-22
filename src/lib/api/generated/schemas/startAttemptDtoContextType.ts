@@ -16,5 +16,4 @@ export type StartAttemptDtoContextType = typeof StartAttemptDtoContextType[keyof
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const StartAttemptDtoContextType = {
   solo: 'solo',
-  tournament: 'tournament',
 } as const;

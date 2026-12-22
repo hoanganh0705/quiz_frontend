@@ -69,9 +69,6 @@ function SearchPageInner() {
         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
           Search
         </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Discover quizzes, users, tournaments, and more.
-        </p>
       </header>
 
       {/* Search input (for re-submission from the page) */}
@@ -81,7 +78,7 @@ function SearchPageInner() {
           onChange={setDraftQuery}
           onSubmit={handleSubmit}
           onClear={handleClear}
-          placeholder="Search quizzes, users, tournaments…"
+          placeholder="Search quizzes, users, categories…"
           className="w-full"
         />
       </div>

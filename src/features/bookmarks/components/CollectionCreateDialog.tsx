@@ -11,9 +11,6 @@ import { DialogDescription } from "@/components/ui/Dialog";
 import { DialogFooter } from "@/components/ui/Dialog";
 import { DialogHeader } from "@/components/ui/Dialog";
 import { DialogTitle } from "@/components/ui/Dialog";
-import CollectionColorPicker from "./CollectionColorPicker";
-import type { BookmarkCollection } from "@/features/bookmarks/types";
-import { PRESET_COLORS } from "@/features/bookmarks/types";
 import type { CreateCollectionDto } from "@/lib/api/generated/schemas";
 import type { UserCopyEntry } from "@/lib/api/error-codes";
 
@@ -22,7 +19,7 @@ interface CollectionCreateDialogProps {
 
   onOpenChange: (open: boolean) => void;
 
-  onSubmit: (data: CreateCollectionDto & { color?: string }) => Promise<void>;
+  onSubmit: (data: CreateCollectionDto) => Promise<void>;
 
   conflictError?: UserCopyEntry | null;
 
@@ -58,7 +55,6 @@ export default function CollectionCreateDialog({
 }: CollectionCreateDialogProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [color, setColor] = useState<string>(PRESET_COLORS[0]);
   const [touched, setTouched] = useState(false);
   const [isSubmittingLocal, setIsSubmittingLocal] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +63,6 @@ export default function CollectionCreateDialog({
     if (open) {
       setName("");
       setDescription("");
-      setColor(PRESET_COLORS[0]);
       setTouched(false);
 
       setTimeout(() => nameInputRef.current?.focus(), 50);
@@ -89,7 +84,6 @@ export default function CollectionCreateDialog({
       await onSubmit({
         name: name.trim(),
         description: description.trim() || undefined,
-        color,
       });
       onOpenChange(false);
     } catch {
@@ -97,7 +91,7 @@ export default function CollectionCreateDialog({
     } finally {
       setIsSubmittingLocal(false);
     }
-  }, [name, description, color, onSubmit, onOpenChange]);
+  }, [name, description, onSubmit, onOpenChange]);
 
   const isSubmittingFinal = isSubmitting || isSubmittingLocal;
   const canSubmit = name.trim().length >= NAME_MIN_LENGTH && !isSubmittingFinal;
@@ -166,16 +160,6 @@ export default function CollectionCreateDialog({
                 {fieldErrors.description[0]}
               </p>
             )}
-          </div>
-
-          {/* Color picker */}
-          <div className="grid gap-2">
-            <Label>Color</Label>
-            <CollectionColorPicker
-              value={color}
-              onChange={setColor}
-              disabled={isSubmittingFinal}
-            />
           </div>
         </div>
 

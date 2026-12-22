@@ -8,7 +8,7 @@
 
 export type QuizControllerGetPopularQuizzesParams = {
 /**
- * Maximum number of popular quizzes to return (1–100)
+ * Maximum number of quizzes to return (1–100)
  * @minimum 1
  * @maximum 100
  */

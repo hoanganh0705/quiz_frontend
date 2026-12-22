@@ -1,12 +1,18 @@
 "use client";
 
-import { notFound } from "next/navigation";
+import { useCallback } from "react";
+import { notFound, useRouter } from "next/navigation";
 
 import {
   PAGE_CONTAINER_CLASS,
   PAGE_GUTTER_CLASS,
 } from "@/shared/layout/constants";
 
+import { getUserCopy } from "@/lib/api/error-codes";
+import { useToast } from "@/providers/ToastProvider";
+
+import { useActiveAttempt } from "@/features/attempts/hooks/useActiveAttempt";
+import { useStartAttempt } from "@/features/attempts/hooks/useStartAttempt";
 import { CommentsWidget } from "@/features/comments/components/CommentsWidget";
 import { useQuizAggregate } from "@/features/quizzes/hooks/useQuizAggregate";
 import { ReviewsWidget } from "@/features/reviews/components/ReviewsWidget";
@@ -20,14 +26,57 @@ import { QuizDetailPageSkeleton } from "./QuizDetailPageSkeleton";
 import { QuizHeader } from "./QuizHeader";
 import { QuizMetadataRow } from "./QuizMetadataRow";
 import { QuizRelatedQuizzes } from "./QuizRelatedQuizzes";
-import { QuizStatsPanel } from "./QuizStatsPanel";
 
 export interface QuizDetailPageProps {
   idOrSlug: string;
 }
 
 export function QuizDetailPage({ idOrSlug }: QuizDetailPageProps) {
+  const router = useRouter();
+  const { push } = useToast();
   const aggregate = useQuizAggregate(idOrSlug);
+  const loadedQuiz = aggregate.quiz;
+
+  const { attempt: activeAttempt } = useActiveAttempt({
+    quizId: loadedQuiz?.quizId ?? null,
+  });
+
+  const startAttemptHook = useStartAttempt({
+    quizId: loadedQuiz?.quizId ?? null,
+    quizVersionId: loadedQuiz?.publishedVersion?.quizVersionId ?? null,
+  });
+
+  const handleStartAttempt = useCallback(async () => {
+    const attemptSlug = loadedQuiz?.slug || idOrSlug;
+    if (activeAttempt !== null) {
+      router.push(`/quizzes/${encodeURIComponent(attemptSlug)}/attempt`);
+      return;
+    }
+    const outcome = await startAttemptHook.start();
+    if (outcome.kind === "success" || outcome.kind === "already_started") {
+      router.push(`/quizzes/${encodeURIComponent(attemptSlug)}/attempt`);
+      return;
+    }
+    if (outcome.kind === "quiz_unpublished") {
+      const copy = getUserCopy("ATTEMPT_QUIZ_NOT_PUBLISHED");
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "error",
+      });
+      return;
+    }
+    if (outcome.kind === "retryable") {
+      const copy = getUserCopy(outcome.error.code ?? "GLOBAL_INTERNAL_ERROR");
+      push({
+        title: copy.title,
+        body: copy.body,
+        durationMs: 5000,
+        variant: "error",
+      });
+    }
+  }, [activeAttempt, idOrSlug, loadedQuiz?.slug, push, router, startAttemptHook]);
 
   if (aggregate.notFound) {
     notFound();
@@ -103,14 +152,6 @@ export function QuizDetailPage({ idOrSlug }: QuizDetailPageProps) {
         quizId={quiz.quizId}
         quizVersionId={quiz.publishedVersion?.quizVersionId ?? null}
         idOrSlug={idOrSlug}
-        authorUserId={quiz.creatorId ?? quiz.creator?.userId ?? null}
-        authorDisplayName={
-          quiz.creator?.displayName?.trim() ||
-          quiz.creator?.username ||
-          null
-        }
-        quizTitle={quiz.title}
-        alreadySuppressed={false}
         className="mt-6"
       />
 
@@ -119,22 +160,15 @@ export function QuizDetailPage({ idOrSlug }: QuizDetailPageProps) {
         className="mt-6"
       />
 
-      <QuizStatsPanel
-        stats={stats}
-        isLoading={false}
-        noStats={stats === null}
-        error={null}
-        onRetry={() => void aggregate.retry()}
-        isRetrying={aggregate.isRetrying}
-        className="mt-10"
-      />
-
       <QuizRelatedQuizzes idOrSlug={idOrSlug} className="mt-12" />
 
       <ReviewsWidget
         quizId={quiz.quizId}
         className="mt-12"
-        startAttemptHref={`/quizzes/${quiz.slug}/attempt`}
+        onStartAttempt={() => void handleStartAttempt()}
+        hasActiveAttempt={activeAttempt !== null}
+        isStartingAttempt={startAttemptHook.isPending}
+        startAttemptHref={`/quizzes/${encodeURIComponent(quiz.slug || idOrSlug)}/attempt`}
       />
 
       <CommentsWidget quizId={quiz.quizId} />

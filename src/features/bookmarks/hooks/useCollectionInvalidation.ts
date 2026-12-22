@@ -1,14 +1,11 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+
+import { getBookmarksChannel } from "@/lib/api/core/bookmarks-broadcast-channel";
+import { getCurrentTabId } from "@/lib/api/core/broadcast-channel";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import {
-  getBookmarksChannel,
-  subscribeToBookmarkEvents,
-} from "@/lib/api/core/bookmarks-broadcast-channel";
-import { getCurrentTabId } from "@/lib/api/core/broadcast-channel";
-import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import { useUser } from "@/features/users/store/user-store";
 
 export type CollectionQuizzesInvalidatedEvent = {
@@ -19,16 +16,7 @@ export type CollectionQuizzesInvalidatedEvent = {
   timestamp: number;
 };
 
-export type CollectionAnalyticsInvalidatedEvent = {
-  type: "collection/analytics-invalidated";
-  collectionId: string;
-  userId: string;
-  tabId: string;
-  timestamp: number;
-};
-
-export type CollectionInvalidationEvent =
-  CollectionQuizzesInvalidatedEvent | CollectionAnalyticsInvalidatedEvent;
+export type CollectionInvalidationEvent = CollectionQuizzesInvalidatedEvent;
 
 export function broadcastCollectionQuizzesInvalidated(params: {
   collectionId: string;
@@ -50,32 +38,8 @@ export function broadcastCollectionQuizzesInvalidated(params: {
   channel.postMessage(event);
 }
 
-export function broadcastCollectionAnalyticsInvalidated(params: {
-  collectionId: string;
-  userId: string;
-}): void {
-  const channel = getBookmarksChannel();
-  if (channel === null) {
-    return;
-  }
-
-  const event: CollectionAnalyticsInvalidatedEvent = {
-    type: "collection/analytics-invalidated",
-    collectionId: params.collectionId,
-    userId: params.userId,
-    tabId: getCurrentTabId(),
-    timestamp: Date.now(),
-  };
-
-  channel.postMessage(event);
-}
-
 export function collectionQuizzesQueryKey(collectionId: string) {
   return ["bookmark-collections", "detail", collectionId, "quizzes"] as const;
-}
-
-export function collectionAnalyticsQueryKey(collectionId: string) {
-  return ["bookmark-collections", "detail", collectionId, "analytics"] as const;
 }
 
 export async function invalidateCollectionQuizzesCache(
@@ -86,21 +50,10 @@ export async function invalidateCollectionQuizzesCache(
   await qc.invalidateQueries({ queryKey: key });
 }
 
-export async function invalidateCollectionAnalyticsCache(
-  collectionId: string,
-): Promise<void> {
-  const key = collectionAnalyticsQueryKey(collectionId);
-  const qc = getQueryClient();
-  await qc.invalidateQueries({ queryKey: key });
-}
-
 export async function invalidateCollectionCache(
   collectionId: string,
 ): Promise<void> {
-  await Promise.all([
-    invalidateCollectionQuizzesCache(collectionId),
-    invalidateCollectionAnalyticsCache(collectionId),
-  ]);
+  await invalidateCollectionQuizzesCache(collectionId);
 }
 
 function handleBookmarkMessage(event: MessageEvent): void {
@@ -119,19 +72,8 @@ function handleBookmarkMessage(event: MessageEvent): void {
     return;
   }
 
-  switch (data.type) {
-    case "collection/quizzes-invalidated": {
-      const quizzesEvent = data as CollectionQuizzesInvalidatedEvent;
-      void invalidateCollectionQuizzesCache(quizzesEvent.collectionId);
-      break;
-    }
-    case "collection/analytics-invalidated": {
-      const analyticsEvent = data as CollectionAnalyticsInvalidatedEvent;
-      void invalidateCollectionAnalyticsCache(analyticsEvent.collectionId);
-      break;
-    }
-    default:
-      break;
+  if (data.type === "collection/quizzes-invalidated" && data.collectionId) {
+    void invalidateCollectionQuizzesCache(data.collectionId);
   }
 }
 
@@ -149,9 +91,6 @@ function ensureSubscribed(): void {
 
 export interface UseCollectionInvalidationResult {
   invalidateQuizzes: () => void;
-
-  invalidateAnalytics: () => void;
-
   invalidateAll: () => void;
 }
 
@@ -175,25 +114,8 @@ export function useCollectionInvalidation(
     });
   }, [collectionId, user?.userId]);
 
-  const invalidateAnalytics = useCallback(() => {
-    if (!collectionId || !user?.userId) return;
-
-    void invalidateCollectionAnalyticsCache(collectionId);
-
-    broadcastCollectionAnalyticsInvalidated({
-      collectionId,
-      userId: user.userId,
-    });
-  }, [collectionId, user?.userId]);
-
-  const invalidateAll = useCallback(() => {
-    invalidateQuizzes();
-    invalidateAnalytics();
-  }, [invalidateQuizzes, invalidateAnalytics]);
-
   return {
     invalidateQuizzes,
-    invalidateAnalytics,
-    invalidateAll,
+    invalidateAll: invalidateQuizzes,
   };
 }

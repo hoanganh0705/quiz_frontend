@@ -173,17 +173,25 @@ export async function exportAuditLog(
 export async function getAuditLogEntry(
   entryId: string,
 ): Promise<AuditLogEntryDto> {
-  const result = await listAuditLog({
-    pagination: { offset: 0, limit: 50 },
-  });
-  const match = result.data.find((entry) => entry.id === entryId);
-  if (!match) {
-    throw ApiError.fromInput({
-      status: 404,
-      code: "AUDIT_LOG_NOT_FOUND",
-      title: "Audit Log Entry Not Found",
-      message: `Audit entry ${entryId} was not found.`,
+  try {
+    const response = await orvalCustomInstance<{ data?: RawAdminAuditRow }>({
+      url: `/api/v1/admin/audit/${encodeURIComponent(entryId)}`,
+      method: "GET",
     });
+    const row = response?.data;
+    if (!row) {
+      throw ApiError.fromInput({
+        status: 404,
+        code: "AUDIT_LOG_NOT_FOUND",
+        title: "Audit Log Entry Not Found",
+        message: "The requested audit log entry was not found.",
+      });
+    }
+    return mapAuditRowToEntry(row);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      throw err.withCode("AUDIT_LOG_NOT_FOUND");
+    }
+    throw err;
   }
-  return match;
 }

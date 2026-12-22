@@ -15,7 +15,6 @@ export interface NotificationPreferencesPageProps {
 export function NotificationPreferencesPage({
   className,
 }: NotificationPreferencesPageProps) {
-
   return (
     <div
       className={cn("min-h-screen bg-transparent text-foreground", className)}
@@ -44,9 +43,6 @@ export function NotificationPreferencesPage({
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Notification preferences
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Choose how and when you&apos;d like to receive updates.
-            </p>
           </div>
         </div>
       </header>

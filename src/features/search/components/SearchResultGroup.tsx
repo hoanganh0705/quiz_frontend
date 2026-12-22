@@ -21,10 +21,8 @@ import type {
 const KIND_LABELS: Record<SearchResultKind, string> = {
   quiz: "Quizzes",
   user: "Users",
-  tournament: "Tournaments",
   achievement: "Achievements",
   ranking: "Rankings",
-  tag: "Tags",
   category: "Categories",
   comment: "Comments",
   social: "People",

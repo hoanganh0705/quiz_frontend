@@ -12,7 +12,7 @@ import { USERS_KEYS } from "@/features/users/query-keys";
 import { updateMySettings } from "@/features/users/services/users.service";
 import { useUserStore } from "@/features/users/store/user-store";
 
-import { addSentryBreadcrumb } from "@/lib/observability/telemetry";
+import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 
 import type { UserControllerUpdateMeSettingsResult } from "@/features/users/services/users.service";
 import type { UserMeResponseDto } from "@/features/users/types/user-backend";
@@ -139,7 +139,7 @@ export function useUpdateMySettings(
         broadcasts: undefined,
       });
 
-      addSentryBreadcrumb(
+      addTelemetryBreadcrumb(
         result.status === "reverted" ? "error" : "user-action",
         "Update user settings",
         {

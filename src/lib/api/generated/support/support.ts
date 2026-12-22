@@ -7,10 +7,10 @@
  */
 import type {
   ContactFormDto,
-  ContactFormResponseDto,
-  FaqCategoryDto,
-  SupportArticleDto,
-  SupportInfoDto
+  SupportControllerGetArticles200,
+  SupportControllerGetFaqs200,
+  SupportControllerGetInfo200,
+  SupportControllerSubmitContact201
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -24,7 +24,7 @@ import { orvalCustomInstance } from '../../core/custom-instance';
 const supportControllerGetInfo = (
     
  ) => {
-      return orvalCustomInstance<SupportInfoDto>(
+      return orvalCustomInstance<SupportControllerGetInfo200>(
       {url: `/api/v1/support/info`, method: 'GET'
     },
       );
@@ -35,7 +35,7 @@ const supportControllerGetInfo = (
 const supportControllerGetFaqs = (
     
  ) => {
-      return orvalCustomInstance<FaqCategoryDto[]>(
+      return orvalCustomInstance<SupportControllerGetFaqs200>(
       {url: `/api/v1/support/faqs`, method: 'GET'
     },
       );
@@ -46,7 +46,7 @@ const supportControllerGetFaqs = (
 const supportControllerGetArticles = (
     
  ) => {
-      return orvalCustomInstance<SupportArticleDto[]>(
+      return orvalCustomInstance<SupportControllerGetArticles200>(
       {url: `/api/v1/support/articles`, method: 'GET'
     },
       );
@@ -57,7 +57,7 @@ const supportControllerGetArticles = (
 const supportControllerSubmitContact = (
     contactFormDto: ContactFormDto,
  ) => {
-      return orvalCustomInstance<ContactFormResponseDto>(
+      return orvalCustomInstance<SupportControllerSubmitContact201>(
       {url: `/api/v1/support/contact`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: contactFormDto

@@ -21,6 +21,12 @@ export interface CreateQuizQuestionDto {
    */
   questionText: string;
   /**
+   * Optional overall explanation or rationale shown after completing the attempt
+   * @maxLength 2000
+   * @nullable
+   */
+  explanation?: string | null;
+  /**
    * Optional image URL associated with the question
    * @maxLength 2048
    * @nullable

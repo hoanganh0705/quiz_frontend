@@ -42,7 +42,7 @@ export function SearchInput({
   onChange,
   onSubmit,
   onClear,
-  placeholder = "Search quizzes, users, tournaments…",
+  placeholder = "Search quizzes, users, categories…",
   className,
 }: SearchInputProps) {
   const [internalValue, setInternalValue] = React.useState<string>("");

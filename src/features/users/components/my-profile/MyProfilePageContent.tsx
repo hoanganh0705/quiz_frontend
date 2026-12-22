@@ -123,50 +123,50 @@ export function MyProfilePageContent() {
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Tabs */}
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
             className="w-full text-sm"
           >
             <TabsList
-              className="border border-border w-full justify-start"
+              className="border border-border w-full max-w-full justify-start overflow-x-auto scrollbar-none"
               role="tablist"
               aria-label="Profile sections"
             >
               <TabsTrigger
                 value="overview"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 Overview
               </TabsTrigger>
               <TabsTrigger
                 value="activity"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 Activity
               </TabsTrigger>
               <TabsTrigger
                 value="quizzes"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 My Quizzes
               </TabsTrigger>
               <TabsTrigger
                 value="achievements"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 Achievements
               </TabsTrigger>
               <TabsTrigger
                 value="stats"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 Statistics
               </TabsTrigger>
               <TabsTrigger
                 value="reports"
-                className="text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
               >
                 Reports
               </TabsTrigger>
@@ -214,7 +214,7 @@ export function MyProfilePageContent() {
         </div>
 
         {/* Right Column - Sidebar */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="min-w-0 lg:col-span-1 space-y-6">
           {activeTab !== "stats" ? <QuickStatsSidebar /> : null}
           <QuickActions />
         </div>

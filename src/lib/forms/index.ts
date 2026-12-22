@@ -6,14 +6,6 @@ export type {
   UseQuizFormReturn,
 } from "./useQuizForm";
 
-export {
-  TAG_SLUG_REGEX,
-  isValidTagSlug,
-  tagSlugSchema,
-  TAG_SLUG_INVALID_COPY,
-} from "./regex";
-export type { TagSlug } from "./regex";
-
 export { useDraftAutoSave } from "./useDraftAutoSave";
 export type {
   DraftStorage,

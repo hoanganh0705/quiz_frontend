@@ -23,4 +23,6 @@ export interface AuthorDto {
    * @nullable
    */
   avatarUrl: AuthorDtoAvatarUrl;
+  /** Whether the author currently holds an active VIP pass */
+  isVip?: boolean;
 }

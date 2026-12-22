@@ -659,8 +659,6 @@ describe("login-copy", () => {
     ["form.forgotPassword", COPY_KEYS.form.forgotPassword],
     ["form.noAccount", COPY_KEYS.form.noAccount],
     ["form.createAccount", COPY_KEYS.form.createAccount],
-    ["form.needVerification", COPY_KEYS.form.needVerification],
-    ["form.resendLink", COPY_KEYS.form.resendLink],
     ["form.termsLabel", COPY_KEYS.form.termsLabel],
     ["form.terms", COPY_KEYS.form.terms],
     ["form.and", COPY_KEYS.form.and],

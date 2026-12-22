@@ -12,6 +12,13 @@ export interface UserSummaryResponseDto {
   userId: string;
   /** URL-friendly handle */
   username: string;
+  /** Whether the user currently holds an active VIP pass */
+  isVip?: boolean;
+  /**
+   * Active VIP pass expiration timestamp (ISO 8601). Present only on `/me` responses.
+   * @nullable
+   */
+  vipExpiresAt?: string | null;
   /**
    * Display name
    * @nullable
@@ -76,6 +83,4 @@ export interface UserSummaryResponseDto {
   following: number;
   /** Number of mutual friends */
   friends: number;
-  /** Cached coin balance from `user_wallets.balance`. 0 when the user has never been credited. */
-  coinBalance: number;
 }

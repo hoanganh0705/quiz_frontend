@@ -14,6 +14,7 @@ export type {
   ChatErrorCode,
   ChatMessageDeletedEventPayload,
   ChatMessageEventPayload,
+  ChatMessageReactionEventPayload,
   ChatMessagesPage,
   ChatPeerSummary,
   ChatPresenceEventPayload,
@@ -24,5 +25,6 @@ export type {
   ConversationSummary,
   DirectMessage,
   DirectMessageDeliveryState,
+  DirectMessageReaction,
   SendMessageInput,
 } from "./chat.types";

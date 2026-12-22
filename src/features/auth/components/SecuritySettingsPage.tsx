@@ -127,7 +127,10 @@ export default function SecuritySettingsPage() {
   }, []);
 
   const handleCollapseAfterSuccess = useCallback(() => {
-    toast.success("Password updated", "Your account password has been changed.");
+    toast.success(
+      "Password updated",
+      "Your account password has been changed.",
+    );
     setIsCardMounted(false);
   }, [toast]);
 
@@ -189,14 +192,11 @@ export default function SecuritySettingsPage() {
       aria-busy={isBusy}
       data-testid="security-settings-page"
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             {resolveCopy(COPY_KEYS.dashboard.title)}
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            {resolveCopy(COPY_KEYS.dashboard.subtitle)}
-          </p>
         </div>
 
         <Button

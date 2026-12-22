@@ -10,7 +10,7 @@ export default function SettingsLoading() {
       aria-busy="true"
       aria-label="Loading settings"
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <Skeleton className="h-9 w-36" />
           <Skeleton className="h-5 w-80 max-w-full" />

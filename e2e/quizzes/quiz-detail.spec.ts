@@ -118,10 +118,6 @@ function makeQuiz(options: StubOptions = {}) {
     publishedVersionId: "version-1",
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
-    tags: [
-      { tagId: "tag-1", name: "Science", slug: "science" },
-      { tagId: "tag-2", name: "Featured", slug: "featured" },
-    ],
     publishedVersion: {
       quizVersionId: "version-1",
       quizId: QUIZ_ID,

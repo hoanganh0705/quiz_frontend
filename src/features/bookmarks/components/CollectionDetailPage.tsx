@@ -8,7 +8,6 @@ import { useToast } from "@/providers/ToastProvider";
 
 import {
   CollectionAddQuizzesDialog,
-  CollectionAnalyticsPanel,
   CollectionHeader,
   CollectionQuizGrid,
   CollectionRemoveConfirm,
@@ -16,7 +15,6 @@ import {
 import {
   useAddQuizzesToCollection,
   useCollection,
-  useCollectionAnalytics,
   useCollectionInvalidation,
   useCollectionQuizzes,
   useRemoveQuizzesFromCollection,
@@ -80,12 +78,6 @@ export function CollectionDetailPage({
     hasMore,
     loadMore,
   } = useCollectionQuizzes(validCollectionId);
-  const {
-    analytics,
-    isLoading: isAnalyticsLoading,
-    isEmpty: isAnalyticsEmpty,
-    mutate: refreshAnalytics,
-  } = useCollectionAnalytics(validCollectionId);
 
   const { addQuizzes, isLoading: isAdding } = useAddQuizzesToCollection(
     validCollectionId ?? "",
@@ -94,7 +86,7 @@ export function CollectionDetailPage({
     validCollectionId ?? "",
   );
 
-  const { invalidateQuizzes, invalidateAnalytics } = useCollectionInvalidation(
+  const { invalidateQuizzes } = useCollectionInvalidation(
     validCollectionId ?? "",
   );
 
@@ -117,9 +109,8 @@ export function CollectionDetailPage({
       setShowAddDialog(false);
 
       invalidateQuizzes();
-      invalidateAnalytics();
     },
-    [invalidateQuizzes, invalidateAnalytics, toast],
+    [invalidateQuizzes, toast],
   );
 
   const handleAddQuizzes = useCallback(
@@ -156,13 +147,11 @@ export function CollectionDetailPage({
       `Removed ${quizIds.length} ${quizIds.length === 1 ? "quiz" : "quizzes"} from collection.`,
     );
     invalidateQuizzes();
-    invalidateAnalytics();
   }, [
     validCollectionId,
     selectedQuizIds,
     removeQuizzes,
     invalidateQuizzes,
-    invalidateAnalytics,
     toast,
   ]);
 
@@ -210,14 +199,6 @@ export function CollectionDetailPage({
         onRemoveSelected={() => setShowRemoveConfirm(true)}
         removeLabel={`Remove selected (${selectedQuizIds.size})`}
         onAddQuizzes={() => setShowAddDialog(true)}
-      />
-
-      {/* Analytics Panel */}
-      <CollectionAnalyticsPanel
-        analytics={analytics}
-        isLoading={isAnalyticsLoading}
-        isEmpty={isAnalyticsEmpty}
-        onRefresh={refreshAnalytics}
       />
 
       {/* Add Quizzes Dialog */}

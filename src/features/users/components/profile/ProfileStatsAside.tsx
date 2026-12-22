@@ -11,13 +11,11 @@ import CategoryRow from "./CategoryRow";
 export interface ProfileStatsAsideProps {
   completionRate: number | null;
   bestCategory: string;
-  mostPlayedCategory: string;
 }
 
 export const ProfileStatsAside = memo(function ProfileStatsAside({
   completionRate,
   bestCategory,
-  mostPlayedCategory,
 }: ProfileStatsAsideProps) {
   return (
     <aside className="lg:col-span-1 space-y-6" aria-labelledby="stats-heading">
@@ -41,7 +39,6 @@ export const ProfileStatsAside = memo(function ProfileStatsAside({
 
           <div className="space-y-2.5 pt-3 border-t border-border/60 text-sm">
             <CategoryRow label="Favorite Category" value={bestCategory} />
-            <CategoryRow label="Top Tag" value={mostPlayedCategory} />
           </div>
         </CardContent>
       </Card>

@@ -9,7 +9,6 @@ import type { SearchUserResultDto } from './searchUserResultDto';
 import type { SearchQuizResultDto } from './searchQuizResultDto';
 import type { SearchCommentResultDto } from './searchCommentResultDto';
 import type { SearchCategoryResultDto } from './searchCategoryResultDto';
-import type { SearchTagResultDto } from './searchTagResultDto';
 
 export interface SearchResponseDto {
   /** The query string echoed back as performed */
@@ -35,6 +34,4 @@ export interface SearchResponseDto {
   comments: SearchCommentResultDto[];
   /** Matching categories, ordered by relevance */
   categories: SearchCategoryResultDto[];
-  /** Matching tags, ordered by relevance */
-  tags: SearchTagResultDto[];
 }

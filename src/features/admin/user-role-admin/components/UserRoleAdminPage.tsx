@@ -82,9 +82,6 @@ export function UserRoleAdminPage(): React.ReactElement {
                 User Role Management
               </h1>
             </div>
-            <p className="text-sm text-muted-foreground mt-1">
-              Search registered platform accounts to inspect, assign, or revoke administrative roles and privileges.
-            </p>
           </div>
         </div>
       </header>

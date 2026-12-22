@@ -6,11 +6,9 @@ export const CROSS_TAB_INVALIDATION_CHANNEL = "realtime/invalidation" as const;
 export type RealtimeInvalidationSource =
   | "notification"
   | "instance"
-  | "tournament"
   | "achievement"
   | "relationship"
   | "friend-request"
-  | "coin"
   | "payment";
 
 interface RealtimeInvalidationBase {
@@ -26,11 +24,6 @@ export interface NotificationInvalidationEvent extends RealtimeInvalidationBase 
 export interface InstanceInvalidationEvent extends RealtimeInvalidationBase {
   type: "instance";
   instanceId: string;
-}
-
-export interface TournamentInvalidationEvent extends RealtimeInvalidationBase {
-  type: "tournament";
-  tournamentId: string;
 }
 
 export interface AchievementInvalidationEvent extends RealtimeInvalidationBase {
@@ -50,10 +43,6 @@ export interface FriendRequestInvalidationEvent extends RealtimeInvalidationBase
   recipientUserId?: string;
 }
 
-export interface CoinInvalidationEvent extends RealtimeInvalidationBase {
-  type: "coin";
-}
-
 export interface PaymentInvalidationEvent extends RealtimeInvalidationBase {
   type: "payment";
   orderId?: string;
@@ -62,11 +51,9 @@ export interface PaymentInvalidationEvent extends RealtimeInvalidationBase {
 export type RealtimeInvalidationPayload =
   | NotificationInvalidationEvent
   | InstanceInvalidationEvent
-  | TournamentInvalidationEvent
   | AchievementInvalidationEvent
   | RelationshipInvalidationEvent
   | FriendRequestInvalidationEvent
-  | CoinInvalidationEvent
   | PaymentInvalidationEvent;
 
 export type RealtimeInvalidationEnvelope = {
@@ -83,11 +70,9 @@ export type RealtimeInvalidationInput = {
 const VALID_SOURCES = new Set<string>([
   "notification",
   "instance",
-  "tournament",
   "achievement",
   "relationship",
   "friend-request",
-  "coin",
   "payment",
 ]);
 

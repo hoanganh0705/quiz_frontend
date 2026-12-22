@@ -1,27 +1,31 @@
 "use client";
 
 import { memo, useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
 
-import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/Textarea";
-import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
+import { deriveUrlClient } from "@/lib/storage/public-id-pattern";
 
+import { useCreateVersionQuestion } from "@/features/quizzes/hooks";
 import {
   createQuestionSchema,
   type CreateQuestionFormValues,
 } from "@/features/quizzes/validation/question-schemas";
-import { useCreateVersionQuestion } from "@/features/quizzes/hooks";
-import { type QuestionType } from "@/features/quizzes/types/author-dtos";
+import { StandaloneImageUpload } from "@/features/uploads/components/StandaloneImageUpload";
 
-import { QuestionTypeSelect } from "./QuestionTypeSelect";
+import { Button } from "@/components/ui/Button";
+import { Label } from "@/components/ui/Label";
+import { Textarea } from "@/components/ui/Textarea";
+
 import { AnswerOptionsEditor, type AnswerOption } from "./AnswerOptionsEditor";
+import { QuestionTypeSelect } from "./QuestionTypeSelect";
+
+import type { QuestionType } from "@/features/quizzes/types/author-dtos";
 
 const TEXT_MAX_LENGTH = 1000;
-const IMAGE_MAX_LENGTH = 2048;
+const EXPLANATION_MAX_LENGTH = 2000;
 
 export interface SingleQuestionFormProps {
   quizId: string;
@@ -43,15 +47,39 @@ function getDefaultOptions(questionType: QuestionType): AnswerOption[] {
   switch (questionType) {
     case "true_false":
       return [
-        { id: "true", position: 1, value: "True", isCorrect: false },
-        { id: "false", position: 2, value: "False", isCorrect: false },
+        {
+          id: "true",
+          position: 1,
+          value: "True",
+          isCorrect: false,
+          explanation: "",
+        },
+        {
+          id: "false",
+          position: 2,
+          value: "False",
+          isCorrect: false,
+          explanation: "",
+        },
       ];
     case "single_choice":
     case "multiple_choice":
     default:
       return [
-        { id: crypto.randomUUID(), position: 1, value: "", isCorrect: false },
-        { id: crypto.randomUUID(), position: 2, value: "", isCorrect: false },
+        {
+          id: crypto.randomUUID(),
+          position: 1,
+          value: "",
+          isCorrect: false,
+          explanation: "",
+        },
+        {
+          id: crypto.randomUUID(),
+          position: 2,
+          value: "",
+          isCorrect: false,
+          explanation: "",
+        },
       ];
     case "short_answer":
       return [];
@@ -80,6 +108,7 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
     resolver: zodResolver(createQuestionSchema),
     defaultValues: {
       questionText: "",
+      explanation: "",
       imageUrl: "",
       questionType: "single_choice",
       answerOptions: options,
@@ -103,6 +132,7 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
     onSuccess: () => {
       reset({
         questionText: "",
+        explanation: "",
         imageUrl: "",
         questionType,
         answerOptions: options,
@@ -118,6 +148,7 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
   useEffect(() => {
     const validFields = new Set<keyof CreateQuestionFormValues>([
       "questionText",
+      "explanation",
       "imageUrl",
       "questionType",
       "answerOptions",
@@ -163,15 +194,18 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
     setLocalOptionsError(null);
 
     const position = questionCount + 1;
+    const trimmedExplanation = (form.getValues("explanation") ?? "").trim();
     const payload = {
       position,
       questionText: text.trim(),
+      explanation: trimmedExplanation || null,
       imageUrl: (form.getValues("imageUrl") ?? "").trim() || undefined,
       questionType,
       answerOptions: options.map((opt, idx) => ({
         position: idx + 1,
         value: opt.value.trim(),
         isCorrect: opt.isCorrect,
+        explanation: (opt.explanation ?? "").trim() || null,
       })),
     };
 
@@ -212,6 +246,7 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
 
   const questionTextError = errors.questionText?.message;
   const imageUrlError = errors.imageUrl?.message;
+  const currentImageUrl = (form.watch("imageUrl") ?? "").trim() || null;
 
   return (
     <div
@@ -261,27 +296,26 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
           ) : null}
         </div>
 
-        {/* Image URL (optional) */}
-        <div className="space-y-2">
-          <Label htmlFor="question-image">Image URL (optional)</Label>
-          <Input
-            id="question-image"
-            type="url"
-            maxLength={IMAGE_MAX_LENGTH}
-            disabled={isSubmitDisabled}
-            placeholder="https://example.com/image.jpg"
-            className={imageUrlError ? "border-destructive" : ""}
-            {...register("imageUrl")}
-          />
-          {imageUrlError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {imageUrlError}
-            </p>
-          ) : null}
-          <p className="text-xs text-muted-foreground">
-            Optional image to display with the question.
-          </p>
-        </div>
+        {/* Question image (optional) */}
+        <StandaloneImageUpload
+          id="question-image"
+          label="Question image (optional)"
+          description="Upload an optional image to display with this question. JPG, PNG, or WEBP up to 5 MB."
+          purpose="quiz"
+          previewUrl={currentImageUrl}
+          onUploaded={(result) => {
+            const url = result.url || deriveUrlClient(result.publicId, "quiz");
+            form.setValue("imageUrl", url, { shouldValidate: true });
+            form.clearErrors("imageUrl");
+          }}
+          onRemove={() => {
+            form.setValue("imageUrl", "", { shouldValidate: true });
+            form.clearErrors("imageUrl");
+          }}
+          disabled={isSubmitDisabled}
+          error={imageUrlError}
+          testIdPrefix="single-question-image-upload"
+        />
 
         {/* Question type */}
         <div className="space-y-2">
@@ -301,6 +335,27 @@ export const SingleQuestionForm = memo(function SingleQuestionForm({
           disabled={isSubmitDisabled}
           error={localOptionsError ?? undefined}
         />
+
+        {/* Question-level explanation (optional) */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="question-explanation">
+              Overall explanation (optional)
+            </Label>
+            <span className="text-xs font-mono tabular-nums text-muted-foreground">
+              {(form.watch("explanation") ?? "").length}/{EXPLANATION_MAX_LENGTH}
+            </span>
+          </div>
+          <Textarea
+            id="question-explanation"
+            maxLength={EXPLANATION_MAX_LENGTH}
+            rows={2}
+            disabled={isSubmitDisabled}
+            placeholder="Optional summary shown to learners after completing the quiz..."
+            data-testid="single-question-explanation"
+            {...register("explanation")}
+          />
+        </div>
 
         {/* Hook-level error (general) */}
         {hookError && !Object.keys(fieldErrors).length && (

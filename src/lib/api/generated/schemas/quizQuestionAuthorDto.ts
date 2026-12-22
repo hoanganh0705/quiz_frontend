@@ -18,6 +18,11 @@ export interface QuizQuestionAuthorDto {
   /** Question text */
   questionText: string;
   /**
+   * Optional overall explanation shown after completing the attempt
+   * @nullable
+   */
+  explanation?: string | null;
+  /**
    * Optional image URL
    * @nullable
    */

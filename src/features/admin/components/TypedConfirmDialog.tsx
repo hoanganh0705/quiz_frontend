@@ -8,7 +8,6 @@ import type { FormEvent } from "react";
 
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -16,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { ApiError } from "@/lib/api/core/ApiError";
@@ -133,14 +133,14 @@ export function TypedConfirmDialog({
             >
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction
+            <Button
               type="submit"
               disabled={!matches || pending}
               data-testid="typed-confirm-dialog-confirm"
               aria-disabled={!matches || pending}
             >
               {pending ? "Working…" : "Confirm"}
-            </AlertDialogAction>
+            </Button>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>

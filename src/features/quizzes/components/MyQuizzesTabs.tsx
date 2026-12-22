@@ -42,14 +42,14 @@ export function MyQuizzesTabs({
       value={activeTab}
       onValueChange={(value) => handleTabChange(value as MyQuizzesTab)}
     >
-      <TabsList className="mb-6 inline-flex w-full justify-start gap-1 rounded-lg border border-border/40 bg-muted/60 p-1 sm:w-auto sm:justify-center">
+      <TabsList className="mb-6 inline-flex w-full max-w-full justify-start gap-1 overflow-x-auto scrollbar-none rounded-lg border border-border/40 bg-muted/60 p-1 sm:w-auto sm:justify-center">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           return (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+              className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
             >
               <Icon className="h-3.5 w-3.5 shrink-0 opacity-70" />
               <span>{tab.label}</span>

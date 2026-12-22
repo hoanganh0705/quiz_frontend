@@ -42,3 +42,9 @@ export type {
   UseHelpfulReviewParams,
   UseHelpfulReviewResult,
 } from "./useHelpfulReview";
+
+export { useReportReview } from "./useReportReview";
+export type {
+  UseReportReviewOptions,
+  UseReportReviewResult,
+} from "./useReportReview";

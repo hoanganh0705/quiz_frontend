@@ -28,10 +28,6 @@ export function SupportCenter() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
           Support Center
         </h1>
-        <p className="mx-auto max-w-2xl text-sm sm:text-base text-muted-foreground">
-          Find answers to common questions, explore platform guides, or get in
-          touch with our team.
-        </p>
       </header>
 
       <div className="pb-12">
@@ -41,10 +37,10 @@ export function SupportCenter() {
           className="w-full space-y-6"
         >
           <div className="flex justify-center sm:justify-start">
-            <TabsList className="inline-flex w-full justify-start gap-1 rounded-lg border border-border/40 bg-muted/60 p-1 sm:w-auto sm:justify-center">
+            <TabsList className="inline-flex w-full max-w-full justify-start gap-1 overflow-x-auto scrollbar-none rounded-lg border border-border/40 bg-muted/60 p-1 sm:w-auto sm:justify-center">
               <TabsTrigger
                 value="faq"
-                className="gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
               >
                 <HelpCircle
                   className="h-3.5 w-3.5 shrink-0 opacity-70"
@@ -54,7 +50,7 @@ export function SupportCenter() {
               </TabsTrigger>
               <TabsTrigger
                 value="contact"
-                className="gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
               >
                 <MessageSquare
                   className="h-3.5 w-3.5 shrink-0 opacity-70"
@@ -64,7 +60,7 @@ export function SupportCenter() {
               </TabsTrigger>
               <TabsTrigger
                 value="knowledge"
-                className="gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
               >
                 <BookOpen
                   className="h-3.5 w-3.5 shrink-0 opacity-70"
@@ -75,8 +71,8 @@ export function SupportCenter() {
             </TabsList>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-            <div className="lg:col-span-1">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+            <div className="min-w-0">
               {activeTab === "contact" ? (
                 <SupportContactInfo />
               ) : (
@@ -87,7 +83,7 @@ export function SupportCenter() {
               )}
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="min-w-0">
               <TabsContent value="faq" className="mt-0">
                 <FAQSection category={activeCategory} />
               </TabsContent>

@@ -1,73 +1,18 @@
 import {
   addBookmarksBulk,
   removeBookmarksBulk,
-  getCollectionAnalytics,
-  listBookmarksInCollection,
 } from "@/features/bookmarks/api";
+import { BULK_OPERATION_MAX_ITEMS } from "@/features/bookmarks/types";
 
 import type {
   BulkAddBookmarksDto,
   BulkRemoveBookmarksDto,
-  BookmarkCollectionAnalyticsResponseDto,
 } from "@/lib/api/generated/schemas";
-
 import type {
-  CollectionQuiz,
-  BulkOperationResult,
   BulkAddResult,
+  BulkOperationResult,
   BulkRemoveResult,
-  CollectionAnalytics,
 } from "@/features/bookmarks/types";
-import {
-  toCollectionQuiz,
-  toCollectionAnalytics,
-  BULK_OPERATION_MAX_ITEMS,
-} from "@/features/bookmarks/types";
-
-export interface ListCollectionQuizzesResponse {
-  quizzes: CollectionQuiz[];
-
-  nextCursor: string | null;
-
-  hasMore: boolean;
-}
-
-interface BookmarksListResponse {
-  data?: {
-    items?: Array<Record<string, unknown>>;
-  };
-  meta?: {
-    pagination?: {
-      kind: "cursor";
-      limit: number;
-      nextCursor: string | null;
-      hasNextPage: boolean;
-    };
-  };
-}
-
-export async function listCollectionQuizzesPaginated(
-  collectionId: string,
-): Promise<ListCollectionQuizzesResponse> {
-  const result = (await listBookmarksInCollection(
-    collectionId,
-  )) as unknown as BookmarksListResponse;
-
-  const items = (result.data?.items ?? []) as Array<Record<string, unknown>>;
-  const quizzes = items.map((item) =>
-    toCollectionQuiz(
-      item as unknown as import("@/lib/api/generated/schemas").BookmarkedQuizResponseDto,
-    ),
-  );
-
-  const pagination = result.meta?.pagination;
-
-  return {
-    quizzes,
-    nextCursor: pagination?.nextCursor ?? null,
-    hasMore: pagination?.hasNextPage ?? false,
-  };
-}
 
 export class BulkOperationValidationError extends Error {
   constructor(message: string) {
@@ -193,13 +138,4 @@ export async function removeQuizzesFromCollectionBulk(
       totalRequested: quizIds.length,
     },
   };
-}
-
-export async function getCollectionAnalyticsData(
-  collectionId: string,
-): Promise<CollectionAnalytics> {
-  const response = (await getCollectionAnalytics(
-    collectionId,
-  )) as unknown as BookmarkCollectionAnalyticsResponseDto;
-  return toCollectionAnalytics(response);
 }

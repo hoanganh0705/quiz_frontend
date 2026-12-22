@@ -7,6 +7,8 @@
  */
 import type { FriendRequestDtoRequesterDisplayName } from './friendRequestDtoRequesterDisplayName';
 import type { FriendRequestDtoRequesterAvatarUrl } from './friendRequestDtoRequesterAvatarUrl';
+import type { FriendRequestDtoAddresseeDisplayName } from './friendRequestDtoAddresseeDisplayName';
+import type { FriendRequestDtoAddresseeAvatarUrl } from './friendRequestDtoAddresseeAvatarUrl';
 
 export interface FriendRequestDto {
   /** Friendship record identifier */
@@ -27,6 +29,18 @@ export interface FriendRequestDto {
    * @nullable
    */
   requesterAvatarUrl?: FriendRequestDtoRequesterAvatarUrl;
+  /** Username of the addressee (recipient) */
+  addresseeUsername?: string;
+  /**
+   * Display name of the addressee (recipient)
+   * @nullable
+   */
+  addresseeDisplayName?: FriendRequestDtoAddresseeDisplayName;
+  /**
+   * Avatar URL of the addressee (recipient)
+   * @nullable
+   */
+  addresseeAvatarUrl?: FriendRequestDtoAddresseeAvatarUrl;
   /** Timestamp when the request was sent (ISO 8601) */
   createdAt: string;
 }

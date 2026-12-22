@@ -44,12 +44,7 @@ vi.mock("@/providers/ToastProvider", () => ({
 }));
 
 vi.mock("@/lib/realtime", () => ({
-  COINS_NAMESPACE: "/coins",
-  PAYMENT_ORDER_UPDATED: "payment:order_updated",
-  emitRealtimeCrossTabInvalidation: vi.fn(),
   subscribeToRealtimeInvalidation: vi.fn(() => () => {}),
-  useRealtimeEvent: vi.fn(),
-  useSocket: () => ({ socket: null, connectionState: "disconnected" }),
 }));
 
 vi.mock("../services/payments.service", () => ({
@@ -89,14 +84,14 @@ function makeOrder(
     orderId: "11111111-2222-3333-4444-555555555555",
     userId: "user-1",
     productId: "prod-1",
-    productSku: "coin_pack_popular",
-    productName: "Popular Pack",
-    orderType: "coin_pack",
+    productSku: "vip_pass_monthly",
+    productName: "VIP Pass (Monthly)",
+    orderType: "subscription_pass",
     status: "pending",
     currency: "VND",
     amountMinor: 50000,
     refundedAmountMinor: 0,
-    grantConfig: { coinAmount: 500, bonusCoins: 50 },
+    grantConfig: { durationDays: 30 },
     fulfillmentRef: null,
     failureReason: null,
     paidAt: null,
@@ -206,7 +201,7 @@ describe("PaymentCheckoutPage", () => {
       <PaymentCheckoutPage orderId="11111111-2222-3333-4444-555555555555" />,
     );
     expect(screen.getByTestId("payment-status-fulfilled")).toBeInTheDocument();
-    expect(screen.getByText("+550")).toBeInTheDocument();
+    expect(screen.getByText("Payment confirmed!")).toBeInTheDocument();
 
     mockUsePaymentOrderSync.mockReturnValue({
       data: makeOrder({ status: "requires_review" }),
@@ -239,7 +234,7 @@ describe("PaymentCheckoutPage", () => {
 
     await waitFor(() => {
       expect(mockResetIntent).toHaveBeenCalledTimes(1);
-      expect(mockCreateMutate).toHaveBeenCalledWith("coin_pack_popular");
+      expect(mockCreateMutate).toHaveBeenCalledWith("vip_pass_monthly");
       expect(mockPush).toHaveBeenCalledWith("/payments/fresh-order-999");
     });
   });

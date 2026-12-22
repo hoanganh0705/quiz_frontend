@@ -53,7 +53,6 @@ export function AnalyticsErrorState({
   onRetry,
 }: AnalyticsErrorStateProps): ReactElement {
   const copy = resolveAnalyticsErrorCopy(error);
-  const status = error.status;
   return (
     <section
       role="alert"
@@ -71,9 +70,6 @@ export function AnalyticsErrorState({
         </p>
       ) : null}
       <h3 className="text-base font-semibold">{copy}</h3>
-      {typeof status === "number" ? (
-        <p className="text-xs text-muted-foreground">Error {status}</p>
-      ) : null}
       <button
         type="button"
         onClick={onRetry}

@@ -1,27 +1,21 @@
 /**
- * E1 — Playwright happy path: protected-route → login → return.
- *
+ * E1/E2 — Playwright login flow, error handling, redirect validation, and
+ * cross-tab logout sync.
  *
  * ## What this spec proves
  *
- *   1. The user visits a protected URL while logged out; the middleware
- *      redirects to `/login?redirect=<encoded-path>`.
- *   2. The user submits valid credentials; the page routes back to the
- *      original protected URL.
- *   3. The user opens the user menu, clicks Sign Out, confirms; the user
- *      is routed to `/`; the `auth_token` cookie is gone.
- *   4. The cross-tab `BroadcastChannel('auth')` `LOGGED_OUT` event is
- *      posted exactly once.
- *
- * ## Prerequisites
- *
- *   - Dev backend running on `http://localhost:8080`.
- *   - Dev frontend running on `PLAYWRIGHT_BASE_URL` (default `http://localhost:3000`).
- *   - A pre-existing verified test account. The test uses a unique-suffix
- *     email so it can register a fresh account per run.
+ *   1. Protected-route redirect → login → return to original protected URL.
+ *   2. Logout clears `auth_token` cookie, routes to `/`, and broadcasts
+ *      `LOGGED_OUT` across tabs.
+ *   3. Invalid credentials and verify-related 401 responses collapse to one
+ *      generic message (B3 collapse); 429 and 5xx show appropriate errors and
+ *      preserve form values.
+ *   4. `safeRedirectTarget` rejects hostile redirects and accepts safe ones.
+ *   5. Logout during a backend timeout still clears local state and routes to
+ *      `/` promptly.
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const uniqueSuffix = (): string => {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -234,5 +228,224 @@ test.describe("Login flow — happy path", () => {
     await context1.close();
     await context2.close();
     await signupPage.close();
+  });
+});
+
+test.describe("Login error handling", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test("shows generic credentials error for invalid credentials", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "Invalid credentials",
+          statusCode: 401,
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel(/email address/i).fill("invalid@example.com");
+    await page.getByLabel(/^password$/i).fill("wrongpassword");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page.getByRole("alert")).toContainText(
+      /incorrect email or password/i,
+    );
+  });
+
+  test("shows generic credentials error for verify-related backend message (B3 collapse)", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "email is not verified",
+          statusCode: 401,
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel(/email address/i).fill("unverified@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page.getByRole("alert")).toContainText(
+      /incorrect email or password/i,
+    );
+    await expect(page.getByRole("alert")).not.toContainText(/verified/i);
+    await expect(page.getByRole("alert")).not.toContainText(/verification/i);
+  });
+
+  test("shows rate-limited message for 429", async ({ page }) => {
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "Too many requests",
+          statusCode: 429,
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel(/email address/i).fill("ratelimited@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page.getByRole("alert")).toContainText(/too many attempts/i);
+    await expect(page.getByRole("button", { name: /sign in/i })).toBeEnabled();
+  });
+
+  test("shows recoverable failure message for 5xx and preserves form values", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "Internal server error",
+          statusCode: 500,
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel(/email address/i).fill("servererror@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page.getByRole("alert")).toContainText(/unable to sign in/i);
+    await expect(page.getByLabel(/email address/i)).toHaveValue(
+      "servererror@example.com",
+    );
+    await expect(page.getByLabel(/^password$/i)).toHaveValue("AnyPassword123!");
+  });
+
+  test("logout during backend timeout still routes to / within 500ms", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: {
+          "set-cookie":
+            "auth_token=timeout_token; Path=/; HttpOnly; SameSite=Lax",
+        },
+        body: JSON.stringify({
+          data: {
+            userId: "123",
+            username: "testuser",
+            email: "test@example.com",
+            accessToken: "timeout_token",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel(/email address/i).fill("test@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await Promise.all([
+      page.waitForURL("/quizzes"),
+      page.getByRole("button", { name: /sign in/i }).click(),
+    ]);
+
+    const startTime = Date.now();
+    await page.route("**/api/v1/auth/logout", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 30_000));
+      await route.abort();
+    });
+
+    await page.getByRole("button", { name: /open user menu/i }).click();
+    await page.getByRole("menuitem", { name: /logout/i }).click();
+
+    await page.waitForURL("http://localhost:3000/", { timeout: 500 });
+    const elapsed = Date.now() - startTime;
+    expect(elapsed).toBeLessThan(1000);
+
+    await context.close();
+  });
+});
+
+test.describe("Safe redirect validation", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test("rejects hostile protocol-relative redirect and falls back to /quizzes", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: {
+          "set-cookie": "auth_token=valid_token; Path=/; HttpOnly; SameSite=Lax",
+        },
+        body: JSON.stringify({
+          data: {
+            userId: "123",
+            username: "testuser",
+            email: "test@example.com",
+            accessToken: "valid_token",
+          },
+        }),
+      });
+    });
+
+    await page.goto(`/login?redirect=${encodeURIComponent("//evil.com")}`);
+    await page.getByLabel(/email address/i).fill("test@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/quizzes$/);
+  });
+
+  test("accepts valid relative redirect with query string", async ({
+    page,
+  }) => {
+    const redirect = "/settings?tab=security";
+    await page.route("**/api/v1/auth/login", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: {
+          "set-cookie": "auth_token=valid_token; Path=/; HttpOnly; SameSite=Lax",
+        },
+        body: JSON.stringify({
+          data: {
+            userId: "123",
+            username: "testuser",
+            email: "test@example.com",
+            accessToken: "valid_token",
+          },
+        }),
+      });
+    });
+
+    await page.goto(`/login?redirect=${encodeURIComponent(redirect)}`);
+    await page.getByLabel(/email address/i).fill("test@example.com");
+    await page.getByLabel(/^password$/i).fill("AnyPassword123!");
+    await page.getByRole("button", { name: /sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/settings\?tab=security$/);
   });
 });

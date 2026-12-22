@@ -42,10 +42,10 @@ export function FAQSection({ category }: { category?: string }) {
   return (
     <div className="rounded-xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <h2 className="text-2xl font-bold text-foreground">
+        <h2 className="min-w-0 text-2xl font-bold text-foreground">
           Frequently Asked Questions
         </h2>
-        <div className="relative w-full sm:w-80">
+        <div className="relative w-full sm:w-64 xl:w-80 shrink-0">
           <label htmlFor="faq-search" className="sr-only">
             Search FAQs
           </label>
@@ -105,19 +105,23 @@ export function FAQSection({ category }: { category?: string }) {
       ) : null}
 
       {!isLoading && !error && filteredFaqs.length > 0 ? (
-        <Accordion type="single" collapsible className="space-y-4">
+        <Accordion
+          type="single"
+          collapsible
+          className="divide-y divide-border/60 border-t border-border/60"
+        >
           {filteredFaqs.map((faq) => (
             <AccordionItem
               key={faq.id}
               value={faq.id}
-              className="rounded-lg border border-border/80 bg-card/60 transition-all duration-200 hover:border-border data-[state=open]:border-primary/40 data-[state=open]:shadow-xs"
+              className="border-0 bg-transparent"
             >
-              <AccordionTrigger className="px-6 py-4 text-left hover:no-underline group">
+              <AccordionTrigger className="px-1 py-4 text-left hover:no-underline group">
                 <span className="text-foreground font-medium transition-colors group-hover:text-primary">
                   {faq.question}
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="px-6 pb-5 text-sm text-muted-foreground leading-relaxed">
+              <AccordionContent className="px-1 pb-5 text-sm text-muted-foreground leading-relaxed">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>

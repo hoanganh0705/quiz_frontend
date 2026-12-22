@@ -19,15 +19,12 @@ function titleCase(value: string) {
 const SEGMENT_NAME_MAP: Readonly<Record<string, string>> = {
   quizzes: "Quizzes",
   categories: "Categories",
-  tags: "Tags",
   "daily-challenge": "Today's Challenge",
   leaderboard: "Leaderboard",
   achievements: "Achievements",
-  coins: "Coins Wallet",
+  vip: "VIP",
   friends: "Friends",
   social: "Social",
-  tournaments: "Tournaments",
-  tournament: "Tournaments",
   instances: "Live Battles",
   "create-quiz": "Create Quiz",
   "my-quizzes": "My Quizzes",
@@ -40,8 +37,6 @@ const SEGMENT_NAME_MAP: Readonly<Record<string, string>> = {
   security: "Security",
   support: "Support",
   search: "Search",
-  terms: "Terms of Service",
-  privacy: "Privacy Policy",
   attempt: "Active Quiz",
   results: "Quiz Results",
   play: "Live Play",
@@ -96,12 +91,13 @@ function formatSegmentLabel(segment: string, prevSegment?: string): string {
   if (UUID_REGEX.test(segment) || HASH_OR_ID_REGEX.test(segment)) {
     if (prevSegment === "quiz-history") return "Attempt Details";
     if (prevSegment === "users") return "User Details";
-    if (prevSegment === "tournaments") return "Tournament Details";
     if (prevSegment === "instances") return "Live Match";
     if (prevSegment === "versions") return "Version Details";
     if (prevSegment === "my-quizzes") return "Quiz";
+    if (prevSegment === "quizzes") return "Quiz";
     if (prevSegment === "bookmarks") return "Collection";
-    return `#${segment.slice(0, 8)}…`;
+    if (prevSegment === "payments") return "Order Details";
+    return "Details";
   }
   return titleCase(segment);
 }

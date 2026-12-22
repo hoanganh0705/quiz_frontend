@@ -1,3 +1,4 @@
+
 "use client";
 
 /**
@@ -107,18 +108,15 @@ export function CategoriesDirectoryPage(): React.ReactElement {
         >
           Quiz Categories
         </h1>
-        <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
-          Browse all quiz categories and find quizzes that match your interests.
-        </p>
       </header>
 
       <TrendingCategoriesStrip />
 
       <section
-        className="space-y-6 pt-6 border-t border-border/60"
+        className="space-y-6 pt-2"
         aria-label="All categories directory"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/80 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -133,7 +131,7 @@ export function CategoriesDirectoryPage(): React.ReactElement {
                 </span>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground text-pretty">
               {searchTerm.trim()
                 ? `Showing categories matching "${searchTerm.trim()}"`
                 : "Explore our full directory of quiz topics and arenas"}

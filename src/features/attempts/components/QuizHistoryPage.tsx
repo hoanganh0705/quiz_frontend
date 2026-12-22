@@ -27,19 +27,13 @@ export function QuizHistoryPage(
       data-testid="quiz-history-page"
     >
       <div className="space-y-6">
-        <header className="space-y-1.5 border-b border-border/70 pb-5">
+        <header className="space-y-1.5">
           <h1
             className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground"
             data-testid="quiz-history-page-heading"
           >
             Your quiz history
           </h1>
-          <p
-            className="text-sm text-muted-foreground"
-            data-testid="quiz-history-page-subheading"
-          >
-            Review your past quiz attempts, scores, and progress.
-          </p>
         </header>
 
         <QuizHistoryStatsStrip />

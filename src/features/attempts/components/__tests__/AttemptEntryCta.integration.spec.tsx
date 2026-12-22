@@ -90,7 +90,7 @@ vi.mock("@/features/attempts/hooks/useActiveAttempt", () => ({
   useActiveAttempt: activeAttemptMock,
 }));
 
-vi.mock("@/features/attempts/broadcast/attempts-broadcast-channel", () => ({
+vi.mock("@/lib/api/core/attempts-broadcast-channel", () => ({
   getThisTabId: () => THIS_TAB,
   broadcastAttemptsChanged: broadcastAttemptsChangedMock,
   subscribeAttemptsChanged: broadcastSubscribeMock,

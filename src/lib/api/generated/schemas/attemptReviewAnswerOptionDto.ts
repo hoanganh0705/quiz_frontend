@@ -15,4 +15,9 @@ export interface AttemptReviewAnswerOptionDto {
   value: string;
   /** Whether this is the correct answer */
   isCorrect: boolean;
+  /**
+   * Optional explanation for why this answer option is correct or incorrect
+   * @nullable
+   */
+  explanation?: string | null;
 }

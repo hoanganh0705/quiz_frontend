@@ -108,10 +108,6 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Leaderboard
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            Compete in quizzes, track rivals around your rank, and climb the
-            seasonal XP standings.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

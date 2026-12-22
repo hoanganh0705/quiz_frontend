@@ -1,21 +1,26 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api";
 
+import { ReviewEditInline } from "@/features/reviews/components/ReviewEditInline";
+import { ReviewForm } from "@/features/reviews/components/ReviewForm";
 import { ReviewsWidget } from "@/features/reviews/components/ReviewsWidget";
-import { type CurrentUserResponseDto } from "@/features/auth/types";
-import {
-  type MyReviewDto,
-  type ReviewDto,
-  type ReviewGateState,
+
+import type { CurrentUserResponseDto } from "@/features/auth/types";
+import type {
+  MyReviewDto,
+  ReviewDto,
+  ReviewGateState,
 } from "@/features/reviews/types";
 
 const useAuthSessionMock = vi.fn();
@@ -987,5 +992,246 @@ describe("ReviewsWidget — mutation revalidation", () => {
 
     expect(screen.queryByTestId("review-form")).not.toBeInTheDocument();
     expect(screen.getByTestId("reviews-widget")).toBeInTheDocument();
+  });
+});
+
+describe("ReviewForm — client validation, submission & draft retention", () => {
+  it("disables submit when rating is missing", () => {
+    const submit = vi.fn().mockResolvedValue(true);
+    setGate({ kind: "eligible" });
+    useCreateReviewMock.mockReturnValue({
+      ...defaultWriteHooks.create,
+      submit,
+    });
+
+    render(<ReviewForm quizId={QUIZ_ID} />);
+
+    fireEvent.change(screen.getByTestId("review-form-comment"), {
+      target: { value: "A meaningful review" },
+    });
+    const button = screen.getByTestId(
+      "review-form-submit",
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("disables submit when comment is empty or whitespace-only", () => {
+    const submit = vi.fn().mockResolvedValue(true);
+    setGate({ kind: "eligible" });
+    useCreateReviewMock.mockReturnValue({
+      ...defaultWriteHooks.create,
+      submit,
+    });
+
+    render(<ReviewForm quizId={QUIZ_ID} />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "4 stars" }));
+    const button = screen.getByTestId(
+      "review-form-submit",
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+
+    fireEvent.change(screen.getByTestId("review-form-comment"), {
+      target: { value: "     " },
+    });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("submits exactly once with the trimmed payload when valid", async () => {
+    const submit = vi.fn().mockResolvedValue(true);
+    setGate({ kind: "eligible" });
+    useCreateReviewMock.mockReturnValue({
+      ...defaultWriteHooks.create,
+      submit,
+    });
+
+    render(<ReviewForm quizId={QUIZ_ID} />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "5 stars" }));
+    fireEvent.change(screen.getByTestId("review-form-comment"), {
+      target: { value: "  Great quiz, learned a lot.  " },
+    });
+    fireEvent.click(screen.getByTestId("review-form-submit"));
+
+    await waitFor(() => {
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+    expect(submit).toHaveBeenCalledWith({
+      rating: 5,
+      comment: "Great quiz, learned a lot.",
+    });
+  });
+
+  it("retains the draft when a 5xx reverted outcome arrives", () => {
+    setGate({ kind: "eligible" });
+    useCreateReviewMock.mockReturnValue({
+      ...defaultWriteHooks.create,
+      submit: vi.fn(),
+      lastOutcome: { kind: "reverted", cause: null },
+    });
+
+    render(<ReviewForm quizId={QUIZ_ID} />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "4 stars" }));
+    fireEvent.change(screen.getByTestId("review-form-comment"), {
+      target: { value: "Persisted draft text" },
+    });
+
+    expect(screen.getByTestId("review-form")).toBeInTheDocument();
+    expect(
+      (screen.getByTestId("review-form-comment") as HTMLTextAreaElement).value,
+    ).toBe("Persisted draft text");
+    expect(screen.getByTestId("review-form-submit-error")).toBeInTheDocument();
+  });
+});
+
+describe("ReviewEditInline — edit mode, validation & recovery", () => {
+  const EDIT_REVIEW_ID = "r-self";
+
+  it("prefills with the persisted rating and text", () => {
+    render(
+      <ReviewEditInline
+        review={makeMyReview({ rating: 5, comment: "Persisted" })}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId(`review-edit-open-${EDIT_REVIEW_ID}`));
+
+    expect(
+      (
+        screen.getByTestId(
+          `review-edit-inline-body-${EDIT_REVIEW_ID}`,
+        ) as HTMLTextAreaElement
+      ).value,
+    ).toBe("Persisted");
+    expect(
+      screen.getByRole("radio", { name: "5 stars", checked: true }),
+    ).toBeInTheDocument();
+  });
+
+  it("cancels back to the persisted values without calling update", () => {
+    const update = vi.fn();
+    useEditReviewMock.mockReturnValue({
+      ...defaultWriteHooks.edit,
+      update,
+    });
+    render(
+      <ReviewEditInline review={makeMyReview({ comment: "Persisted" })} />,
+    );
+
+    fireEvent.click(screen.getByTestId(`review-edit-open-${EDIT_REVIEW_ID}`));
+    fireEvent.change(
+      screen.getByTestId(`review-edit-inline-body-${EDIT_REVIEW_ID}`),
+      { target: { value: "Draft text in progress" } },
+    );
+    fireEvent.click(
+      screen.getByTestId(`review-edit-inline-cancel-${EDIT_REVIEW_ID}`),
+    );
+
+    expect(update).not.toHaveBeenCalled();
+    expect(
+      (
+        screen.getByTestId(
+          `review-edit-inline-body-${EDIT_REVIEW_ID}`,
+        ) as HTMLTextAreaElement
+      ).value,
+    ).toBe("Persisted");
+  });
+
+  it("submits valid trimmed changes once", async () => {
+    const update = vi.fn().mockResolvedValue(true);
+    useEditReviewMock.mockReturnValue({
+      ...defaultWriteHooks.edit,
+      update,
+    });
+    render(
+      <ReviewEditInline
+        review={makeMyReview({ rating: 3, comment: "Original" })}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId(`review-edit-open-${EDIT_REVIEW_ID}`));
+    fireEvent.click(screen.getByRole("radio", { name: "5 stars" }));
+    fireEvent.change(
+      screen.getByTestId(`review-edit-inline-body-${EDIT_REVIEW_ID}`),
+      { target: { value: "  Updated copy  " } },
+    );
+    fireEvent.click(
+      screen.getByTestId(`review-edit-inline-save-${EDIT_REVIEW_ID}`),
+    );
+
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+    expect(update).toHaveBeenCalledWith({
+      rating: 5,
+      comment: "Updated copy",
+    });
+  });
+
+  it("disables Save when draft is unchanged, empty, or exceeds 2000 chars", () => {
+    render(
+      <ReviewEditInline
+        review={makeMyReview({ rating: 4, comment: "Same" })}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId(`review-edit-open-${EDIT_REVIEW_ID}`));
+    const saveButton = screen.getByTestId(
+      `review-edit-inline-save-${EDIT_REVIEW_ID}`,
+    ) as HTMLButtonElement;
+    const textarea = screen.getByTestId(
+      `review-edit-inline-body-${EDIT_REVIEW_ID}`,
+    );
+
+    expect(saveButton.disabled).toBe(true);
+
+    fireEvent.change(textarea, { target: { value: "" } });
+    expect(saveButton.disabled).toBe(true);
+
+    fireEvent.change(textarea, { target: { value: "x".repeat(2001) } });
+    expect(saveButton.disabled).toBe(true);
+  });
+
+  it("notifies the parent after a successful delete or not-found recovery", async () => {
+    const onDeleted = vi.fn();
+    const remove = vi.fn().mockResolvedValue(false);
+    useDeleteReviewMock.mockReturnValue({
+      ...defaultWriteHooks.delete,
+      remove,
+    });
+    const { rerender } = render(
+      <ReviewEditInline review={makeMyReview()} onDeleted={onDeleted} />,
+    );
+
+    fireEvent.click(screen.getByTestId(`review-delete-open-${EDIT_REVIEW_ID}`));
+    fireEvent.change(
+      screen.getByTestId(
+        `review-delete-confirm-${EDIT_REVIEW_ID}-typed-input`,
+      ),
+      { target: { value: "delete" } },
+    );
+    await act(async () => {
+      fireEvent.click(
+        screen.getByTestId(`review-delete-confirm-${EDIT_REVIEW_ID}-confirm`),
+      );
+    });
+
+    useDeleteReviewMock.mockReturnValue({
+      ...defaultWriteHooks.delete,
+      remove,
+      lastOutcome: { kind: "not-found", cause: null },
+    });
+    rerender(
+      <ReviewEditInline review={makeMyReview()} onDeleted={onDeleted} />,
+    );
+
+    await waitFor(() => {
+      expect(onDeleted).toHaveBeenCalled();
+    });
   });
 });

@@ -5,10 +5,11 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
+import type { AdminUserRoleItemDtoRole } from './adminUserRoleItemDtoRole';
 
 export interface AdminUserRoleItemDto {
-  /** Role name or permission identifier */
-  role: string;
+  /** Role name */
+  role: AdminUserRoleItemDtoRole;
   /** Timestamp when role was assigned (ISO 8601) */
   grantedAt: string;
 }

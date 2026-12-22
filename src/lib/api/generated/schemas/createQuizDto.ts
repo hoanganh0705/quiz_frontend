@@ -49,12 +49,6 @@ export interface CreateQuizDto {
    * @nullable
    */
   categoryId?: string | null;
-  /**
-   * UUIDs of associated tags (max 50)
-   * @maxItems 50
-   * @nullable
-   */
-  tagIds?: string[] | null;
   /** Initial version metadata for the quiz */
   initialVersion: CreateInitialQuizVersionDto;
 }

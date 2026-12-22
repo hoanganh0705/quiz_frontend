@@ -7,27 +7,32 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Inbox, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
+
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/shared/utils/merge-class-names";
-
+import { CommentReportActionConfirmDialog } from "@/features/admin/comment-moderation/components/CommentReportActionConfirmDialog";
+import { CommentReportDetailPanel } from "@/features/admin/comment-moderation/components/CommentReportDetailPanel";
+import { CommentReportItem } from "@/features/admin/comment-moderation/components/CommentReportItem";
+import {
+  CommentReportEmptyState,
+  CommentReportSkeleton,
+} from "@/features/admin/comment-moderation/components/CommentReportStates";
+import { RestoreCommentDialog } from "@/features/admin/comment-moderation/components/CommentVisibilityDialogs";
+import { commentIdKey } from "@/features/admin/comment-moderation/hooks/commentIdKeys";
 import {
   useCommentReports,
   type CommentReportsShow,
 } from "@/features/admin/comment-moderation/hooks/useCommentReports";
-import { commentIdKey } from "@/features/admin/comment-moderation/hooks/commentIdKeys";
-import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
-import type { CommentReportDto } from "@/features/admin/comment-moderation/admin-comment-report-types";
 
-import { CommentReportItem } from "@/features/admin/comment-moderation/components/CommentReportItem";
-import { CommentReportDetailPanel } from "@/features/admin/comment-moderation/components/CommentReportDetailPanel";
-import { CommentReportActionConfirmDialog } from "@/features/admin/comment-moderation/components/CommentReportActionConfirmDialog";
-import { RestoreCommentDialog } from "@/features/admin/comment-moderation/components/CommentVisibilityDialogs";
-import { CommentReportSkeleton } from "@/features/admin/comment-moderation/components/CommentReportStates";
+import { Button } from "@/components/ui/Button";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 import type { CommentDto } from "@/lib/api/generated/schemas";
+import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
+import type { CommentReportDto } from "@/features/admin/comment-moderation/admin-comment-report-types";
 
 interface ScrollSnapshot {
   top: number;
@@ -82,9 +87,7 @@ const SHOW_TOGGLE_OPTIONS: ReadonlyArray<{
 
 export interface CommentReportsListProps {
   initialShow?: CommentReportsShow;
-
   enabled?: boolean;
-
   className?: string;
 }
 
@@ -158,10 +161,14 @@ export function CommentReportsList({
   );
 
   const handleTabKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLButtonElement>, current: CommentReportsShow) => {
+    (
+      event: React.KeyboardEvent<HTMLButtonElement>,
+      current: CommentReportsShow,
+    ) => {
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
-        const next: CommentReportsShow = current === "pending" ? "resolved" : "pending";
+        const next: CommentReportsShow =
+          current === "pending" ? "resolved" : "pending";
         handleShowChange(next);
         const el = document.querySelector<HTMLButtonElement>(
           `[data-testid="comment-reports-list-tab-${next}"]`,
@@ -180,16 +187,14 @@ export function CommentReportsList({
     setRestoreTargetId(null);
   }, []);
 
-  const handleScroll = useCallback(() => {
-    // Scroll boundary tracking
-  }, []);
-
   const authorIdByReportId = useMemo(() => {
     const map = new Map<string, string | null>();
     let qc: ReturnType<typeof getQueryClient> | null = null;
     try {
       qc = getQueryClient();
-    } catch {}
+    } catch {
+      // Query client unavailable in isolated test render
+    }
     for (const item of items) {
       const rawKey = commentIdKey(item.commentId);
       const qcData = qc
@@ -202,7 +207,7 @@ export function CommentReportsList({
 
   const renderRows = () => {
     if (isLoading) {
-      return <CommentReportSkeleton rows={3} />;
+      return <CommentReportSkeleton rows={4} />;
     }
 
     if (error !== null) {
@@ -210,13 +215,15 @@ export function CommentReportsList({
         <div
           role="alert"
           data-testid="comment-reports-list-error"
-          className="rounded-md border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-4 py-3 text-xs text-foreground"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-4 py-3.5 text-sm text-foreground"
         >
-          <p className="font-semibold text-destructive">Could not load comment reports</p>
-          <p className="mt-1 text-muted-foreground">
-            The queue did not respond. Use the retry button to try again.
+          <p className="font-semibold text-destructive">
+            Could not load comment reports
           </p>
-          <div className="mt-2">
+          <p className="mt-1 text-xs text-foreground/85 leading-relaxed">
+            The moderation queue did not respond. Retry to reload the feed.
+          </p>
+          <div className="mt-3">
             <Button
               type="button"
               size="sm"
@@ -235,36 +242,12 @@ export function CommentReportsList({
 
     if (items.length === 0) {
       return (
-        <div
-          role="status"
-          data-testid={`comment-reports-list-empty-${show}`}
-          className="rounded-xl border border-dashed border-border/70 bg-card/25 px-4 py-12 text-center text-sm text-muted-foreground"
-        >
-          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-            <Inbox className="size-6 text-muted-foreground/80" aria-hidden="true" />
-          </div>
-          <p className="font-semibold text-foreground text-base">
-            No {show === "pending" ? "pending" : "resolved"} comment reports
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
-            {show === "pending"
-              ? "All caught up! No comment reports are awaiting moderation right now."
-              : "No resolved comment reports match this filter."}
-          </p>
-          {show === "pending" ? (
-            <div className="mt-4">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => handleShowChange("resolved")}
-                data-testid="comment-reports-list-show-resolved"
-              >
-                View resolved history
-              </Button>
-            </div>
-          ) : null}
-        </div>
+        <CommentReportEmptyState
+          filter={show}
+          onShowResolved={
+            show === "pending" ? () => handleShowChange("resolved") : undefined
+          }
+        />
       );
     }
 
@@ -298,11 +281,11 @@ export function CommentReportsList({
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         data-testid="comment-reports-list-header"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div
             role="tablist"
             aria-label="Filter comment reports"
-            className="inline-flex rounded-md border border-border bg-background p-0.5"
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-border/70 bg-muted/60 p-1"
           >
             {SHOW_TOGGLE_OPTIONS.map((option) => {
               const isActive = option.value === show;
@@ -318,11 +301,11 @@ export function CommentReportsList({
                   onKeyDown={(e) => handleTabKeyDown(e, option.value)}
                   data-testid={`comment-reports-list-tab-${option.value}`}
                   className={cn(
-                    "rounded px-3 py-1.5 text-sm font-medium transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "inline-flex h-full items-center justify-center rounded-sm px-3 text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-2xs"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-background text-foreground shadow-2xs font-semibold"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {option.label}
@@ -333,13 +316,17 @@ export function CommentReportsList({
 
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => void refresh()}
-            className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            disabled={isLoading}
+            className="h-9 gap-1.5 text-xs"
             title="Refresh queue"
           >
-            <RefreshCw className={cn("size-3.5", isLoading ? "animate-spin" : "")} aria-hidden="true" />
+            <RefreshCw
+              className={cn("size-3.5", isLoading ? "animate-spin" : "")}
+              aria-hidden="true"
+            />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
         </div>
@@ -348,7 +335,11 @@ export function CommentReportsList({
           className="text-xs text-muted-foreground"
           data-testid="comment-reports-list-count"
         >
-          {items.length} {show === "pending" ? "pending" : "resolved"} report{items.length === 1 ? "" : "s"}
+          <span className="font-mono font-semibold tabular-nums text-foreground">
+            {items.length.toLocaleString()}
+          </span>{" "}
+          {show === "pending" ? "pending" : "resolved"} report
+          {items.length === 1 ? "" : "s"}
         </p>
       </header>
 
@@ -358,9 +349,8 @@ export function CommentReportsList({
         <div className="flex flex-col gap-4 lg:col-span-5 w-full">
           <div
             ref={scrollerRef}
-            onScroll={handleScroll}
             data-testid="comment-reports-list-scroller"
-            className="relative max-h-[75vh] overflow-y-auto rounded-xl border border-border bg-card/40 p-3 shadow-2xs"
+            className="relative max-h-[75vh] overflow-y-auto rounded-xl border border-border bg-muted/20 p-3 shadow-2xs"
           >
             {renderRows()}
 
@@ -378,19 +368,20 @@ export function CommentReportsList({
                   }}
                   disabled={isLoadingMore}
                   data-testid="comment-reports-list-load-more-button"
+                  className="gap-2"
                 >
                   {isLoadingMore ? (
                     <>
                       <Loader2
-                        className="mr-2 h-4 w-4 animate-spin"
+                        className="size-4 animate-spin"
                         aria-hidden="true"
                       />
-                      Loading…
+                      <span>Loading…</span>
                     </>
                   ) : (
                     <>
-                      <Inbox className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Load more
+                      <Inbox className="size-4" aria-hidden="true" />
+                      <span>Load more</span>
                     </>
                   )}
                 </Button>
@@ -403,7 +394,7 @@ export function CommentReportsList({
         {selectedReport !== null ? (
           <div
             data-testid={`comment-reports-side-panel-${selectedReport.reportId}`}
-            className="lg:col-span-7 h-[75vh] sticky top-6"
+            className="lg:col-span-7 lg:h-[75vh] lg:sticky lg:top-20"
           >
             <CommentReportDetailPanel
               report={selectedReport}
@@ -413,15 +404,16 @@ export function CommentReportsList({
             />
           </div>
         ) : (
-          <div className="hidden lg:flex lg:col-span-7 h-[75vh] sticky top-6 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/25 p-8 text-center text-muted-foreground">
-            <div className="rounded-full bg-muted/60 p-4 mb-3 text-muted-foreground">
-              <ShieldAlert className="size-8" aria-hidden="true" />
+          <div className="hidden lg:flex lg:col-span-7 h-[75vh] sticky top-20 flex-col items-center justify-center rounded-xl border border-border bg-muted/20 p-8 text-center">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
+              <ShieldAlert className="size-5" aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-foreground">
               No report selected
             </p>
             <p className="text-xs text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
-              Select a report from the moderation queue on the left to inspect the offending comment, author details, and take action.
+              Select a report from the moderation queue to inspect the reported
+              comment, review context, and take action.
             </p>
           </div>
         )}

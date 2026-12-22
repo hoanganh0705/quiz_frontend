@@ -8,7 +8,7 @@
 
 export type QuizControllerGetTrendingQuizzesParams = {
 /**
- * Maximum number of trending quizzes to return (1–100)
+ * Maximum number of quizzes to return (1–100)
  * @minimum 1
  * @maximum 100
  */

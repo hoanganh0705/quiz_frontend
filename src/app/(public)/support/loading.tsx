@@ -17,9 +17,9 @@ export default function SupportLoading() {
 
       <div className="space-y-6">
         <Skeleton className="h-10 w-80 max-w-full rounded-lg" />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-          <Skeleton className="h-72 rounded-xl lg:col-span-1" />
-          <div className="space-y-4 lg:col-span-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+          <Skeleton className="h-72 rounded-xl" />
+          <div className="min-w-0 space-y-4">
             <Skeleton className="h-96 rounded-xl" />
           </div>
         </div>

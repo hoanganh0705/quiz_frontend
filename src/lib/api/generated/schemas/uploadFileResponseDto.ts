@@ -17,9 +17,9 @@ export interface UploadFileResponseDto {
   /** Reported image format. */
   format: string;
   /** Reported width in pixels. */
-  width: number;
+  width?: number;
   /** Reported height in pixels. */
-  height: number;
+  height?: number;
   /** The purpose that was bound to this asset. */
   purpose: UploadFileResponseDtoPurpose;
 }

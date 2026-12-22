@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import {
+  AuditActionShell,
+  type AuditActionBreadcrumb,
+} from "@/features/admin/components/AuditActionShell";
+import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
 
 import {
   AlertDialog,
@@ -15,11 +24,9 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 
-import { AuditActionShell } from "@/features/admin/components/AuditActionShell";
-import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
-
-import { useHideComment, useRestoreComment } from "../hooks/useHideComment";
 import { COMMENT_REPORT_ACTIONS } from "../action-enum";
+import { useHideComment, useRestoreComment } from "../hooks/useHideComment";
+
 import type { ApiError } from "@/lib/api/core/ApiError";
 
 const RESTORE_COMMENT_METADATA = {
@@ -64,14 +71,13 @@ function hideCopyForOutcome(
     case "already-hidden":
       return {
         title: "Comment is already hidden",
-        description:
-          "No change was made. The dialog will close on the next refresh.",
+        description: "No change was made.",
       };
     case "reverted":
       return {
         title: "Could not hide the comment",
         description:
-          "The hide request failed. No change was made. Copy the request id and retry.",
+          "The hide request failed. No change was made. Copy the request ID and retry.",
       };
     default:
       return null;
@@ -98,14 +104,13 @@ function restoreCopyForOutcome(
     case "not-hidden":
       return {
         title: "Comment is not hidden",
-        description:
-          "No change was made. The dialog will close on the next refresh.",
+        description: "No change was made.",
       };
     case "reverted":
       return {
         title: "Could not restore the comment",
         description:
-          "The restore request failed. No change was made. Copy the request id and retry.",
+          "The restore request failed. No change was made. Copy the request ID and retry.",
       };
     default:
       return null;
@@ -126,7 +131,7 @@ function OutcomeNotice({
   return (
     <div
       role="alert"
-      className="rounded-md border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-3 py-2 text-xs text-foreground"
+      className="rounded-lg border border-destructive/30 bg-destructive/10 dark:bg-destructive/15 px-3.5 py-2.5 text-xs text-foreground"
       data-testid={
         variant === "hide"
           ? `comment-hide-confirm-outcome-${commentId}`
@@ -134,7 +139,9 @@ function OutcomeNotice({
       }
     >
       <p className="font-semibold text-destructive">{copy.title}</p>
-      <p className="mt-1 text-muted-foreground">{copy.description}</p>
+      <p className="mt-1 text-foreground/85 leading-relaxed">
+        {copy.description}
+      </p>
       <RequestIdBanner error={error} />
     </div>
   );
@@ -142,11 +149,8 @@ function OutcomeNotice({
 
 export interface HideCommentDialogProps {
   open: boolean;
-
   commentId: string | null;
-
   threadId?: string | null;
-
   onClose: () => void;
 }
 
@@ -156,8 +160,21 @@ export function HideCommentDialog({
   threadId = null,
   onClose,
 }: HideCommentDialogProps): React.ReactElement | null {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { hide, isPending, error, lastOutcome } = useHideComment();
   const metadata = COMMENT_REPORT_ACTIONS.hide_comment;
+
+  useEffect(() => {
+    const failureErr = lastOutcome?.cause ?? error ?? null;
+    if (!failureErr) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === failureErr) return;
+    lastToastedErrorRef.current = failureErr;
+    pushErrorToast(toast, failureErr, "Couldn't hide comment");
+  }, [error, lastOutcome, toast]);
 
   const isActive = open && commentId !== null;
 
@@ -180,21 +197,33 @@ export function HideCommentDialog({
     if (commentId === null) {
       throw new Error("Cannot hide without a comment id.");
     }
-    return hide(commentId);
+    const outcome = await hide(commentId);
+    if (outcome.kind !== "success") {
+      throw outcome.cause ?? new Error("Could not hide comment.");
+    }
+    return outcome;
   }, [commentId, hide]);
 
-  const handleShellComplete = useCallback(
-    (result: unknown) => {
-      if (result !== undefined && result !== null) {
+  const handleShellBreadcrumb = useCallback(
+    (breadcrumb: AuditActionBreadcrumb) => {
+      if (breadcrumb.status === "success") {
+        toast.success(
+          "Comment hidden",
+          "The comment is no longer visible to players.",
+        );
+        setTypedInput("");
         onClose();
       }
     },
-    [onClose],
+    [onClose, toast],
   );
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
-      if (!next) onClose();
+      if (!next) {
+        setTypedInput("");
+        onClose();
+      }
     },
     [onClose],
   );
@@ -219,25 +248,10 @@ export function HideCommentDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Hide comment</AlertDialogTitle>
           <AlertDialogDescription>
-            The comment will be removed from public view. You can restore the
-            comment at any time from the comment moderation queue.
+            The comment will be removed from public view. You can restore it at
+            any time from the moderation queue.
           </AlertDialogDescription>
         </AlertDialogHeader>
-
-        <div
-          className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground"
-          data-testid={`comment-hide-confirm-summary-${commentId}`}
-        >
-          <p className="font-semibold">Offending comment</p>
-          <p className="mt-1">
-            Comment id: <span className="font-mono">{commentId}</span>
-          </p>
-          {threadId !== null ? (
-            <p className="mt-1">
-              Thread: <span className="font-mono">{threadId}</span>
-            </p>
-          ) : null}
-        </div>
 
         {metadata.requiresTypedConfirm && metadata.confirmString !== null ? (
           <div
@@ -271,7 +285,10 @@ export function HideCommentDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending} onClick={onClose}>
+          <AlertDialogCancel
+            disabled={isPending}
+            onClick={() => handleOpenChange(false)}
+          >
             Cancel
           </AlertDialogCancel>
           <AuditActionShell
@@ -279,15 +296,14 @@ export function HideCommentDialog({
             before={beforeSnapshot}
             redactFields={["commentBody", "threadBody"]}
             mutate={mutate}
-            onBreadcrumb={handleShellComplete}
+            onBreadcrumb={handleShellBreadcrumb}
           >
             {(shell) => (
               <Button
                 type="button"
+                variant="destructive"
                 disabled={confirmDisabled || shell.isPending}
-                onClick={() => {
-                  mutate().catch(() => undefined);
-                }}
+                onClick={shell.retry}
                 data-testid={`comment-hide-confirm-action-${commentId}`}
               >
                 {isPending || shell.isPending ? "Working…" : "Hide comment"}
@@ -302,11 +318,8 @@ export function HideCommentDialog({
 
 export interface RestoreCommentDialogProps {
   open: boolean;
-
   commentId: string | null;
-
   threadId?: string | null;
-
   onClose: () => void;
 }
 
@@ -316,14 +329,27 @@ export function RestoreCommentDialog({
   threadId = null,
   onClose,
 }: RestoreCommentDialogProps): React.ReactElement | null {
+  const toast = useToast();
+  const lastToastedErrorRef = useRef<unknown>(null);
   const { restore, isPending, error, lastOutcome } = useRestoreComment();
   const metadata = RESTORE_COMMENT_METADATA;
+
+  useEffect(() => {
+    const failureErr = lastOutcome?.cause ?? error ?? null;
+    if (!failureErr) {
+      lastToastedErrorRef.current = null;
+      return;
+    }
+    if (lastToastedErrorRef.current === failureErr) return;
+    lastToastedErrorRef.current = failureErr;
+    pushErrorToast(toast, failureErr, "Couldn't restore comment");
+  }, [error, lastOutcome, toast]);
 
   const isActive = open && commentId !== null;
 
   const [typedInput, setTypedInput] = useState("");
   const matchesTypedConfirm =
-    metadata === null || !metadata.requiresTypedConfirm
+    !metadata.requiresTypedConfirm
       ? true
       : metadata.confirmString !== null &&
         typedInput === metadata.confirmString;
@@ -340,21 +366,33 @@ export function RestoreCommentDialog({
     if (commentId === null) {
       throw new Error("Cannot restore without a comment id.");
     }
-    return restore(commentId);
+    const outcome = await restore(commentId);
+    if (outcome.kind !== "success") {
+      throw outcome.cause ?? new Error("Could not restore comment.");
+    }
+    return outcome;
   }, [commentId, restore]);
 
-  const handleShellComplete = useCallback(
-    (result: unknown) => {
-      if (result !== undefined && result !== null) {
+  const handleShellBreadcrumb = useCallback(
+    (breadcrumb: AuditActionBreadcrumb) => {
+      if (breadcrumb.status === "success") {
+        toast.success(
+          "Comment restored",
+          "The comment is visible to players again.",
+        );
+        setTypedInput("");
         onClose();
       }
     },
-    [onClose],
+    [onClose, toast],
   );
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
-      if (!next) onClose();
+      if (!next) {
+        setTypedInput("");
+        onClose();
+      }
     },
     [onClose],
   );
@@ -382,21 +420,6 @@ export function RestoreCommentDialog({
             The comment will be visible to the public again.
           </AlertDialogDescription>
         </AlertDialogHeader>
-
-        <div
-          className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground"
-          data-testid={`comment-restore-confirm-summary-${commentId}`}
-        >
-          <p className="font-semibold">Offending comment</p>
-          <p className="mt-1">
-            Comment id: <span className="font-mono">{commentId}</span>
-          </p>
-          {threadId !== null ? (
-            <p className="mt-1">
-              Thread: <span className="font-mono">{threadId}</span>
-            </p>
-          ) : null}
-        </div>
 
         {metadata.requiresTypedConfirm && metadata.confirmString !== null ? (
           <div
@@ -430,7 +453,10 @@ export function RestoreCommentDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending} onClick={onClose}>
+          <AlertDialogCancel
+            disabled={isPending}
+            onClick={() => handleOpenChange(false)}
+          >
             Cancel
           </AlertDialogCancel>
           <AuditActionShell
@@ -438,15 +464,13 @@ export function RestoreCommentDialog({
             before={beforeSnapshot}
             redactFields={["commentBody", "threadBody"]}
             mutate={mutate}
-            onBreadcrumb={handleShellComplete}
+            onBreadcrumb={handleShellBreadcrumb}
           >
             {(shell) => (
               <Button
                 type="button"
                 disabled={confirmDisabled || shell.isPending}
-                onClick={() => {
-                  mutate().catch(() => undefined);
-                }}
+                onClick={shell.retry}
                 data-testid={`comment-restore-confirm-action-${commentId}`}
               >
                 {isPending || shell.isPending ? "Working…" : "Restore comment"}

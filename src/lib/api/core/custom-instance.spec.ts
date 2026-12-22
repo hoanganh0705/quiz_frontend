@@ -1,13 +1,24 @@
 import axios from "axios";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  AUTH_INVALID_REFRESH_TOKEN,
+  AUTH_SESSION_CONTEXT_MISMATCH,
+  AUTH_TOKEN_REUSED,
+  isRefreshTerminalError,
+} from "@/lib/auth/refresh-error-codes";
 
 import fixture401 from "./__fixtures__/problem-detail/401-unauthorized.json?raw";
 import fixture404 from "./__fixtures__/problem-detail/404-not-found.json?raw";
 import refreshSuccessFixture from "./__fixtures__/refresh-success.json?raw";
 import { ApiError } from "./ApiError";
 import {
-  customInstance,
+  _getLastLogoutTimestampForTesting,
   _resetRefreshStateForTesting,
+  clearLogoutMarker,
+  customInstance,
+  markLogout,
+  orvalCustomInstance,
 } from "./custom-instance";
 
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
@@ -457,5 +468,105 @@ describe("custom-instance — ApiError wiring", () => {
     const apiError = caught as ApiError;
     expect(apiError.code).toBe("QUIZ_NOT_FOUND");
     expect(apiError.status).toBe(404);
+  });
+});
+
+describe("custom-instance — refresh terminal error codes", () => {
+  it("isRefreshTerminalError recognizes AUTH_TOKEN_REUSED", () => {
+    expect(isRefreshTerminalError(AUTH_TOKEN_REUSED)).toBe(true);
+  });
+
+  it("isRefreshTerminalError recognizes AUTH_SESSION_CONTEXT_MISMATCH", () => {
+    expect(isRefreshTerminalError(AUTH_SESSION_CONTEXT_MISMATCH)).toBe(true);
+  });
+
+  it("isRefreshTerminalError recognizes AUTH_INVALID_REFRESH_TOKEN", () => {
+    expect(isRefreshTerminalError(AUTH_INVALID_REFRESH_TOKEN)).toBe(true);
+  });
+
+  it("isRefreshTerminalError rejects arbitrary codes", () => {
+    expect(isRefreshTerminalError("SOMETHING_ELSE")).toBe(false);
+  });
+});
+
+describe("custom-instance — markLogout / clearLogoutMarker", () => {
+  beforeEach(() => {
+    clearLogoutMarker();
+  });
+
+  afterEach(() => {
+    clearLogoutMarker();
+  });
+
+  it("returns null initially (no logout recorded)", () => {
+    expect(_getLastLogoutTimestampForTesting()).toBeNull();
+  });
+
+  it("records the current time on markLogout()", () => {
+    const before = Date.now();
+    markLogout("local");
+    const after = Date.now();
+    const recorded = _getLastLogoutTimestampForTesting();
+
+    expect(recorded).not.toBeNull();
+    expect(recorded!).toBeGreaterThanOrEqual(before);
+    expect(recorded!).toBeLessThanOrEqual(after);
+  });
+
+  it("clears the marker on clearLogoutMarker()", () => {
+    markLogout("local");
+    expect(_getLastLogoutTimestampForTesting()).not.toBeNull();
+
+    clearLogoutMarker();
+    expect(_getLastLogoutTimestampForTesting()).toBeNull();
+  });
+
+  it("overwrites the marker on subsequent markLogout() calls", async () => {
+    const first = Date.now();
+    markLogout("local");
+
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    markLogout("remote");
+    const second = _getLastLogoutTimestampForTesting();
+    expect(second).not.toBeNull();
+    expect(second!).toBeGreaterThanOrEqual(first);
+  });
+
+  it('accepts both "local" and "remote" logout reasons', () => {
+    markLogout("local");
+    expect(_getLastLogoutTimestampForTesting()).not.toBeNull();
+
+    clearLogoutMarker();
+    markLogout("remote");
+    expect(_getLastLogoutTimestampForTesting()).not.toBeNull();
+  });
+});
+
+describe("orvalCustomInstance — signal in params sanitization", () => {
+  it("extracts signal from params to config.signal and removes it from params", async () => {
+    const controller = new AbortController();
+    const config = {
+      url: "/api/v1/quizzes",
+      method: "GET",
+      params: {
+        limit: 20,
+        signal: controller.signal,
+      } as Record<string, unknown>,
+      signal: undefined as AbortSignal | undefined,
+    };
+
+    const requestSpy = vi
+      .spyOn(customInstance, "request")
+      .mockResolvedValue({
+        data: { items: [] },
+      } as never);
+
+    await orvalCustomInstance(config);
+
+    expect(config.params).toEqual({ limit: 20 });
+    expect(config.params).not.toHaveProperty("signal");
+    expect(config.signal).toBe(controller.signal);
+
+    requestSpy.mockRestore();
   });
 });

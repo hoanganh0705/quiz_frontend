@@ -17,15 +17,38 @@ import { logger } from "@/shared/log";
 import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";
 import { formatDurationMs } from "@/shared/utils/format-duration";
 
-import type { QuizResponseDto } from "@/lib/api/generated/schemas";
+import type {
+  QuizControllerListQuizzesDifficulty,
+  QuizResponseDto,
+} from "@/lib/api/generated/schemas";
+import type { OnboardingProfile } from "@/features/onboarding/types";
 
 interface QuizRecommendationsStepProps {
   selectedInterests: string[];
+  experienceLevel?: OnboardingProfile["experienceLevel"];
   onComplete: () => void;
   onBack: () => void;
 }
 
+const EXPERIENCE_TO_DIFFICULTY: Readonly<
+  Record<
+    OnboardingProfile["experienceLevel"],
+    QuizControllerListQuizzesDifficulty
+  >
+> = {
+  beginner: "easy",
+  intermediate: "medium",
+  advanced: "hard",
+};
+
+function extractQuizzes(payload: unknown): QuizResponseDto[] {
+  const list = (payload as { data?: QuizResponseDto[] } | undefined)?.data;
+  return Array.isArray(list) ? list : [];
+}
+
 export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
+  selectedInterests,
+  experienceLevel,
   onComplete,
   onBack,
 }: QuizRecommendationsStepProps) {
@@ -34,16 +57,63 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
+  const interestsKey = selectedInterests.slice(0, 3).join(",");
+  const targetDifficulty = experienceLevel
+    ? EXPERIENCE_TO_DIFFICULTY[experienceLevel]
+    : undefined;
+
   useEffect(() => {
     let active = true;
     async function fetchQuizzes() {
+      setLoading(true);
       try {
-        const data = await listQuizzes({ featured: true, limit: 6 });
+        const categoryIds = interestsKey
+          ? interestsKey.split(",").filter(Boolean)
+          : [];
+        const collected: QuizResponseDto[] = [];
+        const seen = new Set<string>();
+        const pushUnique = (items: QuizResponseDto[]) => {
+          for (const quiz of items) {
+            if (!seen.has(quiz.quizId)) {
+              seen.add(quiz.quizId);
+              collected.push(quiz);
+            }
+          }
+        };
+
+        if (categoryIds.length > 0) {
+          const perCategoryLimit = Math.max(2, Math.ceil(6 / categoryIds.length));
+          const responses = await Promise.all(
+            categoryIds.map((categoryId) =>
+              listQuizzes({
+                categoryId,
+                ...(targetDifficulty ? { difficulty: targetDifficulty } : {}),
+                limit: perCategoryLimit,
+              }),
+            ),
+          );
+          for (const res of responses) {
+            pushUnique(extractQuizzes(res));
+          }
+        }
+
+        // Backfill with featured quizzes (matching difficulty first) if fewer than 6 matched.
+        if (collected.length < 6) {
+          const fallback = await listQuizzes({
+            featured: true,
+            ...(targetDifficulty ? { difficulty: targetDifficulty } : {}),
+            limit: 6,
+          });
+          pushUnique(extractQuizzes(fallback));
+        }
+
+        if (collected.length < 6 && targetDifficulty) {
+          const broadFallback = await listQuizzes({ featured: true, limit: 6 });
+          pushUnique(extractQuizzes(broadFallback));
+        }
+
         if (!active) return;
-        setQuizzes(
-          ((data as unknown as { data?: QuizResponseDto[] }).data ??
-            []) as QuizResponseDto[],
-        );
+        setQuizzes(collected.slice(0, 6));
         setLoadFailed(false);
       } catch (error) {
         if (!active) return;
@@ -64,7 +134,7 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
     return () => {
       active = false;
     };
-  }, [toast]);
+  }, [interestsKey, targetDifficulty, toast]);
 
   const recommendedQuizzes = quizzes.slice(0, 6);
 

@@ -5,8 +5,9 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
+import type { AdminUserRoleGrantDtoRole } from './adminUserRoleGrantDtoRole';
 
 export interface AdminUserRoleGrantDto {
-  /** Role or permission identifier (e.g. "admin", "moderator", or permission key) */
-  role: string;
+  /** System role to grant */
+  role: AdminUserRoleGrantDtoRole;
 }

@@ -9,7 +9,6 @@ import type { UserSummaryResponseDto } from './userSummaryResponseDto';
 import type { UserAnalyticsResponseDto } from './userAnalyticsResponseDto';
 import type { TimeSeriesDto } from './timeSeriesDto';
 import type { UserActivityItemDto } from './userActivityItemDto';
-import type { UserProfileBundleResponseDtoWallet } from './userProfileBundleResponseDtoWallet';
 
 export interface UserProfileBundleResponseDto {
   /** User summary (identity + level + counts) */
@@ -20,9 +19,4 @@ export interface UserProfileBundleResponseDto {
   xpHistory: TimeSeriesDto;
   /** Recent activity events (newest first) */
   recentActivity: UserActivityItemDto[];
-  /**
-   * Coin wallet snapshot. Present only on the `/me` variant (privacy: another user's balance is not exposed). Fetch via `GET /me/wallet`.
-   * @nullable
-   */
-  wallet?: UserProfileBundleResponseDtoWallet;
 }

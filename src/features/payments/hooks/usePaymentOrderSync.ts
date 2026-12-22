@@ -6,42 +6,24 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
-import {
-  COINS_NAMESPACE,
-  PAYMENT_ORDER_UPDATED,
-  emitRealtimeCrossTabInvalidation,
-  subscribeToRealtimeInvalidation,
-  useRealtimeEvent,
-  useSocket,
-} from "@/lib/realtime";
+import { subscribeToRealtimeInvalidation } from "@/lib/realtime";
 
 import {
-  PAYMENT_POLL_CONNECTED_MS,
   PAYMENT_POLL_DISCONNECTED_MS,
   PAYMENT_QUERY_KEYS,
   isActivePaymentOrderStatus,
 } from "../constants/payment.constants";
 import { getPaymentOrder } from "../services/payments.service";
 
-import type { PaymentOrderUpdatedPayload } from "@/lib/realtime";
-
 /**
- * Push-first + mobile-resilient order synchronization:
- * 1. Listens to `payment:order_updated` on the existing `/coins` Socket.IO room.
- * 2. Runs a safety poll while `status` is `pending` or `paid` (10s connected, 3s disconnected).
- * 3. Immediately refetches on `document.visibilitychange` (`visible`) and `window.focus`
+ * Mobile-resilient order synchronization:
+ * 1. Polls while `status` is `pending` or `paid`.
+ * 2. Immediately refetches on `document.visibilitychange` (`visible`) and `window.focus`
  *    so mobile users returning from their banking app get instant confirmation.
- * 4. Syncs wallet, transactions, and order state across open browser tabs via BroadcastChannel.
+ * 3. Syncs order state across open browser tabs via BroadcastChannel.
  */
 export function usePaymentOrderSync(orderId: string) {
   const queryClient = useResolvedQueryClient();
-
-  const { socket, connectionState } = useSocket(COINS_NAMESPACE, {
-    autoConnect: Boolean(orderId),
-    enabled: Boolean(orderId),
-  });
-
-  const isSocketConnected = connectionState === "connected";
 
   const query = useQuery(
     {
@@ -54,15 +36,13 @@ export function usePaymentOrderSync(orderId: string) {
         if (!status || !isActivePaymentOrderStatus(status)) {
           return false;
         }
-        return isSocketConnected
-          ? PAYMENT_POLL_CONNECTED_MS
-          : PAYMENT_POLL_DISCONNECTED_MS;
+        return PAYMENT_POLL_DISCONNECTED_MS;
       },
     },
     queryClient,
   );
 
-  const invalidatePaymentAndCoins = useCallback(() => {
+  const invalidatePayment = useCallback(() => {
     void queryClient.invalidateQueries({
       queryKey: PAYMENT_QUERY_KEYS.order(orderId),
     });
@@ -70,26 +50,9 @@ export function usePaymentOrderSync(orderId: string) {
       queryKey: PAYMENT_QUERY_KEYS.all,
     });
     void queryClient.invalidateQueries({
-      predicate: (q) =>
-        Array.isArray(q.queryKey) && q.queryKey[0] === "coins",
+      queryKey: ["vip"],
     });
   }, [orderId, queryClient]);
-
-  const handleOrderUpdated = useCallback(
-    (raw: unknown) => {
-      const payload = raw as Partial<PaymentOrderUpdatedPayload>;
-      if (payload.orderId !== orderId) return;
-
-      invalidatePaymentAndCoins();
-      emitRealtimeCrossTabInvalidation({ type: "payment", orderId });
-      emitRealtimeCrossTabInvalidation({ type: "coin" });
-    },
-    [invalidatePaymentAndCoins, orderId],
-  );
-
-  useRealtimeEvent(socket, PAYMENT_ORDER_UPDATED, handleOrderUpdated, {
-    enabled: Boolean(orderId) && isSocketConnected,
-  });
 
   // Immediate refresh when returning from mobile banking apps (visibilitychange / focus).
   useEffect(() => {
@@ -118,13 +81,13 @@ export function usePaymentOrderSync(orderId: string) {
         event.type === "payment" &&
         (!event.orderId || event.orderId === orderId)
       ) {
-        invalidatePaymentAndCoins();
+        invalidatePayment();
       }
     });
-  }, [invalidatePaymentAndCoins, orderId]);
+  }, [invalidatePayment, orderId]);
 
   return {
     ...query,
-    isSocketConnected,
+    isSocketConnected: false,
   };
 }

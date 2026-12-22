@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { InstanceLeaderboardResponseDto } from './instanceLeaderboardResponseDto';
+import type { InstanceLeaderboardEntryDto } from './instanceLeaderboardEntryDto';
 import type { GetInstanceLeaderboard200AllOfMeta } from './getInstanceLeaderboard200AllOfMeta';
 
 export type GetInstanceLeaderboard200AllOf = {
-  data?: InstanceLeaderboardResponseDto[];
+  data?: InstanceLeaderboardEntryDto[];
   meta?: GetInstanceLeaderboard200AllOfMeta;
 };

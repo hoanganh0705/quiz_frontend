@@ -23,7 +23,7 @@ export interface WinnerSummaryDto {
    * @nullable
    */
   avatarUrl: WinnerSummaryDtoAvatarUrl;
-  /** Tournament title the user won */
+  /** Event or quiz title the user won */
   quizTitle: string;
   /** Reward amount (XP equivalent). The frontend renders '$' prefix. */
   amountWon: string;

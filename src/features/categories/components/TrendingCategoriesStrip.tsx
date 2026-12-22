@@ -13,7 +13,7 @@ import { CATEGORY_KEYS } from "@/features/categories/query-keys";
 const QUERY_KEY = CATEGORY_KEYS.trending({ limit: 10 });
 
 const STRIP_CONTAINER =
-  "flex gap-4 overflow-x-auto pb-3 pt-1 px-0.5 snap-x snap-mandatory scroll-mt-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth";
+  "flex gap-4 overflow-x-auto pb-3 pt-1 -mx-3 px-3 scroll-px-3 snap-x snap-mandatory scroll-mt-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth";
 const STRIP_HEADER =
   "mb-4 flex items-center justify-between gap-2";
 

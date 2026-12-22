@@ -94,11 +94,8 @@ export const QuizEditForm = memo(function QuizEditForm({
             <p className="text-sm font-medium" data-testid="version-label">
               Version {initialData.versionNumber}
             </p>
-            <p
-              className="text-xs text-muted-foreground"
-              data-testid="version-id"
-            >
-              {initialData.quizVersionId}
+            <p className="text-xs text-muted-foreground">
+              Draft version settings
             </p>
           </div>
           <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">

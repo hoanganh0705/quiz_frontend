@@ -19,6 +19,7 @@ export interface AdminCreateUserDto {
   /**
    * Initial account password
    * @minLength 8
+   * @maxLength 72
    */
   password: string;
   /**

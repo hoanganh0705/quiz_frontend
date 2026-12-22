@@ -2,8 +2,6 @@
 
 import { useId } from "react";
 
-import { ApiError } from "@/lib/api";
-
 import {
   SlugConflictNotice,
   type SlugConflictNoticeProps,
@@ -11,17 +9,9 @@ import {
 
 export interface CategorySlugConflictNoticeProps extends Omit<
   SlugConflictNoticeProps,
-  "conflictingTagName"
+  "conflictingName"
 > {
   conflictingCategoryName?: string;
-}
-
-function getConflictingCategoryId(error: ApiError): string | undefined {
-  return (
-    error as unknown as {
-      data?: { extensions?: { conflictingCategoryId?: string } };
-    }
-  ).data?.extensions?.conflictingCategoryId;
 }
 
 export function CategorySlugConflictNotice({
@@ -34,7 +24,6 @@ export function CategorySlugConflictNotice({
 }: CategorySlugConflictNoticeProps) {
   const inputId = useId();
   const requestId = error.requestId;
-  const conflictingCategoryId = getConflictingCategoryId(error);
 
   return (
     <div className="space-y-4">
@@ -44,13 +33,8 @@ export function CategorySlugConflictNotice({
         renamedSlug={renamedSlug}
         onRenamedSlugChange={onRenamedSlugChange}
         disabled={disabled}
-        conflictingTagName={conflictingCategoryName}
+        conflictingName={conflictingCategoryName}
       />
-      {conflictingCategoryId && (
-        <p className="text-xs text-muted-foreground">
-          Conflicting category ID: {conflictingCategoryId}
-        </p>
-      )}
       {/* Render an inputId-bound hidden marker so testID selectors can
           target the rename input; the underlying SlugConflictNotice
           owns the actual input. */}

@@ -1,23 +1,23 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
-  fireEvent,
   within,
 } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api";
 
-import {
-  useLeaderboard,
-  type LeaderboardEntryWithId,
-} from "@/features/leaderboard/hooks/useLeaderboard";
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
-
 import { LeaderboardPage } from "@/features/leaderboard/components/LeaderboardPage";
+import { LeaderboardPeriodSelector } from "@/features/leaderboard/components/LeaderboardPeriodSelector";
+import {
+  type LeaderboardEntryWithId,
+  useLeaderboard,
+} from "@/features/leaderboard/hooks/useLeaderboard";
 
 const getLeaderboardWithPaginationMock = vi.fn();
 
@@ -499,5 +499,97 @@ describe("LeaderboardPage — self-entry highlight", () => {
     const selfRow = document.querySelector('[data-leaderboard-row="me"]');
     expect(selfRow).not.toBeNull();
     expect(selfRow).not.toHaveAttribute("aria-current");
+  });
+
+  it("does NOT highlight other entries when the authenticated user is in the ranking", () => {
+    useAuthStateMock.mockReturnValue({
+      isAuthenticated: true,
+      setAuthenticated: vi.fn(),
+    });
+    setHookReturn({
+      entries: [
+        makeEntry({ userId: "u-4", rank: 4, displayName: "Dave" }),
+        makeEntry({
+          userId: "me",
+          rank: 5,
+          isCurrentUser: true,
+          displayName: "Meee",
+        }),
+        makeEntry({ userId: "u-6", rank: 6, displayName: "Frank" }),
+      ],
+    });
+    render(
+      <TestQueryProvider>
+        <LeaderboardPage />
+      </TestQueryProvider>,
+    );
+
+    const selfRow = document.querySelector('[data-leaderboard-row="me"]');
+    expect(selfRow).not.toBeNull();
+    expect(selfRow).toHaveAttribute("aria-current", "true");
+
+    const daveRow = document.querySelector('[data-leaderboard-row="u-4"]');
+    expect(daveRow).not.toBeNull();
+    expect(daveRow).not.toHaveAttribute("aria-current");
+
+    const frankRow = document.querySelector('[data-leaderboard-row="u-6"]');
+    expect(frankRow).not.toBeNull();
+    expect(frankRow).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("LeaderboardPeriodSelector — selection & accessibility", () => {
+  it("marks the selected option with aria-pressed=true", () => {
+    render(
+      <LeaderboardPeriodSelector period="monthly" onChange={() => undefined} />,
+    );
+    expect(screen.getByRole("button", { name: "Weekly" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Monthly" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "All-time" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("does not invoke onChange when the already-selected option is clicked", () => {
+    const onChange = vi.fn();
+    render(<LeaderboardPeriodSelector period="weekly" onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Weekly" }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("emits the wire-side snake_case enum on click and keyboard activation", () => {
+    const onChange = vi.fn();
+    render(<LeaderboardPeriodSelector period="weekly" onChange={onChange} />);
+
+    const monthly = screen.getByRole("button", { name: "Monthly" });
+    monthly.focus();
+    fireEvent.keyDown(monthly, { key: "Enter", code: "Enter" });
+    fireEvent.click(monthly);
+    expect(onChange).toHaveBeenCalledWith("monthly");
+
+    const allTime = screen.getByRole("button", { name: "All-time" });
+    allTime.focus();
+    fireEvent.keyDown(allTime, { key: " ", code: "Space" });
+    fireEvent.click(allTime);
+    expect(onChange).toHaveBeenCalledWith("all_time");
+  });
+
+  it("wraps options in a labelled group", () => {
+    render(
+      <LeaderboardPeriodSelector period="weekly" onChange={() => undefined} />,
+    );
+
+    const group = screen.getByRole("group");
+    expect(group).toBeInTheDocument();
+    expect(group).toHaveAccessibleName(/Leaderboard period/i);
   });
 });

@@ -8,8 +8,9 @@
 
 export type SearchControllerGetSearchResultsParams = {
 /**
- * Search term used across users, quizzes, and comments
+ * Search term used across users, quizzes, comments, and categories
  * @minLength 2
+ * @maxLength 100
  */
 q: string;
 /**

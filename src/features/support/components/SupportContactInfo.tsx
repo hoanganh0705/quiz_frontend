@@ -44,13 +44,13 @@ export function SupportContactInfo(): React.ReactElement {
               <div className="rounded-lg bg-primary/10 p-2 text-primary shrink-0 mt-0.5">
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Email
                 </p>
                 <a
                   href={`mailto:${info.email}`}
-                  className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                  className="block break-all text-sm font-medium text-foreground hover:text-primary transition-colors"
                 >
                   {info.email}
                 </a>
@@ -61,7 +61,7 @@ export function SupportContactInfo(): React.ReactElement {
               <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
                 <Clock className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Response SLA
                 </p>
@@ -78,7 +78,7 @@ export function SupportContactInfo(): React.ReactElement {
               <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Account Security
                 </p>
@@ -97,8 +97,8 @@ export function SupportContactInfo(): React.ReactElement {
           <span>Need Instant Help?</span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Most account, coin, and tournament questions are answered instantly in
-          our Frequently Asked Questions section.
+          Most account and gameplay questions are answered instantly in our
+          Frequently Asked Questions section.
         </p>
       </div>
     </div>

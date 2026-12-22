@@ -17,7 +17,6 @@ export type {
   BookmarkControllerAddBookmarkResult,
   BookmarkControllerAddBookmarksBulkResult,
   BookmarkControllerRemoveBookmarksBulkResult,
-  BookmarkControllerGetCollectionAnalyticsResult,
   BookmarkControllerGetBookmarkStatusResult,
   BookmarkControllerRemoveBookmarkResult,
 } from "@/lib/api/generated/bookmarks/bookmarks";
@@ -34,7 +33,13 @@ export interface ListCollectionsParams {
 
 export async function createCollection(payload: CreateCollectionDto) {
   const sdk = getBookmarks();
-  return sdk.bookmarkControllerCreateCollection(payload);
+  const body: CreateCollectionDto = {
+    name: payload.name,
+    ...(payload.description !== undefined
+      ? { description: payload.description }
+      : {}),
+  };
+  return sdk.bookmarkControllerCreateCollection(body);
 }
 
 export async function listCollections() {
@@ -74,17 +79,18 @@ export async function updateCollection(
   payload: UpdateCollectionDto,
 ) {
   const sdk = getBookmarks();
-  return sdk.bookmarkControllerUpdateCollection(collectionId, payload);
+  const body: UpdateCollectionDto = {
+    ...(payload.name !== undefined ? { name: payload.name } : {}),
+    ...(payload.description !== undefined
+      ? { description: payload.description }
+      : {}),
+  };
+  return sdk.bookmarkControllerUpdateCollection(collectionId, body);
 }
 
 export async function deleteCollection(collectionId: string) {
   const sdk = getBookmarks();
   return sdk.bookmarkControllerDeleteCollection(collectionId);
-}
-
-export async function getCollectionAnalytics(collectionId: string) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerGetCollectionAnalytics(collectionId);
 }
 
 export async function addBookmark(

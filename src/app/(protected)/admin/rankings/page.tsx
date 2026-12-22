@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { RankingAdminPage } from "@/features/admin/ranking-admin/components";
 
-import AdminLoading from "../loading";
+import AdminRankingsLoading from "./loading";
 
 import type { Metadata } from "next";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AdminRankingsPage() {
   return (
-    <Suspense fallback={<AdminLoading />}>
+    <Suspense fallback={<AdminRankingsLoading />}>
       <RankingAdminPage />
     </Suspense>
   );

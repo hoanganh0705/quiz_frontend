@@ -4,7 +4,7 @@ import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
-  Trophy,
+  ScrollText,
   Users,
 } from "lucide-react";
 
@@ -107,10 +107,10 @@ export function AdminDashboardStatsGrid() {
     },
     {
       id: "operations",
-      label: "Active Tournaments",
-      value: stats.openTournaments.toLocaleString(),
-      sublabel: `${stats.auditEventsLast24Hours.toLocaleString()} audit events (24h)`,
-      icon: Trophy,
+      label: "Audit Events (24h)",
+      value: stats.auditEventsLast24Hours.toLocaleString(),
+      sublabel: "Recorded in the last 24 hours",
+      icon: ScrollText,
       accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
     },
   ] as const;

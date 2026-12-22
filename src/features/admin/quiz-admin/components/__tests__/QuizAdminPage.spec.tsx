@@ -35,7 +35,6 @@ const sampleQuizResponse = {
         username: "einstein",
         displayName: "Albert",
       },
-      tags: [],
     },
   ],
   meta: {

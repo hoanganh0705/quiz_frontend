@@ -7,7 +7,7 @@
  */
 import type {
   AdminUpdateQuizDto,
-  QuizResponseDto
+  QuizAdminControllerAdminUpdate200
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -23,7 +23,7 @@ const quizAdminControllerAdminUpdate = (
     id: string,
     adminUpdateQuizDto: AdminUpdateQuizDto,
  ) => {
-      return orvalCustomInstance<QuizResponseDto>(
+      return orvalCustomInstance<QuizAdminControllerAdminUpdate200>(
       {url: `/api/v1/admin/quizzes/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: adminUpdateQuizDto

@@ -7,7 +7,6 @@
  */
 import type { UserAnalyticsSummaryDto } from './userAnalyticsSummaryDto';
 import type { UserAnalyticsResponseDtoFavoriteCategory } from './userAnalyticsResponseDtoFavoriteCategory';
-import type { UserAnalyticsResponseDtoFavoriteTag } from './userAnalyticsResponseDtoFavoriteTag';
 
 export interface UserAnalyticsResponseDto {
   /** Unique user identifier */
@@ -19,11 +18,6 @@ export interface UserAnalyticsResponseDto {
    * @nullable
    */
   favoriteCategory?: UserAnalyticsResponseDtoFavoriteCategory;
-  /**
-   * Most-engaged tag (null if user has no activity)
-   * @nullable
-   */
-  favoriteTag?: UserAnalyticsResponseDtoFavoriteTag;
   /** ISO 8601 timestamp of the last analytics refresh */
   lastUpdated: string;
 }

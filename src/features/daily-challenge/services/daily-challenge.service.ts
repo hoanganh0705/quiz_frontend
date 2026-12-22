@@ -7,11 +7,12 @@ import type {
   DailyChallengeHistoryItemView,
   DailyChallengeHistoryPage,
   DailyChallengeResult,
+  DailyChallengeStreakFreezeView,
   DailyChallengeView,
   GetDailyChallengeHistoryParams,
   SubmitDailyChallengeAnswerParams,
 } from "../types/dto";
-import type { DailyChallengeHistoryResponseDto } from "@/lib/api/generated/schemas/dailyChallengeHistoryResponseDto";
+import type { DailyChallengeHistoryItemDto } from "@/lib/api/generated/schemas/dailyChallengeHistoryItemDto";
 
 function toErrorResult(error: unknown): { kind: "error"; error: ApiError } {
   if (isApiError(error)) {
@@ -35,6 +36,35 @@ function toStringOrNull(value: unknown): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   return null;
+}
+
+function toMilestoneOrNull(value: unknown): 3 | 7 | 14 | null {
+  if (value === 3 || value === 7 || value === 14) return value;
+  return null;
+}
+
+function toStreakFreezeView(
+  raw: unknown,
+): DailyChallengeStreakFreezeView | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const count = toNumberOrNull(obj.count);
+  const maxCount = toNumberOrNull(obj.maxCount);
+  if (count === null || maxCount === null) return null;
+
+  const frozenDates = Array.isArray(obj.frozenDates)
+    ? obj.frozenDates.filter((d): d is string => typeof d === "string")
+    : [];
+
+  return {
+    count,
+    maxCount,
+    milestones: [3, 7, 14] as const,
+    nextMilestone: toMilestoneOrNull(obj.nextMilestone),
+    justEarnedMilestone: toMilestoneOrNull(obj.justEarnedMilestone),
+    freezeAppliedForDate: toStringOrNull(obj.freezeAppliedForDate),
+    frozenDates,
+  };
 }
 
 function toTodayView(
@@ -69,11 +99,14 @@ function toTodayView(
     scorePercent: toNumberOrNull(dto.scorePercent),
     rank: toNumberOrNull(dto.rank),
     streak: toNumberOrNull(dto.streak),
+    streakFreeze: toStreakFreezeView(
+      (dto as { streakFreeze?: unknown }).streakFreeze,
+    ),
   };
 }
 
 function toHistoryItemView(
-  dto: DailyChallengeHistoryResponseDto["items"][number] | undefined,
+  dto: DailyChallengeHistoryItemDto | undefined,
 ): DailyChallengeHistoryItemView | null {
   if (!dto) return null;
   const difficulty = (dto.difficulty ?? "medium") as "easy" | "medium" | "hard";
@@ -123,12 +156,11 @@ export async function getDailyChallengeHistoryPage(
         ...(params.cursor ? { cursor: params.cursor } : {}),
         limit: params.limit,
       });
-    const pages = (response?.data ?? []) as DailyChallengeHistoryResponseDto[];
-    const firstPage = pages[0];
-    const items = (firstPage?.items ?? [])
+    const rawItems = (response?.data ?? []) as DailyChallengeHistoryItemDto[];
+    const items = rawItems
       .map((dto) => toHistoryItemView(dto))
       .filter((item): item is DailyChallengeHistoryItemView => item !== null);
-    const pagination = firstPage?.pagination;
+    const pagination = response?.meta?.pagination;
 
     return {
       kind: "ok",
@@ -176,6 +208,12 @@ export async function submitDailyChallengeAnswer(
         totalQuestions: dto.totalQuestions,
         completed: dto.completed,
         scorePercent: toNumberOrNull(dto.scorePercent),
+        explanation: dto.explanation ?? null,
+        selectedOptionExplanation: dto.selectedOptionExplanation ?? null,
+        correctOptionExplanation: dto.correctOptionExplanation ?? null,
+        streakFreeze: toStreakFreezeView(
+          (dto as { streakFreeze?: unknown }).streakFreeze,
+        ),
       },
     };
   } catch (error) {
@@ -190,6 +228,7 @@ export type {
   DailyChallengeHistoryItemView,
   DailyChallengeHistoryPage,
   DailyChallengeResult,
+  DailyChallengeStreakFreezeView,
   DailyChallengeView,
   GetDailyChallengeHistoryParams,
   SubmitDailyChallengeAnswerParams,

@@ -7,7 +7,6 @@
  */
 import type { QuizResponseDtoCreator } from './quizResponseDtoCreator';
 import type { QuizResponseDtoPublishedVersion } from './quizResponseDtoPublishedVersion';
-import type { QuizTagDto } from './quizTagDto';
 
 export interface QuizResponseDto {
   /** Unique quiz identifier */
@@ -72,10 +71,8 @@ export interface QuizResponseDto {
   /** Last update timestamp */
   updatedAt: string;
   /**
-   * Published version summary (excluded when listing multiple quizzes)
+   * Published version summary (player view — excludes `isCorrect`)
    * @nullable
    */
   publishedVersion?: QuizResponseDtoPublishedVersion;
-  /** Tags attached to the quiz (only populated on detail endpoints) */
-  tags: QuizTagDto[];
 }

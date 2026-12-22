@@ -55,6 +55,8 @@ export interface UseGoogleLogin {
 
   start: () => Promise<GoogleLoginSubmitResult>;
 
+  submitCredential: (idToken: string) => Promise<GoogleLoginSubmitResult>;
+
   reset: () => void;
 }
 
@@ -86,12 +88,67 @@ export function useGoogleLogin(
     return promise;
   }, [deps]);
 
+  const submitCredential = useCallback(
+    (idToken: string): Promise<GoogleLoginSubmitResult> => {
+      if (inFlightRef.current) {
+        return inFlightRef.current;
+      }
+
+      const promise = exchangeGoogleCredential(
+        idToken,
+        deps,
+        setState,
+        inFlightRef,
+      );
+      inFlightRef.current = promise;
+
+      return promise;
+    },
+    [deps],
+  );
+
   const reset = useCallback(() => {
     inFlightRef.current = null;
     setState(initialState);
   }, []);
 
-  return { state, isAvailable, start, reset };
+  return { state, isAvailable, start, submitCredential, reset };
+}
+
+async function exchangeGoogleCredential(
+  idToken: string,
+  deps: GoogleLoginSubmitDeps,
+  setState: React.Dispatch<React.SetStateAction<UseGoogleLoginState>>,
+  inFlightRef: RefObject<Promise<GoogleLoginSubmitResult> | null>,
+): Promise<GoogleLoginSubmitResult> {
+  try {
+    if (!idToken || isTokenExpired(idToken)) {
+      const result = {
+        kind: "error" as const,
+        errorKind: "invalid_token" as const,
+      };
+      setState({ status: "error", errorKind: result.errorKind });
+      return result;
+    }
+
+    setState({ status: "exchange_pending" });
+
+    const result = await googleLoginSubmit(idToken, deps);
+
+    if (result.kind === "success") {
+      setState({ status: "success", user: result.user });
+    } else {
+      setState({ status: "error", errorKind: result.errorKind });
+    }
+
+    return result;
+  } catch {
+    const result = { kind: "error" as const, errorKind: "retryable" as const };
+    setState({ status: "error", errorKind: result.errorKind });
+    return result;
+  } finally {
+    inFlightRef.current = null;
+  }
 }
 
 async function doGoogleSignIn(

@@ -79,7 +79,7 @@ export const BookmarksSetupPrompt = forwardRef<
         <DialogHeader>
           <DialogTitle>Bookmark collections</DialogTitle>
           <DialogDescription>
-            Organise your saved quizzes into collections. You'll be able to name
+            Organise your saved quizzes into collections. You&apos;ll be able to name
             them, sort them, and share them later.
           </DialogDescription>
         </DialogHeader>

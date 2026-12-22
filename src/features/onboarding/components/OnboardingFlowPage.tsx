@@ -170,6 +170,7 @@ const OnboardingPage = function OnboardingPage() {
         return (
           <QuizRecommendationsStep
             selectedInterests={onboardingData.interests}
+            experienceLevel={onboardingData.profile.experienceLevel}
             onComplete={handleComplete}
             onBack={handleBack}
           />
@@ -182,7 +183,7 @@ const OnboardingPage = function OnboardingPage() {
   return (
     <main className="min-h-screen bg-background flex flex-col">
       {/* Progress Header */}
-      <header className="w-full px-4 py-6 border-b border-border">
+      <header className="w-full px-4 py-6">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm text-muted-foreground" aria-live="polite">

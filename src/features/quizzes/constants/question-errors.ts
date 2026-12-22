@@ -43,6 +43,9 @@ export const FIELD_ERROR_MESSAGES = {
     minLength: "Question text must be at least 1 character",
     maxLength: "Question text cannot exceed 1000 characters",
   },
+  explanation: {
+    maxLength: "Explanation cannot exceed 2000 characters",
+  },
   questionType: {
     required: "Please select a question type",
     invalid: "Invalid question type",

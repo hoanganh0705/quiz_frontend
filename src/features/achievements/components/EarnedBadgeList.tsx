@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createElement, useState } from "react";
 import { Check } from "lucide-react";
 
 import {
@@ -130,7 +130,10 @@ function EarnedBadgeRow({ badge, onInspect }: EarnedBadgeRowProps) {
       <div
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${tierCfg.iconBg}`}
       >
-        <BadgeIcon aria-hidden="true" className="h-5 w-5" />
+        {createElement(BadgeIcon, {
+          "aria-hidden": true,
+          className: "h-5 w-5",
+        })}
       </div>
 
       <div className="min-w-0 flex-1">

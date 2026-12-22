@@ -27,8 +27,8 @@ export function useDeleteMessage() {
       }
     },
     onSuccess: (deleted) => {
-      queryClient.setQueryData<InfiniteData<ChatMessagesPage>>(
-        CHAT_KEYS.messages(deleted.conversationId),
+      queryClient.setQueriesData<InfiniteData<ChatMessagesPage>>(
+        { queryKey: CHAT_KEYS.messages(deleted.conversationId) },
         (prev) => {
           if (!prev) return prev;
           return {

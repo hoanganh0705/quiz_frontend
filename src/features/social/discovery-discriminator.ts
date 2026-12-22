@@ -1,5 +1,5 @@
 export type SocialSearchSuggestionKind =
-  "user" | "quiz" | "tag" | "group" | "unsupported";
+  "user" | "quiz" | "group" | "unsupported";
 
 export function isSocialSearchSuggestionKind(
   value: unknown,
@@ -13,7 +13,6 @@ export function isSocialSearchSuggestionKind(
 const DOCUMENTED_KINDS = [
   "user",
   "quiz",
-  "tag",
   "group",
   "unsupported",
 ] as const satisfies readonly SocialSearchSuggestionKind[];

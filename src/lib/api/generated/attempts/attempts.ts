@@ -68,7 +68,7 @@ const attemptControllerSubmitAnswer = (
       );
     }
   /**
- * Returns all submitted answers for a specific attempt as raw submission records. Per-question correctness is intentionally not exposed by this endpoint; use GET /attempts/{attemptId}/analytics for aggregate scoring data.
+ * Returns all submitted answers for a specific attempt as raw submission records. Per-question correctness is intentionally not exposed by this endpoint; use GET /attempts/{attemptId}/review after completing the attempt for scoring and correctness details.
  * @summary Get attempt answers
  */
 const attemptControllerGetAttemptAnswers = (
@@ -117,7 +117,7 @@ const attemptControllerCompleteAttempt = (
       );
     }
   /**
- * Returns a cursor-paginated list of attempts for the authenticated user. Supports filtering by status, quiz, category, tag, and date range.
+ * Returns a cursor-paginated list of attempts for the authenticated user. Supports filtering by status, quiz, category, and date range.
  * @summary List my attempts
  */
 const attemptControllerListMyAttempts = (

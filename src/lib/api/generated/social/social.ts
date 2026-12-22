@@ -170,7 +170,7 @@ const socialControllerBlockUser = (
     userId: string,
     blockUserDto: BlockUserDto,
  ) => {
-      return orvalCustomInstance<SocialControllerBlockUser201 | void>(
+      return orvalCustomInstance<void | SocialControllerBlockUser201>(
       {url: `/api/v1/social/block/${userId}`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: blockUserDto

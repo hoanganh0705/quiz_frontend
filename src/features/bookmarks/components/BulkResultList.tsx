@@ -120,7 +120,7 @@ const BulkResultList = memo(function BulkResultList({
           <div className="p-3 space-y-2">
             {visibleResults.map((result) => {
               const label =
-                labels[result.quizId] || `Quiz ${result.quizId.slice(0, 8)}...`;
+                labels[result.quizId] || `Quiz #${result.index + 1}`;
               const isSuccess = result.status === "success";
               const isDismissed = dismissedIndices.has(result.index);
 
@@ -162,11 +162,6 @@ const BulkResultList = memo(function BulkResultList({
                     <p className="text-xs text-muted-foreground">
                       {result.message}
                     </p>
-                    {!isSuccess && result.code && (
-                      <p className="text-xs text-destructive">
-                        Code: {result.code}
-                      </p>
-                    )}
                   </div>
 
                   {/* Dismiss button */}

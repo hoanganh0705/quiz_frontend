@@ -128,7 +128,7 @@ export interface NotificationSentPayload {
   body?: string;
   read: boolean;
   createdAt: string;
-  data?: Record<string, unknown>; // Additional context (instanceId, tournamentId, etc.)
+  data?: Record<string, unknown>; // Additional context (instanceId, quizId, etc.)
 }
 
 export interface NotificationDeletedPayload {
@@ -321,62 +321,7 @@ export interface CommentSocketEvent {
   data: CommentEventPayload | WsErrorPayload;
 }
 
-export const COINS_NAMESPACE = "/coins" as const;
-
-export const COIN_BALANCE_CHANGED = "coin:balance_changed" as const;
-export const COIN_TRANSACTION_RECORDED = "coin:transaction_recorded" as const;
 export const PAYMENT_ORDER_UPDATED = "payment:order_updated" as const;
-
-export type CoinEventName =
-  | typeof COIN_BALANCE_CHANGED
-  | typeof COIN_TRANSACTION_RECORDED
-  | typeof PAYMENT_ORDER_UPDATED;
-
-export const COIN_EVENT_NAMES = [
-  COIN_BALANCE_CHANGED,
-  COIN_TRANSACTION_RECORDED,
-  PAYMENT_ORDER_UPDATED,
-] as const;
-
-export interface CoinBalanceChangedPayload {
-  newBalance: number;
-
-  delta: number;
-
-  reason: string;
-
-  referenceType: string | null;
-
-  referenceId: string | null;
-
-  timestamp: string;
-
-  userId: string;
-
-  eventType: "coin.balance_changed";
-}
-
-export interface CoinTransactionRecordedPayload {
-  transactionId: string;
-
-  userId: string;
-
-  reason: string;
-
-  amount: number;
-
-  balanceAfter: number;
-
-  referenceType: string | null;
-
-  referenceId: string | null;
-
-  metadata?: Record<string, unknown> | null;
-
-  createdAt: string;
-
-  eventType: "coin.transaction_recorded";
-}
 
 export interface PaymentOrderUpdatedPayload {
   userId: string;
@@ -384,17 +329,5 @@ export interface PaymentOrderUpdatedPayload {
   status: string;
   amountMinor: number;
   currency: string;
-  coinsCredited?: number;
-  newBalance?: number;
   timestamp: string;
-}
-
-export type CoinEventPayload =
-  | CoinBalanceChangedPayload
-  | CoinTransactionRecordedPayload
-  | PaymentOrderUpdatedPayload;
-
-export interface CoinSocketEvent {
-  event: CoinEventName;
-  data: CoinEventPayload | WsErrorPayload;
 }

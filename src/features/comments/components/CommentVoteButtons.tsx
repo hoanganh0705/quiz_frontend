@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/shared/utils/merge-class-names";
-
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
+import { cn } from "@/shared/utils/merge-class-names";
 
 import { useVoteComment } from "@/features/comments/hooks/useVoteComment";
+
 import type {
   CommentUserVote,
   CommentVoteDirection,
@@ -63,16 +62,17 @@ export function CommentVoteButtons({
 
   if (isOwner || !isAuthenticated) {
     return (
-      <div
+      <span
         className={cn(
-          "inline-flex items-center gap-2 text-xs text-muted-foreground tabular-nums",
+          "inline-flex items-center gap-1 text-xs font-mono tabular-nums text-muted-foreground",
           className,
         )}
         aria-label={isOwner ? "Your comment" : "Sign in to vote"}
         data-testid={`comment-vote-${commentId}`}
       >
+        <ArrowUp size={12} aria-hidden="true" className="opacity-70" />
         <span>{votesCount}</span>
-      </div>
+      </span>
     );
   }
 
@@ -85,61 +85,60 @@ export function CommentVoteButtons({
     void toggleVote(direction, userVote);
   };
 
-  const iconSize = size === "sm" ? 14 : 16;
-  const buttonSize = size === "sm" ? "h-8" : "h-9";
-  const padding = size === "sm" ? "px-2" : "px-3";
+  const iconSize = size === "sm" ? 12 : 13;
 
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 text-muted-foreground",
+        "inline-flex items-center gap-2.5 text-xs text-muted-foreground",
         className,
       )}
       data-testid={`comment-vote-${commentId}`}
     >
-      <Button
+      <button
         type="button"
-        variant={userVote === "upvote" ? "default" : "ghost"}
-        size="icon"
         aria-label={`Upvote (${upvotesCount})`}
         aria-pressed={userVote === "upvote"}
         disabled={isLoading}
         onClick={() => handleClick("upvote")}
-        className={cn(buttonSize, padding, "gap-1")}
+        className={cn(
+          "inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs",
+          userVote === "upvote"
+            ? "text-brand"
+            : "text-muted-foreground hover:text-foreground",
+        )}
         data-testid={`comment-vote-${commentId}-up`}
       >
-        <ArrowUp size={iconSize} aria-hidden />
-        {showCounts && (
-          <span className="text-xs font-medium tabular-nums">
-            {upvotesCount}
-          </span>
-        )}
-      </Button>
-      <Button
+        <ArrowUp size={iconSize} aria-hidden="true" />
+        {showCounts ? (
+          <span className="font-mono tabular-nums">{upvotesCount}</span>
+        ) : null}
+      </button>
+      <button
         type="button"
-        variant={userVote === "downvote" ? "default" : "ghost"}
-        size="icon"
         aria-label={`Downvote (${downvotesCount})`}
         aria-pressed={userVote === "downvote"}
         disabled={isLoading}
         onClick={() => handleClick("downvote")}
-        className={cn(buttonSize, padding, "gap-1")}
+        className={cn(
+          "inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs",
+          userVote === "downvote"
+            ? "text-rose-600 dark:text-rose-400"
+            : "text-muted-foreground hover:text-foreground",
+        )}
         data-testid={`comment-vote-${commentId}-down`}
       >
-        <ArrowDown size={iconSize} aria-hidden />
-        {showCounts && (
-          <span className="text-xs font-medium tabular-nums">
-            {downvotesCount}
-          </span>
-        )}
-      </Button>
+        <ArrowDown size={iconSize} aria-hidden="true" />
+        {showCounts ? (
+          <span className="font-mono tabular-nums">{downvotesCount}</span>
+        ) : null}
+      </button>
       <span
-        className="ml-1 text-xs font-medium tabular-nums"
+        className="sr-only"
         aria-label={`Net votes: ${votesCount}`}
       >
         {votesCount}
       </span>
-      {/* Visually hidden live region for screen-reader announcements. */}
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}
       </span>

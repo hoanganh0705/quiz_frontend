@@ -22,10 +22,9 @@ export interface UpdateCategoryDto {
   /**
    * URL-friendly slug
    * @maxLength 120
-   * @nullable
    * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
    */
-  slug?: string | null;
+  slug?: string;
   /**
    * Category cover image URL
    * @maxLength 2048

@@ -21,7 +21,7 @@ export interface HomeBundleResponseDto {
   popular: PopularQuizItemDto[];
   /** Top-level categories (max 20) */
   categories: CategoryResponseDto[];
-  /** Recent tournament winners (last 10) */
+  /** Recent period winners (last 10) */
   recentWinners: RecentWinnersResponseDto;
   /** Top 5 weekly players */
   topPlayers: LeaderboardEntryDto[];

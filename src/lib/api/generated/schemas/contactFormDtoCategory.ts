@@ -18,7 +18,6 @@ export const ContactFormDtoCategory = {
   account: 'account',
   billing: 'billing',
   'quiz-creation': 'quiz-creation',
-  tournaments: 'tournaments',
   privacy: 'privacy',
   technical: 'technical',
 } as const;

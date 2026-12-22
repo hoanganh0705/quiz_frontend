@@ -16,10 +16,6 @@ export default function DailyChallengePage() {
         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           Daily Challenge
         </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Test your knowledge, keep your streak alive, and climb the leaderboard
-          every day.
-        </p>
       </header>
 
       <DailyChallengeMainContent />

@@ -5,79 +5,16 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { UserControllerGetRecentlyPlayedQuizzesSort } from './userControllerGetRecentlyPlayedQuizzesSort';
-import type { UserControllerGetRecentlyPlayedQuizzesDifficulty } from './userControllerGetRecentlyPlayedQuizzesDifficulty';
 
 export type UserControllerGetRecentlyPlayedQuizzesParams = {
 /**
- * Full-text search term (matches title, description, slug)
- * @nullable
+ * Opaque cursor for pagination
  */
-q?: string | null;
+cursor?: string;
 /**
- * Sort order for the listing
- * @nullable
- */
-sort?: UserControllerGetRecentlyPlayedQuizzesSort;
-/**
- * Admin-only filter — show hidden quizzes (or only hidden when `true`)
- * @nullable
- */
-isHidden?: boolean | null;
-/**
- * Minimum average rating (1–5 inclusive)
- * @minimum 1
- * @maximum 5
- * @nullable
- */
-minRating?: number | null;
-/**
- * Cursor for cursor-based pagination
- * @nullable
- */
-cursor?: string | null;
-/**
- * Maximum number of quizzes to return per page
+ * Maximum number of items to return (1-100)
  * @minimum 1
  * @maximum 100
- * @nullable
  */
-limit?: number | null;
-/**
- * Filter by quiz difficulty
- * @nullable
- */
-difficulty?: UserControllerGetRecentlyPlayedQuizzesDifficulty;
-/**
- * Filter by category UUID (must be a valid UUID v4)
- * @nullable
- */
-categoryId?: string | null;
-/**
- * Filter by one or more tag UUIDs (OR semantics — quiz matches if it has at least one of the given tags). Must be valid UUID v4 values.
- * @maxItems 50
- * @nullable
- */
-tagIds?: string[] | null;
-/**
- * Filter by tag slugs (OR semantics). Transport-agnostic alias of `tagIds`: the listing filters on identifiers, so slugs are translated before the query runs. Ignored when `tagIds` is supplied.
- * @maxItems 50
- * @nullable
- */
-tagSlugs?: string[] | null;
-/**
- * Filter by creator/owner UUID
- * @nullable
- */
-creatorId?: string | null;
-/**
- * Filter by quiz status (draft or published)
- * @nullable
- */
-status?: string | null;
-/**
- * Filter to featured quizzes only
- * @nullable
- */
-featured?: boolean | null;
+limit?: number;
 };

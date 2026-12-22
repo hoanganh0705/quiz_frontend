@@ -13,6 +13,7 @@ export interface ConversationListItemProps {
   readonly conversation: ConversationSummary;
   readonly isActive: boolean;
   readonly isOnline?: boolean;
+  readonly isTyping?: boolean;
   readonly onSelect: (conversationId: string) => void;
 }
 
@@ -24,10 +25,27 @@ function getInitials(label: string): string {
   return label.slice(0, 2).toUpperCase();
 }
 
+function formatLastMessagePreview(raw: string | null): string {
+  if (!raw) return "Start the conversation";
+  const withId = raw.match(/^> \[reply:[^\]]+\] [^\n]+\n\n([\s\S]*)$/);
+  if (withId && withId[1]?.trim()) return withId[1].trim();
+  const legacy = raw.match(/^> Replying to [^:\n]+: [^\n]+\n\n([\s\S]*)$/);
+  if (legacy && legacy[1]?.trim()) return legacy[1].trim();
+  // Fallback if an older truncated preview starts with a collapsed reply prefix
+  if (/^>\s*\[reply:/i.test(raw)) {
+    return "Replied to a message";
+  }
+  if (/^>\s*Replying to /i.test(raw)) {
+    return "Replied to a message";
+  }
+  return raw;
+}
+
 export const ConversationListItem = memo(function ConversationListItem({
   conversation,
   isActive,
   isOnline = false,
+  isTyping = false,
   onSelect,
 }: ConversationListItemProps) {
   const peerLabel = getPeerLabel(conversation.peer);
@@ -37,7 +55,10 @@ export const ConversationListItem = memo(function ConversationListItem({
   return (
     <button
       type="button"
-      onClick={() => onSelect(conversation.conversationId)}
+      onClick={() => {
+        if (isActive) return;
+        onSelect(conversation.conversationId);
+      }}
       aria-current={isActive ? "true" : undefined}
       className={cn(
         "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
@@ -82,12 +103,16 @@ export const ConversationListItem = memo(function ConversationListItem({
           <p
             className={cn(
               "truncate text-xs",
-              hasUnread
-                ? "font-medium text-foreground"
-                : "text-muted-foreground",
+              isTyping
+                ? "font-medium text-brand"
+                : hasUnread
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
             )}
           >
-            {conversation.lastMessagePreview ?? "Start the conversation"}
+            {isTyping
+              ? "Typing..."
+              : formatLastMessagePreview(conversation.lastMessagePreview)}
           </p>
 
           {hasUnread ? (

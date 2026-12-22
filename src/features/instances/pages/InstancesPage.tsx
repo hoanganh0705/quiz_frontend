@@ -69,16 +69,12 @@ export function InstancesPage({ className }: InstancesPageProps) {
   return (
     <div className={cn("space-y-8", className)} data-testid="instances-page">
       {/* Header section */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
             <Gamepad2 className="h-8 w-8 text-brand shrink-0" aria-hidden="true" />
             <span>Live Battles & Competitions</span>
           </h1>
-          <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
-            Jump into real-time multiplayer quiz battles with other players, or
-            choose a quiz and host your own live lobby!
-          </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">

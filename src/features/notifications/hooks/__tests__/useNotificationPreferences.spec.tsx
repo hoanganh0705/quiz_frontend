@@ -57,7 +57,6 @@ const FULL_PREFERENCES = {
   emailEnabled: true,
   pushEnabled: false,
   achievementEnabled: true,
-  tournamentEnabled: true,
   rankEnabled: true,
   friendEnabled: true,
   commentEnabled: true,

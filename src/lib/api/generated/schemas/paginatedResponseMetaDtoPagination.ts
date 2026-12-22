@@ -5,10 +5,10 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { PaginationMetaDto } from './paginationMetaDto';
-import type { OffsetPaginationMetaDto } from './offsetPaginationMetaDto';
+import type { CursorPagination } from './cursorPagination';
+import type { OffsetPagination } from './offsetPagination';
 
 /**
  * Pagination metadata — discriminated by the `kind` field
  */
-export type PaginatedResponseMetaDtoPagination = PaginationMetaDto | OffsetPaginationMetaDto;
+export type PaginatedResponseMetaDtoPagination = CursorPagination | OffsetPagination;

@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  Coins,
   ExternalLink,
   Loader2,
   RefreshCw,
@@ -24,10 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
-import {
-  formatMinorCurrency,
-  getPackTotalCoins,
-} from "../constants/payment.constants";
+import { formatMinorCurrency } from "../constants/payment.constants";
 import { useCancelPaymentOrder } from "../hooks/useCancelPaymentOrder";
 import { useCreatePaymentOrder } from "../hooks/useCreatePaymentOrder";
 import { usePaymentOrderSync } from "../hooks/usePaymentOrderSync";
@@ -123,9 +119,9 @@ export function PaymentCheckoutPage({
               Retry
             </Button>
             <Button asChild>
-              <Link href="/coins">
+              <Link href="/vip">
                 <ArrowLeft className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                Back to Coins
+                Back to VIP
               </Link>
             </Button>
           </div>
@@ -134,7 +130,6 @@ export function PaymentCheckoutPage({
     );
   }
 
-  const { totalCoins } = getPackTotalCoins(order.grantConfig);
   const formattedPrice = formatMinorCurrency(order.amountMinor, order.currency);
 
   return (
@@ -143,7 +138,7 @@ export function PaymentCheckoutPage({
       data-testid="payment-checkout-page"
       data-order-status={order.status}
     >
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border/40 pb-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
@@ -152,30 +147,16 @@ export function PaymentCheckoutPage({
             <PaymentStatusBadge status={order.status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            Order{" "}
-            <span className="font-mono text-foreground">
-              #{order.orderId.slice(0, 8)}
-            </span>{" "}
-            &middot;{" "}
             <span className="font-mono font-semibold tabular-nums text-foreground">
               {formattedPrice}
             </span>
-            {totalCoins > 0 ? (
-              <>
-                {" "}
-                &middot;{" "}
-                <span className="font-mono font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-                  +{totalCoins.toLocaleString("en-US")} coins
-                </span>
-              </>
-            ) : null}
           </p>
         </div>
 
         <Button asChild variant="outline" size="sm" className="rounded-md">
-          <Link href="/coins">
+          <Link href="/vip">
             <ArrowLeft className="h-4 w-4 mr-1.5" aria-hidden="true" />
-            Back to Coins
+            Back to VIP
           </Link>
         </Button>
       </header>
@@ -226,12 +207,12 @@ export function PaymentCheckoutPage({
           <div className="flex items-center gap-3 text-sky-600 dark:text-sky-400">
             <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
             <h2 className="text-lg font-bold text-foreground">
-              Payment received — crediting your coins…
+              Payment received — finalizing your order…
             </h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            Your bank transfer cleared. We are finalizing your wallet balance
-            right now.
+            Your bank transfer cleared. We are activating your purchase right
+            now.
           </p>
         </Card>
       ) : null}
@@ -244,21 +225,15 @@ export function PaymentCheckoutPage({
           <CardHeader className="p-0">
             <CardTitle className="flex items-center gap-2.5 text-lg font-bold text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-              <span>Payment confirmed &amp; coins credited!</span>
+              <span>Payment confirmed!</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
               <div>
                 <p className="text-xs text-muted-foreground">Amount Paid</p>
                 <p className="font-mono text-base font-bold tabular-nums text-foreground mt-0.5">
                   {formattedPrice}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Coins Credited</p>
-                <p className="font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-400 mt-0.5">
-                  +{totalCoins.toLocaleString("en-US")}
                 </p>
               </div>
               <div>
@@ -272,9 +247,9 @@ export function PaymentCheckoutPage({
               A confirmation receipt has also been sent to your account email.
             </p>
             <Button asChild>
-              <Link href="/coins">
-                <Coins className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                Return to Coins Wallet
+              <Link href="/vip">
+                <ArrowLeft className="h-4 w-4 mr-1.5" aria-hidden="true" />
+                Return to VIP
               </Link>
             </Button>
           </CardContent>
@@ -294,12 +269,12 @@ export function PaymentCheckoutPage({
             />
             <div className="space-y-1.5">
               <h2 className="text-lg font-bold text-foreground">
-                We received your payment — finalizing your credit
+                We received your payment — finalizing your order
               </h2>
               <p className="text-sm text-muted-foreground">
                 Your funds arrived safely, and our team has been notified to
-                complete your coin credit. You do not need to pay again. Please
-                keep your order reference{" "}
+                complete your order. You do not need to pay again. Please keep
+                your order reference{" "}
                 <span className="font-mono font-semibold text-foreground">
                   {order.orderId}
                 </span>{" "}
@@ -312,7 +287,7 @@ export function PaymentCheckoutPage({
               <Link href="/support">Contact Support</Link>
             </Button>
             <Button asChild>
-              <Link href="/coins">Back to Coins</Link>
+              <Link href="/vip">Back to VIP</Link>
             </Button>
           </div>
         </Card>
@@ -336,8 +311,8 @@ export function PaymentCheckoutPage({
             </h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            No coins were charged for this order. You can generate a fresh VietQR
-            code anytime.
+            You were not charged for this order. You can generate a new payment
+            QR code anytime.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -356,7 +331,7 @@ export function PaymentCheckoutPage({
               Start New Purchase
             </Button>
             <Button asChild variant="outline">
-              <Link href="/coins">Back to Coins</Link>
+              <Link href="/vip">Back to VIP</Link>
             </Button>
           </div>
         </Card>

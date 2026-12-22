@@ -308,7 +308,7 @@ describe("submitRegistration — pure helper", () => {
         password: string;
       }) => Promise<unknown>,
     });
-    expect(result).toEqual({ kind: "ok", nextRoute: "/register/check-inbox" });
+    expect(result).toEqual({ kind: "ok", nextRoute: "/verify-email" });
     expect(register).toHaveBeenCalledTimes(1);
     expect(register).toHaveBeenCalledWith({
       username: "alice_1",

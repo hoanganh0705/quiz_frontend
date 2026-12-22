@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { Clock } from "lucide-react";
 
 export interface RankingCooldownNoticeProps {

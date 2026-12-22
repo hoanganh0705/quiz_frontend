@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -6,13 +5,13 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/providers/ToastProvider";
 
-import {
-  AttemptResultView,
-  type AttemptResultViewProps,
-} from "@/features/attempts/pages/AttemptResultView";
+import { AttemptResultView } from "@/features/attempts/pages/AttemptResultView";
+
+import type { AttemptResultViewProps } from "@/features/attempts/pages/AttemptResultView";
 import type { AttemptResultDto } from "@/features/attempts/types/attempt-result.types";
 
 const AttemptResultPage = (props: Omit<AttemptResultViewProps, "mode">) => (
@@ -101,10 +100,16 @@ function makeApiError(status: number, code: string) {
   });
 }
 
-function renderPage(props?: { attemptId?: string | null }) {
+function renderPage(props?: {
+  attemptId?: string | null;
+  onNoResult?: () => void;
+}) {
   return render(
     <ToastProvider>
-      <AttemptResultPage attemptId={props?.attemptId ?? "a1"} />
+      <AttemptResultPage
+        attemptId={props?.attemptId ?? "a1"}
+        onNoResult={props?.onNoResult}
+      />
     </ToastProvider>,
   );
 }
@@ -173,6 +178,21 @@ describe("AttemptResultPage - runner handoff composition", () => {
     renderPage();
 
     expect(screen.getByTestId("attempt-result-page-empty")).toBeInTheDocument();
+  });
+
+  it("invokes the onNoResult callback when the result resolves to null", async () => {
+    useAttemptResultMock.mockReturnValue({
+      result: null,
+      isLoading: false,
+      hasResolved: true,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    const onNoResult = vi.fn();
+    renderPage({ onNoResult });
+
+    await waitFor(() => expect(onNoResult).toHaveBeenCalledTimes(1));
   });
 });
 

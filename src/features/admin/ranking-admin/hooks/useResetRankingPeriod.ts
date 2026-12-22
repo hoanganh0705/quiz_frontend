@@ -11,6 +11,7 @@ import {
 import {
   resetRankingPeriod,
   type RankingPeriodResetResponseDto,
+  type ResettableRankingPeriod,
 } from "../../services/ranking-admin.service";
 import type { RankingJobStatus } from "../ranking-admin-types";
 import { parseCooldownFrom } from "../ranking-admin-types";
@@ -57,7 +58,11 @@ export interface UseResetRankingPeriodResult {
 const RANKING_ACTION = "ranking.reset";
 const RANKING_ROUTE = "rankings.reset";
 
-const VALID_PERIODS: readonly string[] = ["current", "last", "all"];
+const VALID_PERIODS: readonly ResettableRankingPeriod[] = [
+  "daily",
+  "weekly",
+  "monthly",
+];
 
 function makeSyntheticError(code: string, message: string): ApiError {
   return ApiError.fromInput({
@@ -123,7 +128,7 @@ export function useResetRankingPeriod(options?: {
 
   const validatePeriod = useCallback(
     (period: string): { valid: boolean; error?: string } => {
-      if (VALID_PERIODS.includes(period)) {
+      if (VALID_PERIODS.includes(period as ResettableRankingPeriod)) {
         return { valid: true };
       }
       return {
@@ -145,7 +150,10 @@ export function useResetRankingPeriod(options?: {
       }
 
       const period = opts?.periodIdentifier ?? options?.periodIdentifier;
-      if (period !== undefined && !VALID_PERIODS.includes(period)) {
+      if (
+        period !== undefined &&
+        !VALID_PERIODS.includes(period as ResettableRankingPeriod)
+      ) {
         const err = makeSyntheticError(
           "INVALID_PERIOD",
           `Invalid period identifier "${period}". Valid values are: ${VALID_PERIODS.join(", ")}.`,
@@ -178,8 +186,7 @@ export function useResetRankingPeriod(options?: {
       inFlightRef.current = promise;
 
       resetRankingPeriod({
-        periodId: period ?? "current",
-        confirmString: opts?.confirmString ?? "",
+        period: period as ResettableRankingPeriod | undefined,
       })
         .then((result) => {
           const durationMs = Date.now() - startedAt;
@@ -213,7 +220,8 @@ export function useResetRankingPeriod(options?: {
             const cooldownSeconds = parseCooldownFrom(
               (
                 apiError["data"] as
-                  { extensions?: { retryAfter?: string | number } } | undefined
+                  | { extensions?: { retryAfter?: string | number } }
+                  | undefined
               )?.extensions?.retryAfter,
             );
             if (cooldownSeconds !== null) {
@@ -251,7 +259,8 @@ export function useResetRankingPeriod(options?: {
 
   const currentPeriod = options?.periodIdentifier;
   const showCrossUserWarning =
-    currentPeriod !== undefined && VALID_PERIODS.includes(currentPeriod);
+    currentPeriod !== undefined &&
+    VALID_PERIODS.includes(currentPeriod as ResettableRankingPeriod);
 
   const reset = useCallback(() => {
     setJobStatus(null);
@@ -274,7 +283,7 @@ export function useResetRankingPeriod(options?: {
   return {
     trigger,
     jobStatus,
-    affectedUserCount: null,
+    affectedUserCount: audit.after?.affectedUsers ?? null,
     error,
     isRunning: isRunningLocal,
     cooldownRemaining,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { FolderPlus } from "lucide-react";
 
@@ -13,6 +13,8 @@ import {
   useDeleteCollection,
   useUpdateCollection,
 } from "@/features/bookmarks/hooks";
+import { useUser } from "@/features/users/store/user-store";
+import { VipUpgradeDialog } from "@/features/vip";
 
 import { Button } from "@/components/ui/Button";
 import type { BookmarkCollection } from "@/features/bookmarks/types";
@@ -21,13 +23,13 @@ import EmptyBookmarks from "./EmptyBookmarks";
 import CollectionCreateDialog from "./CollectionCreateDialog";
 import CollectionRenameDialog from "./CollectionRenameDialog";
 import CollectionDeleteConfirm from "./CollectionDeleteConfirm";
-import CollectionColorPicker from "./CollectionColorPicker";
 import { BookmarksSearchSection } from "./BookmarksSearchSection";
-import { RecentBookmarksSection } from "./RecentBookmarksSection";
 import type {
   CreateCollectionDto,
   UpdateCollectionDto,
 } from "@/lib/api/generated/schemas";
+
+const FREE_COLLECTION_LIMIT = 3;
 
 const RATE_LIMIT_MESSAGE = "Slow down — try again in a minute";
 
@@ -35,6 +37,8 @@ const SERVER_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
 export default function BookmarksDashboardPage() {
   const toast = useToast();
+  const user = useUser();
+  const isVip = Boolean(user?.isVip);
 
   const {
     items: collections,
@@ -42,13 +46,12 @@ export default function BookmarksDashboardPage() {
     isLoadingMore,
     hasMore,
     loadMore,
-    refresh,
-  } = useCollections({ limit: 20 });
+  } = useCollections();
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [vipUpgradeOpen, setVipUpgradeOpen] = useState(false);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [selectedCollection, setSelectedCollection] =
     useState<BookmarkCollection | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -78,6 +81,11 @@ export default function BookmarksDashboardPage() {
       );
     },
     onError: (code) => {
+      if (code === "VIP_REQUIRED_COLLECTION_LIMIT") {
+        setCreateDialogOpen(false);
+        setVipUpgradeOpen(true);
+        return;
+      }
       handleMutationError(code, "Couldn't create collection");
     },
   });
@@ -107,7 +115,7 @@ export default function BookmarksDashboardPage() {
   });
 
   const handleCreate = useCallback(
-    async (data: CreateCollectionDto & { color?: string }) => {
+    async (data: CreateCollectionDto) => {
       await createMutation.create(data);
     },
     [createMutation],
@@ -117,17 +125,6 @@ export default function BookmarksDashboardPage() {
     async (data: UpdateCollectionDto) => {
       if (!selectedCollection) return;
       await updateMutation.update(selectedCollection.collectionId, data);
-    },
-    [selectedCollection, updateMutation],
-  );
-
-  const handleColorChange = useCallback(
-    async (color: string) => {
-      if (!selectedCollection) return;
-      await updateMutation.update(selectedCollection.collectionId, {
-        color,
-      } as UpdateCollectionDto);
-      setColorPickerOpen(false);
     },
     [selectedCollection, updateMutation],
   );
@@ -142,18 +139,18 @@ export default function BookmarksDashboardPage() {
     setRenameDialogOpen(true);
   }, []);
 
-  const handleColorChangeRequest = useCallback(
-    (collection: BookmarkCollection) => {
-      setSelectedCollection(collection);
-      setColorPickerOpen(true);
-    },
-    [],
-  );
-
   const handleDeleteRequest = useCallback((collection: BookmarkCollection) => {
     setSelectedCollection(collection);
     setDeleteDialogOpen(true);
   }, []);
+
+  const handleOpenCreateDialog = useCallback(() => {
+    if (!isVip && collections.length >= FREE_COLLECTION_LIMIT) {
+      setVipUpgradeOpen(true);
+      return;
+    }
+    setCreateDialogOpen(true);
+  }, [collections.length, isVip]);
 
   const hasCollections = collections.length > 0;
   const isSearchingBookmarks = searchQuery.trim().length >= 2;
@@ -165,13 +162,29 @@ export default function BookmarksDashboardPage() {
         <div>
           <h2 className="text-xl font-semibold">Your Collections</h2>
           <p className="text-sm text-muted-foreground">
-            {hasCollections
-              ? `${collections.length} ${collections.length === 1 ? "collection" : "collections"}`
-              : "Organize your bookmarks into collections"}
+            {hasCollections ? (
+              isVip ? (
+                <>
+                  <span className="font-mono tabular-nums">
+                    {collections.length}
+                  </span>{" "}
+                  {collections.length === 1 ? "collection" : "collections"}
+                </>
+              ) : (
+                <>
+                  <span className="font-mono tabular-nums">
+                    {collections.length} / {FREE_COLLECTION_LIMIT}
+                  </span>{" "}
+                  collections on Free plan
+                </>
+              )
+            ) : (
+              "Organize your bookmarks into collections"
+            )}
           </p>
         </div>
         <Button
-          onClick={() => setCreateDialogOpen(true)}
+          onClick={handleOpenCreateDialog}
           className="bg-brand hover:bg-brand-hover text-white"
         >
           <FolderPlus className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -185,29 +198,24 @@ export default function BookmarksDashboardPage() {
         onQueryChange={setSearchQuery}
       />
 
-      {/* Recent Bookmarks & Collections Grid */}
+      {/* Collections Grid */}
       {!isSearchingBookmarks ? (
-        <>
-          <RecentBookmarksSection />
-
-          {hasCollections ? (
-            <CollectionGrid
-              collections={collections}
-              isLoading={isLoading}
-              isLoadingMore={isLoadingMore}
-              hasMore={hasMore}
-              onLoadMore={loadMore}
-              onRename={handleRenameRequest}
-              onChangeColor={handleColorChangeRequest}
-              onDelete={handleDeleteRequest}
-            />
-          ) : !isLoading ? (
-            <EmptyBookmarks
-              type="no-collections"
-              onCreateCollection={() => setCreateDialogOpen(true)}
-            />
-          ) : null}
-        </>
+        hasCollections ? (
+          <CollectionGrid
+            collections={collections}
+            isLoading={isLoading}
+            isLoadingMore={isLoadingMore}
+            hasMore={hasMore}
+            onLoadMore={loadMore}
+            onRename={handleRenameRequest}
+            onDelete={handleDeleteRequest}
+          />
+        ) : !isLoading ? (
+          <EmptyBookmarks
+            type="no-collections"
+            onCreateCollection={handleOpenCreateDialog}
+          />
+        ) : null
       ) : null}
 
       {/* Create Dialog */}
@@ -217,6 +225,13 @@ export default function BookmarksDashboardPage() {
         onSubmit={handleCreate}
         conflictError={createMutation.conflictError}
         isSubmitting={createMutation.isPending}
+      />
+
+      {/* VIP Upgrade Dialog for Free 3-collection cap */}
+      <VipUpgradeDialog
+        open={vipUpgradeOpen}
+        onOpenChange={setVipUpgradeOpen}
+        trigger="bookmark-collections"
       />
 
       {/* Rename Dialog */}
@@ -235,20 +250,6 @@ export default function BookmarksDashboardPage() {
         />
       )}
 
-      {/* Color Picker Dialog */}
-      {selectedCollection && (
-        <ColorPickerDialog
-          open={colorPickerOpen}
-          onOpenChange={(open) => {
-            setColorPickerOpen(open);
-            if (!open) setSelectedCollection(null);
-          }}
-          collection={selectedCollection}
-          onColorChange={handleColorChange}
-          isSubmitting={updateMutation.isPending}
-        />
-      )}
-
       {/* Delete Confirm Dialog */}
       {selectedCollection && (
         <CollectionDeleteConfirm
@@ -262,79 +263,6 @@ export default function BookmarksDashboardPage() {
           isDeleting={deleteMutation.isPending}
         />
       )}
-    </div>
-  );
-}
-
-interface ColorPickerDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  collection: BookmarkCollection;
-  onColorChange: (color: string) => Promise<void>;
-  isSubmitting: boolean;
-}
-
-function ColorPickerDialog({
-  open,
-  onOpenChange,
-  collection,
-  onColorChange,
-  isSubmitting,
-}: ColorPickerDialogProps) {
-  const [selectedColor, setSelectedColor] = useState(
-    collection.color ?? "#3b82f6",
-  );
-
-  useEffect(() => {
-    if (open) {
-      setSelectedColor(collection.color ?? "#3b82f6");
-    }
-  }, [open, collection.color]);
-
-  const handleSave = async () => {
-    await onColorChange(selectedColor);
-    onOpenChange(false);
-  };
-
-  return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center ${
-        open ? "block" : "hidden"
-      }`}
-      onClick={() => onOpenChange(false)}
-    >
-      <div className="fixed inset-0 bg-black/50" />
-      <div
-        className="relative bg-background rounded-lg shadow-lg p-6 w-full max-w-sm mx-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-lg font-semibold mb-4">
-          Change color for "{collection.name}"
-        </h3>
-        <div className="mb-6">
-          <CollectionColorPicker
-            value={selectedColor}
-            onChange={setSelectedColor}
-            disabled={isSubmitting}
-          />
-        </div>
-        <div className="flex gap-3 justify-end">
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={isSubmitting}
-            className="bg-brand hover:bg-brand-hover text-white"
-          >
-            {isSubmitting ? "Saving..." : "Save"}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

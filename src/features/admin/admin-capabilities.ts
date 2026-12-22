@@ -7,11 +7,6 @@ export const ADMIN_ENDPOINTS = [
   "POST /comments/:commentId/hide",
   "POST /comments/:commentId/restore",
 
-  "POST /tags",
-  "PATCH /tags/:id",
-  "DELETE /tags/:id",
-  "POST /tags/:id/restore",
-
   "POST /categories",
   "PATCH /categories/:id",
   "DELETE /categories/:id",
@@ -24,10 +19,6 @@ export const ADMIN_ENDPOINTS = [
   "POST /achievements/admin/users/:userId/reevaluate",
   "DELETE /achievements/admin/users/:userId/badges/:badgeId",
 
-  "POST /tournaments",
-  "PATCH /tournaments/:id",
-  "DELETE /tournaments/:id",
-
   "POST /admin/users/:userId/roles",
 
   "GET /admin/audit",
@@ -39,7 +30,6 @@ export type AdminEndpoint = (typeof ADMIN_ENDPOINTS)[number];
 export type IrreversibleAdminOperation =
   | "ranking.recalculate"
   | "ranking.reset"
-  | "tournament.delete"
   | "role.revoke"
   | "role.grant"
   // Review moderation irreversible operations. The
@@ -69,11 +59,6 @@ export const IRREVERSIBLE_OPERATIONS: ReadonlyArray<{
   {
     operation: "ranking.reset",
     confirmString: "RESET RANKING PERIOD",
-    backendCode: "IRREVERSIBLE_CONFIRM_REQUIRED",
-  },
-  {
-    operation: "tournament.delete",
-    confirmString: "DELETE TOURNAMENT",
     backendCode: "IRREVERSIBLE_CONFIRM_REQUIRED",
   },
   {

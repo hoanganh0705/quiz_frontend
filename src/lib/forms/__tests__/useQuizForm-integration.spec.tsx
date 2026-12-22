@@ -8,7 +8,6 @@ import { ToastProvider } from "@/providers/ToastProvider";
 import { useDraftAutoSave } from "@/lib/forms/useDraftAutoSave";
 import { TextField } from "@/components/primitives/form/TextField";
 import { DifficultySelect } from "@/components/primitives/form/DifficultySelect";
-import { TagMultiSelect } from "@/components/primitives/form/TagMultiSelect";
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
 import { DraftBanner } from "@/components/primitives/form/DraftBanner";
 import { ApiError } from "@/lib/api";
@@ -62,7 +61,7 @@ function TestBulkErrorList({
 const integrationSchema = z.object({
   title: z.string().min(1, "Title is required"),
   difficulty: z.nativeEnum(CreateInitialQuizVersionDtoDifficulty),
-  tags: z.array(z.string()),
+  labels: z.array(z.string()),
 });
 
 type IntegrationValues = z.infer<typeof integrationSchema>;
@@ -70,11 +69,8 @@ type IntegrationValues = z.infer<typeof integrationSchema>;
 const DEFAULT_VALUES: IntegrationValues = {
   title: "World History 101",
   difficulty: CreateInitialQuizVersionDtoDifficulty.medium,
-  tags: [],
+  labels: [],
 };
-
-const VALID_SLUG = "world-history";
-const INVALID_SLUG = "World-History";
 
 function makeApiError(status: number, code: string, detail?: string): ApiError {
   return new ApiError({
@@ -175,11 +171,6 @@ function Harness(props: HarnessProps): React.ReactElement {
         />
         <TextField name="title" label="Title" />
         <DifficultySelect name="difficulty" label="Difficulty" />
-        <TagMultiSelect
-          name="tags"
-          label="Tags"
-          testId="tag-multi-select-input-tags"
-        />
         {renderBulkErrorList ? (
           <TestBulkErrorList
             bulkError={formState.bulkError}
@@ -234,7 +225,7 @@ describe("useQuizForm — integration smoke", () => {
     expect(submit).toHaveBeenCalledWith({
       title: "New title",
       difficulty: "medium",
-      tags: [],
+      labels: [],
     });
   });
 
@@ -271,34 +262,7 @@ describe("useQuizForm — integration smoke", () => {
     }
   });
 
-  it("(4) tag regex validation prevents 422s (invalid slug rejected, valid slug accepted)", () => {
-    const submit = vi.fn(async () => undefined);
-    render(<Harness submit={submit} />);
-
-    const tagInput = screen.getByTestId(
-      "tag-multi-select-input-tags",
-    ) as HTMLInputElement;
-
-    setReactValue(tagInput, INVALID_SLUG);
-    act(() => {
-      fireEvent.input(tagInput, { target: { value: INVALID_SLUG } });
-      fireEvent.keyDown(tagInput, { key: "Enter", code: "Enter" });
-    });
-    expect(
-      document.querySelector('[data-tag-value="World-History"]'),
-    ).toBeNull();
-
-    setReactValue(tagInput, VALID_SLUG);
-    act(() => {
-      fireEvent.input(tagInput, { target: { value: VALID_SLUG } });
-      fireEvent.keyDown(tagInput, { key: "Enter", code: "Enter" });
-    });
-    expect(
-      document.querySelector('[data-tag-value="world-history"]'),
-    ).not.toBeNull();
-  });
-
-  it("(5) per-item bulk errors render as a stacked list; the form remains editable", async () => {
+  it("(4) per-item bulk errors render as a stacked list; the form remains editable", async () => {
     const bulkHandler = vi.fn(async () => ({
       ok: false,
       results: [
@@ -355,15 +319,15 @@ describe("useQuizForm — integration smoke", () => {
                 void formState.bulkSubmit([
                   {
                     index: 0,
-                    values: { title: "A", difficulty: "easy", tags: [] },
+                    values: { title: "A", difficulty: "easy", labels: [] },
                   },
                   {
                     index: 1,
-                    values: { title: "B", difficulty: "medium", tags: [] },
+                    values: { title: "B", difficulty: "medium", labels: [] },
                   },
                   {
                     index: 2,
-                    values: { title: "C", difficulty: "hard", tags: [] },
+                    values: { title: "C", difficulty: "hard", labels: [] },
                   },
                 ]);
               }}

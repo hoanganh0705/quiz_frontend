@@ -7,6 +7,6 @@
  */
 
 export interface VerifyEmailResponseDto {
-  /** Email verification result */
+  /** Email verification acknowledgement message */
   message: string;
 }

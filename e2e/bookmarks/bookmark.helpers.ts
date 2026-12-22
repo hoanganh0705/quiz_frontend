@@ -180,7 +180,6 @@ function makeQuizDetail() {
     publishedVersionId: "version-1",
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",
-    tags: [],
     publishedVersion: {
       quizVersionId: "version-1",
       quizId: QUIZ_ID,

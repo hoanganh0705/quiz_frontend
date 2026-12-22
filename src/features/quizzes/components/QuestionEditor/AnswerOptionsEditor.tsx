@@ -27,6 +27,7 @@ export interface AnswerOption {
   position: number;
   value: string;
   isCorrect: boolean;
+  explanation?: string;
 }
 
 export interface AnswerOptionsEditorProps {
@@ -73,60 +74,75 @@ const OptionRow = memo(function OptionRow({
 
   return (
     <div
-      className="flex items-center gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/50"
+      className="flex flex-col gap-2.5 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/30"
       data-testid={`answer-option-${index}`}
     >
-      {/* Position number */}
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-muted-foreground">
-        {option.position}
+      <div className="flex items-center gap-3">
+        {/* Position number */}
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-mono font-medium tabular-nums text-muted-foreground">
+          {option.position}
+        </div>
+
+        {/* Drag handle */}
+        <div className="cursor-grab text-muted-foreground/50 hover:text-muted-foreground">
+          <GripVertical className="h-4 w-4" />
+        </div>
+
+        {/* Text input */}
+        <div className="flex-1 min-w-0">
+          <Input
+            value={option.value}
+            onChange={(e) => onUpdate({ value: e.target.value })}
+            placeholder={`Answer option ${option.position}`}
+            disabled={disabled || isTrueFalse}
+            aria-label={`Answer option ${option.position} text`}
+          />
+        </div>
+
+        {/* Correct mark (not for short_answer) */}
+        {!isShortAnswer && (
+          <QuestionCorrectMark
+            id={option.id}
+            isCorrect={option.isCorrect}
+            questionType={questionType}
+            onChange={handleCorrectChange}
+            disabled={disabled}
+            name={isRadio ? "correct-answer-option" : `correct-${option.id}`}
+          />
+        )}
+
+        {/* Remove button */}
+        {!isTrueFalse && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-8 w-8 p-0 text-muted-foreground hover:text-destructive",
+              disabled && "cursor-not-allowed opacity-50",
+            )}
+            disabled={disabled || !canRemove}
+            onClick={onRemove}
+            aria-label={`Remove option ${option.position}`}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
-      {/* Drag handle */}
-      <div className="cursor-grab text-muted-foreground/50 hover:text-muted-foreground">
-        <GripVertical className="h-4 w-4" />
-      </div>
-
-      {/* Text input */}
-      <div className="flex-1">
+      {/* Optional per-option explanation */}
+      <div className="pl-11 sm:pl-18">
         <Input
-          value={option.value}
-          onChange={(e) => onUpdate({ value: e.target.value })}
-          placeholder={`Answer option ${option.position}`}
-          disabled={disabled || isTrueFalse}
-          className="max-w-sm"
-          aria-label={`Answer option ${option.position} text`}
+          value={option.explanation ?? ""}
+          onChange={(e) => onUpdate({ explanation: e.target.value })}
+          placeholder="Optional explanation for this answer (shown after completion)"
+          maxLength={1000}
+          disabled={disabled}
+          className="h-8 text-xs bg-background"
+          aria-label={`Answer option ${option.position} explanation`}
+          data-testid={`answer-option-${index}-explanation`}
         />
       </div>
-
-      {/* Correct mark (not for short_answer) */}
-      {!isShortAnswer && (
-        <QuestionCorrectMark
-          id={option.id}
-          isCorrect={option.isCorrect}
-          questionType={questionType}
-          onChange={handleCorrectChange}
-          disabled={disabled}
-          name={isRadio ? "correct-answer-option" : `correct-${option.id}`}
-        />
-      )}
-
-      {/* Remove button */}
-      {!isTrueFalse && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className={cn(
-            "h-8 w-8 p-0 text-muted-foreground hover:text-destructive",
-            disabled && "cursor-not-allowed opacity-50",
-          )}
-          disabled={disabled || !canRemove}
-          onClick={onRemove}
-          aria-label={`Remove option ${option.position}`}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      )}
     </div>
   );
 });
@@ -150,28 +166,43 @@ function TrueFalseOptions({
       {options.slice(0, 2).map((option, index) => (
         <div
           key={option.id}
-          className="flex items-center gap-3 rounded-lg border bg-card p-3"
+          className="flex flex-col gap-2.5 rounded-lg border bg-card p-3"
           data-testid={`true-false-option-${index}`}
         >
-          {/* Position */}
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-muted-foreground">
-            {index + 1}
+          <div className="flex items-center gap-3">
+            {/* Position */}
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-mono font-medium tabular-nums text-muted-foreground">
+              {index + 1}
+            </div>
+
+            {/* Value (fixed) */}
+            <div className="flex-1">
+              <p className="font-medium">{option.value}</p>
+            </div>
+
+            {/* Correct mark */}
+            <QuestionCorrectMark
+              id={option.id}
+              isCorrect={option.isCorrect}
+              questionType={questionType}
+              onChange={(isCorrect) => onUpdate(index, { isCorrect })}
+              disabled={disabled}
+              name="correct-answer-option"
+            />
           </div>
 
-          {/* Value (fixed) */}
-          <div className="flex-1">
-            <p className="font-medium">{option.value}</p>
+          <div className="pl-11">
+            <Input
+              value={option.explanation ?? ""}
+              onChange={(e) => onUpdate(index, { explanation: e.target.value })}
+              placeholder={`Optional explanation for "${option.value}" (shown after completion)`}
+              maxLength={1000}
+              disabled={disabled}
+              className="h-8 text-xs bg-background"
+              aria-label={`Answer option ${index + 1} explanation`}
+              data-testid={`true-false-option-${index}-explanation`}
+            />
           </div>
-
-          {/* Correct mark */}
-          <QuestionCorrectMark
-            id={option.id}
-            isCorrect={option.isCorrect}
-            questionType={questionType}
-            onChange={(isCorrect) => onUpdate(index, { isCorrect })}
-            disabled={disabled}
-            name="correct-answer-option"
-          />
         </div>
       ))}
     </div>
@@ -215,6 +246,7 @@ export const AnswerOptionsEditor = memo(function AnswerOptionsEditor({
       position: newPosition,
       value: "",
       isCorrect: false,
+      explanation: "",
     };
 
     onChange([...options, newOption]);

@@ -79,11 +79,11 @@ export function FriendRequestItem({
       data-friendship-id={request.id}
       data-target-user-id={targetUserId}
       className={cn(
-        "flex items-center gap-3 rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <Avatar>
+      <Avatar className="shrink-0">
         {subject.avatarUrl !== null && (
           <AvatarImage
             src={subject.avatarUrl}
@@ -95,18 +95,18 @@ export function FriendRequestItem({
         </AvatarFallback>
       </Avatar>
 
-      <div className="flex flex-1 flex-col">
-        <span className="font-medium leading-none">{handleLabel}</span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium leading-none">{handleLabel}</span>
         {subject.displayName !== null && (
-          <span className="text-sm text-muted-foreground">
+          <span className="truncate text-sm text-muted-foreground">
             {subject.displayName}
           </span>
         )}
       </div>
 
-      <span className="text-sm text-muted-foreground">{sentAt}</span>
+      <span className="shrink-0 text-sm text-muted-foreground">{sentAt}</span>
 
-      <div className="ml-2 flex items-center gap-2">
+      <div className="ml-auto sm:ml-2 flex shrink-0 items-center gap-2">
         {children({
           friendshipId: request.id,
           targetUserId,

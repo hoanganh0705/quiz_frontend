@@ -31,9 +31,6 @@ export default function AdminDashboardPage() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Dashboard
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Welcome back. Manage your platform from here.
-          </p>
         </div>
         <Button asChild className="gap-2 shrink-0 self-start sm:self-auto shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0">
           <Link href="/" aria-label="View the public site">

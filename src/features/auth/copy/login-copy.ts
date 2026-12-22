@@ -12,8 +12,6 @@ const COPY = {
     forgotPassword: "Forgot password?",
     noAccount: "New here?",
     createAccount: "Create an account",
-    needVerification: "Need a new link?",
-    resendLink: "Request new link",
     termsLabel: "By signing in, you agree to our",
     terms: "Terms",
     and: "&",

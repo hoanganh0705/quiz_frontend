@@ -2,9 +2,9 @@
 
 import { useCallback, useMemo } from "react";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { ApiError } from "@/lib/api/core/ApiError";
+import { ApiError, coerceToApiError } from "@/lib/api";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import {
@@ -19,12 +19,13 @@ import { userRoleAdminSearchKey } from "../user-role-admin-cache";
 import type { UserSearchResultDto } from "../user-role-admin-types";
 
 export const USER_SEARCH_DEBOUNCE_MS = 300;
-
 export const USER_SEARCH_MIN_QUERY_LENGTH = 2;
+const USER_SEARCH_PAGE_LIMIT = 20;
 
-interface SearchUsersResponse {
+interface SearchUsersPage {
   users: UserSearchResultDto[];
   total: number;
+  hasMore: boolean;
 }
 
 export interface UseUserSearchResult {
@@ -59,7 +60,7 @@ export function useUserSearch(query: string): UseUserSearchResult {
 
   const isQueryValid = debouncedQuery.length >= USER_SEARCH_MIN_QUERY_LENGTH;
 
-  const key = useMemo<readonly [string, string] | readonly ["disabled"]>(
+  const queryKey = useMemo<readonly [string, string] | readonly ["disabled"]>(
     () =>
       isQueryValid
         ? ([userRoleAdminSearchKey(debouncedQuery), debouncedQuery] as const)
@@ -67,34 +68,45 @@ export function useUserSearch(query: string): UseUserSearchResult {
     [debouncedQuery, isQueryValid],
   );
 
-  const fetcher = useCallback(async (): Promise<SearchUsersResponse> => {
-    if (!isQueryValid) {
-      return { users: [], total: 0 };
-    }
-
-    const response = await listAdminUsers({
-      search: debouncedQuery,
-      limit: 20,
-    });
-
-    const items = response.data ?? [];
-
-    return {
-      users: items.map((item: AdminUserDto): UserSearchResultDto => ({
-        userId: item.userId,
-        username: item.username,
-        email: item.email,
-        avatar: item.avatarUrl,
-        currentRoles: item.role ? [item.role] : [],
-      })),
-      total: response.meta?.pagination?.total ?? items.length,
-    };
-  }, [debouncedQuery, isQueryValid]);
-
-  const { data, error, isLoading, refetch } = useQuery<SearchUsersResponse, ApiError>(
+  const queryResult = useInfiniteQuery<
+    SearchUsersPage,
+    ApiError,
+    { pages: SearchUsersPage[]; pageParams: number[] },
+    typeof queryKey,
+    number
+  >(
     {
-      queryKey: key,
-      queryFn: fetcher,
+      queryKey,
+      initialPageParam: 1,
+      queryFn: async ({ pageParam }) => {
+        if (!isQueryValid) {
+          return { users: [], total: 0, hasMore: false };
+        }
+        const response = await listAdminUsers({
+          search: debouncedQuery,
+          page: pageParam,
+          limit: USER_SEARCH_PAGE_LIMIT,
+        });
+        const items = response.data ?? [];
+        const total = response.meta?.pagination?.total ?? items.length;
+        const hasMore =
+          response.meta?.pagination?.hasMore ??
+          pageParam * USER_SEARCH_PAGE_LIMIT < total;
+
+        return {
+          users: items.map((item: AdminUserDto): UserSearchResultDto => ({
+            userId: item.userId,
+            username: item.username,
+            email: item.email,
+            avatar: item.avatarUrl,
+            currentRoles: item.role ? [item.role] : [],
+          })),
+          total,
+          hasMore,
+        };
+      },
+      getNextPageParam: (lastPage, allPages) =>
+        lastPage.hasMore ? allPages.length + 1 : undefined,
       enabled: isQueryValid,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
@@ -102,15 +114,46 @@ export function useUserSearch(query: string): UseUserSearchResult {
     getQueryClient(),
   );
 
+  const users = useMemo<readonly UserSearchResultDto[]>(() => {
+    if (!queryResult.data?.pages) return [];
+    const seen = new Set<string>();
+    const merged: UserSearchResultDto[] = [];
+    for (const page of queryResult.data.pages) {
+      for (const user of page.users) {
+        if (!seen.has(user.userId)) {
+          seen.add(user.userId);
+          merged.push(user);
+        }
+      }
+    }
+    return merged;
+  }, [queryResult.data]);
+
+  const total = queryResult.data?.pages[0]?.total ?? users.length;
+  const error = useMemo<ApiError | null>(
+    () =>
+      isQueryValid && queryResult.error
+        ? coerceToApiError(queryResult.error)
+        : null,
+    [isQueryValid, queryResult.error],
+  );
+
   const handleRefetch = useCallback(() => {
     if (isQueryValid) {
-      void refetch();
+      void queryResult.refetch();
     }
-  }, [isQueryValid, refetch]);
+  }, [isQueryValid, queryResult]);
 
   const loadMore = useCallback(() => {
-    // Pagination placeholder
-  }, []);
+    if (
+      isQueryValid &&
+      queryResult.hasNextPage &&
+      !queryResult.isFetching &&
+      !queryResult.isFetchingNextPage
+    ) {
+      void queryResult.fetchNextPage();
+    }
+  }, [isQueryValid, queryResult]);
 
   if (normalizedQuery.length < USER_SEARCH_MIN_QUERY_LENGTH) {
     return {
@@ -120,13 +163,14 @@ export function useUserSearch(query: string): UseUserSearchResult {
   }
 
   return {
-    users: data?.users ?? [],
-    total: data?.total ?? 0,
-    isLoading: isQueryValid && isLoading && data === undefined,
-    isStale: isLoading,
-    error: isQueryValid ? (error ?? null) : null,
+    users,
+    total,
+    isLoading:
+      isQueryValid && queryResult.isLoading && queryResult.data === undefined,
+    isStale: queryResult.isFetching,
+    error,
     loadMore,
-    hasMore: false,
+    hasMore: Boolean(isQueryValid && queryResult.hasNextPage),
     refetch: handleRefetch,
   };
 }

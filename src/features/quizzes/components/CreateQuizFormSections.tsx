@@ -89,64 +89,6 @@ export function CategoryField({
   );
 }
 
-export interface SuggestedTagsProps {
-  suggestedTags: string[];
-  disabled: boolean;
-}
-
-export function SuggestedTags({ suggestedTags, disabled }: SuggestedTagsProps) {
-  const { control, setValue } = useFormContext<QuizCreateFormValues>();
-  const tagSlugs = (useWatch({ control, name: "tagSlugs" }) as string[]) ?? [];
-
-  if (suggestedTags.length === 0) return null;
-
-  return (
-    <div className="space-y-1.5 pt-1">
-      <p className="text-xs font-medium text-muted-foreground">
-        Quick Suggestions:
-      </p>
-      <div className="flex flex-wrap gap-1.5">
-        {suggestedTags.slice(0, 15).map((slug) => {
-          const isSelected = tagSlugs.includes(slug);
-          return (
-            <button
-              key={slug}
-              type="button"
-              data-testid={`tag-suggestion-${slug}`}
-              disabled={isSelected || disabled}
-              onClick={() => {
-                if (!isSelected) {
-                  setValue("tagSlugs", [...tagSlugs, slug], {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                }
-              }}
-              className={cn(
-                "inline-flex min-h-[28px] select-none items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150",
-                isSelected
-                  ? "cursor-not-allowed border-primary/40 bg-primary/10 text-muted-foreground"
-                  : "cursor-pointer border-border bg-background shadow-2xs hover:border-primary/40 hover:bg-muted/80 active:scale-95",
-              )}
-            >
-              {isSelected ? (
-                <span aria-hidden="true" className="text-muted-foreground">
-                  ✓
-                </span>
-              ) : (
-                <span aria-hidden="true" className="text-muted-foreground/60">
-                  +
-                </span>
-              )}
-              {slug}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export function QuizSettingsSection({ disabled }: { disabled: boolean }) {
   const { control, setValue, formState } =
     useFormContext<QuizCreateFormValues>();

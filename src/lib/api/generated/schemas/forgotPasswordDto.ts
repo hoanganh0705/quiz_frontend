@@ -7,6 +7,9 @@
  */
 
 export interface ForgotPasswordDto {
-  /** Registered email address */
+  /**
+   * Registered email address
+   * @maxLength 255
+   */
   email: string;
 }

@@ -40,7 +40,9 @@ export function DailyChallengePlaySurface({
     currentIndex,
     status,
     lastRevealCorrect,
+    lastRevealFeedback,
     finalScore,
+    earnedFreezeMilestone,
     lastError,
     isQuizLoading,
     submitAnswer,
@@ -51,12 +53,14 @@ export function DailyChallengePlaySurface({
 
   useEffect(() => {
     if (status !== "reveal") return;
+    // When an explanation is present, let the player read it and click Continue.
+    if (lastRevealFeedback !== null) return;
     const timer = setTimeout(() => {
       advance();
       setSelectedOptionId(null);
     }, REVEAL_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [status, advance]);
+  }, [status, advance, lastRevealFeedback]);
 
   const question = questions[currentIndex];
   const hasQuestions = questions.length > 0;
@@ -119,6 +123,7 @@ export function DailyChallengePlaySurface({
             finalScore={finalScore}
             rewardXp={rewardXp}
             showReward={showReward}
+            earnedFreezeMilestone={earnedFreezeMilestone}
             onDone={onTodayRefresh}
           />
         ) : status === "error" ? (
@@ -134,6 +139,7 @@ export function DailyChallengePlaySurface({
             onSelect={setSelectedOptionId}
             isSubmitting={status === "submitting"}
             revealCorrect={lastRevealCorrect}
+            revealFeedback={lastRevealFeedback}
             isReveal={status === "reveal"}
             onAdvance={() => {
               advance();

@@ -9,7 +9,7 @@ import type { StartAttemptDtoContextType } from './startAttemptDtoContextType';
 
 export interface StartAttemptDto {
   /**
-   * Optional reference ID for the context this attempt belongs to (e.g. tournament ID)
+   * Optional reference ID for the context this attempt belongs to
    * @nullable
    */
   contextRefId?: string | null;

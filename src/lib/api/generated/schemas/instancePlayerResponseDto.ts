@@ -26,6 +26,8 @@ export interface InstancePlayerResponseDto {
    * @nullable
    */
   avatarUrl?: string | null;
+  /** Whether the player currently holds an active VIP pass */
+  isVip?: boolean;
   /** Player status in the instance */
   status: InstancePlayerResponseDtoStatus;
   /**

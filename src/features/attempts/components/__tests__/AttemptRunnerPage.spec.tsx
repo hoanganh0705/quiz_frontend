@@ -61,10 +61,6 @@ vi.mock("@/features/attempts/hooks/useActiveAttempt", () => ({
   }),
 }));
 
-vi.mock("@/features/auth/components/auth-gate", () => ({
-  AuthGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 vi.mock("@/features/attempts/components/AttemptRunner", () => ({
   AttemptRunner: (props: { idOrSlug: string }) => (
     <div data-testid="attempt-runner-mock" data-idorslug={props.idOrSlug} />

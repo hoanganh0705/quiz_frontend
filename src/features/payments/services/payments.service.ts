@@ -1,5 +1,3 @@
-import * as Sentry from "@sentry/nextjs";
-
 import { customInstance, unwrapEnvelope } from "@/lib/api";
 
 import type {
@@ -27,10 +25,6 @@ export async function listPaymentProducts(params?: {
   currency?: string;
   type?: PaymentProductType;
 }): Promise<PaymentProduct[]> {
-  Sentry.addBreadcrumb({
-    category: "payments:service",
-    message: "payments.listProducts",
-  });
   const envelope = await callPayments<{ data?: PaymentProduct[] }>({
     method: "GET",
     url: "/api/v1/payments/products",
@@ -46,11 +40,6 @@ export async function createPaymentOrder(params: {
   productSku: string;
   idempotencyKey: string;
 }): Promise<PaymentOrderDetail> {
-  Sentry.addBreadcrumb({
-    category: "payments:service",
-    message: "payments.createOrder",
-    data: { productSku: params.productSku },
-  });
   const envelope = await callPayments<{ data?: PaymentOrderDetail }>({
     method: "POST",
     url: "/api/v1/payments/orders",
@@ -202,7 +191,6 @@ export async function adminInitiatePaymentRefund(
     amountMinor: number;
     reason: string;
     refundMethod?: PaymentRefundMethod;
-    allowPartialClawback?: boolean;
   },
 ): Promise<PaymentRefund> {
   const envelope = await callPayments<{ data?: PaymentRefund }>({

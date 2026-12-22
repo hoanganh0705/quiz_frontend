@@ -10,6 +10,13 @@ import type { SignUploadRequestDtoPurpose } from './signUploadRequestDtoPurpose'
 export interface SignUploadRequestDto {
   /** Logical purpose for the upload — server validates against policy. */
   purpose: SignUploadRequestDtoPurpose;
+  /** Exact MIME type of the file to be uploaded (validated against purpose policy). */
+  contentType: string;
+  /**
+   * Exact size in bytes of the file to be uploaded (validated against purpose cap).
+   * @minimum 1
+   */
+  contentLength: number;
   /**
    * How long (seconds) the signed URL should remain valid. Clamped to [60, 3600] by the storage adapter. Defaults to 600.
    * @minimum 60

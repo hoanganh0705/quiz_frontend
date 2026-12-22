@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -14,10 +14,6 @@ import {
   toCollectionQuiz,
 } from "@/features/bookmarks/types";
 
-import type {
-  CursorFetcherArgs,
-  CursorPage,
-} from "@/lib/api/use-cursor-paginated.types";
 import type {
   BookmarkedQuizResponseDto,
   CollectionQuiz,
@@ -38,14 +34,6 @@ interface BookmarksListResponse {
   data?: {
     items?: Array<Record<string, unknown>>;
   };
-  meta?: {
-    pagination?: {
-      kind: "cursor";
-      limit: number;
-      nextCursor: string | null;
-      hasNextPage: boolean;
-    };
-  };
 }
 
 export function useCollectionQuizzes(
@@ -53,74 +41,56 @@ export function useCollectionQuizzes(
 ): UseCollectionQuizzesResult {
   const { isAuthenticated } = useAuthState();
 
-  const fetcher = useMemo(
-    (): ((
-      args: CursorFetcherArgs<Record<string, never>>,
-    ) => Promise<CursorPage<CollectionQuiz>>) =>
-      async ({ cursor }) => {
-        const result = (await listBookmarksInCollection(
-          collectionId!,
-        )) as unknown as BookmarksListResponse;
-
-        const items = (result.data?.items ?? []) as Array<
-          Record<string, unknown>
-        >;
-        const quizzes: CollectionQuiz[] = items.map((item) =>
-          toCollectionQuiz(item as unknown as BookmarkedQuizResponseDto),
-        );
-
-        const itemsWithId = quizzes as unknown as Array<{ id: string }>;
-
-        const pagination = result.meta?.pagination;
-
-        return {
-          items: itemsWithId as unknown as CollectionQuiz[] &
-            Array<{ id: string }>,
-          nextCursor: cursor ?? pagination?.nextCursor ?? null,
-          hasNextPage: pagination?.hasNextPage ?? false,
-          limit: pagination?.limit ?? itemsWithId.length,
-        };
-      },
-    [collectionId],
+  const enabled = Boolean(collectionId && isAuthenticated);
+  const queryKey = useMemo(
+    () =>
+      enabled
+        ? collectionQuizzesKey(collectionId!)
+        : (["bookmark-collections", "quizzes", "disabled"] as const),
+    [enabled, collectionId],
   );
 
-  const enabled = Boolean(collectionId && isAuthenticated);
-  const queryKey = enabled
-    ? collectionQuizzesKey(collectionId!)
-    : (["bookmark-collections", "quizzes", "disabled"] as const);
-
-  const query = useQuery(
+  const query = useQuery<readonly CollectionQuiz[]>(
     {
       queryKey,
-      queryFn: () => fetcher({ cursor: null, params: {}, signal: undefined }),
+      queryFn: async () => {
+        if (!collectionId) return [];
+        const result = (await listBookmarksInCollection(
+          collectionId,
+        )) as unknown as BookmarksListResponse;
+        const items = result.data?.items ?? [];
+        return items.map((item) =>
+          toCollectionQuiz(item as unknown as BookmarkedQuizResponseDto),
+        );
+      },
       enabled,
       refetchOnWindowFocus: true,
     },
     getQueryClient(),
   );
 
-  const data = query.data;
-  const quizzes: readonly CollectionQuiz[] = data?.items ?? [];
+  const quizzes = query.data ?? [];
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
 
-  const cursor = data?.nextCursor ?? null;
-  const hasMore = data?.hasNextPage ?? true;
-
-  const error: ApiError | null = query.error
-    ? coerceToApiError(query.error)
-    : null;
-
-  const loadMore = () => {};
-
-  const refresh = async (): Promise<void> => {
+  const refresh = useCallback(async (): Promise<void> => {
     if (!enabled) return;
     await query.refetch();
-  };
+  }, [enabled, query]);
+
+  // Backend GET /api/v1/bookmarks/collections/:collectionId returns the full
+  // collection in one response (non-paginated), so hasMore is always false.
+  const loadMore = useCallback(() => {
+    // No additional pages to load.
+  }, []);
 
   return {
     quizzes,
-    cursor,
-    hasMore,
-    isLoading: query.isLoading && !query.error && enabled,
+    cursor: null,
+    hasMore: false,
+    isLoading: enabled && query.isLoading && !query.error,
     isLoadingMore: false,
     error,
     loadMore,

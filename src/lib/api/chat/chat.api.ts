@@ -26,6 +26,12 @@ export interface ChatApiConversationDto {
   readonly updatedAt: string;
 }
 
+export interface ChatApiDirectMessageReactionDto {
+  readonly emoji: string;
+  readonly userId: string;
+  readonly createdAt: string;
+}
+
 export interface ChatApiDirectMessageDto {
   readonly messageId: string;
   readonly conversationId: string;
@@ -34,6 +40,7 @@ export interface ChatApiDirectMessageDto {
   readonly content: string;
   readonly deletedAt: string | null;
   readonly createdAt: string;
+  readonly reactions?: readonly ChatApiDirectMessageReactionDto[];
 }
 
 export type ChatApiConversationRecord = ChatApiConversationDto & {
@@ -167,6 +174,30 @@ export const getChat = () => {
     });
   };
 
+  const toggleReaction = async (
+    messageId: string,
+    emoji: string,
+  ): Promise<
+    ApiEnvelope<{
+      conversationId: string;
+      messageId: string;
+      reactions: ChatApiDirectMessageReactionDto[];
+    }>
+  > => {
+    return orvalCustomInstance<
+      ApiEnvelope<{
+        conversationId: string;
+        messageId: string;
+        reactions: ChatApiDirectMessageReactionDto[];
+      }>
+    >({
+      url: `/api/v1/chat/messages/${messageId}/reactions`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: { emoji },
+    });
+  };
+
   const getUnreadCount = async (): Promise<
     ApiEnvelope<{ totalUnread: number }>
   > => {
@@ -183,6 +214,7 @@ export const getChat = () => {
     sendMessage,
     markConversationRead,
     deleteMessage,
+    toggleReaction,
     getUnreadCount,
   };
 };

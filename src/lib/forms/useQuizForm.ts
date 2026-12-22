@@ -19,8 +19,6 @@ import {
 } from "@/lib/api/error-codes";
 import { addBreadcrumb } from "@/lib/observability/telemetry";
 
-import { TAG_SLUG_INVALID_COPY } from "./regex";
-
 import type { z } from "zod";
 
 export type UseQuizFormMode = "single" | "bulk" | "readonly";
@@ -368,8 +366,6 @@ export function useQuizForm<T extends z.ZodType<FieldValues>>(
   );
 
   const isDirty = mode === "readonly" ? false : form.formState.isDirty;
-
-  void TAG_SLUG_INVALID_COPY;
 
   return {
     form,

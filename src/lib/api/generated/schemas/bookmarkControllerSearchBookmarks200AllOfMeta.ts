@@ -5,8 +5,8 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { PaginationMetaDto } from './paginationMetaDto';
+import type { CursorPagination } from './cursorPagination';
 
 export type BookmarkControllerSearchBookmarks200AllOfMeta = {
-  pagination?: PaginationMetaDto;
+  pagination?: CursorPagination;
 };

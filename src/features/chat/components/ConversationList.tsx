@@ -23,6 +23,7 @@ export interface ConversationListProps {
   readonly hasMore: boolean;
   readonly onLoadMore: () => void;
   readonly onlineUserIds?: ReadonlySet<string>;
+  readonly isPeerTyping?: (conversationId: string | null) => boolean;
 }
 
 export function ConversationList({
@@ -36,6 +37,7 @@ export function ConversationList({
   hasMore,
   onLoadMore,
   onlineUserIds,
+  isPeerTyping,
 }: ConversationListProps) {
   return (
     <div className="flex h-full flex-col border-border bg-card">
@@ -101,6 +103,7 @@ export function ConversationList({
                 conversation={conversation}
                 isActive={conversation.conversationId === activeConversationId}
                 isOnline={onlineUserIds?.has(conversation.peer.userId) ?? false}
+                isTyping={isPeerTyping?.(conversation.conversationId) ?? false}
                 onSelect={onSelectConversation}
               />
             ))}

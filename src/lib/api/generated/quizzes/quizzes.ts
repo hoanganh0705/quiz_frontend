@@ -207,7 +207,7 @@ const quizControllerGetQuizAggregate = (
       );
     }
   /**
- * Returns quizzes that share a category or tags with the source quiz, sorted by relevance. Results are limited (max 100) with no cursor pagination — this is a discovery hint, not a browsable feed.
+ * Returns quizzes that share a category with the source quiz, sorted by relevance. Results are limited (max 100) with no cursor pagination — this is a discovery hint, not a browsable feed.
  * @summary Get quizzes related to the specified quiz
  */
 const quizControllerGetRelatedQuizzes = (

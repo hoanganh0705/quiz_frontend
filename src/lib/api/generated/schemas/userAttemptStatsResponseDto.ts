@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type { UserAttemptStatsResponseDtoFavoriteCategory } from './userAttemptStatsResponseDtoFavoriteCategory';
-import type { UserAttemptStatsResponseDtoFavoriteTag } from './userAttemptStatsResponseDtoFavoriteTag';
 
 export interface UserAttemptStatsResponseDto {
   /** Total number of attempts ever started */
@@ -24,11 +23,6 @@ export interface UserAttemptStatsResponseDto {
    * @nullable
    */
   favoriteCategory?: UserAttemptStatsResponseDtoFavoriteCategory;
-  /**
-   * Tag attempted most frequently. Null if no attempts have been made.
-   * @nullable
-   */
-  favoriteTag?: UserAttemptStatsResponseDtoFavoriteTag;
   /**
    * Timestamp of the most recent attempt (ISO 8601). Null if no attempts exist.
    * @nullable

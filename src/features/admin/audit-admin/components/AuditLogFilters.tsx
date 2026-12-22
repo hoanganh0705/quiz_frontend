@@ -28,8 +28,6 @@ import type { AuditLogFilterField } from "../types";
 
 const TARGET_TYPE_OPTIONS = [
   "user",
-  "tournament",
-  "tag",
   "category",
   "achievement",
   "comment",

@@ -12,7 +12,7 @@ const COPY: Record<Exclude<OptimisticToggleErrorKind, "unknown">, string> = {
   http_429: "Slow down — try again in a minute",
   http_4xx: "Couldn't update — try again",
   http_5xx: "Couldn't update — retry",
-  http_404: "This tag / category is no longer available",
+  http_404: "This category is no longer available",
 };
 
 export function FollowErrorNotice({

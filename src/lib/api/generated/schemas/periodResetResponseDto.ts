@@ -12,4 +12,6 @@ export interface PeriodResetResponseDto {
   message: string;
   /** Period that was reset */
   period: PeriodResetResponseDtoPeriod;
+  /** Number of users whose rankings were cleared by this reset */
+  usersAffected: number;
 }

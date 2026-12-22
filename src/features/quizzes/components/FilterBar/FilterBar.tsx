@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { Filter } from "lucide-react";
 
@@ -29,7 +29,6 @@ import {
   DIFFICULTY_LEVELS,
   DIFFICULTY_STYLES,
 } from "@/shared/ui/DifficultyBadge";
-import { swatchClassFromTagId } from "@/shared/utils/entity-decoration";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type {
@@ -37,15 +36,11 @@ import type {
   QuizFilterUrlState,
   QuizSort,
 } from "@/features/quizzes/types/quiz-filter-params";
-import type {
-  CategoryResponseDto,
-  TagResponseDto,
-} from "@/lib/api/generated/schemas";
+import type { CategoryResponseDto } from "@/lib/api/generated/schemas";
 
 export interface FilterBarProps {
   state: QuizFilterUrlState;
   categories: readonly Pick<CategoryResponseDto, "categoryId" | "name">[];
-  tags: readonly Pick<TagResponseDto, "tagId" | "slug" | "name">[];
   onChange: (next: QuizFilterUrlState) => void;
   className?: string;
 }
@@ -74,12 +69,10 @@ const SORT_LABELS: Record<QuizSort, string> = {
 
 const ALL_CATEGORIES_VALUE = "__all__";
 const DEFAULT_SORT_VALUE = "__default__";
-const MAX_VISIBLE_TAGS = 10;
 
 export function FilterBar({
   state,
   categories,
-  tags,
   onChange,
   className,
 }: FilterBarProps): React.ReactElement {
@@ -90,7 +83,6 @@ export function FilterBar({
         <FilterBarContent
           state={state}
           categories={categories}
-          tags={tags}
           onChange={onChange}
         />
       </div>
@@ -99,7 +91,6 @@ export function FilterBar({
         <FilterBarMobileSheet
           state={state}
           categories={categories}
-          tags={tags}
           onChange={onChange}
         />
       </div>
@@ -110,7 +101,6 @@ export function FilterBar({
 interface FilterBarContentProps {
   state: QuizFilterUrlState;
   categories: FilterBarProps["categories"];
-  tags: FilterBarProps["tags"];
   onChange: (next: QuizFilterUrlState) => void;
   className?: string;
 }
@@ -118,37 +108,17 @@ interface FilterBarContentProps {
 function FilterBarContent({
   state,
   categories,
-  tags,
   onChange,
   className,
 }: FilterBarContentProps): React.ReactElement {
   const idPrefix = useId();
   const categorySelectId = `${idPrefix}-category`;
   const sortSelectId = `${idPrefix}-sort`;
-  const selectedSlugs = state.tagSlugs ?? [];
-  const selectedTagIds = new Set(selectedSlugs);
-  const [showAllTags, setShowAllTags] = useState(false);
-
-  const toggleTag = (slug: string) => {
-    const next = new Set(selectedSlugs);
-    if (next.has(slug)) {
-      next.delete(slug);
-    } else {
-      next.add(slug);
-    }
-    onChange({
-      ...state,
-      tagSlugs: next.size > 0 ? Array.from(next) : undefined,
-    });
-  };
-
-  const visibleTags = showAllTags ? tags : tags.slice(0, MAX_VISIBLE_TAGS);
-  const hiddenTagCount = tags.length - MAX_VISIBLE_TAGS;
 
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4",
+        "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
         className,
       )}
     >
@@ -258,60 +228,6 @@ function FilterBarContent({
         </RadioGroup>
       </div>
 
-      {/* Tag multi-select via pills */}
-      <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
-        <Label>Tags</Label>
-        <div
-          role="group"
-          aria-label="Filter by tags"
-          className="flex flex-wrap items-center gap-1.5 rounded-md border border-input bg-background p-2 max-h-48 overflow-y-auto"
-          data-testid="filter-bar-tags"
-        >
-          {visibleTags.length === 0 ? (
-            <span className="text-xs text-muted-foreground">No tags</span>
-          ) : (
-            visibleTags.map((tag) => {
-              const isSelected = selectedTagIds.has(tag.slug);
-              return (
-                <button
-                  key={tag.tagId}
-                  type="button"
-                  onClick={() => toggleTag(tag.slug)}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    isSelected
-                      ? "border-brand bg-brand text-brand-foreground shadow-xs"
-                      : "border-input bg-background hover:bg-accent hover:text-accent-foreground",
-                  )}
-                  data-testid="filter-bar-tag-pill"
-                  data-tag-slug={tag.slug}
-                  data-selected={isSelected ? "true" : "false"}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "inline-block h-2 w-2 rounded-full shrink-0",
-                      swatchClassFromTagId(tag.tagId),
-                    )}
-                  />
-                  <span>{tag.name}</span>
-                </button>
-              );
-            })
-          )}
-          {hiddenTagCount > 0 && !showAllTags && (
-            <button
-              type="button"
-              onClick={() => setShowAllTags(true)}
-              className="rounded px-1.5 py-0.5 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              data-testid="filter-bar-tags-show-more"
-            >
-              +{hiddenTagCount} more
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 }
@@ -319,12 +235,10 @@ function FilterBarContent({
 function FilterBarMobileSheet({
   state,
   categories,
-  tags,
   onChange,
 }: FilterBarContentProps): React.ReactElement {
   const hasFilters = Boolean(
     state.categoryId ||
-    (state.tagSlugs && state.tagSlugs.length > 0) ||
     state.sort ||
     (state.difficulty && state.difficulty !== "all"),
   );
@@ -354,7 +268,6 @@ function FilterBarMobileSheet({
           <FilterBarContent
             state={state}
             categories={categories}
-            tags={tags}
             onChange={onChange}
           />
         </div>

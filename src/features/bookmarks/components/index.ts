@@ -24,7 +24,6 @@ export { default as CollectionQuizGrid } from "./CollectionQuizGrid";
 export { default as CollectionAddQuizzesDialog } from "./CollectionAddQuizzesDialog";
 export { default as CollectionRemoveConfirm } from "./CollectionRemoveConfirm";
 export { default as BulkResultList } from "./BulkResultList";
-export { default as CollectionAnalyticsPanel } from "./CollectionAnalyticsPanel";
 
 export {
   BookmarkButton,

@@ -33,7 +33,7 @@ const VARIANT_CONFIG: Record<
     icon: Search,
     title: "Start searching",
     description:
-      "Enter a search term to discover quizzes, users, tournaments, and more.",
+      "Enter a search term to discover quizzes, users, categories, and more.",
     size: "md",
   },
   "no-results": {

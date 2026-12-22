@@ -7,11 +7,11 @@
  */
 import type {
   BindUploadRequestDto,
-  BindUploadResponseDto,
   SignUploadRequestDto,
-  SignUploadResponseDto,
-  UploadControllerUploadBody,
-  UploadFileResponseDto
+  UploadControllerBindUpload200,
+  UploadControllerSignUpload201,
+  UploadControllerUpload201,
+  UploadControllerUploadBody
 } from '.././schemas';
 
 import { orvalCustomInstance } from '../../core/custom-instance';
@@ -29,7 +29,7 @@ const uploadControllerUpload = (
 formData.append(`file`, uploadControllerUploadBody.file)
 formData.append(`purpose`, uploadControllerUploadBody.purpose)
 
-      return orvalCustomInstance<UploadFileResponseDto>(
+      return orvalCustomInstance<UploadControllerUpload201>(
       {url: `/api/v1/uploads`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData
@@ -37,13 +37,13 @@ formData.append(`purpose`, uploadControllerUploadBody.purpose)
       );
     }
   /**
- * Returns a signed upload URL the client uses to upload the file directly to storage. The bytes never traverse this application server, which removes the upload as a scaling bottleneck and shrinks the request payload hitting the API. After the client uploads the file, it MUST call the bind endpoint to attach the returned `publicId` to its account — see `POST /uploads/:publicId/bind`.
+ * Returns a signed upload URL the client uses to upload the file directly to storage. The bytes never traverse this application server, which removes the upload as a scaling bottleneck and shrinks the request payload hitting the API. After the client uploads the file, it MUST call the bind endpoint to attach the returned `publicId` to its account — see `POST /uploads/bind`.
  * @summary Issue a signed upload URL
  */
 const uploadControllerSignUpload = (
     signUploadRequestDto: SignUploadRequestDto,
  ) => {
-      return orvalCustomInstance<SignUploadResponseDto>(
+      return orvalCustomInstance<UploadControllerSignUpload201>(
       {url: `/api/v1/uploads/sign`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: signUploadRequestDto
@@ -51,15 +51,14 @@ const uploadControllerSignUpload = (
       );
     }
   /**
- * Called by the client after it has uploaded a file directly to storage via a signed envelope (returned by `POST /uploads/sign`). Persists the ownership row so subsequent entity writes that reference this `publicId` pass the §11 ownership gate. The `publicId` in the URL must already exist in the storage backend — a missing row returns 404 rather than binding a phantom id.
+ * Called by the client after it has uploaded a file directly to storage via a presigned PUT URL (returned by `POST /uploads/sign`). Verifies object existence in storage and persists the ownership row so subsequent entity writes that reference this `publicId` pass the ownership gate.
  * @summary Bind a previously uploaded asset to the authenticated user
  */
 const uploadControllerBindUpload = (
-    publicId: string,
     bindUploadRequestDto: BindUploadRequestDto,
  ) => {
-      return orvalCustomInstance<BindUploadResponseDto>(
-      {url: `/api/v1/uploads/${publicId}/bind`, method: 'POST',
+      return orvalCustomInstance<UploadControllerBindUpload200>(
+      {url: `/api/v1/uploads/bind`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: bindUploadRequestDto
     },

@@ -3,6 +3,7 @@
 import { ChevronRight, Crown } from "lucide-react";
 
 import { getRankColor } from "@/features/leaderboard/lib/leaderboard-presentation";
+import { VipAvatarRing } from "@/features/vip";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 
@@ -21,7 +22,7 @@ export interface LeaderboardEntryRowProps {
 
 function getMedallionClasses(rankNum: number): string | null {
   if (rankNum === 1) {
-    return "border-amber-400/55 bg-amber-500/15 text-amber-700 dark:text-amber-300";
+    return "border-amber-400/55 bg-amber-500/15 text-amber-800 dark:text-amber-300";
   }
   if (rankNum === 2) {
     return "border-slate-400/50 bg-slate-500/12 text-slate-700 dark:text-slate-200";
@@ -98,27 +99,35 @@ export function LeaderboardEntryRow({
           </span>
         </div>
 
-        <Avatar
-          className={cn(
-            "h-9 w-9 sm:h-10 sm:w-10 shrink-0 border",
-            isSelfEntry
-              ? "border-brand/60 ring-2 ring-brand/20"
-              : rankNum === 1
-                ? "border-amber-500/60 ring-2 ring-amber-500/20"
-                : rankNum === 2
-                  ? "border-slate-400/60 ring-2 ring-slate-400/20"
-                  : rankNum === 3
-                    ? "border-amber-700/60 ring-2 ring-amber-700/20"
-                    : "border-border/60",
-          )}
+        <VipAvatarRing
+          isVip={Boolean(entry.isVip)}
+          size="sm"
+          gapClassName="bg-card"
         >
-          {entry.avatarUrl ? (
-            <AvatarImage src={entry.avatarUrl} alt="" />
-          ) : null}
-          <AvatarFallback className="text-xs font-semibold">
-            {avatarFallbackLetter}
-          </AvatarFallback>
-        </Avatar>
+          <Avatar
+            className={cn(
+              "h-9 w-9 sm:h-10 sm:w-10 shrink-0 border",
+              entry.isVip
+                ? "border-transparent"
+                : isSelfEntry
+                  ? "border-brand/60 ring-2 ring-brand/20"
+                  : rankNum === 1
+                    ? "border-amber-500/60 ring-2 ring-amber-500/20"
+                    : rankNum === 2
+                      ? "border-slate-400/60 ring-2 ring-slate-400/20"
+                      : rankNum === 3
+                        ? "border-amber-700/60 ring-2 ring-amber-700/20"
+                        : "border-border/60",
+            )}
+          >
+            {entry.avatarUrl ? (
+              <AvatarImage src={entry.avatarUrl} alt="" />
+            ) : null}
+            <AvatarFallback className="text-xs font-semibold">
+              {avatarFallbackLetter}
+            </AvatarFallback>
+          </Avatar>
+        </VipAvatarRing>
 
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span
@@ -142,7 +151,7 @@ export function LeaderboardEntryRow({
             </span>
           ) : null}
           {rankNum === 1 && leaderXp !== null ? (
-            <span className="hidden sm:inline-flex shrink-0 rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <span className="hidden sm:inline-flex shrink-0 rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
               Leader
             </span>
           ) : null}
@@ -192,7 +201,7 @@ export function LeaderboardEntryRow({
             isSelfEntry
               ? "text-brand font-bold"
               : rankNum === 1
-                ? "text-amber-600 dark:text-amber-400 font-bold"
+                ? "text-amber-800 dark:text-amber-400 font-bold"
                 : "text-foreground",
           )}
           aria-label={`${entry.xp} XP`}

@@ -1,7 +1,6 @@
 import type {
   CategoryResponseDto,
   QuizListItemDto,
-  TagResponseDto,
 } from "@/lib/api/generated/schemas";
 
 const UUID_V7_RE = /^0192f4d8-[0-9a-f]{4}-7000-8000-[0-9a-f]{12}$/i;
@@ -51,7 +50,6 @@ export function mockQuizListItemDto(
     averageRating: 4.0,
     reviewCount: 5,
     attemptCount: 50,
-    tags: [],
   };
   const merged = { ...base, ...overrides } as QuizListItemDto;
   assertUuidV7(merged.quizId, "quizId");
@@ -72,21 +70,6 @@ export function mockCategoryResponseDto(
   };
   const merged = { ...base, ...overrides } as CategoryResponseDto;
   assertUuidV7(merged.categoryId, "categoryId");
-  return merged;
-}
-
-export function mockTagResponseDto(
-  overrides: MockOverrides = {},
-): TagResponseDto {
-  const base: TagResponseDto = {
-    tagId: uuidV7(1),
-    name: "sample-tag",
-    slug: "sample-tag",
-    createdAt: "2026-07-01T00:00:00.000Z",
-    updatedAt: "2026-07-01T00:00:00.000Z",
-  };
-  const merged = { ...base, ...overrides } as TagResponseDto;
-  assertUuidV7(merged.tagId, "tagId");
   return merged;
 }
 
@@ -124,13 +107,4 @@ export async function renderCategoryCard(props: {
     CategoryCard: (p: AnyRecord) => React.ReactElement;
   };
   return render(mod.CategoryCard(props));
-}
-
-export async function renderTagPill(props: { tag: TagResponseDto }) {
-  const render = await getRender();
-
-  const mod = (await import("@/components/primitives")) as unknown as {
-    TagPill: (p: AnyRecord) => React.ReactElement;
-  };
-  return render(mod.TagPill(props));
 }

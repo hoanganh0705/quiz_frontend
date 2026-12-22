@@ -2,9 +2,6 @@
 
 import { useCallback, useRef } from "react";
 
-import * as Sentry from "@sentry/nextjs";
-
-
 import type {
   GameplayEventEnvelope,
   GameplayEventName,
@@ -66,18 +63,6 @@ export function useSocketEventSequence(
 
       if (compareSeq(sequence, last) > 0) {
         map[event] = sequence;
-
-        Sentry.addBreadcrumb({
-          category: "gameplay:sequence",
-          message: `sequence:accepted`,
-          data: {
-            event,
-            instanceId,
-            sequence,
-            last,
-          },
-          level: "debug",
-        });
       }
     },
     [instanceId],
@@ -94,13 +79,6 @@ export function useSocketEventSequence(
   const reset = useCallback((): void => {
     if (instanceId === null) return;
     registry.current.delete(instanceId);
-
-    Sentry.addBreadcrumb({
-      category: "gameplay:sequence",
-      message: `sequence:reset`,
-      data: { instanceId },
-      level: "info",
-    });
   }, [instanceId]);
 
   const snapshot = useCallback((): SequenceMap => {

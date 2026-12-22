@@ -26,12 +26,14 @@ import {
 import { LOGIN_ROUTE } from "@/shared/config/routes";
 import { cn } from "@/shared/utils/merge-class-names";
 
-import { ReviewEditInline } from "./ReviewEditInline";
-
 export interface ReviewFormProps {
   quizId: string;
 
   onStartAttempt?: () => void;
+
+  hasActiveAttempt?: boolean;
+
+  isStartingAttempt?: boolean;
 
   startAttemptHref?: string;
 
@@ -77,6 +79,8 @@ function validateLocally(
 export function ReviewForm({
   quizId,
   onStartAttempt,
+  hasActiveAttempt,
+  isStartingAttempt,
   startAttemptHref,
   onCreateSuccess,
 }: ReviewFormProps) {
@@ -146,6 +150,8 @@ export function ReviewForm({
     return (
       <ReviewGateNotice
         onStartAttempt={onStartAttempt}
+        hasActiveAttempt={hasActiveAttempt}
+        isStartingAttempt={isStartingAttempt}
         startAttemptHref={startAttemptHref}
       />
     );
@@ -156,12 +162,14 @@ export function ReviewForm({
       return <ReviewFormSkeleton />;
     }
     if (state.kind === "existing-review") {
-      return <ReviewEditInline review={state.review} onDeleted={revalidate} />;
+      return null;
     }
     if (state.kind === "attempt-required") {
       return (
         <ReviewGateNotice
           onStartAttempt={onStartAttempt}
+          hasActiveAttempt={hasActiveAttempt}
+          isStartingAttempt={isStartingAttempt}
           startAttemptHref={startAttemptHref}
         />
       );
@@ -186,14 +194,17 @@ export function ReviewForm({
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs"
       data-testid="review-form"
       onSubmit={(e) => {
         e.preventDefault();
         void handleSubmit();
       }}
     >
-      <label className="text-sm font-medium" htmlFor="review-form-rating">
+      <label
+        className="text-sm font-medium text-foreground"
+        htmlFor="review-form-rating"
+      >
         Your rating
       </label>
       <div
@@ -212,7 +223,7 @@ export function ReviewForm({
           ariaLabel="Rate this quiz"
         />
       </div>
-      {localErrors.rating && (
+      {localErrors.rating ? (
         <p
           role="alert"
           data-testid="review-form-rating-error"
@@ -220,9 +231,12 @@ export function ReviewForm({
         >
           {localErrors.rating}
         </p>
-      )}
+      ) : null}
 
-      <label className="mt-1 text-sm font-medium" htmlFor="review-form-comment">
+      <label
+        className="mt-1 text-sm font-medium text-foreground"
+        htmlFor="review-form-comment"
+      >
         Your review
       </label>
       <Textarea
@@ -244,13 +258,12 @@ export function ReviewForm({
         }
         disabled={isSubmitting}
       />
-      <div className="flex items-center justify-between text-xs tabular-nums">
+      <div className="flex items-center justify-between text-xs font-mono tabular-nums">
         <span
           className={cn(
-            trimmedComment.length === 0
+            trimmedComment.length > MAX_COMMENT_LENGTH || localErrors.comment
               ? "text-destructive"
               : "text-muted-foreground",
-            trimmedComment.length > MAX_COMMENT_LENGTH && "text-destructive",
           )}
           aria-live="polite"
         >
@@ -260,7 +273,7 @@ export function ReviewForm({
           <span
             role="alert"
             data-testid="review-form-comment-error"
-            className="text-destructive"
+            className="font-sans text-destructive"
           >
             {localErrors.comment ?? commentErrorFrom422}
           </span>
@@ -269,14 +282,19 @@ export function ReviewForm({
           <span
             role="alert"
             data-testid="review-form-submit-error"
-            className="ml-2 text-destructive"
+            className="ml-2 font-sans text-destructive"
           >
             {revertedErrorMessage.title}
           </span>
         )}
       </div>
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div className="flex items-center justify-end gap-3 pt-1">
+        {rating === null && trimmedComment.length > 0 ? (
+          <span className="text-xs text-muted-foreground">
+            Select a star rating to post
+          </span>
+        ) : null}
         <Button
           type="submit"
           size="sm"
@@ -289,14 +307,14 @@ export function ReviewForm({
           aria-busy={isSubmitting || undefined}
           data-testid="review-form-submit"
         >
-          {isSubmitting && (
+          {isSubmitting ? (
             <Loader2
-              className="mr-2 animate-spin motion-reduce:animate-none"
+              className="mr-1.5 animate-spin motion-reduce:animate-none"
               size={14}
-              aria-hidden
+              aria-hidden="true"
             />
-          )}
-          Post review
+          ) : null}
+          {isSubmitting ? "Posting…" : "Post review"}
         </Button>
       </div>
     </form>
@@ -306,7 +324,7 @@ export function ReviewForm({
 function ReviewFormSkeleton() {
   return (
     <div
-      className="flex flex-col gap-3 rounded-lg border bg-card/60 p-4 shadow-xs"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card/60 p-5 shadow-xs"
       data-testid="review-form-skeleton"
       aria-busy
       aria-live="polite"
@@ -324,7 +342,7 @@ function ReviewFormSkeleton() {
 function ReviewFormSignInPrompt() {
   return (
     <div
-      className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-sm shadow-xs"
+      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-sm shadow-xs"
       data-testid="review-form-signin"
       role="status"
     >
@@ -334,7 +352,7 @@ function ReviewFormSignInPrompt() {
       </p>
       <Link
         href={LOGIN_ROUTE}
-        className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+        className="w-fit text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         data-testid="review-form-signin-cta"
       >
         Sign in
@@ -347,15 +365,17 @@ function ReviewFormErrorBanner({ onRetry }: { onRetry: () => void }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+      className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
       data-testid="review-form-error"
     >
-      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden />
+      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
       <div className="flex-1">
-        <p className="font-medium">
+        <p className="font-medium text-foreground">
           We couldn&apos;t load your review eligibility.
         </p>
-        <p className="text-xs">Please try again in a moment.</p>
+        <p className="text-xs text-muted-foreground">
+          Please try again in a moment.
+        </p>
       </div>
       <Button
         type="button"
@@ -375,7 +395,7 @@ function ReviewFormConflictNotice(): React.ReactElement {
     <div
       role="status"
       data-testid="review-form-conflict"
-      className="rounded-lg border bg-card p-4 text-sm shadow-xs"
+      className="rounded-xl border border-border bg-card p-5 text-sm shadow-xs"
     >
       <p className="font-medium text-foreground">
         You already have a review for this quiz.

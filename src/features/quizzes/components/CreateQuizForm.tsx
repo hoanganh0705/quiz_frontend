@@ -4,10 +4,10 @@ import { memo, useCallback } from "react";
 
 import {
   BookOpen,
+  FolderTree,
   Image as ImageIcon,
   Rocket,
   SlidersHorizontal,
-  Tags,
 } from "lucide-react";
 import { FormProvider } from "react-hook-form";
 
@@ -18,12 +18,10 @@ import { useToast } from "@/providers/ToastProvider";
 
 import { QuizSlugField } from "@/features/quizzes/components/QuizSlugField";
 import { useCreateQuiz } from "@/features/quizzes/hooks/useCreateQuiz";
-import { useTagSlugsToIds } from "@/features/quizzes/hooks/useTagSlugsToIds";
 
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
 import { ImageUploadField } from "@/features/uploads/components/ImageUploadField";
 import { RichTextArea } from "@/components/primitives/form/RichTextArea";
-import { TagMultiSelect } from "@/components/primitives/form/TagMultiSelect";
 import { TextField } from "@/components/primitives/form/TextField";
 import {
   Card,
@@ -39,7 +37,6 @@ import {
   DURATION_PRESETS,
   QuizSettingsSection,
   SubmitSection,
-  SuggestedTags,
   formatDurationSummary,
 } from "./CreateQuizFormSections";
 
@@ -57,7 +54,6 @@ export const CREATE_QUIZ_FORM_DEFAULT_VALUES: QuizCreateFormValues = {
   isFeatured: null,
   isHidden: null,
   categoryId: null,
-  tagSlugs: [],
   initialVersion: {
     difficulty: "medium",
     durationMs: 60000,
@@ -75,8 +71,6 @@ export interface CreateQuizFormProps {
   isLoadingOptions?: boolean;
 
   categoryOptions?: Array<{ value: string; label: string }>;
-
-  suggestedTags?: string[];
 }
 
 function extractFirstErrorMessage(errors: Record<string, unknown>): string | null {
@@ -96,7 +90,6 @@ export const CreateQuizForm = memo(function CreateQuizForm({
   onSuccess,
   isLoadingOptions = false,
   categoryOptions = [],
-  suggestedTags = [],
 }: CreateQuizFormProps) {
   const toast = useToast();
   const createQuiz = useCreateQuiz({
@@ -107,8 +100,6 @@ export const CreateQuizForm = memo(function CreateQuizForm({
           }
         : undefined,
   });
-
-  const tagResolver = useTagSlugsToIds();
 
   const handleSubmit = useCallback(async () => {
     if (!form.getValues("acknowledgements")) {
@@ -144,24 +135,8 @@ export const CreateQuizForm = memo(function CreateQuizForm({
 
     const values = form.getValues();
 
-    let resolvedTagIds: string[] | undefined;
-    if (values.tagSlugs.length > 0) {
-      const result = await tagResolver.resolve(values.tagSlugs);
-      if (result === null) {
-        toast.push({
-          title: "Could not resolve tags",
-          body: tagResolver.error ?? "Please check your selected tags and try again.",
-          durationMs: 5000,
-          variant: "error",
-        });
-        return;
-      }
-      resolvedTagIds = result;
-    }
-
     try {
       await createQuiz.submit(values, {
-        resolvedTagIds,
         skipAcknowledgements: true,
       });
     } catch (err: unknown) {
@@ -176,7 +151,7 @@ export const CreateQuizForm = memo(function CreateQuizForm({
         pushErrorToast(toast, err, "Quiz creation failed");
       }
     }
-  }, [form, createQuiz, tagResolver, toast]);
+  }, [form, createQuiz, toast]);
 
   const isSubmitting = form.formState.isSubmitting || createQuiz.isSubmitting;
 
@@ -192,13 +167,6 @@ export const CreateQuizForm = memo(function CreateQuizForm({
             ? "Slow down — try again in a minute."
             : "Something went wrong. Please try again.",
         code,
-      };
-    }
-    if (tagResolver.error) {
-      return {
-        title: "Could not resolve tags",
-        body: tagResolver.error,
-        code: "GLOBAL_UNKNOWN",
       };
     }
     return null;
@@ -261,11 +229,11 @@ export const CreateQuizForm = memo(function CreateQuizForm({
             <Card className="border-border/60 bg-card/60 shadow-xs backdrop-blur-xs">
               <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
                 <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
-                  <Tags className="h-5 w-5 text-brand" aria-hidden="true" />
+                  <FolderTree className="h-5 w-5 text-brand" aria-hidden="true" />
                   <span>Discovery & Categorization</span>
                 </CardTitle>
                 <CardDescription className="mt-1 text-xs text-muted-foreground">
-                  Help learners find your quiz by category and topic tags.
+                  Categorize your quiz to help learners find it.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5 p-6">
@@ -274,21 +242,6 @@ export const CreateQuizForm = memo(function CreateQuizForm({
                   categoryOptions={categoryOptions}
                   disabled={isSubmitting}
                 />
-
-                <div className="space-y-2">
-                  <TagMultiSelect<z.ZodType<QuizCreateFormValues>>
-                    name="tagSlugs"
-                    label="Tags"
-                    description="Press Enter or comma to add. Max 10 tags."
-                    max={10}
-                    placeholder="Add tags…"
-                    testId="tag-multi-select"
-                  />
-                  <SuggestedTags
-                    suggestedTags={suggestedTags}
-                    disabled={isSubmitting}
-                  />
-                </div>
               </CardContent>
             </Card>
           </div>
@@ -334,36 +287,36 @@ export const CreateQuizForm = memo(function CreateQuizForm({
                 <QuizSettingsSection disabled={isSubmitting} />
               </CardContent>
             </Card>
-
-            <Card className="border-border/60 bg-card/60 shadow-xs ring-1 ring-brand/10 backdrop-blur-xs">
-              <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-                <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
-                  <Rocket className="h-5 w-5 text-brand" aria-hidden="true" />
-                  <span>Finalize & Create</span>
-                </CardTitle>
-                <CardDescription className="mt-1 text-xs text-muted-foreground">
-                  Confirm settings to initialize the draft and start adding
-                  questions.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5 p-6">
-                <AcknowledgementsField disabled={isSubmitting} />
-                <div className="border-t border-border/40 pt-4">
-                  <SubmitSection isSubmitting={isSubmitting} />
-                </div>
-                <div className="rounded-lg border border-border/40 bg-muted/40 p-3 text-xs text-muted-foreground">
-                  <p className="mb-0.5 font-semibold text-foreground">
-                    What happens next?
-                  </p>
-                  <p>
-                    Saving this draft unlocks the Question Studio, where you can
-                    author questions, set multiple choice answers, and publish.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
+
+        <Card className="border-border/60 bg-card/60 shadow-xs ring-1 ring-brand/10 backdrop-blur-xs">
+          <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
+            <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
+              <Rocket className="h-5 w-5 text-brand" aria-hidden="true" />
+              <span>Finalize & Create</span>
+            </CardTitle>
+            <CardDescription className="mt-1 text-xs text-muted-foreground">
+              Confirm settings to initialize the draft and start adding
+              questions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5 p-6">
+            <AcknowledgementsField disabled={isSubmitting} />
+            <div className="border-t border-border/40 pt-4">
+              <SubmitSection isSubmitting={isSubmitting} />
+            </div>
+            <div className="border-t border-border/40 pt-3 text-xs text-muted-foreground">
+              <p className="mb-0.5 font-semibold text-foreground">
+                What happens next?
+              </p>
+              <p>
+                Saving this draft unlocks the Question Studio, where you can
+                author questions, set multiple choice answers, and publish.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </form>
     </FormProvider>
   );

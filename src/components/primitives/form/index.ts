@@ -22,8 +22,5 @@ export type { FormErrorBannerProps } from "./FormErrorBanner";
 export { RichTextArea } from "./RichTextArea";
 export type { RichTextAreaProps } from "./RichTextArea";
 
-export { TagMultiSelect } from "./TagMultiSelect";
-export type { TagMultiSelectProps } from "./TagMultiSelect";
-
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";

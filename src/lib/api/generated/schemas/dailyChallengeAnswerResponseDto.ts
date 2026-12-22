@@ -21,4 +21,19 @@ export interface DailyChallengeAnswerResponseDto {
    * @nullable
    */
   scorePercent: DailyChallengeAnswerResponseDtoScorePercent;
+  /**
+   * Optional overall explanation for the answered question
+   * @nullable
+   */
+  explanation?: string | null;
+  /**
+   * Optional explanation for the specific option the user selected
+   * @nullable
+   */
+  selectedOptionExplanation?: string | null;
+  /**
+   * Optional explanation for the correct answer option
+   * @nullable
+   */
+  correctOptionExplanation?: string | null;
 }

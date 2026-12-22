@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { CreateInitialQuizVersionDtoDifficulty } from "@/lib/api/generated/schemas/createInitialQuizVersionDtoDifficulty";
-import { SLUG_REGEX, tagSlugSchema } from "@/lib/forms/regex";
+import { SLUG_REGEX } from "@/lib/forms/regex";
 import {
   STORAGE_PUBLIC_ID_INVALID_MESSAGE,
   STORAGE_PUBLIC_ID_TAIL_PATTERN,
@@ -61,10 +61,6 @@ export const quizCreateFormSchema = z.object({
   isHidden: z.boolean().nullable().optional(),
   categoryId: z.string().uuid().nullable().optional(),
 
-  tagSlugs: z
-    .array(tagSlugSchema)
-    .max(10, "At most 10 tags per quiz.")
-    .default([]),
   initialVersion: initialQuizVersionFormSchema,
 
   acknowledgements: z.boolean().default(false).optional(),

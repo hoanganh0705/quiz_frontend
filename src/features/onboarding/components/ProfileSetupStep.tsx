@@ -2,13 +2,16 @@
 
 import { memo, useCallback } from "react";
 
+import { ArrowLeft, ArrowRight, User } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { Textarea } from "@/components/ui/Textarea";
-import { OnboardingProfile } from "@/features/onboarding/types";
+
 import { cn } from "@/shared/utils/merge-class-names";
-import { ArrowLeft, ArrowRight, User } from "lucide-react";
+
+import type { OnboardingProfile } from "@/features/onboarding/types";
 
 interface ProfileSetupStepProps {
   profile: OnboardingProfile;
@@ -23,42 +26,21 @@ const experienceLevels = [
     value: "beginner",
     label: "Beginner",
     emoji: "🌱",
-    description: "Just starting my quiz journey",
+    description: "Start with approachable, easy-difficulty quizzes",
   },
   {
     value: "intermediate",
     label: "Intermediate",
     emoji: "🌿",
-    description: "I enjoy quizzes regularly",
+    description: "Balanced medium-difficulty challenges",
   },
   {
     value: "advanced",
     label: "Advanced",
     emoji: "🌳",
-    description: "Quiz master in the making",
+    description: "Tough hard-difficulty quizzes for veterans",
   },
 ] as const;
-
-const avatarOptions = [
-  "👤",
-  "👩",
-  "👨",
-  "🧑",
-  "👧",
-  "👦",
-  "🦊",
-  "🐱",
-  "🐶",
-  "🐼",
-  "🦁",
-  "🐨",
-  "🤖",
-  "👽",
-  "🎭",
-  "🦄",
-  "🐲",
-  "🦋",
-];
 
 export const ProfileSetupStep = memo(function ProfileSetupStep({
   profile,
@@ -83,47 +65,15 @@ export const ProfileSetupStep = memo(function ProfileSetupStep({
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-          Set up your profile 👋
+          Set up your profile
         </h2>
         <p className="text-muted-foreground">
-          Tell us a bit about yourself to personalize your experience
+          Choose your display name, bio, and preferred difficulty for
+          recommendations
         </p>
       </div>
 
       <div className="space-y-6">
-        {/* Avatar Selection */}
-        <div className="space-y-3">
-          <Label className="text-sm font-medium">Choose an avatar</Label>
-          <div
-            className="flex flex-wrap gap-2 justify-center p-4 rounded-xl border border-border bg-card"
-            role="group"
-            aria-label="Avatar selection"
-          >
-            {avatarOptions.map((avatar) => (
-              <button
-                key={avatar}
-                onClick={() => updateField("avatar", avatar)}
-                className={cn(
-                  "w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all",
-                  "hover:scale-110 hover:bg-brand/10",
-                  profile.avatar === avatar
-                    ? "bg-brand/20 ring-2 ring-brand ring-offset-2 ring-offset-background"
-                    : "bg-muted",
-                )}
-                aria-label={`Select avatar ${avatar}`}
-                aria-pressed={profile.avatar === avatar}
-              >
-                {avatar}
-              </button>
-            ))}
-          </div>
-          {!profile.avatar && (
-            <p className="text-xs text-muted-foreground text-center">
-              Select an avatar or we&apos;ll use a default one
-            </p>
-          )}
-        </div>
-
         {/* Display Name */}
         <div className="space-y-2">
           <Label htmlFor="displayName" className="text-sm font-medium">
@@ -158,79 +108,71 @@ export const ProfileSetupStep = memo(function ProfileSetupStep({
           </Label>
           <Textarea
             id="bio"
-            placeholder="Tell us something about yourself..."
+            placeholder="Tell others a bit about yourself..."
             value={profile.bio}
             onChange={(e) => updateField("bio", e.target.value)}
+            maxLength={150}
             rows={3}
-            maxLength={200}
-            className="resize-none"
           />
-          <p className="text-xs text-muted-foreground text-right">
-            {profile.bio.length}/200
+          <p className="text-xs text-muted-foreground">
+            {profile.bio.length}/150 characters
           </p>
         </div>
 
-        {/* Experience Level */}
+        {/* Experience Level — drives recommended quiz difficulty in the next step */}
         <div className="space-y-3">
-          <Label className="text-sm font-medium">Quiz experience level</Label>
+          <Label className="text-sm font-medium">
+            Preferred quiz difficulty
+          </Label>
           <div
             className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-            role="group"
-            aria-label="Experience level selection"
+            role="radiogroup"
+            aria-label="Preferred quiz difficulty"
           >
-            {experienceLevels.map((level) => (
-              <button
-                key={level.value}
-                onClick={() => updateField("experienceLevel", level.value)}
-                className={cn(
-                  "p-4 rounded-xl border-2 transition-all text-left",
-                  "hover:border-brand/50",
-                  profile.experienceLevel === level.value
-                    ? "border-brand bg-brand/10"
-                    : "border-border bg-card",
-                )}
-                aria-label={`${level.label}: ${level.description}`}
-                aria-pressed={profile.experienceLevel === level.value}
-              >
-                <div className="text-2xl mb-2" aria-hidden="true">
-                  {level.emoji}
-                </div>
-                <div className="font-medium text-foreground text-sm">
-                  {level.label}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {level.description}
-                </div>
-              </button>
-            ))}
+            {experienceLevels.map((level) => {
+              const isSelected = profile.experienceLevel === level.value;
+              return (
+                <button
+                  key={level.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => updateField("experienceLevel", level.value)}
+                  className={cn(
+                    "p-4 rounded-xl border text-left transition-all",
+                    "hover:border-brand/50",
+                    isSelected
+                      ? "border-brand bg-brand/10 ring-1 ring-brand"
+                      : "border-border bg-card",
+                  )}
+                >
+                  <span className="text-2xl block mb-2" aria-hidden="true">
+                    {level.emoji}
+                  </span>
+                  <span className="font-semibold text-sm text-foreground block">
+                    {level.label}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1 block">
+                    {level.description}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav
-        className="flex justify-between items-center pt-4"
-        aria-label="Step navigation"
-      >
-        <Button
-          variant="outline"
-          onClick={onBack}
-          className="flex items-center gap-2"
-          aria-label="Go back to previous step"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+      <div className="flex items-center justify-between pt-4">
+        <Button type="button" variant="outline" onClick={onBack}>
+          <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
           Back
         </Button>
-        <Button
-          onClick={onNext}
-          disabled={!canProceed}
-          className="bg-brand hover:bg-brand-hover text-white flex items-center gap-2"
-          aria-label="Continue to next step"
-        >
+        <Button type="button" onClick={onNext} disabled={!canProceed}>
           Continue
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
         </Button>
-      </nav>
+      </div>
     </div>
   );
 });

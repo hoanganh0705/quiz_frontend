@@ -7,7 +7,6 @@ import { CardTitle } from "@/components/ui/Card";
 
 import { BadgeGallery } from "../BadgeGallery";
 import { RankingPanel } from "../RankingPanel";
-import { FlairManagementCard } from "./FlairManagementCard";
 
 export const AchievementsTab = memo(function AchievementsTab({
   refreshInterval,
@@ -16,9 +15,6 @@ export const AchievementsTab = memo(function AchievementsTab({
 }) {
   return (
     <div className="mt-6 space-y-6">
-      {/* Active Flair */}
-      <FlairManagementCard />
-
       {/* Ranking Section */}
       <RankingPanel refreshInterval={refreshInterval} />
 

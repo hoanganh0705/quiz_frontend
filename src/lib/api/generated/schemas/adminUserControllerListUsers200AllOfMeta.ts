@@ -5,8 +5,8 @@
  * REST API for the quiz application
  * OpenAPI spec version: 1.0
  */
-import type { OffsetPaginationMetaDto } from './offsetPaginationMetaDto';
+import type { OffsetPagination } from './offsetPagination';
 
 export type AdminUserControllerListUsers200AllOfMeta = {
-  pagination?: OffsetPaginationMetaDto;
+  pagination?: OffsetPagination;
 };

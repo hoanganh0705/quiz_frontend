@@ -15,5 +15,4 @@ export type AttemptSummaryResponseDtoContextType = typeof AttemptSummaryResponse
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const AttemptSummaryResponseDtoContextType = {
   solo: 'solo',
-  tournament: 'tournament',
 } as const;

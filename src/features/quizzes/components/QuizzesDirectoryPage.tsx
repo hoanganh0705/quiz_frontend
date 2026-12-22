@@ -11,8 +11,8 @@
  *     (back/forward navigation, shared links).
  *   - The in-memory `useQuizFiltersStore` — single source of truth for
  *     the in-memory filter state.
- *   - `<FilterBar />` slot primitive — renders the four filter
- *     affordances (category / sort / difficulty / tag multi-select).
+ *   - `<FilterBar />` slot primitive — renders the three filter
+ *     affordances (category / sort / difficulty).
  *     The primitive accepts `state` from the store + `onChange` that
  *     dispatches a `setFilter` per changed field.
  *   - `<QuizListingStrip />` (twice) — the supplementary strips above
@@ -48,7 +48,6 @@
  * `QuizCatalogMainContent` does this).
  */
 
-import { useMemo } from "react";
 import Link from "next/link";
 
 import { Flame, Sparkles, TrendingUp, Users } from "lucide-react";
@@ -67,7 +66,6 @@ import { useQuizFiltersUrlSync } from "@/features/quizzes/hooks/useQuizFiltersUr
 import { useQuizzesList } from "@/features/quizzes/hooks/useQuizzesList";
 import { useQuizzesPopular } from "@/features/quizzes/hooks/useQuizzesPopular";
 import { useQuizzesTrending } from "@/features/quizzes/hooks/useQuizzesTrending";
-import { useTagsPopular } from "@/features/tags/hooks";
 
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";
@@ -99,20 +97,9 @@ export function QuizzesDirectoryPage({
     resetFilters,
   } = useQuizFiltersUrlSync(initialState);
 
-  // ─── Data: categories for the dropdown, tags for the multi-select ───
+  // ─── Data: categories for the dropdown ───
 
   const { categories: rankedCategories } = useCategoriesRanked({ limit: 50 });
-
-  const { tags: popularTags } = useTagsPopular({ limit: 40 });
-  const tags = useMemo(
-    () =>
-      popularTags.map((t) => ({
-        tagId: t.tagId,
-        slug: t.slug,
-        name: t.name,
-      })),
-    [popularTags],
-  );
 
   // ─── Data: popular / trending strips ─────────────────────────────────
 
@@ -148,10 +135,6 @@ export function QuizzesDirectoryPage({
         >
           All Quizzes
         </h1>
-        <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
-          Browse published quizzes. Jump into what&apos;s trending or use the
-          filters below to narrow down by category, tag, or difficulty.
-        </p>
       </header>
 
       {/* Discovery Launchpad Rails */}
@@ -175,10 +158,13 @@ export function QuizzesDirectoryPage({
 
       {/* Catalog & Filter Workspace */}
       <section className="space-y-6" aria-label="Quiz directory">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border/80 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-brand shrink-0" aria-hidden="true" />
+              <Sparkles
+                className="h-5 w-5 text-brand shrink-0"
+                aria-hidden="true"
+              />
               <h2
                 id="catalog-heading"
                 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground"
@@ -187,13 +173,17 @@ export function QuizzesDirectoryPage({
               </h2>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Filter by topic, sort by popularity or freshness, and find your
+              Filter by category, sort by popularity or freshness, and find your
               next challenge.
             </p>
           </div>
           {items.length > 0 && !isLoading ? (
             <span className="text-xs text-muted-foreground font-medium">
-              Showing <span className="text-foreground font-semibold">{items.length}</span> quizzes
+              Showing{" "}
+              <span className="text-foreground font-semibold">
+                {items.length}
+              </span>{" "}
+              quizzes
             </span>
           ) : null}
         </div>
@@ -206,7 +196,6 @@ export function QuizzesDirectoryPage({
           <FilterBar
             state={state}
             categories={rankedCategories}
-            tags={tags}
             onChange={setFilters}
           />
         </div>
@@ -280,7 +269,6 @@ export function QuizzesDirectoryPage({
 function hasActiveFilters(state: QuizFilterUrlState): boolean {
   return Boolean(
     state.categoryId ||
-    (state.tagSlugs && state.tagSlugs.length > 0) ||
     state.sort ||
     (state.difficulty && state.difficulty !== "all"),
   );
@@ -371,15 +359,21 @@ function QuizListingStrip({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
           {variant === "trending" ? (
-            <TrendingUp className="h-4 w-4 text-brand shrink-0" aria-hidden="true" />
+            <TrendingUp
+              className="h-4 w-4 text-brand shrink-0"
+              aria-hidden="true"
+            />
           ) : (
-            <Flame className="h-4 w-4 text-amber-500 shrink-0" aria-hidden="true" />
+            <Flame
+              className="h-4 w-4 text-amber-500 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span>{title}</span>
         </h2>
       </div>
       {showSkeleton ? (
-        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 px-0.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 -mx-3 px-3 scroll-px-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {Array.from({ length: STRIP_LIMIT }).map((_, i) => (
             <div
               key={i}
@@ -407,7 +401,7 @@ function QuizListingStrip({
           </span>
         </div>
       ) : quizzes.length === 0 ? null : (
-        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 px-0.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 -mx-3 px-3 scroll-px-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {quizzes.map((quiz) => (
             <Link
               key={quiz.quizId}

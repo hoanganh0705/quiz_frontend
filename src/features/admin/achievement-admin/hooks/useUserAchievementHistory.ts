@@ -1,98 +1,74 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+
+import { useInfiniteQuery } from "@tanstack/react-query";
+
+import { ApiError, coerceToApiError } from "@/lib/api";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError } from "@/lib/api/core/ApiError";
-
-import { getUserAchievementHistory } from "@/features/achievements/services/achievements.service";
-import type {
-  AdminAchievementHistoryItemDto,
-  OffsetPaginationMetaDto,
-} from "@/lib/api/generated/schemas";
+import {
+  getUserAchievementHistory,
+  type UserAchievementHistoryPageResponse,
+} from "@/features/achievements/services/achievements.service";
 
 import { validateUserId } from "../validation";
 
-const DEFAULT_LIMIT = 20;
+import type { AdminAchievementHistoryItemDto } from "@/lib/api/generated/schemas";
 
+const DEFAULT_LIMIT = 20;
 const ADMIN_HISTORY_CACHE_KEY = "admin-achievement-history" as const;
 
 export interface UseUserAchievementHistoryResult {
   readonly history: readonly AdminAchievementHistoryItemDto[];
-
   readonly hasMore: boolean;
-
   readonly isLoading: boolean;
-
   readonly isLoadingMore: boolean;
-
   readonly error: ApiError | null;
-
   readonly rateLimitedUntil: string | null;
-
   readonly mutate: () => void;
-
   readonly loadMore: () => void;
 }
-
-type AdminHistoryWireResponse = {
-  data?: AdminAchievementHistoryItemDto[];
-  meta?: { pagination?: OffsetPaginationMetaDto };
-};
 
 export function useUserAchievementHistory(
   userId: string | null,
 ): UseUserAchievementHistoryResult {
-  const isDisabled =
-    userId === null || validateUserId(userId).ok === false;
+  const isDisabled = userId === null || validateUserId(userId).ok === false;
 
-  const [page, setPage] = useState(0);
-
-  const [allItems, setAllItems] = useState<AdminAchievementHistoryItemDto[]>(
-    [],
-  );
-
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  const key = useMemo(
+  const queryKey = useMemo(
     () =>
       isDisabled
         ? ([ADMIN_HISTORY_CACHE_KEY, "disabled"] as const)
-        : ([ADMIN_HISTORY_CACHE_KEY, userId, page] as const),
-    [isDisabled, userId, page],
+        : ([ADMIN_HISTORY_CACHE_KEY, userId] as const),
+    [isDisabled, userId],
   );
 
-  const fetcher = useCallback(async (): Promise<AdminHistoryWireResponse> => {
-    if (isDisabled) {
-      return {
-        data: [],
-        meta: {
-          pagination: {
-            kind: "offset",
-            page: 0,
-            limit: DEFAULT_LIMIT,
-            total: 0,
-            hasMore: false,
-          },
-        },
-      };
-    }
-    const result = await getUserAchievementHistory(userId!, {
-      offset: page * DEFAULT_LIMIT,
-      limit: DEFAULT_LIMIT,
-    });
-    return result as unknown as AdminHistoryWireResponse;
-  }, [isDisabled, userId, page]);
-
   const queryClient = getQueryClient();
-  const { data, error, isLoading, refetch } = useQuery<
-    AdminHistoryWireResponse,
-    ApiError
+  const query = useInfiniteQuery<
+    UserAchievementHistoryPageResponse,
+    ApiError,
+    { pages: UserAchievementHistoryPageResponse[]; pageParams: number[] },
+    typeof queryKey,
+    number
   >(
     {
-      queryKey: key,
-      queryFn: fetcher,
+      queryKey,
+      initialPageParam: 0,
+      queryFn: async ({ pageParam }) => {
+        if (isDisabled || !userId) {
+          return { items: [] };
+        }
+        return getUserAchievementHistory(userId, {
+          offset: pageParam * DEFAULT_LIMIT,
+          limit: DEFAULT_LIMIT,
+        });
+      },
+      getNextPageParam: (lastPage, allPages) => {
+        if (lastPage.pagination?.hasMore) {
+          return allPages.length;
+        }
+        return undefined;
+      },
       enabled: !isDisabled,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
@@ -101,36 +77,66 @@ export function useUserAchievementHistory(
   );
 
   const history = useMemo<readonly AdminAchievementHistoryItemDto[]>(() => {
-    if (!data?.data) return [];
-    const incoming = data.data;
-    if (page === 0) return incoming;
+    if (!query.data?.pages) return [];
+    const seen = new Set<string>();
+    const merged: AdminAchievementHistoryItemDto[] = [];
+    for (const page of query.data.pages) {
+      for (const item of page.items) {
+        if (!seen.has(item.userBadgeId)) {
+          seen.add(item.userBadgeId);
+          merged.push(item);
+        }
+      }
+    }
+    return merged;
+  }, [query.data]);
 
-    const seen = new Set(allItems.map((i) => i.userBadgeId));
-    const newItems = incoming.filter((i) => !seen.has(i.userBadgeId));
-    return [...allItems, ...newItems];
-  }, [data, page, allItems]);
+  const error = useMemo<ApiError | null>(
+    () => (query.error ? coerceToApiError(query.error) : null),
+    [query.error],
+  );
 
-  const hasMore = data?.meta?.pagination?.hasMore ?? false;
+  const rateLimitedUntil = useMemo<string | null>(() => {
+    if (error?.status !== 429) return null;
+    const retryAfter = (
+      error.data as { extensions?: { retryAfter?: number | string } } | undefined
+    )?.extensions?.retryAfter;
+    if (typeof retryAfter === "number" && Number.isFinite(retryAfter)) {
+      const baseTime = query.errorUpdatedAt || 0;
+      return baseTime > 0
+        ? new Date(baseTime + retryAfter * 1000).toISOString()
+        : null;
+    }
+    if (typeof retryAfter === "string" && retryAfter.length > 0) {
+      return retryAfter;
+    }
+    return null;
+  }, [error, query.errorUpdatedAt]);
 
   const loadMore = useCallback(() => {
-    if (hasMore && !isLoading && !isLoadingMore) {
-      setIsLoadingMore(true);
-      setAllItems((prev) => (page === 0 ? (data?.data ?? []) : prev));
-      setPage((p) => p + 1);
+    if (
+      !isDisabled &&
+      query.hasNextPage &&
+      !query.isFetching &&
+      !query.isFetchingNextPage
+    ) {
+      void query.fetchNextPage();
     }
-  }, [hasMore, isLoading, isLoadingMore, page, data?.data]);
+  }, [isDisabled, query]);
 
   const mutate = useCallback(() => {
-    void refetch();
-  }, [refetch]);
+    if (!isDisabled) {
+      void query.refetch();
+    }
+  }, [isDisabled, query]);
 
   return {
     history,
-    hasMore,
-    isLoading: !isDisabled && isLoading,
-    isLoadingMore,
-    error: error ?? null,
-    rateLimitedUntil: null,
+    hasMore: Boolean(!isDisabled && query.hasNextPage),
+    isLoading: !isDisabled && query.isLoading,
+    isLoadingMore: !isDisabled && query.isFetchingNextPage,
+    error,
+    rateLimitedUntil,
     mutate,
     loadMore,
   };

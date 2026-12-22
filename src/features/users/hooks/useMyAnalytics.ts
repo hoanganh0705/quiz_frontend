@@ -14,8 +14,6 @@ export interface UseMyAnalyticsReturn {
     totalTimeSpentMinutes: number;
     currentStreak: number;
     longestStreak: number;
-    tournamentsPlayed: number;
-    tournamentsWon: number;
   } | null;
   isLoading: boolean;
   error: Error | null;
@@ -47,8 +45,6 @@ export function useMyAnalytics(): UseMyAnalyticsReturn {
         totalTimeSpentMinutes: data.totalTimeSpentMinutes ?? 0,
         currentStreak: data.currentStreak ?? 0,
         longestStreak: data.longestStreak ?? 0,
-        tournamentsPlayed: data.tournamentsPlayed ?? 0,
-        tournamentsWon: data.tournamentsWon ?? 0,
       }
     : null;
 

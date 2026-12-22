@@ -12,6 +12,8 @@ export interface CreateQuestionDto {
 
   questionText: string;
 
+  explanation?: string | null;
+
   imageUrl?: string | null;
 
   questionType?: QuestionType;
@@ -25,6 +27,8 @@ export interface CreateAnswerOptionDto {
   value: string;
 
   isCorrect: boolean;
+
+  explanation?: string | null;
 }
 
 export interface BulkCreateQuestionsDto {
@@ -62,8 +66,12 @@ export const QUESTION_VALIDATION = {
   TEXT_MIN: 1,
   TEXT_MAX: 1000,
 
+  EXPLANATION_MAX: 2000,
+
   OPTION_TEXT_MIN: 1,
   OPTION_TEXT_MAX: 200,
+
+  OPTION_EXPLANATION_MAX: 1000,
 
   OPTIONS_MIN: 2,
   OPTIONS_MAX: 6,

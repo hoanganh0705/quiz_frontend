@@ -157,10 +157,6 @@ function NotificationCenterPageLive({
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Notifications
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Stay updated on quiz invites, achievements, friend activity, and
-              more.
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="sm">

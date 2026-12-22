@@ -218,7 +218,7 @@ export function VietQrCard({
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base font-bold">
               <QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>Scan VietQR to Pay</span>
+              <span>Scan QR Code to Pay</span>
             </CardTitle>
             <span
               className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-amber-800 dark:text-amber-300"
@@ -240,13 +240,13 @@ export function VietQrCard({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={qrDataUrl}
-                alt={`VietQR code for ${order.productName}`}
+                alt={`Payment QR code for ${order.productName}`}
                 className="h-[260px] w-[260px]"
               />
             ) : qrError ? (
               <p className="text-center text-xs text-slate-600 px-4">
-                QR preview unavailable. Use the bank details on the right or open
-                PayOS directly.
+                QR preview unavailable. Use the bank transfer details on the
+                right or open the payment page directly.
               </p>
             ) : (
               <Loader2
@@ -287,7 +287,7 @@ export function VietQrCard({
                 rel="noopener noreferrer"
               >
                 <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                Open PayOS / Banking App
+                Open Payment Page
               </a>
             </Button>
           ) : null}
@@ -301,8 +301,8 @@ export function VietQrCard({
             Manual Bank Transfer Details
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Keep the exact transfer amount and memo unchanged so PayOS confirms
-            your coins automatically within seconds.
+            Keep the exact transfer amount and memo unchanged so your payment is
+            confirmed automatically within seconds.
           </p>
         </CardHeader>
 
@@ -345,7 +345,7 @@ export function VietQrCard({
               aria-hidden="true"
             />
             <span>
-              Your coins are credited automatically the moment your transfer
+              Your order is fulfilled automatically the moment your transfer
               clears — even if you close this tab.
             </span>
           </div>
@@ -394,8 +394,8 @@ export function VietQrCard({
             <AlertDialogTitle>Cancel this payment order?</AlertDialogTitle>
             <AlertDialogDescription>
               Only cancel if you have not completed the bank transfer yet. If you
-              already transferred funds, keep this page open so your coins can be
-              credited automatically.
+              already transferred funds, keep this page open so your order can be
+              confirmed automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

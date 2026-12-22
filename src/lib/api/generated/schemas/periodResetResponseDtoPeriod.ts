@@ -17,5 +17,5 @@ export const PeriodResetResponseDtoPeriod = {
   daily: 'daily',
   weekly: 'weekly',
   monthly: 'monthly',
-  all_time: 'all_time',
+  all: 'all',
 } as const;

@@ -1,8 +1,7 @@
 "use client";
 
-import { AlertTriangle, Loader2, MessageSquare } from "lucide-react";
+import { AlertTriangle, Loader2, Star } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 
@@ -11,7 +10,10 @@ import {
   ReviewItemSkeleton,
 } from "@/features/reviews/components/ReviewItem";
 import { useQuizReviews } from "@/features/reviews/hooks/useQuizReviews";
-import { type MyReviewDto, type ReviewDto } from "@/features/reviews/types";
+
+import { Button } from "@/components/ui/Button";
+
+import type { MyReviewDto, ReviewDto } from "@/features/reviews/types";
 
 export interface ReviewsListProps {
   quizId: string;
@@ -54,22 +56,27 @@ export function ReviewsList({
       ) : items.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="flex flex-col gap-4" data-testid="reviews-list-items">
-          {(items as readonly ReviewDto[]).map((review) => (
-            <ReviewItem
-              key={review.reviewId}
-              review={review}
-              currentUserId={currentUserId}
-              ownerReview={
-                ownerReviewId === review.reviewId
-                  ? (ownerReview ?? undefined)
-                  : undefined
-              }
-              onDeleted={onOwnerDeleted}
-            />
-          ))}
+        <div className="flex flex-col gap-3">
+          <div
+            className="flex max-h-[32rem] flex-col gap-3 overflow-y-auto pr-1"
+            data-testid="reviews-list-items"
+          >
+            {(items as readonly ReviewDto[]).map((review) => (
+              <ReviewItem
+                key={review.reviewId}
+                review={review}
+                currentUserId={currentUserId}
+                ownerReview={
+                  ownerReviewId === review.reviewId
+                    ? (ownerReview ?? undefined)
+                    : undefined
+                }
+                onDeleted={onOwnerDeleted}
+              />
+            ))}
+          </div>
 
-          {hasMore && (
+          {hasMore ? (
             <div className="flex justify-center pt-1">
               <Button
                 type="button"
@@ -80,17 +87,17 @@ export function ReviewsList({
                 aria-busy={isLoadingMore || undefined}
                 data-testid="reviews-list-load-more"
               >
-                {isLoadingMore && (
+                {isLoadingMore ? (
                   <Loader2
                     className="mr-2 animate-spin motion-reduce:animate-none"
                     size={14}
-                    aria-hidden
+                    aria-hidden="true"
                   />
-                )}
+                ) : null}
                 Load more reviews
               </Button>
             </div>
-          )}
+          ) : null}
         </div>
       )}
     </section>
@@ -110,17 +117,15 @@ function SkeletonRows() {
 function EmptyState() {
   return (
     <div
-      className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-card/40 p-10 text-center text-sm text-muted-foreground"
+      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground"
       data-testid="reviews-list-empty"
       role="status"
     >
-      <MessageSquare
-        size={28}
-        aria-hidden
-        className="text-muted-foreground/70"
-      />
+      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Star size={20} aria-hidden="true" />
+      </div>
       <p className="font-medium text-foreground">{EMPTY_COPY}</p>
-      <p className="max-w-sm text-xs">
+      <p className="max-w-sm text-xs text-muted-foreground">
         Share what you liked and what could be better — your review will appear
         here.
       </p>
@@ -139,13 +144,15 @@ function ListErrorBanner({
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+      className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
       data-testid="reviews-list-error"
     >
-      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden />
+      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
       <div className="flex-1">
-        <p className="font-medium">{copy?.title ?? "Reviews unavailable"}</p>
-        <p className="text-xs">
+        <p className="font-medium text-foreground">
+          {copy?.title ?? "Reviews unavailable"}
+        </p>
+        <p className="text-xs text-muted-foreground">
           {copy?.body ?? "Please try again in a moment."}
         </p>
       </div>

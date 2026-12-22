@@ -1,8 +1,8 @@
-const UUID_V4_REGEX_SOURCE =
-  "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
+const UUID_REGEX_SOURCE =
+  "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
 
 export const REPORT_ID_UUID_REGEX: RegExp = new RegExp(
-  UUID_V4_REGEX_SOURCE,
+  UUID_REGEX_SOURCE,
   "i",
 );
 

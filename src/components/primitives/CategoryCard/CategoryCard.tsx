@@ -43,7 +43,7 @@ export function CategoryCard({
         "data-category-slug": category.slug,
       }}
       meta={
-        <span className="tabular-nums font-mono text-xs text-muted-foreground/75 group-hover:text-muted-foreground transition-colors">
+        <span className="tabular-nums font-mono text-xs text-muted-foreground group-hover:text-foreground transition-colors">
           /{category.slug}
         </span>
       }

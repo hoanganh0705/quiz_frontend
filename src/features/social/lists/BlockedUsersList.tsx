@@ -189,9 +189,6 @@ export function BlockedUsersList(): ReactElement {
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Blocked Users
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Manage accounts you have blocked across QuizHub.
-          </p>
         </header>
         <SocialListEmptyState kind="blocked" viewerIsOwner={true} />
       </div>
@@ -208,22 +205,30 @@ export function BlockedUsersList(): ReactElement {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
           Blocked Users
         </h1>
-        <p className="text-sm sm:text-base text-muted-foreground">
-          Manage accounts you have blocked across QuizHub.
-        </p>
       </header>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {users.map((blocked) => (
-          <li key={blocked.userId}>
-            <SocialListRow user={blocked} variant="blocked" />
-            <span className="text-xs text-muted-foreground">
-              Blocked since {blocked.since.slice(0, 10)}
-            </span>
-            {showUnblockAffordance ? (
-              <BlockedUserRowWithUnblock
-                userId={blocked.userId}
-                displayName={blocked.user.displayName ?? blocked.user.userName}
+          <li
+            key={blocked.userId}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-3.5"
+          >
+            <div className="min-w-0 flex-1 space-y-1">
+              <SocialListRow
+                user={blocked}
+                variant="blocked"
+                className="p-0 hover:bg-transparent"
               />
+              <p className="text-xs text-muted-foreground">
+                Blocked since {blocked.since.slice(0, 10)}
+              </p>
+            </div>
+            {showUnblockAffordance ? (
+              <div className="shrink-0">
+                <BlockedUserRowWithUnblock
+                  userId={blocked.userId}
+                  displayName={blocked.user.displayName ?? blocked.user.userName}
+                />
+              </div>
             ) : null}
           </li>
         ))}

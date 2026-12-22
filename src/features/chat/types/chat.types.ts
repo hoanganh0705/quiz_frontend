@@ -12,6 +12,7 @@ export const CHAT_WS_EVENTS = {
   MESSAGE: "chat:message",
   READ: "chat:read",
   MESSAGE_DELETED: "chat:message_deleted",
+  REACTION: "chat:reaction",
   TYPING: "chat:typing",
   PRESENCE: "chat:presence",
 } as const;
@@ -54,6 +55,12 @@ export interface ConversationSummary {
   readonly updatedAt: string;
 }
 
+export interface DirectMessageReaction {
+  readonly emoji: string;
+  readonly userId: string;
+  readonly createdAt: string;
+}
+
 export interface DirectMessage {
   readonly id: string;
   readonly messageId: string;
@@ -63,6 +70,7 @@ export interface DirectMessage {
   readonly content: string;
   readonly deletedAt: string | null;
   readonly createdAt: string;
+  readonly reactions?: readonly DirectMessageReaction[];
   readonly deliveryState?: DirectMessageDeliveryState;
 }
 
@@ -95,6 +103,12 @@ export interface ChatMessageDeletedEventPayload {
   readonly conversationId: string;
   readonly messageId: string;
   readonly deletedAt: string;
+}
+
+export interface ChatMessageReactionEventPayload {
+  readonly conversationId: string;
+  readonly messageId: string;
+  readonly reactions: readonly DirectMessageReaction[];
 }
 
 export interface ChatTypingEventPayload {

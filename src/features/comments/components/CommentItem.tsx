@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { Flag, Loader2 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/shared/utils/merge-class-names";
 import { formatRelativeTime } from "@/shared/utils/date-utils";
+import { cn } from "@/shared/utils/merge-class-names";
+
+import { VipAvatarRing } from "@/features/vip";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import { CommentDeletedPlaceholder } from "./CommentDeletedPlaceholder";
 import { CommentEditInline } from "./CommentEditInline";
 import { CommentReplyForm } from "./CommentReplyForm";
 import { CommentReportDialog } from "./CommentReportDialog";
 import { CommentVoteButtons } from "./CommentVoteButtons";
+
 import type {
   CommentItem as CommentItemType,
   CommentThreadItem,
@@ -23,7 +26,7 @@ import type {
 export interface CommentItemProps {
   comment: CommentThreadItem | CommentItemType;
 
-  depth?: 0 | 1;
+  depth?: number;
 
   currentUserId?: string | null;
 
@@ -32,6 +35,12 @@ export interface CommentItemProps {
   onDeleted?: (commentId: string) => void;
 
   onReplied?: (parentCommentId: string) => void;
+
+  /** Root thread ID where replies to this comment should attach (keeps threads flat at 2 levels). */
+  replyParentCommentId?: string;
+
+  /** Reply count of the root thread (used for thread reply-cap checks). */
+  replyTargetRepliesCount?: number;
 
   quizId: string;
 
@@ -49,6 +58,8 @@ export function CommentItem({
   isAuthenticated,
   onDeleted,
   onReplied,
+  replyParentCommentId,
+  replyTargetRepliesCount,
   quizId,
   className,
 }: CommentItemProps) {
@@ -56,7 +67,7 @@ export function CommentItem({
   const [reported, setReported] = useState(false);
 
   const isOwner = currentUserId === comment.authorId;
-  const isReply = depth === 1;
+  const isReply = depth > 0;
   const isDeleted = comment.deletedAt !== null;
   const isHidden = comment.isHidden;
 
@@ -72,8 +83,7 @@ export function CommentItem({
   return (
     <article
       className={cn(
-        "flex flex-col gap-3",
-        isReply && "opacity-90",
+        "flex items-start gap-2.5",
         isDeleted && "opacity-75",
         className,
       )}
@@ -83,30 +93,84 @@ export function CommentItem({
       data-deleted={isDeleted ? "true" : "false"}
       data-hidden={isHidden ? "true" : "false"}
     >
-      {/* ─── Header: avatar + author + timestamp ───────────────────── */}
-      <header className="flex items-start gap-3">
-        <Avatar className="h-8 w-8 shrink-0" aria-hidden>
+      {/* ─── Left: Avatar ──────────────────────────────────────────── */}
+      <VipAvatarRing
+        isVip={Boolean(comment.author?.isVip)}
+        size="sm"
+        gapClassName="bg-card"
+        className="relative z-10"
+      >
+        <Avatar
+          className={cn(
+            "relative z-10 shrink-0",
+            !comment.author?.isVip && "ring-2 ring-card",
+            isReply ? "size-7" : "size-9",
+          )}
+          aria-hidden="true"
+        >
           {authorAvatarUrl ? (
             <AvatarImage src={authorAvatarUrl} alt={authorDisplayName} />
           ) : null}
-          <AvatarFallback className="text-xs">
+          <AvatarFallback className="text-xs font-semibold">
             {initials(authorDisplayName)}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm font-medium text-foreground">
+      </VipAvatarRing>
+
+      {/* ─── Right: Facebook-style speech bubble + compact action strip ─ */}
+      <div className="min-w-0 flex-1">
+        {/* Speech bubble */}
+        <div
+          className={cn(
+            "inline-block max-w-full rounded-2xl px-3.5 py-2",
+            isDeleted || isHidden
+              ? "border border-dashed border-border bg-muted/30"
+              : "bg-muted/65 dark:bg-muted/50",
+          )}
+        >
+          <header className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-semibold leading-tight text-foreground">
               {authorDisplayName}
-            </p>
-            {isOwner && (
+            </span>
+            {isOwner ? (
               <span
-                className="text-xs font-normal px-1.5 py-0.5 bg-primary/10 text-primary rounded"
+                className="rounded-full bg-brand/15 px-1.5 py-0.5 text-2xs font-semibold leading-none text-brand"
                 data-testid={`comment-item-self-tag-${comment.id}`}
               >
                 you
               </span>
+            ) : null}
+          </header>
+
+          <div className="mt-0.5">
+            {isDeleted ? (
+              <CommentDeletedPlaceholder className="h-auto py-0.5 text-xs" />
+            ) : isHidden ? (
+              <p
+                className="text-sm italic text-muted-foreground"
+                data-testid={`comment-item-hidden-${comment.id}`}
+                role="status"
+              >
+                <span aria-hidden="true">{HIDDEN_BY_MODERATOR_LABEL}</span>
+                <span className="sr-only">
+                  This comment was hidden by a moderator.
+                </span>
+              </p>
+            ) : (
+              <p
+                className="text-sm leading-relaxed text-foreground whitespace-pre-wrap wrap-break-word"
+                data-testid={`comment-item-body-${comment.id}`}
+                data-test-body-length={comment.body.length}
+              >
+                {renderBodyWithMentions(comment.body)}
+              </p>
             )}
-            <span className="text-xs text-muted-foreground">·</span>
+          </div>
+        </div>
+
+        {/* Compact action strip underneath bubble */}
+        {!isDeleted && !isHidden ? (
+          <footer className="mt-1 ml-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <time
               className="text-xs text-muted-foreground"
               dateTime={comment.createdAt}
@@ -114,103 +178,80 @@ export function CommentItem({
             >
               {formatRelativeTime(comment.createdAt)}
             </time>
-          </div>
-        </div>
-      </header>
 
-      {/* ─── Body / deleted / hidden placeholders ─────────────────── */}
-      <div className="pl-11">
-        {isDeleted ? (
-          <CommentDeletedPlaceholder />
-        ) : isHidden ? (
-          <p
-            className="text-sm italic text-muted-foreground"
-            data-testid={`comment-item-hidden-${comment.id}`}
-            role="status"
-          >
-            <span aria-hidden>{HIDDEN_BY_MODERATOR_LABEL}</span>
-            <span className="sr-only">
-              This comment was hidden by a moderator.
-            </span>
-          </p>
-        ) : (
-          <p
-            className="text-sm text-foreground leading-relaxed"
-            data-testid={`comment-item-body-${comment.id}`}
-            data-test-body-length={comment.body.length}
-          >
-            {comment.body}
-          </p>
-        )}
-      </div>
-
-      {/* ─── Footer: controls (hidden when the comment is gone) ───── */}
-      {!isDeleted && !isHidden && (
-        <footer className="pl-11 flex flex-wrap items-center gap-3 text-xs">
-          <CommentVoteButtons
-            commentId={comment.id}
-            quizId={quizId}
-            userVote={userVote}
-            votesCount={comment.votesCount}
-            upvotesCount={comment.upvotesCount}
-            downvotesCount={comment.downvotesCount}
-            isOwner={isOwner}
-            isAuthenticated={isAuthenticated}
-            size={isReply ? "sm" : "md"}
-          />
-
-          {isAuthenticated &&
-            !isOwner &&
-            (reported ? (
-              <span
-                className="inline-flex items-center gap-1 text-muted-foreground"
-                data-testid={`comment-item-reported-${comment.id}`}
-                aria-label="You reported this comment"
-              >
-                <Flag size={12} aria-hidden />
-                Reported
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="text-muted-foreground hover:text-destructive transition-colors"
-                onClick={() => setReportOpen(true)}
-                data-testid={`comment-item-report-${comment.id}`}
-              >
-                Report
-              </button>
-            ))}
-
-          {isOwner && (
-            <CommentEditInline
+            <CommentVoteButtons
               commentId={comment.id}
               quizId={quizId}
-              initialBody={comment.body}
-              parentCommentId={
-                isReply ? (comment.parentCommentId ?? null) : null
-              }
+              userVote={userVote}
+              votesCount={comment.votesCount}
+              upvotesCount={comment.upvotesCount}
+              downvotesCount={comment.downvotesCount}
               isOwner={isOwner}
-              maxLength={isReply ? MAX_BODY_LENGTH_REPLY : MAX_BODY_LENGTH_TOP}
-              onDeleted={() => onDeleted?.(comment.id)}
+              isAuthenticated={isAuthenticated}
+              size={isReply ? "sm" : "md"}
             />
-          )}
-        </footer>
-      )}
 
-      {/* ─── Reply composer (top-level only, authenticated only, non-owner only) ────── */}
-      {!isDeleted && !isHidden && depth === 0 && isAuthenticated && !isOwner && (
-        <div
-          className="pl-11"
-          data-testid={`comment-item-reply-form-${comment.id}`}
-        >
-          <CommentReplyForm
-            quizId={quizId}
-            parentCommentId={comment.id}
-            repliesCount={comment.repliesCount}
-            onReplied={() => onReplied?.(comment.id)}
-          />
-        </div>
-      )}
+            {isAuthenticated ? (
+              <span
+                className="contents"
+                data-testid={`comment-item-reply-form-${comment.id}`}
+              >
+                <CommentReplyForm
+                  quizId={quizId}
+                  parentCommentId={replyParentCommentId ?? comment.id}
+                  targetCommentId={comment.id}
+                  replyToAuthorName={authorDisplayName}
+                  replyToUsername={comment.author.username}
+                  prefillMention={isReply}
+                  useEmptyPrompt={depth === 0}
+                  repliesCount={replyTargetRepliesCount ?? comment.repliesCount}
+                  onReplied={() =>
+                    onReplied?.(replyParentCommentId ?? comment.id)
+                  }
+                />
+              </span>
+            ) : null}
+
+            {isAuthenticated && !isOwner ? (
+              reported ? (
+                <span
+                  className="inline-flex items-center gap-1 text-muted-foreground"
+                  data-testid={`comment-item-reported-${comment.id}`}
+                  aria-label="You reported this comment"
+                >
+                  <Flag size={11} aria-hidden="true" />
+                  Reported
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="font-semibold text-muted-foreground hover:text-destructive hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                  onClick={() => setReportOpen(true)}
+                  data-testid={`comment-item-report-${comment.id}`}
+                >
+                  Report
+                </button>
+              )
+            ) : null}
+
+            {isOwner ? (
+              <CommentEditInline
+                commentId={comment.id}
+                quizId={quizId}
+                initialBody={comment.body}
+                parentCommentId={
+                  isReply ? (comment.parentCommentId ?? null) : null
+                }
+                isOwner={isOwner}
+                maxLength={
+                  isReply ? MAX_BODY_LENGTH_REPLY : MAX_BODY_LENGTH_TOP
+                }
+                onDeleted={() => onDeleted?.(comment.id)}
+              />
+            ) : null}
+          </footer>
+        ) : null}
+      </div>
 
       <CommentReportDialog
         commentId={comment.id}
@@ -221,6 +262,20 @@ export function CommentItem({
         }}
       />
     </article>
+  );
+}
+
+function renderBodyWithMentions(body: string): React.ReactNode {
+  const parts = body.split(/(@[a-zA-Z0-9_-]{1,30})/g);
+  if (parts.length === 1) return body;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <span key={idx} className="font-medium text-brand">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -243,32 +298,27 @@ function stringOrNull(value: unknown): string | null {
   return null;
 }
 
-export function CommentItemSkeleton({ depth = 0 }: { depth?: 0 | 1 }) {
+export function CommentItemSkeleton({ depth = 0 }: { depth?: number }) {
   return (
     <div
-      className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs",
-        depth === 1 && "pl-6 sm:pl-8 border-l-2 border-l-muted",
-      )}
+      className="flex items-start gap-2.5"
       aria-busy="true"
       data-testid={`comment-item-skeleton-${depth}`}
     >
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-9 w-9 rounded-full" />
-        <div className="flex flex-1 flex-col gap-1">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-3 w-16" />
+      <Skeleton
+        className={cn("shrink-0 rounded-full", depth > 0 ? "size-7" : "size-9")}
+      />
+      <div className="flex flex-1 flex-col gap-1.5">
+        <div className="w-full max-w-md rounded-2xl bg-muted/50 p-3 space-y-2">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-3/4" />
         </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-11/12" />
-        <Skeleton className="h-3 w-2/3" />
-      </div>
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-6 w-16 rounded-md" />
-        <Skeleton className="h-6 w-16 rounded-md" />
-        <Loader2 className="ml-auto hidden" aria-hidden />
+        <div className="ml-2 flex items-center gap-3">
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="h-3 w-10" />
+          <Loader2 className="ml-auto hidden" aria-hidden="true" />
+        </div>
       </div>
     </div>
   );

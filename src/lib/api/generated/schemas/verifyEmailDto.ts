@@ -8,9 +8,13 @@
 
 export interface VerifyEmailDto {
   /**
-   * Email verification token from the verification link
-   * @minLength 32
-   * @maxLength 512
+   * Email address that was used during registration
+   * @maxLength 255
    */
-  token: string;
+  email: string;
+  /**
+   * 6-digit numeric one-time verification code sent to the email address
+   * @pattern ^\d{6}$
+   */
+  otp: string;
 }
