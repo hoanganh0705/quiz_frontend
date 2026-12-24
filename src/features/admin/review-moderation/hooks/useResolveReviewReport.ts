@@ -2,23 +2,27 @@
 
 import { useCallback, useRef, useState } from "react";
 
+import { ApiError } from "@/lib/api";
+import { adminReviewControllerAdminDeleteReview } from "@/lib/api/generated/hooks/reviews/reviews";
+import { addReviewModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, getReviews } from "@/lib/api";
-import { addReviewModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
-
 import { patchReviewReport } from "@/features/admin/services/review-moderation.service";
-import { reviewReportsKeyMatcher } from "./useReviewReports";
+
 import {
-  REPORT_ACTIONS,
   getSdkStatusForAction,
   isReportConsumerAction,
+  REPORT_ACTIONS,
   requiresCompanionDelete,
-  type ReportConsumerAction,
-  type ReportActionMetadata,
 } from "../action-enum";
-import { type AdminReportDto, type ReportAction } from "../admin-report-types";
 import { broadcastReviewModerationInvalidate } from "../cache/review-moderation-cross-tab";
+import { reviewReportsKeyMatcher } from "./useReviewReports";
+
+import type {
+  ReportActionMetadata,
+  ReportConsumerAction,
+} from "../action-enum";
+import type { AdminReportDto, ReportAction } from "../admin-report-types";
 
 export interface ResolveOptions {
   note?: string;
@@ -63,8 +67,7 @@ function nowMs(): number {
 }
 
 async function callAdminDeleteReview(reviewId: string): Promise<void> {
-  const sdk = getReviews();
-  await sdk.adminReviewControllerAdminDeleteReview(reviewId);
+  await adminReviewControllerAdminDeleteReview(reviewId);
 }
 
 function reviewsKeyMatcher(key: unknown): boolean {

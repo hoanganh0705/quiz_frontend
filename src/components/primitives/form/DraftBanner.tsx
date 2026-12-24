@@ -65,7 +65,7 @@ export function DraftBanner<_T extends FieldValues = FieldValues>(
       aria-live="polite"
       data-testid={testId}
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3.5 text-sm text-foreground backdrop-blur-xs shadow-xs",
+        "flex items-center gap-3 rounded-2xl border-2 border-border bg-brutal-yellow-soft p-4 text-sm text-foreground brutal-shadow-xs",
         className,
       )}
     >

@@ -27,12 +27,8 @@ export interface UseCollectionsResult {
   readonly items: readonly BookmarkCollection[];
   readonly collectionsMap: Map<string, BookmarkCollection>;
   readonly isLoading: boolean;
-  readonly isLoadingMore: boolean;
   readonly isRevalidating: boolean;
   readonly error: ApiError | null;
-  readonly hasMore: boolean;
-  readonly hasNextPage: boolean;
-  readonly loadMore: () => Promise<void>;
   readonly refresh: () => Promise<void>;
   readonly mutate: () => Promise<void>;
 }
@@ -82,22 +78,12 @@ export function useCollections(): UseCollectionsResult {
     await query.refetch();
   }, [isAuthenticated, query]);
 
-  // Backend GET /api/v1/bookmarks/collections returns all collections in one
-  // response (non-paginated), so hasNextPage is always false.
-  const loadMore = useCallback(async (): Promise<void> => {
-    // No additional pages to fetch.
-  }, []);
-
   return {
     items,
     collectionsMap,
     isLoading: isAuthenticated && query.isLoading,
-    isLoadingMore: false,
     isRevalidating: isAuthenticated && query.isFetching && !query.isLoading,
     error,
-    hasMore: false,
-    hasNextPage: false,
-    loadMore,
     refresh,
     mutate: refresh,
   };

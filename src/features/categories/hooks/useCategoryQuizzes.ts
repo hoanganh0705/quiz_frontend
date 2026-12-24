@@ -3,11 +3,12 @@
 import { useMemo } from "react";
 
 import { ApiError, projectWithId, useCursorPaginated } from "@/lib/api";
-import type { CursorPage } from "@/lib/api/use-cursor-paginated.types";
-import type { QuizListItemDto } from "@/lib/api/generated/schemas";
+import { categoryControllerGetCategoryQuizzes } from "@/lib/api/generated/hooks/categories/categories";
 
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { getCategoryQuizzes } from "@/features/categories/services/categories.service";
+
+import type { QuizListItemDto } from "@/lib/api/generated/schemas";
+import type { CursorPage } from "@/lib/api/use-cursor-paginated.types";
 
 export interface UseCategoryQuizzesParams {
   limit?: number;
@@ -21,16 +22,21 @@ export function useCategoryQuizzes(
     () =>
       async ({
         cursor,
+        signal,
       }: {
         cursor: string | null;
         params: UseCategoryQuizzesParams;
         signal?: AbortSignal;
       }): Promise<CursorPage<QuizListItemDto & { id: string }>> => {
         try {
-          const result = await getCategoryQuizzes(idOrSlug, {
-            cursor: cursor ?? undefined,
-            limit: params.limit,
-          });
+          const result = await categoryControllerGetCategoryQuizzes(
+            idOrSlug,
+            {
+              cursor: cursor ?? undefined,
+              limit: params.limit,
+            },
+            signal,
+          );
           const rawItems = Array.isArray(result.data) ? result.data : [];
           const projected = projectWithId(rawItems, "quizId");
 
@@ -38,7 +44,10 @@ export function useCategoryQuizzes(
 
           const ret: CursorPage<QuizListItemDto & { id: string }> = {
             items: projected,
-            nextCursor: pagination?.nextCursor ?? null,
+            nextCursor:
+              typeof pagination?.nextCursor === "string"
+                ? pagination.nextCursor
+                : null,
             hasNextPage: pagination?.hasNextPage ?? false,
             limit: pagination?.limit ?? projected.length,
           };

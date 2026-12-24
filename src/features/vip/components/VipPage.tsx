@@ -16,7 +16,6 @@ import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import {
-  PaymentOrderHistoryList,
   formatMinorCurrency,
   useCreatePaymentOrder,
   usePaymentProducts,
@@ -281,7 +280,7 @@ export function VipPage(): React.ReactElement {
                   key={product.productId}
                   className={`rounded-xl border bg-card flex flex-col justify-between transition-all hover:-translate-y-0.5 ${
                     isHighlighted
-                      ? "border-blue-500/60 shadow-sm ring-1 ring-blue-500/20"
+                      ? "border-2 border-border bg-brutal-yellow-soft brutal-shadow-md"
                       : "border-border"
                   }`}
                   data-testid={`vip-pass-card-${product.sku}`}
@@ -411,17 +410,6 @@ export function VipPage(): React.ReactElement {
             </table>
           </div>
         </Card>
-      </section>
-
-      {/* Past Payment Orders & Receipts */}
-      <section className="space-y-3" aria-labelledby="vip-orders-heading">
-        <h2
-          id="vip-orders-heading"
-          className="text-lg font-bold tracking-tight text-foreground"
-        >
-          Payment History
-        </h2>
-        <PaymentOrderHistoryList />
       </section>
     </div>
   );

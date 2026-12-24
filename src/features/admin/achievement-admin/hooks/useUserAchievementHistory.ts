@@ -98,17 +98,12 @@ export function useUserAchievementHistory(
 
   const rateLimitedUntil = useMemo<string | null>(() => {
     if (error?.status !== 429) return null;
-    const retryAfter = (
-      error.data as { extensions?: { retryAfter?: number | string } } | undefined
-    )?.extensions?.retryAfter;
+    const retryAfter = error.retryAfter;
     if (typeof retryAfter === "number" && Number.isFinite(retryAfter)) {
       const baseTime = query.errorUpdatedAt || 0;
       return baseTime > 0
         ? new Date(baseTime + retryAfter * 1000).toISOString()
         : null;
-    }
-    if (typeof retryAfter === "string" && retryAfter.length > 0) {
-      return retryAfter;
     }
     return null;
   }, [error, query.errorUpdatedAt]);

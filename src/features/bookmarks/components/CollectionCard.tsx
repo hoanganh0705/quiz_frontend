@@ -56,8 +56,8 @@ const CollectionCard = memo(function CollectionCard({
       onClick={handleSelect}
       className={`group relative overflow-hidden rounded-xl border bg-card p-4 cursor-pointer transition-all ${
         isSelected
-          ? "border-brand bg-brand/5 shadow-sm"
-          : "border-border hover:border-brand/40 hover:shadow-sm"
+          ? "border-2 border-border bg-brutal-yellow-soft brutal-shadow-xs"
+          : "border-2 border-border bg-card hover:bg-accent/40"
       }`}
     >
       <div className="flex items-start justify-between gap-3">

@@ -191,13 +191,13 @@ export const CreateQuizForm = memo(function CreateQuizForm({
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            <Card className="border-border/60 bg-card/60 shadow-xs backdrop-blur-xs">
-              <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-                <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
+            <Card className="py-0 gap-0 overflow-hidden">
+              <CardHeader className="border-b-2 border-border bg-accent/55 px-6 py-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-extrabold tracking-tight sm:text-lg">
                   <BookOpen className="h-5 w-5 text-brand" aria-hidden="true" />
                   <span>Quiz Identity & Details</span>
                 </CardTitle>
-                <CardDescription className="mt-1 text-xs text-muted-foreground">
+                <CardDescription className="mt-1 text-xs text-foreground-secondary">
                   The essential title, slug, and description players see in the
                   catalog.
                 </CardDescription>
@@ -226,13 +226,13 @@ export const CreateQuizForm = memo(function CreateQuizForm({
               </CardContent>
             </Card>
 
-            <Card className="border-border/60 bg-card/60 shadow-xs backdrop-blur-xs">
-              <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-                <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
+            <Card className="py-0 gap-0 overflow-hidden">
+              <CardHeader className="border-b-2 border-border bg-accent/55 px-6 py-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-extrabold tracking-tight sm:text-lg">
                   <FolderTree className="h-5 w-5 text-brand" aria-hidden="true" />
                   <span>Discovery & Categorization</span>
                 </CardTitle>
-                <CardDescription className="mt-1 text-xs text-muted-foreground">
+                <CardDescription className="mt-1 text-xs text-foreground-secondary">
                   Categorize your quiz to help learners find it.
                 </CardDescription>
               </CardHeader>
@@ -247,16 +247,16 @@ export const CreateQuizForm = memo(function CreateQuizForm({
           </div>
 
           <div className="space-y-6 lg:col-span-5">
-            <Card className="border-border/60 bg-card/60 shadow-xs backdrop-blur-xs">
-              <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-                <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
+            <Card className="py-0 gap-0 overflow-hidden">
+              <CardHeader className="border-b-2 border-border bg-accent/55 px-6 py-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-extrabold tracking-tight">
                   <ImageIcon
                     className="h-5 w-5 text-brand"
                     aria-hidden="true"
                   />
                   <span>Cover Media</span>
                 </CardTitle>
-                <CardDescription className="mt-1 text-xs text-muted-foreground">
+                <CardDescription className="mt-1 text-xs text-foreground-secondary">
                   Visual showcase image for the quiz catalog card.
                 </CardDescription>
               </CardHeader>
@@ -270,16 +270,16 @@ export const CreateQuizForm = memo(function CreateQuizForm({
               </CardContent>
             </Card>
 
-            <Card className="border-border/60 bg-card/60 shadow-xs backdrop-blur-xs">
-              <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-                <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
+            <Card className="py-0 gap-0 overflow-hidden">
+              <CardHeader className="border-b-2 border-border bg-accent/55 px-6 py-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-extrabold tracking-tight">
                   <SlidersHorizontal
                     className="h-5 w-5 text-brand"
                     aria-hidden="true"
                   />
                   <span>Gameplay Rules & XP</span>
                 </CardTitle>
-                <CardDescription className="mt-1 text-xs text-muted-foreground">
+                <CardDescription className="mt-1 text-xs text-foreground-secondary">
                   Set difficulty tier, time limit, and completion rewards.
                 </CardDescription>
               </CardHeader>
@@ -290,23 +290,23 @@ export const CreateQuizForm = memo(function CreateQuizForm({
           </div>
         </div>
 
-        <Card className="border-border/60 bg-card/60 shadow-xs ring-1 ring-brand/10 backdrop-blur-xs">
-          <CardHeader className="border-b border-border/40 px-6 pb-4 pt-6">
-            <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
-              <Rocket className="h-5 w-5 text-brand" aria-hidden="true" />
+        <Card className="py-0 gap-0 overflow-hidden">
+          <CardHeader className="border-b-2 border-border bg-brutal-yellow-soft px-6 py-4">
+            <CardTitle className="flex items-center gap-2.5 text-base font-extrabold tracking-tight">
+              <Rocket className="h-5 w-5 text-foreground" aria-hidden="true" />
               <span>Finalize & Create</span>
             </CardTitle>
-            <CardDescription className="mt-1 text-xs text-muted-foreground">
+            <CardDescription className="mt-1 text-xs text-foreground-secondary">
               Confirm settings to initialize the draft and start adding
               questions.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5 p-6">
             <AcknowledgementsField disabled={isSubmitting} />
-            <div className="border-t border-border/40 pt-4">
+            <div className="border-t-2 border-border/15 pt-4">
               <SubmitSection isSubmitting={isSubmitting} />
             </div>
-            <div className="border-t border-border/40 pt-3 text-xs text-muted-foreground">
+            <div className="border-t-2 border-border/15 pt-3 text-xs text-muted-foreground">
               <p className="mb-0.5 font-semibold text-foreground">
                 What happens next?
               </p>

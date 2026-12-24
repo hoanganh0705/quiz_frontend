@@ -1,7 +1,8 @@
 "use client";
 
 import { QuizCardGrid } from "@/components/primitives";
-import { Button } from "@/components/ui/Button";
+import { ErrorState } from "@/components/ui/loading-states/ErrorState";
+import { LoadMoreButton } from "@/components/ui/Pagination";
 
 import type { ApiError } from "@/lib/api";
 import type { QuizListItemDto } from "@/lib/api/generated/schemas";
@@ -46,23 +47,17 @@ export function EntityQuizGrid({
 
   if (error) {
     return (
-      <div
-        className="text-center py-12"
-        role="alert"
-        data-testid={`${testIdPrefix}-error`}
-      >
-        <p className="text-destructive text-lg mb-4">
-          {error.status && error.status >= 500
-            ? "Something went wrong on our end. Please try again."
-            : `Could not load quizzes for this ${entityNoun}.`}
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => void refresh()}
-          data-testid={`${testIdPrefix}-retry`}
-        >
-          Retry
-        </Button>
+      <div role="alert" data-testid={`${testIdPrefix}-error`}>
+        <ErrorState
+          error={error}
+          message={
+            error.status && error.status >= 500
+              ? "Something went wrong on our end. Please try again."
+              : `Could not load quizzes for this ${entityNoun}.`
+          }
+          onRetry={() => void refresh()}
+          retryText="Retry"
+        />
       </div>
     );
   }
@@ -84,23 +79,17 @@ export function EntityQuizGrid({
         </div>
       ) : null}
 
-      <QuizCardGrid
-        items={items}
-        toQuiz={(item: QuizListItemDto) => item}
-      />
+      <QuizCardGrid items={items} toQuiz={(item: QuizListItemDto) => item} />
 
-      {hasMore ? (
-        <div className="mt-8 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={loadMore}
-            disabled={isLoadingMore}
-            data-testid={`${testIdPrefix}-load-more`}
-          >
-            {isLoadingMore ? "Loading…" : "Load more"}
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreButton
+        hasMore={hasMore}
+        isLoading={isLoadingMore}
+        onLoadMore={loadMore}
+        label="Load more"
+        loadingLabel="Loading…"
+        data-testid={`${testIdPrefix}-load-more`}
+        className="mt-8 pt-0"
+      />
     </div>
   );
 }

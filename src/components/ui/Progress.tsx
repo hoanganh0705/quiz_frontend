@@ -21,7 +21,7 @@ function Progress({
       data-slot="progress"
       value={clampedValue}
       className={cn(
-        "bg-muted relative h-2 w-full overflow-hidden rounded-full",
+        "bg-muted relative h-3 w-full overflow-hidden rounded-full border-2 border-border",
         className,
       )}
       {...props}

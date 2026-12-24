@@ -2,16 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getDailyChallengeHistoryPage } from "./daily-challenge.service";
 
-const dailyChallengeControllerGetHistoryMock = vi.fn();
+const { dailyChallengeControllerGetHistoryMock } = vi.hoisted(() => ({
+  dailyChallengeControllerGetHistoryMock: vi.fn(),
+}));
 
 vi.mock("@/lib/api", () => ({
   ApiError: {
     fromInput: (input: unknown) => input,
   },
   isApiError: () => false,
-  getDailyChallenge: () => ({
-    dailyChallengeControllerGetHistory: dailyChallengeControllerGetHistoryMock,
-  }),
+}));
+
+vi.mock("@/lib/api/generated/hooks/daily-challenge/daily-challenge", () => ({
+  dailyChallengeControllerGetHistory: dailyChallengeControllerGetHistoryMock,
 }));
 
 describe("getDailyChallengeHistoryPage", () => {

@@ -276,9 +276,9 @@ const SettingsPage = memo(function SettingsPage() {
       className={cn(PAGE_CONTAINER_CLASS, "space-y-8")}
       data-testid="settings-page"
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b-2 border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
             Settings
           </h1>
         </div>
@@ -286,7 +286,7 @@ const SettingsPage = memo(function SettingsPage() {
         <Button
           asChild
           variant="outline"
-          className="h-10 sm:h-9 gap-2 self-start sm:self-auto shrink-0"
+          className="h-10 gap-2 rounded-full px-4 self-start sm:self-auto shrink-0 hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
         >
           <Link href="/settings/security">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -299,12 +299,12 @@ const SettingsPage = memo(function SettingsPage() {
         value={activeTab}
         onValueChange={handleTabChange}
         orientation={isDesktopTabs ? "vertical" : "horizontal"}
-        className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)] gap-6 lg:gap-10 items-start"
+        className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)] gap-6 lg:gap-10 items-start"
       >
         <TabsList
           aria-label="Settings sections"
           aria-orientation={isDesktopTabs ? "vertical" : "horizontal"}
-          className="h-auto w-full flex flex-row items-center justify-start gap-1 overflow-x-auto scrollbar-none rounded-none border-b border-border bg-transparent p-0 pb-2.5 lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible lg:border-b-0 lg:pb-0 lg:sticky lg:top-24"
+          className="h-auto w-full flex flex-row items-center justify-start gap-1.5 overflow-x-auto scrollbar-none rounded-2xl border-2 border-border bg-card p-2 brutal-shadow-sm lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:sticky lg:top-24"
         >
           {settingsTabs.map((tab) => {
             const isDanger = tab.id === "danger";
@@ -313,10 +313,10 @@ const SettingsPage = memo(function SettingsPage() {
                 key={tab.id}
                 value={tab.id}
                 className={cn(
-                  "group relative flex-none h-9 shrink-0 lg:w-full min-w-0 justify-start gap-2.5 px-3 py-1.5 rounded-md border-0 text-sm font-medium transition-colors duration-150 shadow-none data-[state=active]:shadow-none [&_svg]:transition-opacity",
+                  "group relative flex-none h-10 shrink-0 lg:w-full min-w-0 justify-start gap-2.5 px-3.5 py-2 rounded-xl border-2 border-transparent text-sm font-bold transition-colors",
                   isDanger
-                    ? "lg:mt-4 before:hidden lg:before:block before:content-[''] before:pointer-events-none before:absolute before:-top-2 before:inset-x-1 before:h-px before:bg-border/70 text-destructive/80 hover:bg-destructive/10 hover:text-destructive data-[state=active]:bg-destructive/12 data-[state=active]:text-destructive data-[state=active]:font-semibold"
-                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:font-semibold [&_svg]:opacity-70 data-[state=active]:[&_svg]:opacity-100 hover:[&_svg]:opacity-100",
+                    ? "lg:mt-3 text-destructive hover:bg-destructive/15 hover:text-destructive data-[state=active]:border-border data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground data-[state=active]:brutal-shadow-xs"
+                    : "text-foreground/85 hover:bg-accent hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs",
                 )}
               >
                 {tab.icon}

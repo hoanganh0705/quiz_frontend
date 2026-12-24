@@ -135,7 +135,7 @@ export function MessageComposer({
 
   if (!canSend) {
     return (
-      <div className="flex items-center gap-2 border-t border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 border-t-2 border-border bg-brutal-yellow-soft px-4 py-3 text-xs font-semibold text-foreground">
         <Lock className="size-4 shrink-0" />
         <span>
           {readOnlyReason === "blocked"
@@ -149,19 +149,19 @@ export function MessageComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative border-t border-border bg-card p-3"
+      className="relative border-t-2 border-border bg-card p-3.5"
     >
       {replyingTo ? (
         <div
           data-testid="reply-preview-bar"
-          className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/50 px-3 py-1.5 text-xs"
+          className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border-2 border-border bg-brutal-yellow-soft px-3 py-2 text-xs brutal-shadow-xs"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Reply
-              className="size-3.5 shrink-0 text-brand"
+              className="size-3.5 shrink-0 text-foreground"
               aria-hidden="true"
             />
-            <p className="truncate text-muted-foreground">
+            <p className="truncate font-medium text-foreground">
               {replyingTo.content}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function MessageComposer({
             size="icon"
             onClick={onCancelReply}
             aria-label="Cancel reply"
-            className="size-6 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-6 shrink-0 rounded-full text-foreground hover:bg-brutal-yellow"
           >
             <X className="size-3.5" />
           </Button>
@@ -182,7 +182,7 @@ export function MessageComposer({
         <div
           role="menu"
           aria-label="Emoji picker"
-          className="absolute bottom-16 left-3 z-20 grid grid-cols-6 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg"
+          className="absolute bottom-16 left-3 z-20 grid grid-cols-6 gap-1 rounded-2xl border-2 border-border bg-card p-2 brutal-shadow-md"
         >
           {COMPOSER_EMOJIS.map((emoji) => (
             <button
@@ -190,7 +190,7 @@ export function MessageComposer({
               type="button"
               onClick={() => handleInsertEmoji(emoji)}
               aria-label={`Insert ${emoji}`}
-              className="flex size-8 items-center justify-center rounded-lg text-lg transition-transform hover:scale-115 hover:bg-muted"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-lg transition-colors hover:bg-accent"
             >
               {emoji}
             </button>
@@ -198,15 +198,15 @@ export function MessageComposer({
         </div>
       ) : null}
 
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2.5">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="icon"
           onClick={() => setEmojiOpen((open) => !open)}
           aria-label="Insert emoji"
           title="Emoji"
-          className="size-10 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="size-10 shrink-0 rounded-full"
         >
           <Smile className="size-5" />
         </Button>
@@ -237,7 +237,7 @@ export function MessageComposer({
           maxLength={CHAT_MESSAGE_MAX_LENGTH}
           placeholder="Aa"
           aria-label="Message input"
-          className="max-h-36 min-h-10 flex-1 resize-none rounded-2xl border border-border bg-muted/40 px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="max-h-36 min-h-10 flex-1 resize-none rounded-2xl border-2 border-border bg-background px-4 py-2 text-sm font-medium text-foreground placeholder:text-muted-foreground brutal-shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
 
         {trimmedLength > 0 ? (
@@ -246,20 +246,20 @@ export function MessageComposer({
             size="icon"
             disabled={!canSubmit}
             aria-label="Send message"
-            className="size-10 shrink-0 rounded-full bg-brand text-brand-foreground hover:bg-brand-hover"
+            className="size-10 shrink-0 rounded-full"
           >
             <Send className="size-4" />
           </Button>
         ) : (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="icon"
             disabled={isSending}
             onClick={handleQuickThumbsUp}
             aria-label="Send thumbs up"
             title="Send thumbs up"
-            className="size-10 shrink-0 rounded-full text-brand hover:bg-brand/10"
+            className="size-10 shrink-0 rounded-full bg-brutal-yellow text-sidebar-accent-foreground hover:bg-brutal-yellow/90"
           >
             <ThumbsUp className="size-5" />
           </Button>

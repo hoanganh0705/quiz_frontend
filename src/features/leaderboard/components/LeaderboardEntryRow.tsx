@@ -22,13 +22,13 @@ export interface LeaderboardEntryRowProps {
 
 function getMedallionClasses(rankNum: number): string | null {
   if (rankNum === 1) {
-    return "border-amber-400/55 bg-amber-500/15 text-amber-800 dark:text-amber-300";
+    return "border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs";
   }
   if (rankNum === 2) {
-    return "border-slate-400/50 bg-slate-500/12 text-slate-700 dark:text-slate-200";
+    return "border-border bg-accent text-foreground brutal-shadow-xs";
   }
   if (rankNum === 3) {
-    return "border-orange-500/45 bg-orange-500/12 text-orange-700 dark:text-amber-400";
+    return "border-border bg-brutal-yellow-soft text-foreground brutal-shadow-xs";
   }
   return null;
 }
@@ -62,14 +62,14 @@ export function LeaderboardEntryRow({
           {medallionClass ? (
             <span
               className={cn(
-                "inline-flex h-7 min-w-9 items-center justify-center gap-1 rounded-full border px-2 font-mono text-xs sm:text-sm font-bold tabular-nums",
+                "inline-flex h-8 min-w-10 items-center justify-center gap-1 rounded-full border-2 px-2.5 font-mono text-xs sm:text-sm font-extrabold tabular-nums",
                 medallionClass,
               )}
               aria-label={`Rank ${entry.rank}`}
             >
               {rankNum === 1 ? (
                 <Crown
-                  className="h-3.5 w-3.5 shrink-0 text-amber-500 fill-amber-500/30"
+                  className="h-3.5 w-3.5 shrink-0 stroke-[2.5]"
                   aria-hidden="true"
                 />
               ) : null}
@@ -146,12 +146,12 @@ export function LeaderboardEntryRow({
             {entry.displayName}
           </span>
           {isSelfEntry ? (
-            <span className="shrink-0 rounded-full bg-brand/15 px-2 py-0.5 text-xs font-semibold text-brand">
+            <span className="shrink-0 rounded-full border-2 border-border bg-brutal-yellow px-2.5 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground">
               (you)
             </span>
           ) : null}
           {rankNum === 1 && leaderXp !== null ? (
-            <span className="hidden sm:inline-flex shrink-0 rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+            <span className="hidden sm:inline-flex shrink-0 rounded-full border-2 border-border bg-brutal-yellow-soft px-2.5 py-0.5 text-xs font-extrabold text-foreground">
               Leader
             </span>
           ) : null}
@@ -225,10 +225,10 @@ export function LeaderboardEntryRow({
       className={cn(
         "transition-colors duration-150",
         isSelfEntry
-          ? "bg-brand/10 ring-1 ring-inset ring-brand/40"
+          ? "bg-brutal-yellow-soft/65 dark:bg-accent/55"
           : rankNum === 1
-            ? "bg-amber-500/5 hover:bg-amber-500/10"
-            : "hover:bg-accent/50",
+            ? "bg-brutal-yellow-soft/30 hover:bg-brutal-yellow-soft/60"
+            : "hover:bg-accent/45",
         !onSelectPlayer && "px-3 py-3 sm:px-4",
         className,
       )}

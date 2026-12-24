@@ -67,7 +67,10 @@ export function useQuizReviews(
         const pagination = result.meta?.pagination;
         const page: ReviewPage = {
           items,
-          nextCursor: pagination?.nextCursor ?? null,
+          nextCursor:
+            typeof pagination?.nextCursor === "string"
+              ? pagination.nextCursor
+              : null,
           hasNextPage: pagination?.hasNextPage ?? false,
           limit: pagination?.limit ?? items.length,
         };

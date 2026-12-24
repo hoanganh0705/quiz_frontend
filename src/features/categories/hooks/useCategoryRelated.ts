@@ -1,13 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useCategoryControllerGetRelatedCategories } from "@/lib/api/generated/hooks/categories/categories";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, coerceToApiError } from "@/lib/api";
-
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { getRelatedCategories } from "@/features/categories/services/categories.service";
 
 import type { CategoryResponseDto } from "@/lib/api/generated/schemas";
 
@@ -25,22 +22,20 @@ export function useCategoryRelated(
   slug: string,
   params: UseCategoryRelatedParams = {},
 ): UseCategoryRelatedResult {
-  const { data, error, isLoading } = useQuery(
+  const { data, error, isLoading } = useCategoryControllerGetRelatedCategories(
+    slug,
+    { limit: params.limit },
     {
-      queryKey: CATEGORY_KEYS.related(slug, params),
-      queryFn: async () => {
-        const result = await getRelatedCategories(slug, {
-          limit: params.limit,
-        });
-        return result.data ?? [];
+      query: {
+        queryKey: CATEGORY_KEYS.related(slug, params),
+        enabled: Boolean(slug),
       },
-      enabled: Boolean(slug),
     },
     getQueryClient(),
   );
 
   return {
-    categories: data ?? [],
+    categories: data?.data ?? [],
     isLoading,
     error: error ? coerceToApiError(error) : null,
   };

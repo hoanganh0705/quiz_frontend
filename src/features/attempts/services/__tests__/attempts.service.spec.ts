@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api";
+
 import {
   abandonAttempt,
   completeAttempt,
@@ -13,34 +14,39 @@ import {
   withdrawAnswer,
 } from "@/features/attempts/services/attempts.service";
 
-const attemptControllerStartAttemptMock = vi.fn();
-const attemptControllerSubmitAnswerMock = vi.fn();
-const attemptControllerWithdrawAnswerMock = vi.fn();
-const attemptControllerCompleteAttemptMock = vi.fn();
-const attemptControllerAbandonAttemptMock = vi.fn();
-const attemptControllerGetAttemptByIdMock = vi.fn();
-const attemptControllerGetAttemptAnswersMock = vi.fn();
-const attemptControllerGetAttemptReviewMock = vi.fn();
-const attemptControllerListMyAttemptsMock = vi.fn();
+const {
+  attemptControllerAbandonAttemptMock,
+  attemptControllerCompleteAttemptMock,
+  attemptControllerGetAttemptAnswersMock,
+  attemptControllerGetAttemptByIdMock,
+  attemptControllerGetAttemptReviewMock,
+  attemptControllerListMyAttemptsMock,
+  attemptControllerStartAttemptMock,
+  attemptControllerSubmitAnswerMock,
+  attemptControllerWithdrawAnswerMock,
+} = vi.hoisted(() => ({
+  attemptControllerAbandonAttemptMock: vi.fn(),
+  attemptControllerCompleteAttemptMock: vi.fn(),
+  attemptControllerGetAttemptAnswersMock: vi.fn(),
+  attemptControllerGetAttemptByIdMock: vi.fn(),
+  attemptControllerGetAttemptReviewMock: vi.fn(),
+  attemptControllerListMyAttemptsMock: vi.fn(),
+  attemptControllerStartAttemptMock: vi.fn(),
+  attemptControllerSubmitAnswerMock: vi.fn(),
+  attemptControllerWithdrawAnswerMock: vi.fn(),
+}));
 
-vi.mock("@/lib/api", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return {
-    ...actual,
-    getAttempts: () => ({
-      attemptControllerStartAttempt: attemptControllerStartAttemptMock,
-      attemptControllerSubmitAnswer: attemptControllerSubmitAnswerMock,
-      attemptControllerWithdrawAnswer: attemptControllerWithdrawAnswerMock,
-      attemptControllerCompleteAttempt: attemptControllerCompleteAttemptMock,
-      attemptControllerAbandonAttempt: attemptControllerAbandonAttemptMock,
-      attemptControllerGetAttemptById: attemptControllerGetAttemptByIdMock,
-      attemptControllerGetAttemptAnswers:
-        attemptControllerGetAttemptAnswersMock,
-      attemptControllerGetAttemptReview: attemptControllerGetAttemptReviewMock,
-      attemptControllerListMyAttempts: attemptControllerListMyAttemptsMock,
-    }),
-  };
-});
+vi.mock("@/lib/api/generated/hooks/attempts/attempts", () => ({
+  attemptControllerAbandonAttempt: attemptControllerAbandonAttemptMock,
+  attemptControllerCompleteAttempt: attemptControllerCompleteAttemptMock,
+  attemptControllerGetAttemptAnswers: attemptControllerGetAttemptAnswersMock,
+  attemptControllerGetAttemptById: attemptControllerGetAttemptByIdMock,
+  attemptControllerGetAttemptReview: attemptControllerGetAttemptReviewMock,
+  attemptControllerListMyAttempts: attemptControllerListMyAttemptsMock,
+  attemptControllerStartAttempt: attemptControllerStartAttemptMock,
+  attemptControllerSubmitAnswer: attemptControllerSubmitAnswerMock,
+  attemptControllerWithdrawAnswer: attemptControllerWithdrawAnswerMock,
+}));
 
 afterEach(() => {
   vi.clearAllMocks();

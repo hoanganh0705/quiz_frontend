@@ -1,26 +1,32 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { mapPasswordError } from "@/features/auth/errors/password-error-mapper";
+
+import { mapPasswordError } from "@/features/auth/errors/auth-errors";
 import { passwordPolicySchema } from "@/features/auth/forms/schemas/password.schema";
 import {
   changePassword as defaultChangePassword,
   revalidateAfterPasswordChange as defaultRevalidateAfterPasswordChange,
 } from "@/features/auth/services/auth.service";
 import { getPasswordStrength } from "@/features/auth/utils/password-strength";
-import { ApiError } from "@/lib/api/core/ApiError";
-import type { PasswordErrorClassification } from "@/features/auth/errors/password-error-mapper";
-import type { PasswordStrengthResult } from "@/features/auth/utils/password-strength";
+
+import { classifyPasswordError } from "./_auth-hook-helpers";
+
 import type {
   AccountSecurityDto,
+  ApiError,
   ChangePasswordResponseDto,
   SessionListResponseDto,
 } from "@/lib/api";
+import type { PasswordErrorClassification } from "@/features/auth/errors/auth-errors";
+import type { PasswordStrengthResult } from "@/features/auth/utils/password-strength";
 
 export type UseChangePasswordStatus = "idle" | "pending" | "success" | "error";
 
 export type ChangePasswordFieldName =
-  "currentPassword" | "newPassword" | "confirmPassword";
+  | "currentPassword"
+  | "newPassword"
+  | "confirmPassword";
 
 export type ChangePasswordFieldErrorKey =
   | "invalidCurrent"
@@ -39,9 +45,7 @@ export interface ChangePasswordFieldErrors {
 
 export interface UseChangePasswordError {
   classification: PasswordErrorClassification;
-
   fieldErrors: ChangePasswordFieldErrors;
-
   cause: ApiError | unknown;
 }
 
@@ -58,13 +62,10 @@ export interface ChangePasswordClientCheck {
 export interface UseChangePasswordResult {
   status: UseChangePasswordStatus;
   error: UseChangePasswordError | null;
-
   result: ChangePasswordResponseDto | null;
-
   change: (
     input: UseChangePasswordInput,
   ) => Promise<ChangePasswordClientCheck | null>;
-
   reset: () => void;
 }
 
@@ -73,26 +74,22 @@ export interface UseChangePasswordDeps {
     currentPassword: string;
     newPassword: string;
   }) => Promise<ChangePasswordResponseDto>;
-
   revalidateAfterPasswordChange: () => Promise<{
     dashboard: AccountSecurityDto;
     sessions: SessionListResponseDto;
   }>;
-
   revalidateDashboard: (next: AccountSecurityDto) => void;
-
   revalidateSessions: (next: SessionListResponseDto) => void;
 }
 
 export const defaultChangePasswordDeps: UseChangePasswordDeps = {
   changePassword: defaultChangePassword,
   revalidateAfterPasswordChange: defaultRevalidateAfterPasswordChange,
-
   revalidateDashboard: () => {
-    /* page wires this in 2.9.T15 */
+    /* wired by page */
   },
   revalidateSessions: () => {
-    /* page wires this in 2.9.T15 */
+    /* wired by page */
   },
 };
 
@@ -124,7 +121,6 @@ export function useChangePassword(
 ): UseChangePasswordResult {
   const [state, setState] =
     useState<Omit<UseChangePasswordResult, "change" | "reset">>(initialState);
-
   const inFlightRef = useRef<Promise<ChangePasswordResponseDto | null> | null>(
     null,
   );
@@ -134,61 +130,40 @@ export function useChangePassword(
       input: UseChangePasswordInput,
     ): Promise<ChangePasswordClientCheck | null> => {
       const { currentPassword, newPassword, confirmPassword } = input;
-
       const strength = getPasswordStrength(newPassword);
 
+      const failClientCheck = (
+        fieldErrors: ChangePasswordFieldErrors,
+      ): ChangePasswordClientCheck => {
+        setState({
+          status: "error",
+          error: {
+            classification: mapPasswordError({ code: "", status: 400 }),
+            fieldErrors,
+            cause: null,
+          },
+          result: null,
+        });
+        return { strength };
+      };
+
       if (confirmPassword !== newPassword) {
-        setState({
-          status: "error",
-          error: {
-            classification: mapPasswordError({ code: "", status: 400 }),
-            fieldErrors: { confirmPassword: "mismatch" },
-            cause: null,
-          },
-          result: null,
-        });
-        return { strength };
+        return failClientCheck({ confirmPassword: "mismatch" });
       }
-
       if (currentPassword === newPassword) {
-        setState({
-          status: "error",
-          error: {
-            classification: mapPasswordError({ code: "", status: 400 }),
-            fieldErrors: { newPassword: "equalToCurrent" },
-            cause: null,
-          },
-          result: null,
-        });
-        return { strength };
+        return failClientCheck({ newPassword: "equalToCurrent" });
       }
-
-      const meetsPolicy = passwordPolicySchema.safeParse(newPassword).success;
-      if (!meetsPolicy || strength.score < 2) {
-        setState({
-          status: "error",
-          error: {
-            classification: mapPasswordError({ code: "", status: 400 }),
-            fieldErrors: {
-              newPassword: newPassword.length < 8 ? "tooShort" : "weak",
-            },
-            cause: null,
-          },
-          result: null,
+      if (!passwordPolicySchema.safeParse(newPassword).success || strength.score < 2) {
+        return failClientCheck({
+          newPassword: newPassword.length < 8 ? "tooShort" : "weak",
         });
-        return { strength };
       }
 
       if (inFlightRef.current) {
         return inFlightRef.current.then(() => null);
       }
 
-      setState((prev) => ({
-        ...prev,
-        status: "pending",
-        error: null,
-        result: null,
-      }));
+      setState({ status: "pending", error: null, result: null });
 
       const promise = (async (): Promise<ChangePasswordResponseDto | null> => {
         try {
@@ -202,45 +177,20 @@ export function useChangePassword(
             deps.revalidateDashboard(revalidated.dashboard);
             deps.revalidateSessions(revalidated.sessions);
           } catch {
-            // The revalidation failure is intentionally NOT folded
-            // into the hook's `error` — the user already sees the
-            // success banner; the page can render a separate
-            // "refresh summary" hint if it wants.
+            // Revalidation failure is intentionally not folded into `error`.
           }
 
-          setState({
-            status: "success",
-            error: null,
-            result: response,
-          });
+          setState({ status: "success", error: null, result: response });
           return response;
-        } catch (err: unknown) {
-          let classification: PasswordErrorClassification;
-          let fieldErrors: ChangePasswordFieldErrors;
-          if (
-            err &&
-            typeof err === "object" &&
-            "code" in err &&
-            "status" in err &&
-            "validationMessages" in err
-          ) {
-            const apiErr = err as ApiError;
-            classification = mapPasswordError({
-              code: String(apiErr.code ?? ""),
-              status: Number(apiErr.status ?? 0),
-              validationMessages: Array.isArray(apiErr.validationMessages)
-                ? apiErr.validationMessages
-                : [],
-            });
-            fieldErrors = fieldErrorsFromClassification(classification);
-          } else {
-            classification = mapPasswordError({ code: "", status: 0 });
-            fieldErrors = fieldErrorsFromClassification(classification);
-          }
-
+        } catch (cause: unknown) {
+          const classification = classifyPasswordError(cause);
           setState({
             status: "error",
-            error: { classification, fieldErrors, cause: err },
+            error: {
+              classification,
+              fieldErrors: fieldErrorsFromClassification(classification),
+              cause,
+            },
             result: null,
           });
           return null;
@@ -260,9 +210,5 @@ export function useChangePassword(
     inFlightRef.current = null;
   }, []);
 
-  return {
-    ...state,
-    change,
-    reset,
-  };
+  return { ...state, change, reset };
 }

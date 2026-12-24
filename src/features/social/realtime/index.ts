@@ -11,12 +11,6 @@ export type {
 } from "./social-event-payloads";
 
 export {
-  routeSocialSocketEvent,
-  type RawSocketEvent,
-  type RoutedSocialEvent,
-} from "./social-event-router";
-
-export {
   validateSocialPayload,
   type ValidationResult,
 } from "./validate-social-payload";
@@ -41,13 +35,3 @@ export {
   type SocialRealtimeDispatch,
   type UseSocialRealtimeEventOptions,
 } from "./use-social-realtime-event";
-
-export {
-  REALTIME_WS_ERROR_CODES,
-  REALTIME_WS_ERROR_COPY,
-  getRealtimeWsErrorCopy,
-  isRealtimeWsErrorCode,
-  mapWsErrorToRealtimeCode,
-  type RealtimeWsErrorCode,
-  type RealtimeWsErrorCopy,
-} from "./realtime-ws-error-copy";

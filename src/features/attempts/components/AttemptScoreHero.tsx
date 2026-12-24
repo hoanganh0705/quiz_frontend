@@ -60,7 +60,7 @@ export function AttemptScoreHero(
   return (
     <section
       className={cn(
-        "rounded-xl border border-border bg-card p-5 sm:p-6 text-card-foreground shadow-xs space-y-5",
+        "rounded-xl border border-border bg-card p-5 sm:p-6 text-card-foreground space-y-5",
         className,
       )}
       aria-labelledby="attempt-score-hero-heading"

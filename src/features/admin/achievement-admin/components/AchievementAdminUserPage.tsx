@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect } from "react";
 
-import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
-import { AdminRoleGuard } from "@/features/admin/components/AdminRoleGuard";
 import { addAchievementAdminBreadcrumb } from "@/lib/observability/admin-telemetry";
 
+import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
+import { AdminRoleGuard } from "@/features/admin/components/AdminRoleGuard";
+
+import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
+
+import {
+  handleAchievementAdminInvalidation,
+  subscribeAchievementAdminInvalidate,
+} from "../broadcast";
+import { validateUserId } from "../validation";
 import {
   AchievementAdminBadgeList,
   ReevaluateButton,
@@ -13,19 +21,6 @@ import {
   ReevaluateRunningIndicator,
   UserAchievementHistoryPanel,
 } from "./";
-
-import { useReevaluateUserAchievements } from "../hooks";
-import { validateUserId } from "../validation";
-import {
-  subscribeAchievementAdminInvalidate,
-  handleAchievementAdminInvalidation,
-} from "../broadcast";
-
-const DISABLED_NOTICE_COPY = {
-  title: "Achievement Admin",
-  description:
-    "Achievement administration is not yet available in your environment. Please check back in a future release.",
-} as const;
 
 const PAGE_TITLE = "Manage user achievements";
 const PAGE_DESCRIPTION =
@@ -40,10 +35,6 @@ export function AchievementAdminUserPage({
 }: AchievementAdminUserPageProps): React.ReactElement {
   const validation = validateUserId(userId);
   const isValid = validation.ok;
-
-  const { lifecycle, reset } = useReevaluateUserAchievements(
-    isValid ? userId : "",
-  );
 
   useEffect(() => {
     if (!isValid) return;
@@ -85,7 +76,7 @@ export function AchievementAdminUserPage({
 
   if (!isValid) {
     return (
-      <div className="mx-auto max-w-3xl py-8">
+      <div className={PAGE_CONTAINER_CLASS}>
         <AdminPageHeader
           title="Invalid user"
           description="The user ID provided is not valid. Please check the URL."
@@ -96,7 +87,7 @@ export function AchievementAdminUserPage({
 
   return (
     <AdminRoleGuard>
-      <div className="mx-auto max-w-3xl py-8 space-y-8">
+      <div className={`${PAGE_CONTAINER_CLASS} space-y-8`}>
         {/* Page header with re-evaluate action */}
         <div className="space-y-4">
           <AdminPageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />

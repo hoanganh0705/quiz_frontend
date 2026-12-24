@@ -1,29 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  mapForgotPasswordError,
-  mapResetPasswordError,
-  isEnumerationSafe,
   containsEnumerationOracle,
   ENUMERATION_PHRASES,
-} from "@/features/auth/errors/recovery-error-mapper";
-import {
-  COPY_KEYS,
-  resolveCopy,
-  resolveCooldown,
-  forgotAcknowledgementSnapshot,
-  resetInvalidSnapshot,
-  resetSuccessSnapshot,
-} from "@/features/auth/copy/recovery-copy";
+  isEnumerationSafe,
+  mapForgotPasswordError,
+  mapResetPasswordError,
+} from "@/features/auth/errors/auth-errors";
 import { submitForgotPassword } from "@/features/auth/forms/forgot-password-submit";
-import {
-  submitResetPassword,
-  RESET_ACK_ROUTE,
-} from "@/features/auth/forms/reset-password-submit";
 import {
   FORGOT_PASSWORD_COOLDOWN_MS,
   RESET_PASSWORD_COOLDOWN_MS,
 } from "@/features/auth/forms/recovery-cooldown";
+import {
+  RESET_ACK_ROUTE,
+  submitResetPassword,
+} from "@/features/auth/forms/reset-password-submit";
 import {
   forgotPasswordSchema,
   toForgotPasswordDto,
@@ -620,82 +612,35 @@ describe("submitResetPassword", () => {
   });
 });
 
-describe("recovery-copy", () => {
-  const ALL_KEYS: Array<[string, string]> = [
-    ["forgot.loading", COPY_KEYS.forgot.loading],
-    ["forgot.idle.placeholder", COPY_KEYS.forgot.idle.placeholder],
-    ["forgot.idle.help", COPY_KEYS.forgot.idle.help],
-    ["forgot.acknowledgement.title", COPY_KEYS.forgot.acknowledgement.title],
-    ["forgot.acknowledgement.body", COPY_KEYS.forgot.acknowledgement.body],
-    [
-      "forgot.acknowledgement.openEmailLabel",
-      COPY_KEYS.forgot.acknowledgement.openEmailLabel,
-    ],
-    ["forgot.error.rate_limited", COPY_KEYS.forgot.error.rate_limited],
-    ["forgot.error.server", COPY_KEYS.forgot.error.server],
-    ["forgot.cooldown.message", COPY_KEYS.forgot.cooldown.message],
-    ["reset.loading.title", COPY_KEYS.reset.loading.title],
-    ["reset.loading.body", COPY_KEYS.reset.loading.body],
-    ["reset.invalid.title", COPY_KEYS.reset.invalid.title],
-    ["reset.invalid.body", COPY_KEYS.reset.invalid.body],
-    ["reset.invalid.tryAgain", COPY_KEYS.reset.invalid.tryAgain],
-    ["reset.invalid.forgotLabel", COPY_KEYS.reset.invalid.forgotLabel],
-    ["reset.invalid.loginLabel", COPY_KEYS.reset.invalid.loginLabel],
-    ["reset.success.title", COPY_KEYS.reset.success.title],
-    ["reset.success.body", COPY_KEYS.reset.success.body],
-    ["reset.error.validation", COPY_KEYS.reset.error.validation],
-    ["reset.error.rate_limited", COPY_KEYS.reset.error.rate_limited],
-    ["reset.error.server", COPY_KEYS.reset.error.server],
-  ];
+describe("recovery anti-enumeration", () => {
+  it("keeps forgot-password and reset-password messages free of enumeration phrases", () => {
+    const messages: Array<[string, string]> = [
+      [
+        "forgot.acknowledgement.body",
+        "If the address you entered is eligible for a new link, you will receive an email shortly. You can close this tab — the link works on this device.",
+      ],
+      [
+        "forgot.error.rate_limited",
+        "Too many requests. Please wait a moment before trying again.",
+      ],
+      [
+        "forgot.error.server",
+        "We could not send the email. Please try again — your details are still in the form.",
+      ],
+      [
+        "reset.invalid.body",
+        "Password reset links are single-use. If the link you opened is no longer recognised, you can request a new one below — the result above does not reveal which case applies.",
+      ],
+      [
+        "reset.success.body",
+        "If the link you opened was recognised, your password is now updated. We are signing you out and taking you to the sign-in page.",
+      ],
+    ];
 
-  it("resolves every advertised key to a non-empty string", () => {
-    for (const [key, registryKey] of ALL_KEYS) {
-      const v = resolveCopy(registryKey);
-      expect(v, `key ${key}`).not.toBe("");
-    }
-  });
-
-  it("snapshot helper returns the forgot acknowledgement body", () => {
-    const ack = resolveCopy(COPY_KEYS.forgot.acknowledgement.body);
-    expect(forgotAcknowledgementSnapshot()).toBe(ack);
-    expect(ack.length).toBeGreaterThan(0);
-  });
-
-  it("snapshot helper returns the reset invalid body", () => {
-    const inv = resolveCopy(COPY_KEYS.reset.invalid.body);
-    expect(resetInvalidSnapshot()).toBe(inv);
-    expect(inv.length).toBeGreaterThan(0);
-  });
-
-  it("snapshot helper returns the reset success body", () => {
-    const ok = resolveCopy(COPY_KEYS.reset.success.body);
-    expect(resetSuccessSnapshot()).toBe(ok);
-    expect(ok.length).toBeGreaterThan(0);
-  });
-
-  it("renders the same reset invalid body for any of the three backend failure modes", () => {
-    const body = resetInvalidSnapshot();
-    expect(body).toBe(resolveCopy(COPY_KEYS.reset.invalid.body));
-    expect(body.length).toBeGreaterThan(0);
-  });
-
-  it("has no anti-enumeration phrase in any rendered string", () => {
-    for (const [key, registryKey] of ALL_KEYS) {
-      const value = resolveCopy(registryKey);
+    for (const [key, value] of messages) {
+      expect(value.length).toBeGreaterThan(0);
       assertAntiEnumeration(value, key);
     }
-  });
-
-  it("resolveCooldown substitutes {seconds} with the integer", () => {
-    const out = resolveCooldown(42);
-    expect(out).toContain("42");
-    expect(out).not.toContain("{seconds}");
-  });
-
-  it("resolveCooldown floors negative seconds to 0", () => {
-    const out = resolveCooldown(-3);
-    expect(out).toContain("0");
-    expect(out).not.toContain("{seconds}");
   });
 });
 

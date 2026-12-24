@@ -1,19 +1,18 @@
 "use client";
 
-import { type ReactElement } from "react";
-
-import { useMutualFriends } from "@/features/social/hooks/useMutualFriends";
+import { Users } from "lucide-react";
 
 import { BlockedContentGate } from "@/features/social/components/BlockedContentGate";
-import { MutualEmptyState } from "@/features/social/components/MutualEmptyState";
-import { MutualErrorState } from "@/features/social/components/MutualErrorState";
 import { MutualListSkeleton } from "@/features/social/components/MutualListSkeleton";
-import {
-  PrivacyRestrictedNotice,
-  type PrivacyRestrictedNoticeVariant,
-} from "@/features/social/components/PrivacyRestrictedNotice";
+import { PrivacyRestrictedNotice } from "@/features/social/components/PrivacyRestrictedNotice";
 import { SocialListRow } from "@/features/social/components/SocialListRow";
+import { SocialUserListShell } from "@/features/social/components/SocialUserListShell";
+import { useMutualFriends } from "@/features/social/hooks/useMutualFriends";
 
+import { ErrorState } from "@/components/ui/loading-states/ErrorState";
+
+import type { ReactElement } from "react";
+import type { PrivacyRestrictedNoticeVariant } from "@/features/social/components/PrivacyRestrictedNotice";
 import type {
   SocialMutualDto,
   SocialUserSummaryDto,
@@ -51,61 +50,72 @@ export function MutualFriendsList({
     );
   }
 
-  if (isLoading && items.length === 0) {
-    return <MutualListSkeleton />;
-  }
-
-  if (error !== null && items.length === 0) {
-    return (
-      <MutualErrorState
-        error={error}
-        onRetry={() => {
-          void retry();
-        }}
-      />
-    );
-  }
-
-  if (items.length === 0) {
-    return <MutualEmptyState variant="friends" />;
-  }
-
   return (
-    <BlockedContentGate targetUserId={targetUserId}>
-      <section
-        aria-label="Mutual friends"
-        data-testid="mutual-friends-list"
-        data-target-user-id={targetUserId}
-        data-total={total}
-        className="flex flex-col gap-2"
-      >
-        <h1 className="text-lg font-semibold">Mutual friends</h1>
-        <ul className="flex flex-col gap-1">
-          {items.map((item: SocialMutualDto) => (
-            <li
-              key={item.id}
-              data-testid="mutual-friends-list-row"
-              data-mutual-id={item.id}
-              data-user-id={item.user.userId}
-            >
-              <SocialListRow
-                user={item.user as SocialUserSummaryDto}
-                variant="summary"
-              />
-            </li>
-          ))}
-        </ul>
-        {hasMore && (
-          <button
-            type="button"
-            onClick={() => loadMore()}
-            data-testid="mutual-friends-list-load-more"
-            className="self-start rounded-md border border-border bg-background px-3 py-1 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <SocialUserListShell
+      itemCount={items.length}
+      isLoading={isLoading}
+      error={error}
+      skeleton={<MutualListSkeleton />}
+      errorFallback={
+        error !== null ? (
+          <div
+            role="alert"
+            aria-live="polite"
+            data-testid="mutual-error-state"
+            data-error-code={error.code ?? "unknown"}
           >
-            Load more
-          </button>
-        )}
-      </section>
-    </BlockedContentGate>
+            <ErrorState
+              error={error}
+              onRetry={() => {
+                void retry();
+              }}
+              retryText="Try again"
+            />
+          </div>
+        ) : undefined
+      }
+      empty={{
+        icon: Users,
+        title: "No mutual friends",
+        description: "You don't share any friends with this user yet.",
+        testId: "mutual-empty-state-friends",
+      }}
+      emptyWrapperProps={{
+        role: "status",
+        "aria-live": "polite",
+        "data-variant": "friends",
+      }}
+      listTestId="mutual-friends-list"
+      ariaLabel="Mutual friends"
+      listDataAttributes={{
+        "data-target-user-id": targetUserId,
+        "data-total": total,
+      }}
+      header={<h1 className="text-lg font-semibold">Mutual friends</h1>}
+      wrapList={(list) => (
+        <BlockedContentGate targetUserId={targetUserId}>
+          {list}
+        </BlockedContentGate>
+      )}
+      hasMore={hasMore}
+      onLoadMore={loadMore}
+      loadMoreTestId="mutual-friends-list-load-more"
+    >
+      <ul className="flex flex-col gap-1">
+        {items.map((item: SocialMutualDto) => (
+          <li
+            key={item.id}
+            data-testid="mutual-friends-list-row"
+            data-mutual-id={item.id}
+            data-user-id={item.user.userId}
+          >
+            <SocialListRow
+              user={item.user as SocialUserSummaryDto}
+              variant="summary"
+            />
+          </li>
+        ))}
+      </ul>
+    </SocialUserListShell>
   );
 }

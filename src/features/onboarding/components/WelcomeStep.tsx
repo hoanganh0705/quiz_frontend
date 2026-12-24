@@ -42,7 +42,7 @@ export const WelcomeStep = memo(function WelcomeStep({
           <Sparkles className="w-10 h-10 text-brand" />
         </div>
         <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-          Welcome to QuizHub! 🎉
+          Welcome to QuizHub!
         </h1>
         <p className="text-lg text-muted-foreground max-w-md mx-auto">
           Your journey to becoming a quiz champion starts here. Let&apos;s set

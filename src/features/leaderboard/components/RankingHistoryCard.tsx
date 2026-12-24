@@ -95,12 +95,12 @@ export function RankingHistoryCard({
       aria-busy={isStale}
       aria-label="Ranking history"
       className={cn(
-        "rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs",
+        "rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm",
         className,
       )}
     >
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">
+        <h2 className="font-display text-lg font-extrabold text-foreground">
           Ranking history
         </h2>
         <ConsistencyNotice isStale={Boolean(isStale)} />

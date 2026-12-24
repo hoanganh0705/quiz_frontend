@@ -28,11 +28,15 @@ const TEST_IMAGE_REMOTE_PATTERNS: NonNullable<
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  reactCompiler: true,
+  poweredByHeader: false,
+  // Run React Compiler (Babel) in production builds only; running Babel over
+  // thousands of dev modules in Webpack dev causes severe RAM spikes.
+  reactCompiler: process.env.NODE_ENV === "production",
   // Bundle optimization: Avoid barrel file imports (bundle-barrel-imports)
   // This automatically transforms barrel imports to direct imports
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    webpackMemoryOptimizations: true,
+    optimizePackageImports: ["lucide-react", "@tanstack/react-query", "swiper"],
   },
   // Allow seed-data images from Unsplash and R2 storage buckets.
   images: {
@@ -60,6 +64,32 @@ const nextConfig: NextConfig = {
     "require-in-the-middle",
     "@opentelemetry/instrumentation",
   ],
+  async headers() {
+    const securityHeaders = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=()",
+      },
+      ...(process.env.NODE_ENV === "production"
+        ? [
+            {
+              key: "Strict-Transport-Security",
+              value: "max-age=31536000; includeSubDomains",
+            },
+          ]
+        : []),
+    ];
+
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
+  },
   async redirects() {
     return [
       {

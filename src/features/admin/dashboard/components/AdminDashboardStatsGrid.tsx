@@ -12,6 +12,7 @@ import { useAdminDashboardStats } from "@/features/admin/dashboard/hooks/useAdmi
 
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+import { MetricCard, type MetricCardTone } from "@/components/ui/MetricCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 function AdminDashboardStatsSkeleton() {
@@ -87,7 +88,7 @@ export function AdminDashboardStatsGrid() {
       value: stats.totalUsers.toLocaleString(),
       sublabel: `+${stats.newUsersLast7Days.toLocaleString()} in last 7 days`,
       icon: Users,
-      accent: "bg-brand/10 text-brand",
+      tone: "accent" as MetricCardTone,
     },
     {
       id: "quizzes",
@@ -95,7 +96,7 @@ export function AdminDashboardStatsGrid() {
       value: stats.publishedQuizzes.toLocaleString(),
       sublabel: `${stats.totalQuizzes.toLocaleString()} total created`,
       icon: BookOpen,
-      accent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      tone: "yellow" as MetricCardTone,
     },
     {
       id: "attempts",
@@ -103,7 +104,7 @@ export function AdminDashboardStatsGrid() {
       value: stats.completedAttempts.toLocaleString(),
       sublabel: `${stats.averageScore.toFixed(1)}% avg score`,
       icon: CheckCircle2,
-      accent: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+      tone: "emerald" as MetricCardTone,
     },
     {
       id: "operations",
@@ -111,7 +112,7 @@ export function AdminDashboardStatsGrid() {
       value: stats.auditEventsLast24Hours.toLocaleString(),
       sublabel: "Recorded in the last 24 hours",
       icon: ScrollText,
-      accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      tone: "amber" as MetricCardTone,
     },
   ] as const;
 
@@ -122,30 +123,15 @@ export function AdminDashboardStatsGrid() {
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
     >
       {cards.map((card) => (
-        <Card
+        <MetricCard
           key={card.id}
           data-testid={`admin-dashboard-stat-${card.id}`}
-          className="rounded-2xl border-border/70 bg-card/75 shadow-xs backdrop-blur-sm"
-        >
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-xs font-medium text-muted-foreground">
-                {card.label}
-              </span>
-              <div
-                className={`flex h-8 w-8 items-center justify-center rounded-lg ${card.accent}`}
-              >
-                <card.icon className="h-4 w-4" aria-hidden="true" />
-              </div>
-            </div>
-            <p className="font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
-              {card.value}
-            </p>
-            <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-              {card.sublabel}
-            </p>
-          </CardContent>
-        </Card>
+          label={card.label}
+          value={card.value}
+          sublabel={card.sublabel}
+          icon={card.icon}
+          tone={card.tone}
+        />
       ))}
     </section>
   );

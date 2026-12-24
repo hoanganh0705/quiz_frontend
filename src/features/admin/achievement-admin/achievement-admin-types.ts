@@ -21,7 +21,7 @@ export interface AdminUserBadgeDto {
 }
 
 export type { AdminAchievementHistoryItemDto as UserAchievementHistoryDto } from "@/lib/api/generated/schemas";
-export type { OffsetPaginationMetaDto } from "@/lib/api/generated/schemas";
+export type { OffsetPagination as OffsetPaginationMetaDto } from "@/lib/api/generated/schemas";
 export type { GetUserAchievementHistory200 } from "@/lib/api/generated/schemas";
 
 export type { ReevaluateUserResponseDto as AchievementReevaluateResponseDto } from "@/lib/api/generated/schemas/reevaluateUserResponseDto";

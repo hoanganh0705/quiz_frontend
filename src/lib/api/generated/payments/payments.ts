@@ -18,7 +18,7 @@ import { orvalCustomInstance } from '../../core/custom-instance';
 
   export const getPayments = () => {
 /**
- * Returns active products available for purchase.
+ * Returns active prepaid passes available for purchase.
  * @summary List active payment products
  */
 const listPaymentProducts = (

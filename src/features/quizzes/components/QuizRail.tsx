@@ -22,7 +22,7 @@ export interface QuizRailProps<T = QuizListItemDto> {
 }
 
 const SCROLLER_OUTER =
-  "flex flex-row gap-4 overflow-x-auto snap-x snap-mandatory scroll-mt-16 pb-2 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden";
+  "flex flex-row gap-4 overflow-x-auto snap-x snap-mandatory scroll-mt-16 scroll-px-2.5 pt-2 pb-4 px-2.5 -mx-2.5 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden";
 const SCROLLER_CARD = "snap-start shrink-0 basis-[260px] sm:basis-[280px]";
 
 function wrapChildrenInScroller(children: React.ReactNode): React.ReactElement {
@@ -65,12 +65,12 @@ export function QuizRail<T = QuizListItemDto>({
         <div className="flex flex-col gap-0.5">
           <h2
             id={headingId}
-            className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+            className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground"
           >
             {title}
           </h2>
           {subtitle ? (
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               {subtitle}
             </p>
           ) : null}

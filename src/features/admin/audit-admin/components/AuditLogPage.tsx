@@ -2,10 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { SearchX, ShieldCheck } from "lucide-react";
+
 import { pushErrorToast } from "@/lib/toast";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
+
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 import { useAdminAuditLog } from "../hooks/useAdminAuditLog";
 import { useAuditLogFilters } from "../hooks/useAuditLogFilters";
@@ -14,10 +19,7 @@ import {
   useOffsetPaginatedAuditLogs,
 } from "../hooks/useOffsetPaginatedAuditLogs";
 import { exportAuditLog } from "../services";
-
 import { AuditLogDetailPanel } from "./AuditLogDetailPanel";
-import { AuditLogEmptyState } from "./AuditLogEmptyState";
-import { AuditLogErrorState } from "./AuditLogErrorState";
 import {
   AuditLogExportButton,
   type AuditExportFormat,
@@ -27,7 +29,10 @@ import { AuditLogList } from "./AuditLogList";
 import { AuditLogNotExposedNotice } from "./AuditLogNotExposedNotice";
 import { AuditLogSkeleton } from "./AuditLogSkeleton";
 
-import type { AuditLogEntryDto, AuditLogFilters as AuditLogFiltersType } from "../types";
+import type {
+  AuditLogEntryDto,
+  AuditLogFilters as AuditLogFiltersType,
+} from "../types";
 
 
 export function AuditLogPage(): React.ReactElement {
@@ -169,14 +174,36 @@ function AuditLogPageContent(): React.ReactElement {
         </section>
       ) : error ? (
         <section data-testid="audit-log-list-error">
-          <AuditLogErrorState error={error} onRetry={handleRetry} />
+          <AdminErrorState
+            error={error}
+            onRetry={handleRetry}
+            data-testid="audit-log-error-state"
+          />
         </section>
       ) : entries.length === 0 ? (
         <section data-testid="audit-log-list-empty">
-          <AuditLogEmptyState
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={resetFilters}
-          />
+          {hasActiveFilters ? (
+            <EmptyState
+              icon={SearchX}
+              title="No entries match your filters"
+              description="Try adjusting your filters or clearing them to see all entries."
+              actions={[
+                {
+                  label: "Clear filters",
+                  onClick: resetFilters,
+                  variant: "outline",
+                },
+              ]}
+              data-testid="audit-log-empty-state-filtered"
+            />
+          ) : (
+            <EmptyState
+              icon={ShieldCheck}
+              title="No audit entries yet"
+              description="Admin actions will appear here as they are performed."
+              data-testid="audit-log-empty-state"
+            />
+          )}
         </section>
       ) : (
         <div className="space-y-3">

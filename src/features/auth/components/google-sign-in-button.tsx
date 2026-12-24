@@ -2,13 +2,12 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
 import { getGoogleClientId } from "@/features/auth/config/google-identity.config";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/login-copy";
-import {
-  loadGoogleSDK,
-  type GoogleTokenResponse,
-} from "@/features/auth/utils/google-sdk-loader";
+import { loadGoogleSDK } from "@/features/auth/utils/google-sdk-loader";
+
+import { Button } from "@/components/ui/Button";
+
+import type { GoogleTokenResponse } from "@/features/auth/utils/google-sdk-loader";
 
 export interface GoogleSignInButtonProps {
   isAvailable: boolean;
@@ -170,7 +169,7 @@ export const GoogleSignInButton = memo(function GoogleSignInButton({
         className="w-full h-12 rounded-xl group-hover:bg-accent group-hover:text-accent-foreground"
         disabled={isDisabled}
         tabIndex={-1}
-        aria-label={resolveCopy(COPY_KEYS.button.continueWithGoogle)}
+        aria-label="Continue with Google"
       >
         {isLoading ? (
           <>
@@ -178,12 +177,12 @@ export const GoogleSignInButton = memo(function GoogleSignInButton({
               className="w-5 h-5 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin"
               aria-hidden="true"
             />
-            <span>{resolveCopy(COPY_KEYS.button.signingInWithGoogle)}</span>
+            <span>Signing in with Google...</span>
           </>
         ) : (
           <>
             <GoogleLogo />
-            <span>{resolveCopy(COPY_KEYS.button.continueWithGoogle)}</span>
+            <span>Continue with Google</span>
           </>
         )}
       </Button>

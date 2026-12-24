@@ -89,7 +89,7 @@ export function DailyChallengePage({
     <div
       role="alert"
       data-testid="daily-challenge-history-error"
-      className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-foreground"
+      className="flex items-center gap-2 rounded-xl border-2 border-border bg-brutal-yellow-soft px-4 py-3 text-sm font-medium text-foreground brutal-shadow-xs"
     >
       <AlertCircle className="h-4 w-4 text-warning shrink-0" aria-hidden="true" />
       <span>
@@ -109,10 +109,10 @@ export function DailyChallengePage({
       <div role="alert" data-testid={alertTestId} className={rootClassName}>
         <div
           className={cn(
-            "flex items-center gap-2 rounded-md border px-4 py-3 text-sm",
+            "flex items-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium brutal-shadow-xs",
             isTransient
-              ? "border-destructive/30 bg-destructive/10 text-destructive"
-              : "border-border bg-muted/50 text-foreground/80",
+              ? "border-destructive bg-destructive/10 text-destructive"
+              : "border-border bg-card text-foreground",
           )}
         >
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -135,7 +135,7 @@ export function DailyChallengePage({
         data-testid="daily-challenge-page-empty"
         className={rootClassName}
       >
-        <div className="rounded-xl border border-border/70 bg-card/60 px-4 py-8 text-center text-sm text-foreground-secondary shadow-xs">
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card px-4 py-8 text-center text-sm font-medium text-foreground-secondary brutal-shadow-xs">
           No daily challenge today — check back tomorrow.
         </div>
         {historyErrorRegion}
@@ -159,6 +159,7 @@ export function DailyChallengePage({
       {/* 1. Pulse Strip: 4 up-top vital status cards */}
       <InfoCard
         rewardXp={challenge.rewardXp}
+        perCorrectXp={challenge.perCorrectXp}
         category={challenge.category}
         streak={streak}
         isAuthenticated={isAuthenticated}

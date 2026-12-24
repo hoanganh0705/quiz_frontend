@@ -20,6 +20,7 @@ import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import { useUpdateMyProfile } from "@/features/users/hooks/useUpdateMyProfile";
+import { VipAvatarRing } from "@/features/vip";
 
 import { FormErrorBanner } from "@/components/primitives/form/FormErrorBanner";
 import { ImageUploadField } from "@/features/uploads/components/ImageUploadField";
@@ -76,16 +77,23 @@ const AvatarRow = memo(function AvatarRow({
 
   return (
     <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center pb-5 border-b border-border/60">
-      <Avatar className="h-20 w-20 border-2 border-border shrink-0">
-        <AvatarImage
-          src={previewUrl ?? undefined}
-          alt={`${displayName || "User"}'s profile picture`}
-          loading="lazy"
-        />
-        <AvatarFallback className="text-xl bg-muted text-foreground">
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+      <VipAvatarRing
+        isVip={Boolean(profile.isVip)}
+        size="md"
+        gapClassName="bg-card"
+        className="shrink-0"
+      >
+        <Avatar className="h-20 w-20 border-2 border-border shrink-0">
+          <AvatarImage
+            src={previewUrl ?? undefined}
+            alt={`${displayName || "User"}'s profile picture`}
+            loading="lazy"
+          />
+          <AvatarFallback className="text-xl bg-muted text-foreground">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+      </VipAvatarRing>
       <div className="flex-1 min-w-0 w-full">
         <ImageUploadField<z.ZodType<AccountSettingsFormValues>>
           name="avatarPublicId"

@@ -6,24 +6,25 @@ import { cn } from "@/shared/utils/merge-class-names";
 import type React from "react";
 
 const CARD_OUTER =
-  "group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:border-border/80 hover:shadow-md";
+  "group relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-border bg-card text-card-foreground brutal-shadow-sm brutal-press";
 
-const COVER_BASE_BASE = "relative w-full overflow-hidden bg-muted";
+const COVER_BASE_BASE = "relative w-full overflow-hidden border-b-2 border-border bg-muted";
 
 const COVER_IMG =
-  "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105";
+  "h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]";
 
-const BODY = "flex flex-1 flex-col gap-2 p-4";
+const BODY = "flex flex-1 flex-col gap-2 p-4 sm:p-5";
 
-const TITLE = "line-clamp-2 text-base font-semibold leading-snug";
+const TITLE =
+  "font-display line-clamp-2 text-lg font-extrabold leading-snug tracking-tight text-foreground group-hover:text-brand transition-colors";
 
 const DESCRIPTION = "line-clamp-2 text-sm text-muted-foreground text-pretty";
 
 const META_ROW =
-  "mt-auto flex items-center gap-2 text-xs text-muted-foreground";
+  "mt-auto flex flex-wrap items-center gap-2 border-t-2 border-border/15 pt-3 text-xs font-mono font-semibold text-muted-foreground";
 
 const BOOKMARK_SLOT =
-  "absolute right-2 top-2 z-10 rounded-md bg-card/80 p-1 backdrop-blur-sm";
+  "absolute right-2.5 top-2.5 z-10 rounded-full border-2 border-border bg-card p-1";
 
 export type EntityCardAspectRatio = "16/9" | "4/3" | "1/1" | "3/4";
 

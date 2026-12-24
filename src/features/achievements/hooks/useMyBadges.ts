@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useListMyBadges } from "@/lib/api/generated/hooks/achievements/achievements";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
-import { getMyBadges } from "@/features/achievements/services/achievements.service";
 import {
   ACHIEVEMENT_CACHE_KEYS,
   toEarnedBadge,
@@ -25,37 +26,42 @@ export interface UseMyBadgesResult {
   isStale: boolean;
 }
 
+const DISABLED_KEY = ["achievements", "me", "badges", "disabled"] as const;
+
 export function useMyBadges(): UseMyBadgesResult {
+  const queryClient = useResolvedQueryClient();
   const { bootstrapState } = useAuthSession();
   const isAuthenticated = bootstrapState === "authenticated";
 
-  const key = useMemo(
-    () =>
-      !isAuthenticated
-        ? null
-        : ACHIEVEMENT_CACHE_KEYS.myBadges(),
-    [isAuthenticated],
-  );
+  const { data, error, isLoading, isFetching, refetch } =
+    useListMyBadges<EarnedBadge[]>(
+      undefined,
+      {
+        query: {
+          queryKey: isAuthenticated
+            ? ACHIEVEMENT_CACHE_KEYS.myBadges()
+            : DISABLED_KEY,
+          enabled: isAuthenticated,
+          retry: false,
+          staleTime: 0,
+          refetchOnWindowFocus: false,
+          select: (response) =>
+            (
+              (response.data ?? []) as unknown as Array<
+                MyBadgeItemDto | NormalizedBadge
+              >
+            )
+              .map((entry) => toEarnedBadge(entry))
+              .filter((entry): entry is EarnedBadge => entry !== null),
+        },
+      },
+      queryClient,
+    );
 
-  const fetcher = useCallback(async () => {
-    if (!isAuthenticated) {
-      return [] as EarnedBadge[];
-    }
-
-    const wire = (await getMyBadges()) as unknown as Array<
-      MyBadgeItemDto | NormalizedBadge
-    >;
-    return wire
-      .map((entry) => toEarnedBadge(entry))
-      .filter((entry): entry is EarnedBadge => entry !== null);
-  }, [isAuthenticated]);
-
-  const result = useSingleWithRetry<EarnedBadge[]>({
-    key,
-    fetcher,
-  });
-
-  const isStale = result.data !== undefined && result.isRetrying;
+  const retry = useCallback(async () => {
+    if (!isAuthenticated) return;
+    await refetch();
+  }, [isAuthenticated, refetch]);
 
   if (!isAuthenticated) {
     return {
@@ -70,11 +76,11 @@ export function useMyBadges(): UseMyBadgesResult {
   }
 
   return {
-    badges: result.data ?? [],
-    isLoading: result.isLoading,
-    error: result.error as ApiError | null,
-    retry: result.retry,
-    isStale,
+    badges: data ?? [],
+    isLoading,
+    error: error ? coerceToApiError(error) : null,
+    retry,
+    isStale: data !== undefined && isFetching,
   };
 }
 

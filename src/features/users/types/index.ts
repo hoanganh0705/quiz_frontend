@@ -8,7 +8,7 @@ export type {
   UserControllerMeResult,
   UserControllerUpdateMeResult,
   UserControllerUpdateMeSettingsResult,
-} from "@/lib/api/generated/users/users";
+} from "../services/users.service";
 
 export type {
   ConnectedAccount,

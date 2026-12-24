@@ -83,13 +83,13 @@ export function MyProfilePageContent() {
     <main className={`${PAGE_CONTAINER_CLASS} space-y-6`}>
       {/* Top Actions */}
       <div className="flex items-center justify-between gap-3">
-        <Button size="sm" asChild>
+        <Button size="sm" variant="outline" className="rounded-full" asChild>
           <Link href="/" aria-label="Back to home page">
-            <ArrowLeft className="w-5 h-5 mr-2" aria-hidden="true" />
+            <ArrowLeft className="w-4 h-4 mr-1.5" aria-hidden="true" />
             Back to Home
           </Link>
         </Button>
-        <Button size="sm" variant="outline" asChild>
+        <Button size="sm" variant="outline" className="rounded-full" asChild>
           <Link href="/settings?tab=account">
             <Pencil className="w-4 h-4 mr-1.5" aria-hidden="true" />
             Edit Profile
@@ -107,6 +107,7 @@ export function MyProfilePageContent() {
             xpTotal: 0,
             currentStreak: 0,
             longestStreak: 0,
+            isVip: false,
             settings: {
               emailNotifications: true,
               pushNotifications: true,
@@ -121,52 +122,52 @@ export function MyProfilePageContent() {
       />
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-6 lg:gap-8 items-start">
         {/* Left Column - Tabs */}
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="w-full text-sm"
+            className="w-full"
           >
             <TabsList
-              className="border border-border w-full max-w-full justify-start overflow-x-auto scrollbar-none"
+              className="h-auto w-fit max-w-full flex-wrap justify-start gap-1.5 rounded-2xl border-2 border-border bg-card p-1.5 brutal-shadow-xs"
               role="tablist"
               aria-label="Profile sections"
             >
               <TabsTrigger
                 value="overview"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 Overview
               </TabsTrigger>
               <TabsTrigger
                 value="activity"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 Activity
               </TabsTrigger>
               <TabsTrigger
                 value="quizzes"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 My Quizzes
               </TabsTrigger>
               <TabsTrigger
                 value="achievements"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 Achievements
               </TabsTrigger>
               <TabsTrigger
                 value="stats"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 Statistics
               </TabsTrigger>
               <TabsTrigger
                 value="reports"
-                className="shrink-0 text-sm font-semibold data-[state=active]:bg-brand dark:data-[state=active]:text-brand text-muted-foreground data-[state=active]:text-foreground transition-transform"
+                className="flex-none rounded-xl px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 Reports
               </TabsTrigger>
@@ -214,7 +215,7 @@ export function MyProfilePageContent() {
         </div>
 
         {/* Right Column - Sidebar */}
-        <div className="min-w-0 lg:col-span-1 space-y-6">
+        <div className="min-w-0 space-y-6">
           {activeTab !== "stats" ? <QuickStatsSidebar /> : null}
           <QuickActions />
         </div>

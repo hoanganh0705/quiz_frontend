@@ -1,6 +1,4 @@
 export { default as QuizCatalogMainContent } from "./QuizCatalogMainContent";
-export { QuizCardDifficulty } from "./QuizCard";
-export type { QuizCardDifficultyProps as QuizCardProps } from "./QuizCard/QuizCardDifficulty";
 
 export { QuizzesDirectoryPage } from "./QuizzesDirectoryPage";
 export type { QuizzesDirectoryPageProps } from "./QuizzesDirectoryPage";
@@ -30,34 +28,17 @@ export { QuizDetailPageSkeleton } from "./QuizDetailPageSkeleton";
 export { QuizDetailPage } from "./QuizDetailPage";
 export type { QuizDetailPageProps } from "./QuizDetailPage";
 
-export {
-  HomeCategoryFilter,
-  HOME_CATEGORY_FILTER_ALL,
-} from "./HomeCategoryFilter";
-export type { HomeCategoryFilterProps } from "./HomeCategoryFilter";
 export { QuizRail } from "./QuizRail";
 export type { QuizRailProps, QuizRailLayout } from "./QuizRail";
-export { QuizRailEmpty, QuizRailEmptyActionButton } from "./QuizRailEmpty";
-export type { QuizRailEmptyProps } from "./QuizRailEmpty";
 export { QuizRailSkeleton } from "./QuizRailSkeleton";
 export type { QuizRailSkeletonProps } from "./QuizRailSkeleton";
-
-export { HomeFeaturedRail } from "./HomeFeaturedRail";
-export type { HomeFeaturedRailProps } from "./HomeFeaturedRail";
-export { HomeMetricRail } from "./HomeMetricRail";
-export type {
-  HomeMetricRailProps,
-  HomeMetricRailVariant,
-} from "./HomeMetricRail";
 
 export { HomePage } from "./HomePage";
 export type { HomePageProps } from "./HomePage";
 export { HomeHeroSection } from "./HomeHeroSection";
 
-export { MyQuizzesSkeleton } from "./MyQuizzesSkeleton";
 export { MyQuizzesTableEmpty } from "./MyQuizzesTableEmpty";
 export { MyQuizzesAnalyticsSkeleton } from "./MyQuizzesAnalyticsSkeleton";
-export { MyQuizzesAnalyticsEmpty } from "./MyQuizzesAnalyticsEmpty";
 export { MyQuizzesTableRow } from "./MyQuizzesTableRow";
 export { MyQuizzesTable } from "./MyQuizzesTable";
 export { MyQuizzesTabs } from "./MyQuizzesTabs";

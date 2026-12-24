@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useGetBadgeDetails } from "@/lib/api/generated/hooks/achievements/achievements";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
-import { getBadgeByCode } from "@/features/achievements/services/achievements.service";
 import {
   ACHIEVEMENT_CACHE_KEYS,
   toBadgeDetail,
@@ -25,33 +26,37 @@ export interface UseBadgeResult {
   isPrivate: boolean;
 }
 
+const DISABLED_KEY = ["achievements", "badge", "disabled"] as const;
+
 export function useBadge(code: string | null): UseBadgeResult {
-  const key = useMemo(
-    () =>
-      code === null
-        ? null
-        : ACHIEVEMENT_CACHE_KEYS.detail(code),
-    [code],
-  );
+  const queryClient = useResolvedQueryClient();
+  const enabled = code !== null;
 
-  const fetcher = useCallback(async () => {
-    if (code === null) {
-      return null;
-    }
-    const wire = (await getBadgeByCode(code)) as BadgeDetailsResponseDto | null;
-    return toBadgeDetail(wire);
-  }, [code]);
+  const { data, error, isLoading, isFetching, refetch } =
+    useGetBadgeDetails<BadgeDetail | null>(
+      code ?? "",
+      {
+        query: {
+          queryKey: enabled ? ACHIEVEMENT_CACHE_KEYS.detail(code) : DISABLED_KEY,
+          enabled,
+          retry: false,
+          staleTime: 0,
+          refetchOnWindowFocus: false,
+          select: (response) =>
+            toBadgeDetail(
+              (response.data ?? null) as BadgeDetailsResponseDto | null,
+            ),
+        },
+      },
+      queryClient,
+    );
 
-  const result = useSingleWithRetry<BadgeDetail | null>({
-    key,
-    fetcher,
-  });
+  const retry = useCallback(async () => {
+    if (!enabled) return;
+    await refetch();
+  }, [enabled, refetch]);
 
-  const isStale = result.data !== undefined && result.isRetrying;
-
-  const isPrivate = String(result.error?.code ?? "") === "BADGE_HIDDEN";
-
-  if (code === null) {
+  if (!enabled) {
     return {
       badge: null,
       isLoading: false,
@@ -64,13 +69,15 @@ export function useBadge(code: string | null): UseBadgeResult {
     };
   }
 
+  const apiError = error ? coerceToApiError(error) : null;
+
   return {
-    badge: result.data ?? null,
-    isLoading: result.isLoading,
-    error: result.error as ApiError | null,
-    retry: result.retry,
-    isStale,
-    isPrivate,
+    badge: data ?? null,
+    isLoading,
+    error: apiError,
+    retry,
+    isStale: data !== undefined && isFetching,
+    isPrivate: String(apiError?.code ?? "") === "BADGE_HIDDEN",
   };
 }
 

@@ -1,13 +1,16 @@
-import { getComments, unwrapEnvelope } from "@/lib/api";
+import { unwrapEnvelope } from "@/lib/api";
+import {
+  hideComment as hideCommentApi,
+  listReports,
+  restoreComment as restoreCommentApi,
+  reviewReport,
+} from "@/lib/api/generated/hooks/comments/comments";
 
-import type {
-  HideCommentResult,
-  ListReportsResult,
-  RestoreCommentResult,
-} from "@/lib/api/generated/comments/comments";
 import type { ReportDto, ReviewReportDto } from "@/lib/api/generated/schemas";
 
-export type { HideCommentResult, ListReportsResult, RestoreCommentResult };
+export type HideCommentResult = Awaited<ReturnType<typeof hideCommentApi>>;
+export type ListReportsResult = Awaited<ReturnType<typeof listReports>>;
+export type RestoreCommentResult = Awaited<ReturnType<typeof restoreCommentApi>>;
 
 export type CommentReportDto = ReportDto;
 export type ReportActionDto = ReviewReportDto;
@@ -27,8 +30,7 @@ export interface CommentReportsPage {
 export async function listCommentReports(
   params: ListCommentReportsParams = {},
 ): Promise<CommentReportsPage> {
-  const sdk = getComments();
-  const wrapped = await sdk.listReports(params);
+  const wrapped = await listReports(params);
   const items = (wrapped.data as unknown as CommentReportDto[]) ?? [];
   const pagination = (
     wrapped as unknown as {
@@ -46,8 +48,7 @@ export async function patchCommentReport(
   reportId: string,
   action: ReportActionDto,
 ): Promise<CommentReportDto> {
-  const sdk = getComments();
-  const wrapped = await sdk.reviewReport(reportId, action);
+  const wrapped = await reviewReport(reportId, action);
   const inner = wrapped.data as unknown as { data?: CommentReportDto };
   return (inner.data ?? (wrapped.data as CommentReportDto)) as CommentReportDto;
 }
@@ -55,16 +56,14 @@ export async function patchCommentReport(
 export async function hideComment(
   commentId: string,
 ): Promise<HideCommentResult["data"]> {
-  const sdk = getComments();
-  const wrapped = await sdk.hideComment(commentId);
+  const wrapped = await hideCommentApi(commentId);
   return unwrapEnvelope(wrapped, "Hide comment response missing data envelope");
 }
 
 export async function restoreComment(
   commentId: string,
 ): Promise<RestoreCommentResult["data"]> {
-  const sdk = getComments();
-  const wrapped = await sdk.restoreComment(commentId);
+  const wrapped = await restoreCommentApi(commentId);
   return unwrapEnvelope(
     wrapped,
     "Restore comment response missing data envelope",

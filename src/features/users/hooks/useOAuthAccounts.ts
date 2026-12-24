@@ -2,7 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getAuth, unwrapEnvelope } from "@/lib/api";
+import { unwrapEnvelope } from "@/lib/api";
+import {
+  authControllerLinkGoogleAccount,
+  authControllerListOAuthAccounts,
+  authControllerUnlinkGoogleAccount,
+} from "@/lib/api/generated/hooks/auth/auth";
 
 import type {
   OAuthAccountListResponseDto,
@@ -18,7 +23,7 @@ export function useOAuthAccounts() {
   return useQuery<OAuthLinkedAccountDto[], Error>({
     queryKey: OAUTH_ACCOUNT_KEYS.all,
     queryFn: async () => {
-      const response = await getAuth().authControllerListOAuthAccounts();
+      const response = await authControllerListOAuthAccounts();
       const unwrapped = unwrapEnvelope<OAuthAccountListResponseDto>(
         response,
         "OAuth accounts response missing data envelope",
@@ -35,7 +40,7 @@ export function useLinkGoogleAccount() {
 
   return useMutation<OAuthLinkedAccountDto, Error, { idToken: string }>({
     mutationFn: async ({ idToken }) => {
-      const response = await getAuth().authControllerLinkGoogleAccount({
+      const response = await authControllerLinkGoogleAccount({
         idToken,
       });
       return unwrapEnvelope<OAuthLinkedAccountDto>(
@@ -56,7 +61,7 @@ export function useUnlinkGoogleAccount() {
 
   return useMutation<UnlinkOAuthAccountResponseDto, Error, void>({
     mutationFn: async () => {
-      const response = await getAuth().authControllerUnlinkGoogleAccount();
+      const response = await authControllerUnlinkGoogleAccount();
       return unwrapEnvelope<UnlinkOAuthAccountResponseDto>(
         response,
         "Unlink Google account response missing data envelope",

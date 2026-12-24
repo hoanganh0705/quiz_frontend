@@ -20,6 +20,8 @@ export interface DailyChallengeView {
   difficulty: "easy" | "medium" | "hard";
   totalQuestions: number;
   rewardXp: number;
+  perCorrectXp?: number;
+  xpEarned?: number | null;
   expiresAt: string;
   status: "pending" | "completed" | "expired";
   scorePercent: number | null;
@@ -55,6 +57,8 @@ export interface DailyChallengeAnswerResponseView {
   totalQuestions: number;
   completed: boolean;
   scorePercent: number | null;
+  xpEarned?: number | null;
+  perCorrectXp?: number;
   explanation?: string | null;
   selectedOptionExplanation?: string | null;
   correctOptionExplanation?: string | null;

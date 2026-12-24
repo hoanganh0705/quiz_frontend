@@ -767,7 +767,7 @@ export function InstanceGameView({
           {/* Unified Question + Answer Options Card (mirrors AttemptQuestionCard) */}
           <article
             className={cn(
-              "rounded-2xl border bg-card p-5 sm:p-7 space-y-5 shadow-sm transition-colors",
+              "rounded-2xl border-2 border-border bg-card p-5 sm:p-7 space-y-5 brutal-shadow-sm transition-colors",
               isCurrentAnswered
                 ? "border-emerald-500/40 bg-emerald-500/5 dark:border-emerald-500/30"
                 : "border-border/80",
@@ -816,12 +816,12 @@ export function InstanceGameView({
           ) : null}
 
           {/* Sticky Finish Battle CTA (mirrors AttemptRunner CompleteQuizButton) */}
-          <div className="sticky bottom-3 z-20 mt-2 rounded-2xl border border-border/80 bg-card/95 p-4 shadow-lg backdrop-blur-md">
+          <div className="sticky bottom-3 z-20 mt-2 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-md">
             <Button
               type="button"
               variant="default"
               size="lg"
-              className="w-full rounded-xl bg-default py-3 font-semibold text-default-foreground shadow-sm hover:bg-default-hover"
+              className="w-full rounded-xl bg-default py-3 font-bold text-default-foreground hover:bg-default-hover"
               onClick={handleRequestFinish}
               data-testid="finish-battle-btn"
             >
@@ -949,7 +949,7 @@ function BattleWaitingForPlayers({
 
   return (
     <div
-      className="mx-auto max-w-2xl rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm space-y-6"
+      className="mx-auto max-w-2xl rounded-2xl border-2 border-border bg-card p-6 sm:p-8 brutal-shadow-md space-y-6"
       data-testid="battle-waiting-for-players"
       role="status"
       aria-live="polite"

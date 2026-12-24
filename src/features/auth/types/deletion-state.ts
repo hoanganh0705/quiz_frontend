@@ -1,5 +1,5 @@
 import type { ApiError } from "@/lib/api/core/ApiError";
-import type { DeletionErrorClassification } from "@/features/auth/errors/deletion-error-mapper";
+import type { DeletionErrorClassification } from "@/features/auth/errors/auth-errors";
 import { DeletionAccountExistence } from "../lifecycle/deletion-revalidation";
 
 export type DeletionState =

@@ -93,7 +93,7 @@ export function QuizDetailPage({ idOrSlug }: QuizDetailPageProps) {
         data-testid="quiz-detail-page-error"
       >
         <div
-          className="rounded-xl border border-destructive/40 bg-card p-4 shadow-lg sm:p-5"
+          className="rounded-2xl border-2 border-destructive bg-card p-4 brutal-shadow-sm sm:p-5"
           role="alert"
         >
           <p className="font-semibold text-foreground">

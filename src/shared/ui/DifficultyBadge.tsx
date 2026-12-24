@@ -24,23 +24,23 @@ export const DIFFICULTY_STYLES: Readonly<
   easy: {
     label: "Easy",
     dot: "bg-emerald-500",
-    soft: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-    solid: "bg-emerald-700 text-white",
-    solidHover: "hover:bg-emerald-700 hover:text-white",
+    soft: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-700/60 dark:border-emerald-400/50",
+    solid: "bg-emerald-600 text-white border-border",
+    solidHover: "hover:bg-emerald-600 hover:text-white",
   },
   medium: {
     label: "Medium",
     dot: "bg-amber-500",
-    soft: "bg-amber-500/15 text-amber-800 dark:text-amber-400 border-amber-500/30",
-    solid: "bg-amber-700 text-white",
-    solidHover: "hover:bg-amber-700 hover:text-white",
+    soft: "bg-amber-400/25 text-amber-900 dark:text-amber-300 border-amber-700/60 dark:border-amber-400/50",
+    solid: "bg-amber-500 text-sidebar-accent-foreground border-border",
+    solidHover: "hover:bg-amber-500 hover:text-sidebar-accent-foreground",
   },
   hard: {
     label: "Hard",
     dot: "bg-rose-500",
-    soft: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
-    solid: "bg-rose-700 text-white",
-    solidHover: "hover:bg-rose-700 hover:text-white",
+    soft: "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-700/60 dark:border-rose-400/50",
+    solid: "bg-rose-600 text-white border-border",
+    solidHover: "hover:bg-rose-600 hover:text-white",
   },
 } as const;
 
@@ -92,8 +92,7 @@ export function DifficultyBadge({
     return (
       <div
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize",
-          variant === "solid" && "border-transparent",
+          "inline-flex items-center rounded-full border-2 px-2.5 py-0.5 text-xs font-bold capitalize",
           toneClass,
           className,
         )}

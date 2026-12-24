@@ -56,7 +56,8 @@ export function PaymentCheckoutPage({
 
   const handleCancel = useCallback(async () => {
     await cancelMutation.mutateAsync("Cancelled by user");
-  }, [cancelMutation]);
+    router.replace("/vip");
+  }, [cancelMutation, router]);
 
   const handleBuyAgain = useCallback(async () => {
     if (!order) return;
@@ -69,6 +70,12 @@ export function PaymentCheckoutPage({
     }
   }, [createMutation, order, router, toast]);
 
+  useEffect(() => {
+    if (order?.status === "cancelled") {
+      router.replace("/vip");
+    }
+  }, [order?.status, router]);
+
   // Phase 2 redirect-mode auto-handoff support (Stripe / Paddle)
   useEffect(() => {
     if (
@@ -78,7 +85,11 @@ export function PaymentCheckoutPage({
     ) {
       window.location.assign(order.checkout.checkoutUrl);
     }
-  }, [order?.checkout?.checkoutMode, order?.checkout?.checkoutUrl, order?.status]);
+  }, [
+    order?.checkout?.checkoutMode,
+    order?.checkout?.checkoutUrl,
+    order?.status,
+  ]);
 
   if (isLoading) {
     return (
@@ -293,9 +304,7 @@ export function PaymentCheckoutPage({
         </Card>
       ) : null}
 
-      {order.status === "expired" ||
-      order.status === "cancelled" ||
-      order.status === "failed" ? (
+      {order.status === "expired" || order.status === "failed" ? (
         <Card
           className="rounded-xl border bg-card p-6 space-y-4"
           data-testid="payment-status-terminal-unpaid"
@@ -305,9 +314,7 @@ export function PaymentCheckoutPage({
             <h2 className="text-lg font-bold text-foreground">
               {order.status === "expired"
                 ? "Checkout QR expired"
-                : order.status === "cancelled"
-                  ? "Order cancelled"
-                  : "Checkout could not be completed"}
+                : "Checkout could not be completed"}
             </h2>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -324,7 +331,10 @@ export function PaymentCheckoutPage({
               data-testid="payment-buy-again-btn"
             >
               {createMutation.isPending ? (
-                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="h-4 w-4 mr-1.5 animate-spin"
+                  aria-hidden="true"
+                />
               ) : (
                 <RotateCcw className="h-4 w-4 mr-1.5" aria-hidden="true" />
               )}

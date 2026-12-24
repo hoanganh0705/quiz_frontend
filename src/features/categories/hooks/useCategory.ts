@@ -1,13 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useCategoryControllerGetCategoryBySlug } from "@/lib/api/generated/hooks/categories/categories";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, coerceToApiError } from "@/lib/api";
-import type { CategoryResponseDto } from "@/lib/api/generated/schemas";
-
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { getCategoryBySlug } from "@/features/categories/services/categories.service";
+
+import type { CategoryResponseDto } from "@/lib/api/generated/schemas";
 
 export interface UseCategoryResult {
   category: CategoryResponseDto | null;
@@ -17,14 +16,13 @@ export interface UseCategoryResult {
 }
 
 export function useCategory(idOrSlug: string): UseCategoryResult {
-  const { data, error, isLoading } = useQuery(
+  const { data, error, isLoading } = useCategoryControllerGetCategoryBySlug(
+    idOrSlug,
     {
-      queryKey: CATEGORY_KEYS.detail(idOrSlug),
-      queryFn: async () => {
-        const result = await getCategoryBySlug(idOrSlug);
-        return result.data ?? null;
+      query: {
+        queryKey: CATEGORY_KEYS.detail(idOrSlug),
+        enabled: Boolean(idOrSlug),
       },
-      enabled: Boolean(idOrSlug),
     },
     getQueryClient(),
   );
@@ -33,7 +31,7 @@ export function useCategory(idOrSlug: string): UseCategoryResult {
   const notFound = apiError?.status === 404;
 
   return {
-    category: data ?? null,
+    category: data?.data ?? null,
     isLoading,
     error: apiError,
     notFound,

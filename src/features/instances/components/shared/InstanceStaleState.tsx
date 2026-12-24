@@ -8,11 +8,13 @@ import { cn } from "@/shared/utils/merge-class-names";
 interface InstanceStaleStateProps {
   onRetry?: () => void;
   className?: string;
+  "data-testid"?: string;
 }
 
 export function InstanceStaleState({
   onRetry,
   className,
+  "data-testid": testId = "instance-stale-state",
 }: InstanceStaleStateProps) {
   return (
     <div
@@ -24,7 +26,7 @@ export function InstanceStaleState({
         className,
       )}
       role="alert"
-      data-testid="instance-stale-state"
+      data-testid={testId}
     >
       <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
       <p className="flex-1 text-sm">

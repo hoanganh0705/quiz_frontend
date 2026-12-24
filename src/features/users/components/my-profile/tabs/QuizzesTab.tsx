@@ -9,7 +9,6 @@ import { CardTitle } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   BookOpen,
-  Trophy,
   CheckCircle,
   Clock,
   Inbox,
@@ -25,7 +24,7 @@ const SKELETON_COUNT = 8;
 
 function AttemptSkeleton() {
   return (
-    <div className="flex items-center justify-between p-3 border rounded-lg">
+    <div className="flex items-center justify-between px-6 py-3.5">
       <div className="flex items-center gap-3">
         <Skeleton className="h-10 w-10 rounded-full" />
         <div className="space-y-2">
@@ -88,8 +87,8 @@ export const QuizzesTab = memo(function QuizzesTab() {
           <CardHeader>
             <CardTitle className="text-base">Quiz Attempts</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
+          <CardContent className="p-0">
+            <div className="divide-y divide-border/60">
               {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
                 <AttemptSkeleton key={i} />
               ))}
@@ -132,57 +131,40 @@ export const QuizzesTab = memo(function QuizzesTab() {
   return (
     <div className="mt-6 space-y-6">
       {/* Stats summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Card className="rounded-xl">
           <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-brand/10">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="p-2.5 rounded-lg bg-brand/10 shrink-0">
                 <BookOpen className="w-5 h-5 text-brand" aria-hidden="true" />
               </div>
-              <div>
-                <p className="text-xl font-bold">{attempts.length}</p>
-                <p className="text-xs text-muted-foreground">Total Attempts</p>
+              <div className="min-w-0">
+                <p className="font-mono text-xl font-bold tabular-nums text-foreground">
+                  {attempts.length}
+                </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  Total Attempts
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="rounded-xl">
           <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-green-500/10">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="p-2.5 rounded-lg bg-emerald-500/10 shrink-0">
                 <CheckCircle
                   className="w-5 h-5 text-success"
                   aria-hidden="true"
                 />
               </div>
-              <div>
-                <p className="text-xl font-bold">
+              <div className="min-w-0">
+                <p className="font-mono text-xl font-bold tabular-nums text-foreground">
                   {attempts.filter((a) => a.status === "completed").length}
                 </p>
-                <p className="text-xs text-muted-foreground">Completed</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10">
-                <Trophy className="w-5 h-5 text-amber-500" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xl font-bold">
-                  {attempts.filter((a) => a.status === "completed").length > 0
-                    ? (
-                        attempts
-                          .filter((a) => a.status === "completed")
-                          .reduce((sum, a) => sum + (a.scorePercent ?? 0), 0) /
-                        attempts.filter((a) => a.status === "completed").length
-                      ).toFixed(1)
-                    : "0"}
-                  %
+                <p className="text-xs text-muted-foreground truncate">
+                  Completed
                 </p>
-                <p className="text-xs text-muted-foreground">Avg Score</p>
               </div>
             </div>
           </CardContent>
@@ -190,76 +172,82 @@ export const QuizzesTab = memo(function QuizzesTab() {
       </div>
 
       {/* Attempts list */}
-      <Card>
+      <Card className="rounded-xl overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base">Recent Attempts</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          {attempts.map((attempt) => {
-            const statusDisplay = getStatusDisplay(attempt.status);
-            const StatusIcon = statusDisplay.icon;
+        <CardContent className="p-0">
+          <div className="divide-y divide-border/60">
+            {attempts.map((attempt) => {
+              const statusDisplay = getStatusDisplay(attempt.status);
+              const StatusIcon = statusDisplay.icon;
 
-            return (
-              <div
-                key={attempt.attemptId}
-                className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`p-2 rounded-full ${statusDisplay.color} bg-muted/50`}
-                  >
-                    <StatusIcon
-                      className={`w-5 h-5 ${statusDisplay.color}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{attempt.quizTitle}</p>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{formatDate(attempt.startedAt)}</span>
-                      <span>•</span>
-                      <span>{attempt.difficulty}</span>
-                      {attempt.xpEarned > 0 && (
-                        <>
-                          <span>•</span>
-                          <span>+{attempt.xpEarned} XP</span>
-                        </>
-                      )}
+              return (
+                <div
+                  key={attempt.attemptId}
+                  className="flex items-center justify-between gap-4 px-6 py-3.5 hover:bg-muted/40 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`p-2 rounded-full shrink-0 ${statusDisplay.color} bg-muted/50`}
+                    >
+                      <StatusIcon
+                        className={`w-5 h-5 ${statusDisplay.color}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {attempt.quizTitle}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span>{formatDate(attempt.startedAt)}</span>
+                        <span>•</span>
+                        <span>{attempt.difficulty}</span>
+                        {attempt.xpEarned > 0 && (
+                          <>
+                            <span>•</span>
+                            <span className="font-mono tabular-nums">
+                              +{attempt.xpEarned} XP
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
+                  <div className="text-right shrink-0">
+                    {attempt.status === "completed" &&
+                    attempt.scorePercent !== null ? (
+                      <p
+                        className={`font-mono text-lg font-bold tabular-nums ${
+                          (attempt.scorePercent ?? 0) >= 80
+                            ? "text-success"
+                            : (attempt.scorePercent ?? 0) >= 60
+                              ? "text-amber-500"
+                              : "text-destructive"
+                        }`}
+                      >
+                        {attempt.scorePercent?.toFixed(0)}%
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        {statusDisplay.label}
+                      </p>
+                    )}
+                    {attempt.status === "completed" && (
+                      <p className="text-xs text-muted-foreground font-mono tabular-nums">
+                        {attempt.correctCount ?? 0} correct
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="text-right">
-                  {attempt.status === "completed" &&
-                  attempt.scorePercent !== null ? (
-                    <p
-                      className={`text-lg font-bold ${
-                        (attempt.scorePercent ?? 0) >= 80
-                          ? "text-success"
-                          : (attempt.scorePercent ?? 0) >= 60
-                            ? "text-amber-500"
-                            : "text-destructive"
-                      }`}
-                    >
-                      {attempt.scorePercent?.toFixed(0)}%
-                    </p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      {statusDisplay.label}
-                    </p>
-                  )}
-                  {attempt.status === "completed" && (
-                    <p className="text-xs text-muted-foreground">
-                      {attempt.correctCount ?? 0} correct
-                    </p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
 
           {/* Load more */}
           {hasMore && (
-            <div className="flex justify-center pt-4">
+            <div className="flex justify-center border-t border-border/60 py-4">
               <Button variant="outline" size="sm" onClick={handleLoadMore}>
                 Load More
               </Button>

@@ -14,16 +14,17 @@ import {
   useUpdateCollection,
 } from "@/features/bookmarks/hooks";
 import { useUser } from "@/features/users/store/user-store";
-import { VipUpgradeDialog } from "@/features/vip";
+import { VipUpgradeDialog, useVipStatus } from "@/features/vip";
 
 import { Button } from "@/components/ui/Button";
-import type { BookmarkCollection } from "@/features/bookmarks/types";
+
+import { BookmarksSearchSection } from "./BookmarksSearchSection";
+import CollectionDeleteConfirm from "./CollectionDeleteConfirm";
+import CollectionFormDialog from "./CollectionFormDialog";
 import CollectionGrid from "./CollectionGrid";
 import EmptyBookmarks from "./EmptyBookmarks";
-import CollectionCreateDialog from "./CollectionCreateDialog";
-import CollectionRenameDialog from "./CollectionRenameDialog";
-import CollectionDeleteConfirm from "./CollectionDeleteConfirm";
-import { BookmarksSearchSection } from "./BookmarksSearchSection";
+
+import type { BookmarkCollection } from "@/features/bookmarks/types";
 import type {
   CreateCollectionDto,
   UpdateCollectionDto,
@@ -38,15 +39,10 @@ const SERVER_ERROR_MESSAGE = "Something went wrong. Please try again.";
 export default function BookmarksDashboardPage() {
   const toast = useToast();
   const user = useUser();
-  const isVip = Boolean(user?.isVip);
+  const { data: vipStatus } = useVipStatus();
+  const isVip = Boolean(user?.isVip || vipStatus?.isVip);
 
-  const {
-    items: collections,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    loadMore,
-  } = useCollections();
+  const { items: collections, isLoading } = useCollections();
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [vipUpgradeOpen, setVipUpgradeOpen] = useState(false);
@@ -204,9 +200,6 @@ export default function BookmarksDashboardPage() {
           <CollectionGrid
             collections={collections}
             isLoading={isLoading}
-            isLoadingMore={isLoadingMore}
-            hasMore={hasMore}
-            onLoadMore={loadMore}
             onRename={handleRenameRequest}
             onDelete={handleDeleteRequest}
           />
@@ -219,7 +212,8 @@ export default function BookmarksDashboardPage() {
       ) : null}
 
       {/* Create Dialog */}
-      <CollectionCreateDialog
+      <CollectionFormDialog
+        mode="create"
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSubmit={handleCreate}
@@ -236,7 +230,8 @@ export default function BookmarksDashboardPage() {
 
       {/* Rename Dialog */}
       {selectedCollection && (
-        <CollectionRenameDialog
+        <CollectionFormDialog
+          mode="rename"
           open={renameDialogOpen}
           onOpenChange={(open) => {
             setRenameDialogOpen(open);

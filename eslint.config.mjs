@@ -110,6 +110,7 @@ const eslintConfig = [
 
   {
     files: ["src/features/**/*", "src/app/(public)/**/*"],
+    ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**"],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -203,6 +204,23 @@ const eslintConfig = [
     ],
     rules: {
       "no-restricted-syntax": "off",
+    },
+  },
+  {
+    files: [
+      "src/components/shell/**/*",
+      "src/components/primitives/**/*",
+    ],
+    ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message:
+            "Prefer <Button> from '@/components/ui/Button' instead of raw HTML <button> so canonical Neo-Brutalist hover/active press and focus-visible tokens stay consistent.",
+        },
+      ],
     },
   },
 ];

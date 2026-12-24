@@ -85,24 +85,24 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
       aria-label="Top players leaderboard"
     >
       <div className="mb-5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
             <Swords className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Top Players
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Global champions dominating the all-time leaderboard
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Button
             size="icon"
             variant="outline"
-            className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border-border/80 bg-background/80 hover:bg-main-hover transition-all cursor-pointer"
+            className="size-11 rounded-full hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
             onClick={handleTogglePlay}
             aria-label={
               isPlaying
@@ -119,27 +119,27 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
           <Button
             size="icon"
             variant="outline"
-            className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border-border/80 bg-background/80 hover:bg-main-hover transition-all cursor-pointer"
+            className="size-11 rounded-full hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
             aria-label="Previous player"
             disabled={isBeginning}
             onClick={() => swiperRef.current?.slidePrev()}
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
           <Button
             size="icon"
             variant="outline"
-            className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border-border/80 bg-background/80 hover:bg-main-hover transition-all cursor-pointer"
+            className="size-11 rounded-full hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
             aria-label="Next player"
             disabled={isEnd}
             onClick={() => swiperRef.current?.slideNext()}
           >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
-      <div className="w-full">
+      <div className="-mx-2.5 w-[calc(100%+1.25rem)]">
         {error && !isLoading ? (
           <div
             className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center"
@@ -160,6 +160,7 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
           </div>
         ) : (
           <Swiper
+            className="pt-2! pb-4! px-2.5!"
             onBeforeInit={(swiper) => {
               swiperRef.current = swiper;
             }}
@@ -204,10 +205,7 @@ const PlayerRanking = ({ initialPlayers }: PlayerRankingProps) => {
       </div>
 
       <div className="mt-8 flex justify-center">
-        <Button
-          asChild
-          className="rounded-full px-6 bg-brand hover:bg-brand-hover text-brand-foreground font-semibold shadow-xs transition-all hover:shadow-brand/20 cursor-pointer"
-        >
+        <Button asChild className="rounded-full px-6">
           <Link href="/leaderboard">View Full Leaderboard</Link>
         </Button>
       </div>

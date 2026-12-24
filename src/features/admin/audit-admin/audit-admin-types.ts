@@ -1,4 +1,4 @@
-export type { OffsetPaginationMetaDto } from "@/lib/api/generated/schemas";
+export type { OffsetPagination as OffsetPaginationMetaDto } from "@/lib/api/generated/schemas";
 
 export interface AuditLogEntryDto {
   readonly id: string;

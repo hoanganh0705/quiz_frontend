@@ -105,14 +105,14 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
     <div className="space-y-4">
       <header className="flex flex-col gap-3 @2xl:flex-row @2xl:items-end @2xl:justify-between">
         <div className="space-y-1.5 min-w-0">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
             Leaderboard
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {totalParticipants !== null ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium tabular-nums text-foreground shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 py-1 font-mono text-xs font-bold tabular-nums text-foreground brutal-shadow-xs">
               <Users
                 className="h-3.5 w-3.5 shrink-0 text-brand"
                 aria-hidden="true"
@@ -122,9 +122,9 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
           ) : null}
 
           {showResetBadge ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium tabular-nums text-muted-foreground shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow-soft px-3 py-1 font-mono text-xs font-bold tabular-nums text-foreground brutal-shadow-xs">
               <Clock
-                className="h-3.5 w-3.5 shrink-0 text-amber-500"
+                className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
                 aria-hidden="true"
               />
               Resets in {formatPeriodReset(liveResetSeconds)}
@@ -134,12 +134,12 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
       </header>
 
       {onScopeChange || onPeriodChange || onOpenFindFriends ? (
-        <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-center @2xl:justify-between rounded-xl border border-border bg-card p-2 sm:p-2.5 shadow-2xs">
+        <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-center @2xl:justify-between rounded-2xl border-2 border-border bg-card p-2.5 sm:p-3 brutal-shadow-sm">
           {onScopeChange ? (
             <div
               role="tablist"
               aria-label="Leaderboard scope"
-              className="inline-flex h-10 sm:h-9 items-center gap-1 rounded-md border border-border/70 bg-muted/60 p-1 w-full @2xl:w-auto"
+              className="inline-flex h-11 sm:h-10 items-center gap-1 rounded-xl border-2 border-border bg-muted p-1 w-full @2xl:w-auto"
             >
               {ARENA_SCOPES.map((item, index) => {
                 const isSelected = scope === item.id;
@@ -158,11 +158,11 @@ export const LeaderboardHeader = memo(function LeaderboardHeader({
                     onClick={() => onScopeChange(item.id)}
                     onKeyDown={(e) => handleScopeKeyDown(e, index)}
                     className={cn(
-                      "inline-flex flex-1 @2xl:flex-initial h-full items-center justify-center gap-1.5 rounded-md px-3.5 text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer",
+                      "inline-flex flex-1 @2xl:flex-initial h-full items-center justify-center gap-1.5 rounded-lg border-2 px-3.5 text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer",
                       "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                       isSelected
-                        ? "bg-background text-foreground shadow-2xs font-semibold"
-                        : "text-muted-foreground hover:text-foreground",
+                        ? "border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs"
+                        : "border-transparent text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {item.id === "global" ? (

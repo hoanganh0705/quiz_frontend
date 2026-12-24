@@ -2,9 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 
-import { getQuizzes } from "@/lib/api";
-import type { ApiError } from "@/lib/api";
 import { isApiError } from "@/lib/api";
+import { quizControllerGetQuizById } from "@/lib/api/generated/hooks/quizzes/quizzes";
 
 const CHECK_DEBOUNCE_MS = 400;
 
@@ -57,7 +56,7 @@ export function useCheckQuizSlug(): UseCheckQuizSlugReturn {
       abortRef.current = controller;
 
       try {
-        await getQuizzes().quizControllerGetQuizById(slug);
+        await quizControllerGetQuizById(slug, controller.signal);
 
         setAvailable(false);
       } catch (err) {

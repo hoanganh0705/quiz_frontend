@@ -1,4 +1,15 @@
-import { getComments, getQuizzes } from "@/lib/api";
+import {
+  castVote,
+  deleteComment as deleteCommentApi,
+  editComment as editCommentApi,
+  getComment as getCommentApi,
+  removeVote,
+  reportComment as reportCommentApi,
+} from "@/lib/api/generated/hooks/comments/comments";
+import {
+  createComment as createCommentApi,
+  listQuizComments as listQuizCommentsApi,
+} from "@/lib/api/generated/hooks/quizzes/quizzes";
 
 import type {
   CreateCommentDto,
@@ -6,19 +17,6 @@ import type {
   ReportCommentDto,
   VoteDto,
 } from "@/lib/api/generated/schemas";
-
-export type {
-  CastVoteResult,
-  EditCommentResult,
-  GetCommentResult,
-  RemoveVoteResult,
-  ReportCommentResult,
-} from "@/lib/api/generated/comments/comments";
-
-export type {
-  CreateCommentResult,
-  ListQuizCommentsResult,
-} from "@/lib/api/generated/quizzes/quizzes";
 
 export interface ListCommentsParams {
   cursor?: string;
@@ -30,44 +28,36 @@ export async function listQuizComments(
   quizId: string,
   params?: ListCommentsParams,
 ) {
-  const sdk = getQuizzes();
-  return sdk.listQuizComments(quizId, params);
+  return listQuizCommentsApi(quizId, params);
 }
 
 export async function createComment(quizId: string, payload: CreateCommentDto) {
-  const sdk = getQuizzes();
-  return sdk.createComment(quizId, payload);
+  return createCommentApi(quizId, payload);
 }
 
 export async function getComment(commentId: string) {
-  const sdk = getComments();
-  return sdk.getComment(commentId);
+  return getCommentApi(commentId);
 }
 
 export async function editComment(commentId: string, payload: EditCommentDto) {
-  const sdk = getComments();
-  return sdk.editComment(commentId, payload);
+  return editCommentApi(commentId, payload);
 }
 
 export async function deleteComment(commentId: string) {
-  const sdk = getComments();
-  return sdk.deleteComment(commentId);
+  return deleteCommentApi(commentId);
 }
 
 export async function voteComment(commentId: string, payload: VoteDto) {
-  const sdk = getComments();
-  return sdk.castVote(commentId, payload);
+  return castVote(commentId, payload);
 }
 
 export async function unvoteComment(commentId: string) {
-  const sdk = getComments();
-  return sdk.removeVote(commentId);
+  return removeVote(commentId);
 }
 
 export async function reportComment(
   commentId: string,
   payload: ReportCommentDto,
 ) {
-  const sdk = getComments();
-  return sdk.reportComment(commentId, payload);
+  return reportCommentApi(commentId, payload);
 }

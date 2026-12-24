@@ -146,16 +146,16 @@ export type ErrorCode =
   | "BADGE_NOT_GRANTED" /** badge revoke when user does not hold the badge */
   | "ACHIEVEMENT_NOT_FOUND" /** achievement entity not found */
   | "SELF_ACTION_FORBIDDEN" /** self-action on a destructive admin endpoint */
-  /** RANKING_ADMIN module — Epic 7.9 ranking admin */
+  /** RANKING_ADMIN module */
   | "OPERATION_RUNNING" /** another ranking operation is already in flight */
   | "OPERATION_COOLDOWN" /** ranking operation is in cooldown */
   | "INVALID_PERIOD" /** requested period identifier is not valid */
-  /** USER_ROLE_ADMIN module — Epic 7.10 user role admin */
+  /** USER_ROLE_ADMIN module */
   | "ROLE_NOT_FOUND" /** role does not exist */
   | "ALREADY_GRANTED" /** user already has the role */
   | "NOT_GRANTED" /** user does not have the role */
   | "SELF_ROLE_REVOKE_FORBIDDEN" /** cannot revoke own role */
-  /** AUDIT_LOG module — Epic 7.11 audit log */
+  /** AUDIT_LOG module */
   | "AUDIT_LOG_NOT_EXPOSED" /** audit log endpoint not exposed by backend */
   /** VIP module — VIP pass entitlement gates */
   | "VIP_REQUIRED_LARGE_ROOM"

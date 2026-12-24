@@ -10,7 +10,7 @@ import {
   type VerifySubmitResult,
 } from "./verify-email-submit";
 
-import type { VerifyEmailErrorKind } from "@/features/auth/errors/verify-email-error-mapper";
+import type { VerifyEmailErrorKind } from "@/features/auth/errors/auth-errors";
 
 export type UseVerifyEmailState =
   | { status: "idle" }

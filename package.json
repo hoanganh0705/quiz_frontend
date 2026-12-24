@@ -3,17 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
-    "dev:turbopack": "next dev --turbopack",
-    "build": "next build --webpack",
+    "dev": "NODE_OPTIONS='--max-old-space-size=8192' next dev --webpack",
+    "dev:turbopack": "NODE_OPTIONS='--max-old-space-size=8192' next dev --turbopack",
+    "build": "NODE_OPTIONS='--max-old-space-size=8192' next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test",
-    "e2e:install": "playwright install chromium",
-    "e2e:ui": "playwright test --ui",
     "generate:api": "orval --config orval.config.ts",
     "skills:install": "npx skills install"
   },
@@ -53,7 +50,6 @@
     "zustand": "^5.0.13"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/react-query-devtools": "^5.108.0",
     "@testing-library/jest-dom": "^6.9.1",

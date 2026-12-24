@@ -1,14 +1,13 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { Calendar, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 
+import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";
 import { cn } from "@/shared/utils/merge-class-names";
-
-import { DailyChallengeHistoryEmptyState } from "./DailyChallengeHistoryEmptyState";
 
 import type { DailyChallengeHistoryItemWithId } from "../hooks";
 
@@ -28,7 +27,30 @@ export function DailyChallengeHistoryList({
   className,
 }: DailyChallengeHistoryListProps) {
   if (items.length === 0) {
-    return <DailyChallengeHistoryEmptyState className={className} />;
+    return (
+      <Card
+        data-testid="daily-challenge-history-empty-state"
+        role="region"
+        aria-labelledby="daily-challenge-history-empty-title"
+        className={cn(
+          "rounded-xl border border-border/70 bg-card text-foreground shadow-xs py-6",
+          className,
+        )}
+      >
+        <CardContent className="flex items-center justify-center min-h-24 p-6 gap-3 text-muted-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted/60 border border-border/60 text-muted-foreground">
+            <Calendar className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p
+            id="daily-challenge-history-empty-title"
+            className="text-sm font-medium text-foreground-secondary"
+          >
+            No past challenges yet. Take today&apos;s challenge to start your
+            streak.
+          </p>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
@@ -36,7 +58,10 @@ export function DailyChallengeHistoryList({
       role="region"
       aria-labelledby="daily-challenge-history-title"
       data-testid="daily-challenge-history-list"
-      className={cn("border bg-background text-foreground py-6", className)}
+      className={cn(
+        "rounded-2xl border-2 border-border bg-card text-foreground brutal-shadow-sm py-6",
+        className,
+      )}
     >
       <CardHeader>
         <div className="flex items-center justify-between">
@@ -71,7 +96,7 @@ export function DailyChallengeHistoryList({
             <div
               key={challenge.id}
               data-testid="daily-challenge-history-item"
-              className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border/70 bg-card/60 hover:bg-muted/30 transition-colors shadow-2xs"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border-2 border-border bg-card hover:bg-accent/35 transition-colors brutal-shadow-xs"
             >
               <div className="flex-1 min-w-0">
                 <div className="text-base font-semibold tracking-tight text-foreground mb-1 truncate">
@@ -83,17 +108,13 @@ export function DailyChallengeHistoryList({
                   <time dateTime={challenge.date}>{challenge.date}</time>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    data-testid="daily-challenge-history-item-category"
-                    className="bg-background text-foreground border-border py-0.5 px-2.5 rounded-full capitalize text-xs"
-                  >
-                    {challenge.difficulty}
-                  </Badge>
+                  <span data-testid="daily-challenge-history-item-category">
+                    <DifficultyBadge difficulty={challenge.difficulty} />
+                  </span>
                   {challenge.isTopTen && (
                     <Badge
-                      variant="difficulty-hard"
-                      className="py-0.5 px-2.5 rounded-full text-xs font-semibold"
+                      variant="default"
+                      className="bg-brutal-yellow text-sidebar-accent-foreground border-border py-0.5 px-2.5 rounded-full text-xs font-semibold"
                       data-testid="daily-challenge-history-item-top-ten"
                     >
                       Top 10
@@ -102,12 +123,18 @@ export function DailyChallengeHistoryList({
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <div className="text-base font-bold font-mono tabular-nums text-foreground mb-1">
+                <div className="text-base font-extrabold font-mono tabular-nums text-foreground mb-1">
                   {challenge.score}%
                 </div>
-                <div className="text-muted-foreground text-xs font-mono tabular-nums">
-                  Rank #{challenge.rank}
-                </div>
+                {challenge.rank > 0 ? (
+                  <div className="text-muted-foreground text-xs font-mono tabular-nums">
+                    Rank #{challenge.rank}
+                  </div>
+                ) : (
+                  <div className="text-muted-foreground text-xs font-medium">
+                    Completed
+                  </div>
+                )}
               </div>
             </div>
           ))}

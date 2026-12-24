@@ -38,10 +38,10 @@ export function AttemptQuestionCard(
   return (
     <article
       className={cn(
-        "rounded-2xl border p-5 sm:p-7 space-y-5 bg-card text-card-foreground shadow-sm transition-all",
+        "rounded-2xl border p-6 sm:p-8 space-y-6 bg-card text-card-foreground transition-colors",
         isSubmitted
           ? "border-emerald-500/40 bg-emerald-500/5 dark:border-emerald-500/30"
-          : "border-border/80",
+          : "border-border",
         isQuestionInvalid && "opacity-50",
       )}
       id={`question-card-${question.questionId}`}
@@ -50,14 +50,14 @@ export function AttemptQuestionCard(
     >
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand/10 text-brand font-mono text-xs font-semibold">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-accent/60 px-3 py-0.5 font-mono text-xs font-medium tabular-nums text-foreground">
             <span>Question</span>
             <span>
               {index}/{total}
             </span>
           </span>
           {isSubmitted && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-medium">
+            <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
               Answered
             </span>
           )}
@@ -66,7 +66,7 @@ export function AttemptQuestionCard(
 
       <h3
         id={`q-${question.questionId}-heading`}
-        className="text-lg sm:text-xl font-bold tracking-tight text-foreground leading-snug wrap-break-word"
+        className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-snug wrap-break-word"
       >
         {question.questionText}
       </h3>

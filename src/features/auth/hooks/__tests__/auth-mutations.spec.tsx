@@ -18,7 +18,7 @@ import {
   AUTH_SESSION_NOT_FOUND,
   GLOBAL_VALIDATION_FAILED,
   USER_NOT_FOUND,
-} from "@/features/auth/errors/auth-error-codes";
+} from "@/features/auth/errors/auth-errors";
 import { useChangePassword } from "@/features/auth/hooks/use-change-password";
 import {
   DELETION_INTENT_TOKEN,
@@ -144,6 +144,7 @@ const MOCK_USER: UserMeResponseDto = {
   xpTotal: 1200,
   currentStreak: 3,
   longestStreak: 7,
+  isVip: false,
   settings: {},
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",

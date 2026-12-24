@@ -1,45 +1,25 @@
 "use client";
 
 import { memo, useCallback, useMemo } from "react";
+
 import { Star } from "lucide-react";
 
+import { ReviewReportActionMenu } from "@/features/admin/review-moderation/components/ReviewReportActionMenu";
+import {
+  formatModerationReason,
+  formatModerationRowTimestamp,
+  MODERATION_STATUS_BADGE,
+  type ModerationRowStatus,
+} from "@/features/admin/utils/moderation";
+
 import { Badge } from "@/components/ui/Badge";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
-import type {
-  AdminReportDto,
-  ReportState,
-} from "@/features/admin/review-moderation/admin-report-types";
-import { ReviewReportActionMenu } from "@/features/admin/review-moderation/components/ReviewReportActionMenu";
 import type { ReportConsumerAction } from "@/features/admin/review-moderation/action-enum";
+import type { AdminReportDto } from "@/features/admin/review-moderation/admin-report-types";
 
-export type ReportRowStatus = "pending" | "resolved";
-
-const STATUS_PILL_VIEW: Readonly<
-  Record<
-    ReportState,
-    { label: string; pill: ReportRowStatus; tone: "warning" | "success" }
-  >
-> = Object.freeze({
-  open: { label: "Pending", pill: "pending", tone: "warning" },
-  reviewed: { label: "Reviewed", pill: "resolved", tone: "success" },
-  dismissed: { label: "Dismissed", pill: "resolved", tone: "success" },
-  actioned: { label: "Actioned", pill: "resolved", tone: "success" },
-});
-
-function formatRowTimestamp(value: string | null | undefined): string {
-  if (typeof value !== "string" || value.length === 0) return "";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(parsed);
-}
+export type ReportRowStatus = ModerationRowStatus;
 
 export interface ReviewReportItemProps {
   report: AdminReportDto;
@@ -61,7 +41,7 @@ export const ReviewReportItem = memo(function ReviewReportItem({
   className,
 }: ReviewReportItemProps): React.ReactElement {
   const statusView = useMemo(
-    () => STATUS_PILL_VIEW[report.status],
+    () => MODERATION_STATUS_BADGE[report.status],
     [report.status],
   );
 
@@ -70,8 +50,7 @@ export const ReviewReportItem = memo(function ReviewReportItem({
   }, [statusView.pill, report.updatedAt, report.createdAt]);
 
   const timestampLabel = useMemo(() => {
-    const formatted = formatRowTimestamp(timestampValue);
-    return formatted.length === 0 ? "" : formatted;
+    return formatModerationRowTimestamp(timestampValue, true);
   }, [timestampValue]);
 
   const handleRowClick = useCallback(() => {
@@ -100,7 +79,7 @@ export const ReviewReportItem = memo(function ReviewReportItem({
       className={cn(
         "group relative flex w-full items-center justify-between gap-4 rounded-xl border bg-card p-4 transition-all",
         selected
-          ? "border-primary bg-primary/5 ring-1 ring-primary/25 shadow-sm"
+          ? "border-2 border-border bg-brutal-yellow-soft brutal-shadow-xs"
           : "border-border hover:border-input hover:bg-muted/40",
         className ?? "",
       )}
@@ -153,10 +132,10 @@ export const ReviewReportItem = memo(function ReviewReportItem({
           <span className="font-mono">{report.rating}/5</span>
           <span aria-hidden="true">·</span>
           <span
-            className="capitalize font-medium text-foreground"
+            className="font-medium text-foreground"
             data-testid={`review-report-row-reason-${report.reportId}`}
           >
-            {report.reason.replace(/_/g, " ")}
+            {formatModerationReason(report.reason, "Reported review")}
           </span>
         </div>
       </div>

@@ -1,12 +1,10 @@
-import { ApiError, getSocial } from "@/lib/api";
-
-import type { SocialControllerSearchUsersResult } from "@/lib/api/generated/social/social";
-
-import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
+import { ApiError } from "@/lib/api";
+import { socialControllerSearchUsers } from "@/lib/api/generated/hooks/social/social";
 
 import { decodeSearchRateLimit } from "@/features/social/discovery-rate-limit";
-import type { SocialListVisibility } from "@/features/social/social-list-visibility";
+import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
 
+import type { SocialListVisibility } from "@/features/social/social-list-visibility";
 import type { SearchableUserDto } from "@/lib/api/generated/schemas";
 
 export interface SearchUsersServiceResult {
@@ -48,9 +46,9 @@ export async function searchUsers(
     route: "social.searchUsers",
   });
 
-  let wire: SocialControllerSearchUsersResult;
+  let wire: Awaited<ReturnType<typeof socialControllerSearchUsers>>;
   try {
-    wire = await getSocial().socialControllerSearchUsers({
+    wire = await socialControllerSearchUsers({
       q: query,
       limit: pagination?.limit,
     });
@@ -84,7 +82,8 @@ export async function searchUsers(
   }
 
   const rawTotal = (
-    envelope?.meta?.pagination as { total?: unknown } | undefined
+    (envelope?.meta as { pagination?: { total?: unknown } } | undefined)
+      ?.pagination
   )?.total;
   const total = rawTotal !== undefined ? clampTotal(rawTotal) : items.length;
 

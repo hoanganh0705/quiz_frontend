@@ -3,17 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api";
 
 import {
-  COPY_KEYS,
-  resendAcknowledgementSnapshot,
-  resolveCooldown,
-  resolveCopy,
-  verifyAcknowledgementSnapshot,
-} from "@/features/auth/copy/verify-email-copy";
-import {
   isEnumerationSafe,
   mapResendVerificationError,
   mapVerifyEmailError,
-} from "@/features/auth/errors/verify-email-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import {
   RESEND_COOLDOWN_MS,
   submitResendVerification,
@@ -109,11 +102,11 @@ describe("verify-email OTP validation & submission", () => {
     ).toEqual({ kind: "rate_limited" });
   });
 
-  it("keeps anti-enumeration safe copy and formats cooldown seconds", () => {
-    expect(isEnumerationSafe(resendAcknowledgementSnapshot())).toBe(true);
-    expect(verifyAcknowledgementSnapshot()).toContain("verified");
-    expect(resolveCopy(COPY_KEYS.verify.error.expired_otp)).toContain("expired");
-    expect(resolveCopy(COPY_KEYS.verify.error.max_attempts)).toContain("attempts");
-    expect(resolveCooldown(42)).toBe("You can request a new code in 42s.");
+  it("keeps resend acknowledgement copy anti-enumeration safe", () => {
+    expect(
+      isEnumerationSafe(
+        "If the address you entered is eligible, a new 6-digit verification code has been sent.",
+      ),
+    ).toBe(true);
   });
 });

@@ -133,7 +133,10 @@ export function useMyAttemptsWithFilters(
           const pagination = wire.meta?.pagination;
           return {
             items,
-            nextCursor: pagination?.nextCursor ?? null,
+            nextCursor:
+              typeof pagination?.nextCursor === "string"
+                ? pagination.nextCursor
+                : null,
             hasNextPage: pagination?.hasNextPage ?? false,
             limit: pagination?.limit ?? items.length,
           };

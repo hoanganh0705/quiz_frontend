@@ -20,14 +20,18 @@ export function SupportCenter() {
 
   return (
     <main className={`${PAGE_CONTAINER_CLASS} space-y-8`}>
-      <header className="space-y-2 text-center">
-        <div className="inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-wider text-primary">
-          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+      <header className="space-y-2 border-b-2 border-border pb-6">
+        <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-sidebar-accent-foreground">
+          <HelpCircle className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
           <span>Help &amp; Documentation</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
           Support Center
         </h1>
+        <p className="max-w-2xl text-sm sm:text-base text-muted-foreground">
+          Browse frequently asked questions, read guides, or reach out to our
+          team directly.
+        </p>
       </header>
 
       <div className="pb-12">
@@ -36,34 +40,34 @@ export function SupportCenter() {
           onValueChange={setActiveTab}
           className="w-full space-y-6"
         >
-          <div className="flex justify-center sm:justify-start">
-            <TabsList className="inline-flex w-full max-w-full justify-start gap-1 overflow-x-auto scrollbar-none rounded-lg border border-border/40 bg-muted/60 p-1 sm:w-auto sm:justify-center">
+          <div className="flex justify-start">
+            <TabsList className="inline-flex h-auto w-full max-w-full justify-start gap-1.5 overflow-x-auto scrollbar-none rounded-2xl border-2 border-border bg-muted p-1.5 brutal-shadow-xs sm:w-auto">
               <TabsTrigger
                 value="faq"
-                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 <HelpCircle
-                  className="h-3.5 w-3.5 shrink-0 opacity-70"
+                  className="h-4 w-4 shrink-0 stroke-[2.25]"
                   aria-hidden="true"
                 />
                 <span>Frequently Asked Questions</span>
               </TabsTrigger>
               <TabsTrigger
                 value="contact"
-                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 <MessageSquare
-                  className="h-3.5 w-3.5 shrink-0 opacity-70"
+                  className="h-4 w-4 shrink-0 stroke-[2.25]"
                   aria-hidden="true"
                 />
                 <span>Contact Support</span>
               </TabsTrigger>
               <TabsTrigger
                 value="knowledge"
-                className="shrink-0 gap-2 px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                className="h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
               >
                 <BookOpen
-                  className="h-3.5 w-3.5 shrink-0 opacity-70"
+                  className="h-4 w-4 shrink-0 stroke-[2.25]"
                   aria-hidden="true"
                 />
                 <span>Knowledge Base</span>

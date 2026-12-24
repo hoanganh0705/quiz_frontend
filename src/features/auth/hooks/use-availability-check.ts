@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { mapAvailabilityError } from "@/features/auth/errors/register-error-mapper";
+import { mapAvailabilityError } from "@/features/auth/errors/auth-errors";
 
-import type { AvailabilityStatus } from "@/features/auth/errors/register-error-mapper";
+import type { AvailabilityStatus } from "@/features/auth/errors/auth-errors";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;

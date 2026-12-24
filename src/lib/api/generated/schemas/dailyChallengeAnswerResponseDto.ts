@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { DailyChallengeAnswerResponseDtoScorePercent } from './dailyChallengeAnswerResponseDtoScorePercent';
+import type { DailyChallengeAnswerResponseDtoStreakFreeze } from './dailyChallengeAnswerResponseDtoStreakFreeze';
 
 export interface DailyChallengeAnswerResponseDto {
   /** Whether the submitted answer is correct */
@@ -36,4 +37,21 @@ export interface DailyChallengeAnswerResponseDto {
    * @nullable
    */
   correctOptionExplanation?: string | null;
+  /**
+   * Total XP earned on completion (completion bonus + per-correct-answer bonus; only set when `completed === true`)
+   * @nullable
+   */
+  xpEarned?: number | null;
+  /** Additional XP awarded for each correctly answered question */
+  perCorrectXp?: number;
+  /**
+   * Updated Daily Challenge streak (populated when `completed === true`)
+   * @nullable
+   */
+  streak?: number | null;
+  /**
+   * Updated Streak Freeze inventory and newly earned milestone (populated when `completed === true`)
+   * @nullable
+   */
+  streakFreeze?: DailyChallengeAnswerResponseDtoStreakFreeze;
 }

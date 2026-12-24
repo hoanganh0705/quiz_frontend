@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   Check,
-  Clock,
+  CheckCircle2,
   Copy,
-  ExternalLink,
   FlaskConical,
   Loader2,
   QrCode,
-  ShieldCheck,
+  RefreshCw,
   XCircle,
 } from "lucide-react";
 import QRCode from "qrcode";
@@ -28,7 +27,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 import { env } from "@/shared/config/env";
 
@@ -48,8 +46,10 @@ export interface VietQrCardProps {
   checkout: PaymentAttemptCheckout;
   isSocketConnected: boolean;
   isCancelling: boolean;
+  isRefreshing?: boolean;
   onCancel: () => Promise<void>;
   onExpired: () => void;
+  onRefresh?: () => void;
   onSimulatedPaid?: () => void;
 }
 
@@ -63,10 +63,11 @@ function formatCountdown(remainingMs: number): string {
 export function VietQrCard({
   order,
   checkout,
-  isSocketConnected,
   isCancelling,
+  isRefreshing = false,
   onCancel,
   onExpired,
+  onRefresh,
   onSimulatedPaid,
 }: VietQrCardProps): React.ReactElement {
   const toast = useToast();
@@ -91,9 +92,9 @@ export function VietQrCard({
 
     setQrError(false);
     QRCode.toDataURL(rawQr, {
-      margin: 2,
-      width: 260,
-      errorCorrectionLevel: "M",
+      margin: 1,
+      width: 240,
+      errorCorrectionLevel: "H",
       color: {
         dark: "#000000",
         light: "#FFFFFF",
@@ -149,7 +150,10 @@ export function VietQrCard({
     try {
       await onCancel();
       setCancelOpen(false);
-      toast.success("Order cancelled", "Your pending checkout has been closed.");
+      toast.success(
+        "Order cancelled",
+        "Your pending checkout has been closed.",
+      );
     } catch (error) {
       pushErrorToast(toast, error, "Couldn't cancel order");
     }
@@ -162,7 +166,10 @@ export function VietQrCard({
         orderId: order.orderId,
         scenario: "paid",
       });
-      toast.info("Webhook simulated", "Waiting for live settlement confirmation…");
+      toast.info(
+        "Webhook simulated",
+        "Waiting for live settlement confirmation…",
+      );
       onSimulatedPaid?.();
     } catch (error) {
       pushErrorToast(toast, error, "Couldn't simulate webhook");
@@ -178,18 +185,28 @@ export function VietQrCard({
           label: "Bank",
           value: resolveBankName(qrPayment.bin),
           copyable: false,
-        },
-        {
-          key: "accountNumber",
-          label: "Account Number",
-          value: qrPayment.accountNumber,
-          copyable: true,
+          emphasis: "default" as const,
         },
         {
           key: "accountName",
           label: "Account Holder",
           value: qrPayment.accountName,
           copyable: false,
+          emphasis: "default" as const,
+        },
+        {
+          key: "accountNumber",
+          label: "Account Number",
+          value: qrPayment.accountNumber,
+          copyable: true,
+          emphasis: "mono" as const,
+        },
+        {
+          key: "transferContent",
+          label: "Transfer Memo",
+          value: qrPayment.transferContent,
+          copyable: true,
+          emphasis: "accent" as const,
         },
         {
           key: "amount",
@@ -197,205 +214,226 @@ export function VietQrCard({
           value: formatMinorCurrency(qrPayment.amountMinor, qrPayment.currency),
           copyValue: String(qrPayment.amountMinor),
           copyable: true,
-        },
-        {
-          key: "transferContent",
-          label: "Transfer Memo",
-          value: qrPayment.transferContent,
-          copyable: true,
+          emphasis: "amount" as const,
         },
       ]
     : [];
 
   return (
-    <div
-      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-      data-testid="vietqr-checkout-card"
-    >
-      {/* Left: QR Code Panel */}
-      <Card className="lg:col-span-5 rounded-xl border bg-card p-6 shadow-xs">
-        <CardHeader className="p-0 pb-4">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base font-bold">
-              <QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>Scan QR Code to Pay</span>
-            </CardTitle>
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-amber-800 dark:text-amber-300"
-              data-testid="payment-countdown"
-            >
-              <Clock className="h-3 w-3" aria-hidden="true" />
-              {formatCountdown(remainingMs)}
-            </span>
+    <div className="max-w-4xl mx-auto" data-testid="vietqr-checkout-card">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-xs space-y-5">
+        {/* Top bar */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
+            <QrCode className="h-5 w-5 text-brand" aria-hidden="true" />
+            <span>Automatic Payment</span>
           </div>
-        </CardHeader>
 
-        <CardContent className="p-0 flex flex-col items-center space-y-4">
-          {/* Permanent white quiet-zone container so banking cameras scan reliably in dark mode */}
-          <div
-            className="flex h-[284px] w-[284px] items-center justify-center rounded-xl border border-border bg-white p-3 shadow-xs"
-            data-testid="vietqr-quiet-zone"
+          <button
+            type="button"
+            onClick={() => setCancelOpen(true)}
+            disabled={isCancelling}
+            data-testid="cancel-payment-order-btn"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-rose-600 dark:hover:text-rose-400 transition-colors disabled:opacity-50"
           >
-            {qrDataUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qrDataUrl}
-                alt={`Payment QR code for ${order.productName}`}
-                className="h-[260px] w-[260px]"
-              />
-            ) : qrError ? (
-              <p className="text-center text-xs text-slate-600 px-4">
-                QR preview unavailable. Use the bank transfer details on the
-                right or open the payment page directly.
-              </p>
-            ) : (
-              <Loader2
-                className="h-6 w-6 animate-spin text-slate-500"
-                aria-label="Generating QR code"
-              />
-            )}
-          </div>
+            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Cancel order</span>
+          </button>
+        </div>
 
-          <div className="w-full space-y-2 text-center">
-            <p className="text-xs text-muted-foreground">
-              Open any Vietnamese banking app (Vietcombank, MB, Techcombank, ACB,
-              MoMo…) and scan this QR code.
-            </p>
-            <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground font-mono">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isSocketConnected ? "bg-emerald-500" : "bg-amber-500"
-                }`}
-                aria-hidden="true"
-              />
-              {isSocketConnected
-                ? "Live confirmation active"
-                : "Checking payment status automatically"}
-            </p>
-          </div>
-
-          {checkout.checkoutUrl ? (
-            <Button
-              asChild
-              variant="outline"
-              className="w-full rounded-md"
-              data-testid="open-payos-fallback-link"
-            >
-              <a
-                href={checkout.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+        {/* Inner QR + Bank details panel */}
+        <div className="rounded-xl border border-border/80 bg-background/60 p-5 sm:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-[248px_1fr] gap-6 md:gap-8 items-center">
+            {/* Permanent white quiet-zone QR container */}
+            <div className="flex justify-center">
+              <div
+                className="relative flex h-[240px] w-[240px] items-center justify-center rounded-xl border border-border/60 bg-white p-2 shadow-xs"
+                data-testid="vietqr-quiet-zone"
               >
-                <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                Open Payment Page
-              </a>
-            </Button>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {/* Right: Manual Transfer Details & Controls */}
-      <Card className="lg:col-span-7 rounded-xl border bg-card p-6 shadow-xs space-y-5">
-        <CardHeader className="p-0">
-          <CardTitle className="text-base font-bold">
-            Manual Bank Transfer Details
-          </CardTitle>
-          <p className="text-xs text-muted-foreground mt-1">
-            Keep the exact transfer amount and memo unchanged so your payment is
-            confirmed automatically within seconds.
-          </p>
-        </CardHeader>
-
-        <CardContent className="p-0 space-y-3">
-          {transferRows.map((row) => (
-            <div
-              key={row.key}
-              className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 px-4 py-3"
-            >
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">{row.label}</p>
-                <p className="font-mono text-sm font-semibold tabular-nums text-foreground break-all mt-0.5">
-                  {row.value}
-                </p>
+                {qrDataUrl ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrDataUrl}
+                      alt={`Payment QR code for ${order.productName}`}
+                      className="h-[224px] w-[224px]"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white shadow-xs">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-7 w-7"
+                          fill="none"
+                        >
+                          <path
+                            d="M4.5 5.5L10.8 19.2C11.3 20.2 12.7 20.2 13.2 19.2L19.5 5.5C19.9 4.6 19.1 3.7 18.2 4L12.6 6.2C12.2 6.4 11.8 6.4 11.4 6.2L5.8 4C4.9 3.7 4.1 4.6 4.5 5.5Z"
+                            fill="#E11D48"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+                  </>
+                ) : qrError ? (
+                  <p className="text-center text-xs text-slate-600 px-4">
+                    QR preview unavailable. Use the bank transfer details on the
+                    right.
+                  </p>
+                ) : (
+                  <Loader2
+                    className="h-6 w-6 animate-spin text-slate-500"
+                    aria-label="Generating QR code"
+                  />
+                )}
               </div>
-              {row.copyable ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="shrink-0 rounded-md"
-                  onClick={() => {
-                    void handleCopy(row.key, row.copyValue ?? row.value, row.label);
-                  }}
-                  aria-label={`Copy ${row.label}`}
-                >
-                  {copiedField === row.key ? (
-                    <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </Button>
-              ) : null}
             </div>
-          ))}
 
-          <div className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
-            <ShieldCheck
+            {/* Clean divided key-value transfer table */}
+            <div className="divide-y divide-border/60">
+              {transferRows.map((row) => (
+                <div
+                  key={row.key}
+                  className="grid grid-cols-[120px_1fr] sm:grid-cols-[140px_1fr] items-center gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <span className="text-sm text-muted-foreground">
+                    {row.label}:
+                  </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={
+                        row.emphasis === "amount"
+                          ? "font-mono text-lg font-bold tabular-nums text-brand break-all"
+                          : row.emphasis === "accent"
+                            ? "font-mono text-sm sm:text-base font-bold tabular-nums text-brand break-all"
+                            : row.emphasis === "mono"
+                              ? "font-mono text-sm sm:text-base font-semibold tabular-nums text-foreground break-all"
+                              : "text-sm sm:text-base font-medium text-foreground break-words"
+                      }
+                    >
+                      {row.value}
+                    </span>
+                    {row.copyable ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleCopy(
+                            row.key,
+                            row.copyValue ?? row.value,
+                            row.label,
+                          );
+                        }}
+                        aria-label={`Copy ${row.label}`}
+                        className="shrink-0 rounded-md p-1 text-brand hover:bg-muted transition-colors"
+                      >
+                        {copiedField === row.key ? (
+                          <Check
+                            className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Copy className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Status & countdown info panel */}
+        <div className="rounded-xl border border-border/60 bg-muted/40 p-4 sm:p-5 space-y-3.5">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-brand mt-0.5"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5 text-sm">
+              <p className="font-medium text-foreground">
+                Please complete payment within:{" "}
+                <span
+                  className="font-mono text-base font-bold tabular-nums text-foreground"
+                  data-testid="payment-countdown"
+                >
+                  {formatCountdown(remainingMs)}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                After this time the order will expire automatically and cannot
+                be confirmed.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2
               className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5"
               aria-hidden="true"
             />
-            <span>
-              Your order is fulfilled automatically the moment your transfer
-              clears — even if you close this tab.
-            </span>
+            <div className="space-y-0.5 text-sm">
+              <p className="font-medium text-foreground">
+                Automatic verification
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Your VIP pass is activated automatically within seconds once
+                your transfer clears.
+              </p>
+            </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50">
+        {/* Bottom centered action bar */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <Button
+            type="button"
+            onClick={() => onRefresh?.()}
+            disabled={isRefreshing}
+            data-testid="payment-check-status-btn"
+            className="rounded-xl px-6"
+          >
+            <RefreshCw
+              className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            Check Payment Status
+          </Button>
+
+          {env.isDev && checkout.provider === "fake" ? (
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-rose-600 rounded-md"
-              onClick={() => setCancelOpen(true)}
-              disabled={isCancelling}
-              data-testid="cancel-payment-order-btn"
+              variant="outline"
+              disabled={isSimulating}
+              onClick={() => {
+                void handleDevSimulatePaid();
+              }}
+              data-testid="dev-simulate-paid-btn"
+              className="rounded-xl"
             >
-              <XCircle className="h-4 w-4 mr-1.5" aria-hidden="true" />
-              Cancel order
+              {isSimulating ? (
+                <Loader2
+                  className="h-4 w-4 mr-2 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <FlaskConical className="h-4 w-4 mr-2" aria-hidden="true" />
+              )}
+              Simulate Paid Webhook (Dev)
             </Button>
-
-            {env.isDev && checkout.provider === "fake" ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-md"
-                disabled={isSimulating}
-                onClick={() => {
-                  void handleDevSimulatePaid();
-                }}
-                data-testid="dev-simulate-paid-btn"
-              >
-                {isSimulating ? (
-                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <FlaskConical className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                )}
-                Simulate Paid Webhook (Dev)
-              </Button>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
+          ) : null}
+        </div>
+      </div>
 
       <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel this payment order?</AlertDialogTitle>
             <AlertDialogDescription>
-              Only cancel if you have not completed the bank transfer yet. If you
-              already transferred funds, keep this page open so your order can be
-              confirmed automatically.
+              Only cancel if you have not completed the bank transfer yet. If
+              you already transferred funds, keep this page open so your order
+              can be confirmed automatically.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -411,7 +449,10 @@ export function VietQrCard({
               }}
             >
               {isCancelling ? (
-                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="h-4 w-4 mr-1.5 animate-spin"
+                  aria-hidden="true"
+                />
               ) : null}
               Yes, cancel order
             </Button>

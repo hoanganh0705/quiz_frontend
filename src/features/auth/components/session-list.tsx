@@ -43,6 +43,11 @@
  */
 
 import { memo } from "react";
+
+import { SessionListSkeleton } from "@/features/auth/components/session-list-skeleton";
+import { SessionRowWithAction } from "@/features/auth/components/session-row-with-action";
+
+import { Button } from "@/components/ui/Button";
 import {
   Card,
   CardContent,
@@ -50,13 +55,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/loading-states/ErrorState";
-import { SessionRowWithAction } from "@/features/auth/components/session-row-with-action";
-import { SessionListSkeleton } from "@/features/auth/components/session-list-skeleton";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
-import type { ActiveSessionsStatus } from "@/features/auth/hooks/use-active-sessions";
+
 import type { SessionListItemDto } from "@/lib/api";
+import type { ActiveSessionsStatus } from "@/features/auth/hooks/use-active-sessions";
 
 export interface SessionListProps {
   sessions: SessionListItemDto[];
@@ -111,15 +113,13 @@ function SessionListInner({
   onRevokeOthers,
   revokeOthersPending = false,
 }: SessionListProps) {
-  // Loading branch — row-level skeletons (US-2.8.2 contract:
-  // "Loading renders row-level skeletons, not a single spinner").
   if (status === "loading") {
     return (
       <Card data-testid="session-list" data-status="loading">
         <CardHeader>
-          <CardTitle>{resolveCopy(COPY_KEYS.sessionList.title)}</CardTitle>
+          <CardTitle>Active sessions</CardTitle>
           <CardDescription>
-            {resolveCopy(COPY_KEYS.sessionList.subtitle)}
+            Devices and browsers currently signed in to your account.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,26 +129,22 @@ function SessionListInner({
     );
   }
 
-  // Error branch — inline banner with Retry button. Crucially,
-  // we still render the previously-known rows under the banner
-  // when we have any (US-2.8.1 partial-failure contract).
   if (status === "error") {
+    const baseBody = "We could not load your active sessions. Please try again.";
     const inlineMessage = error?.message
-      ? `${resolveCopy(COPY_KEYS.sessionList.error.listFailed.body)} (${error.message})`
-      : resolveCopy(COPY_KEYS.sessionList.error.listFailed.body);
+      ? `${baseBody} (${error.message})`
+      : baseBody;
 
     return (
       <Card data-testid="session-list" data-status="error">
         <CardHeader>
-          <CardTitle>{resolveCopy(COPY_KEYS.sessionList.title)}</CardTitle>
+          <CardTitle>Active sessions</CardTitle>
           <CardDescription>
-            {resolveCopy(COPY_KEYS.sessionList.subtitle)}
+            Devices and browsers currently signed in to your account.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <InlineError
-            message={`${resolveCopy(COPY_KEYS.sessionList.error.listFailed.title)} — ${inlineMessage}`}
-          />
+          <InlineError message={`Unable to load sessions — ${inlineMessage}`} />
           <div>
             <Button
               variant="outline"
@@ -163,7 +159,7 @@ function SessionListInner({
           </div>
           {/* If we previously rendered rows, keep them visible
               while the banner is up — that's the partial-failure
-              contract (US-2.8.1). */}
+              contract. */}
           {sessions.length > 0 && (
             <ul data-testid="session-list-rows-partial">
               {sessions.map((s) => (
@@ -186,9 +182,9 @@ function SessionListInner({
     <Card data-testid="session-list" data-status="success">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between space-y-0">
         <div>
-          <CardTitle>{resolveCopy(COPY_KEYS.sessionList.title)}</CardTitle>
+          <CardTitle>Active sessions</CardTitle>
           <CardDescription>
-            {resolveCopy(COPY_KEYS.sessionList.subtitle)}
+            Devices and browsers currently signed in to your account.
           </CardDescription>
         </div>
         {otherCount > 0 && onRevokeOthers && (
@@ -210,7 +206,7 @@ function SessionListInner({
             className="text-sm text-foreground-secondary py-6"
             data-testid="session-list-empty-state"
           >
-            {resolveCopy(COPY_KEYS.sessionList.emptyState)}
+            No other active sessions.
           </p>
         ) : (
           <ul data-testid="session-list-rows">

@@ -1,4 +1,8 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import {
+  socialControllerBlockUser,
+  socialControllerUnblockUser,
+} from "@/lib/api/generated/hooks/social/social";
 
 import {
   addBlockMutationBreadcrumb,
@@ -68,7 +72,7 @@ export async function blockUser(
     method: "POST",
     route: "social.blockUser",
     call: async () => {
-      void (await getSocial().socialControllerBlockUser(userId, input));
+      void (await socialControllerBlockUser(userId, input));
 
       return undefined as void;
     },
@@ -82,7 +86,7 @@ export async function unblockUser(userId: string): Promise<void> {
     method: "DELETE",
     route: "social.unblockUser",
     call: async () => {
-      void (await getSocial().socialControllerUnblockUser(userId));
+      void (await socialControllerUnblockUser(userId));
 
       return undefined as void;
     },

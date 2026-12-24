@@ -1,21 +1,21 @@
 "use client";
 
-import { type ReactElement, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+
+import { Users } from "lucide-react";
 
 import { useFriends } from "@/features/social/hooks/useFriends";
 import { useSocialListLifecycleReset } from "@/features/social/hooks/useSocialListLifecycleReset";
 import { useSocialListUrlState } from "@/features/social/hooks/useSocialListUrlState";
 import { useSocialListVisibility } from "@/features/social/hooks/useSocialListVisibility";
-
-import type { ApiError } from "@/lib/api";
-
 import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
 
-import { SocialListEmptyState } from "../components/SocialListEmptyState";
-import { SocialListErrorState } from "../components/SocialListErrorState";
 import { PrivacyRestrictedNotice } from "../components/PrivacyRestrictedNotice";
 import { SocialListRow } from "../components/SocialListRow";
-import { SocialListSkeleton } from "../components/SocialListSkeleton";
+import { SocialUserListShell } from "../components/SocialUserListShell";
+
+import type { ReactElement } from "react";
+import type { ApiError } from "@/lib/api";
 
 interface FriendsListProps {
   targetUserId: string;
@@ -38,9 +38,10 @@ function isForbiddenError(error: ApiError | null): boolean {
   return error.status === 403;
 }
 
-export function FriendsList(props: FriendsListProps): ReactElement {
-  const { targetUserId, viewerIsOwner } = props;
-
+export function FriendsList({
+  targetUserId,
+  viewerIsOwner,
+}: FriendsListProps): ReactElement {
   const visibility = useSocialListVisibility(targetUserId);
 
   const urlState = useSocialListUrlState(targetUserId);
@@ -82,49 +83,37 @@ export function FriendsList(props: FriendsListProps): ReactElement {
     users.length,
   ]);
 
-  const handleLoadMore = (): void => {
-    loadMore();
-  };
-
-  if (!visibility.canViewFriends) {
+  if (!visibility.canViewFriends || isForbiddenError(error)) {
     return (
       <PrivacyRestrictedNotice variant="friends_only" resourceKind="friends" />
-    );
-  }
-
-  if (isForbiddenError(error)) {
-    return (
-      <PrivacyRestrictedNotice variant="friends_only" resourceKind="friends" />
-    );
-  }
-
-  if (isLoading && users.length === 0) {
-    return <SocialListSkeleton />;
-  }
-
-  if (error !== null && users.length === 0) {
-    return (
-      <SocialListErrorState
-        error={error}
-        isStale={isStale}
-        onRetry={() => {
-          void retry();
-        }}
-      />
-    );
-  }
-
-  if (users.length === 0) {
-    return (
-      <SocialListEmptyState kind="friends" viewerIsOwner={viewerIsOwner} />
     );
   }
 
   return (
-    <section
-      data-testid="friends-list"
-      aria-label="Friends"
-      className="flex flex-col gap-2"
+    <SocialUserListShell
+      itemCount={users.length}
+      isLoading={isLoading}
+      isStale={isStale}
+      error={error}
+      onRetry={() => {
+        void retry();
+      }}
+      empty={{
+        icon: Users,
+        title: "No friends yet",
+        description:
+          "Send a friend request to start building your friends list.",
+        testId: "social-list-empty-state-friends",
+      }}
+      emptyWrapperProps={{
+        role: "status",
+        "data-viewer-is-owner": viewerIsOwner ? "true" : "false",
+      }}
+      listTestId="friends-list"
+      ariaLabel="Friends"
+      hasMore={hasMore}
+      onLoadMore={loadMore}
+      loadMoreTestId="friends-list-load-more"
     >
       <ul className="flex flex-col gap-1">
         {users.map((user) => (
@@ -133,16 +122,6 @@ export function FriendsList(props: FriendsListProps): ReactElement {
           </li>
         ))}
       </ul>
-      {hasMore && (
-        <button
-          type="button"
-          onClick={handleLoadMore}
-          data-testid="friends-list-load-more"
-          className="self-start rounded-md border border-border bg-background px-3 py-1 text-sm hover:bg-accent"
-        >
-          Load more
-        </button>
-      )}
-    </section>
+    </SocialUserListShell>
   );
 }

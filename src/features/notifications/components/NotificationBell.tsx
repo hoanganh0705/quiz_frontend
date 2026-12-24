@@ -32,9 +32,9 @@ export function NotificationBell({ className }: NotificationBellProps) {
           <button
             type="button"
             aria-label="Notifications"
-            className="relative p-1.5 sm:p-2 border border-border rounded-md hover:bg-main-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="relative flex size-11 items-center justify-center rounded-full border-2 border-border bg-card text-foreground brutal-shadow-xs brutal-press hover:bg-brutal-yellow hover:text-sidebar-accent-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <Bell className="h-4 w-4 text-foreground" aria-hidden="true" />
+            <Bell className="h-5 w-5 text-current" aria-hidden="true" />
             {suppressBadge ? null : <UnreadBadge />}
           </button>
         </DropdownMenuTrigger>

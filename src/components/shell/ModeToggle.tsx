@@ -22,7 +22,7 @@ export function ModeToggle() {
       <Button
         size="icon"
         disabled
-        className="h-8 w-8 bg-transparent border border-border"
+        className="size-11 rounded-full bg-card border-2 border-border"
       />
     );
   }
@@ -32,13 +32,14 @@ export function ModeToggle() {
   return (
     <Button
       size="icon"
+      variant="outline"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-pressed={isDark}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      className="h-8 w-8 text-foreground hover:bg-main-hover border-border transition-colors bg-transparent border"
+      className="size-11 rounded-full text-foreground hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
     >
-      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-foreground" />
-      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-foreground" />
+      <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-foreground" />
+      <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-foreground" />
       <span className="sr-only">Toggle theme</span>
     </Button>
   );

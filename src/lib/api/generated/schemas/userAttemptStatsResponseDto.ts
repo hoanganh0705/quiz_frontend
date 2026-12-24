@@ -28,4 +28,11 @@ export interface UserAttemptStatsResponseDto {
    * @nullable
    */
   lastAttemptAt?: string | null;
+  /**
+   * Active stats lookback window in days (null = unlimited VIP history)
+   * @nullable
+   */
+  historyWindowDays?: number | null;
+  /** True when the user has older attempts outside the Free 30-day stats window */
+  hasOlderHistory?: boolean;
 }

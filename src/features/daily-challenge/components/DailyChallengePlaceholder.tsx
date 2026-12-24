@@ -17,7 +17,7 @@
  * The placeholder's outer dimensions (`min-h-40`, fixed `padding`,
  * fixed `gap`) match the live `<DailyChallengeCard />`'s dimensions
  * exactly. A future change that alters one without the other will
- * fail the `DailyChallengeSkeleton.matchesCardDimensions` test in B3.
+ * fail the `DailyChallengeSkeleton.matchesCardDimensions` test.
  *
  * ## Accessibility
  *

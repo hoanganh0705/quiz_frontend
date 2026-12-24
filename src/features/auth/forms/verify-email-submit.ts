@@ -1,7 +1,7 @@
 import {
   mapVerifyEmailError,
   type VerifyEmailErrorKind,
-} from "@/features/auth/errors/verify-email-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import { verifyEmail as defaultVerifyEmail } from "@/features/auth/services/auth.service";
 
 export type VerifySubmitResult =

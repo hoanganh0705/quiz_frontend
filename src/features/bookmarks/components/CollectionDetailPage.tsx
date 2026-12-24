@@ -72,12 +72,8 @@ export function CollectionDetailPage({
     isLoading: isCollectionLoading,
     error: collectionError,
   } = useCollection(validCollectionId);
-  const {
-    quizzes,
-    isLoading: isQuizzesLoading,
-    hasMore,
-    loadMore,
-  } = useCollectionQuizzes(validCollectionId);
+  const { quizzes, isLoading: isQuizzesLoading } =
+    useCollectionQuizzes(validCollectionId);
 
   const { addQuizzes, isLoading: isAdding } = useAddQuizzesToCollection(
     validCollectionId ?? "",
@@ -193,9 +189,7 @@ export function CollectionDetailPage({
         quizzes={quizzes}
         selectedQuizIds={selectedQuizIds}
         onSelectionChange={handleSelectionChange}
-        hasMore={hasMore}
         isLoading={isQuizzesLoading}
-        onLoadMore={loadMore}
         onRemoveSelected={() => setShowRemoveConfirm(true)}
         removeLabel={`Remove selected (${selectedQuizIds.size})`}
         onAddQuizzes={() => setShowAddDialog(true)}

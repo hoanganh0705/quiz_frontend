@@ -1,8 +1,8 @@
-import { getHome } from "@/lib/api";
+import { homeControllerGetBundle } from "@/lib/api/generated/hooks/home/home";
+
+import { HomePage } from "@/features/quizzes/components/HomePage";
 
 import { buildMetadata } from "@/shared/lib/seo";
-
-import { HomePage } from "@/features/quizzes";
 
 import type { Category } from "@/features/categories/types";
 import type { HomeControllerGetBundle200 } from "@/lib/api/generated/schemas";
@@ -18,7 +18,7 @@ export default async function QuizHubDashboard() {
   let bundle: HomeControllerGetBundle200["data"] | null = null;
 
   try {
-    const envelope = await getHome().homeControllerGetBundle();
+    const envelope = await homeControllerGetBundle();
     bundle =
       (envelope?.data as HomeControllerGetBundle200["data"] | undefined) ??
       null;

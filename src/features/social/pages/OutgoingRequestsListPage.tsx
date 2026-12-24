@@ -1,15 +1,18 @@
 "use client";
 
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+
+import { Send } from "lucide-react";
+
+import { FriendRequestCancelDialog } from "@/features/social/components/FriendRequestCancelDialog";
+import { FriendRequestItem } from "@/features/social/components/FriendRequestItem";
+import { FriendRequestSkeleton } from "@/features/social/components/FriendRequestSkeleton";
+import { SocialUserListShell } from "@/features/social/components/SocialUserListShell";
+import { useOutgoingRequests } from "@/features/social/hooks/useOutgoingRequests";
 
 import { Button } from "@/components/ui/Button";
 
-import { FriendRequestCancelDialog } from "@/features/social/components/FriendRequestCancelDialog";
-import { FriendRequestEmptyState } from "@/features/social/components/FriendRequestEmptyState";
-import { FriendRequestItem } from "@/features/social/components/FriendRequestItem";
-import { FriendRequestSkeleton } from "@/features/social/components/FriendRequestSkeleton";
-import { SocialListErrorState } from "@/features/social/components/SocialListErrorState";
-import { useOutgoingRequests } from "@/features/social/hooks/useOutgoingRequests";
+import type { ReactElement } from "react";
 
 export interface OutgoingRequestsListPageProps {
   readonly currentUserId?: string | null;
@@ -20,48 +23,42 @@ export function OutgoingRequestsListPage({}: OutgoingRequestsListPageProps): Rea
 
   const [openCancelForId, setOpenCancelForId] = useState<string | null>(null);
 
-  if (isLoading && requests.length === 0) {
-    return (
-      <div data-testid="outgoing-requests-page-loading" className="p-2">
-        <FriendRequestSkeleton count={5} />
-      </div>
-    );
-  }
-
-  if (error !== null) {
-    return (
-      <div data-testid="outgoing-requests-page-error" className="p-2">
-        <SocialListErrorState
-          error={error}
-          isStale={false}
-          onRetry={() => {
-            void retry();
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (requests.length === 0) {
-    return (
-      <div data-testid="outgoing-requests-page-empty" className="p-6">
-        <FriendRequestEmptyState kind="outgoing" />
-      </div>
-    );
-  }
-
   return (
-    <div
-      data-testid="outgoing-requests-page"
-      className="flex flex-col gap-2 p-4"
+    <SocialUserListShell
+      itemCount={requests.length}
+      isLoading={isLoading}
+      error={error}
+      errorDisplay="always"
+      onRetry={() => {
+        void retry();
+      }}
+      skeleton={<FriendRequestSkeleton count={5} />}
+      loadingTestId="outgoing-requests-page-loading"
+      loadingClassName="p-2"
+      errorTestId="outgoing-requests-page-error"
+      errorClassName="p-2"
+      emptyTestId="outgoing-requests-page-empty"
+      emptyClassName="p-6"
+      empty={{
+        icon: Send,
+        title: "No outgoing requests",
+        description:
+          "Friend requests you send will show up here until the recipient responds.",
+        testId: "friend-request-empty-state-outgoing",
+      }}
+      as="div"
+      listTestId="outgoing-requests-page"
+      listClassName="flex flex-col gap-2 p-4"
+      header={
+        <header>
+          <h1 className="text-lg font-semibold">Outgoing requests</h1>
+          <p className="text-sm text-muted-foreground">
+            {requests.length} pending{" "}
+            {requests.length === 1 ? "request" : "requests"}
+          </p>
+        </header>
+      }
     >
-      <header>
-        <h1 className="text-lg font-semibold">Outgoing requests</h1>
-        <p className="text-sm text-muted-foreground">
-          {requests.length} pending{" "}
-          {requests.length === 1 ? "request" : "requests"}
-        </p>
-      </header>
       <ul role="list" className="flex flex-col gap-1">
         {requests.map((request) => {
           const recipientLabel =
@@ -96,6 +93,6 @@ export function OutgoingRequestsListPage({}: OutgoingRequestsListPageProps): Rea
           );
         })}
       </ul>
-    </div>
+    </SocialUserListShell>
   );
 }

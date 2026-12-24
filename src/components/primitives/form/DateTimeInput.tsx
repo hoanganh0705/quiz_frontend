@@ -510,7 +510,7 @@ export function DateTimeInput({
           role="dialog"
           aria-label={isDateOnly ? "Date picker" : "Date and time picker"}
           className={cn(
-            "absolute z-50 w-72 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg",
+            "absolute z-50 w-72 rounded-2xl border-2 border-border bg-popover p-3 text-popover-foreground brutal-shadow-md",
             popoverPlacement === "top"
               ? "bottom-full mb-1.5"
               : "top-full mt-1.5",

@@ -46,7 +46,7 @@ export function InstanceList({
         </p>
         <Button
           asChild
-          className="mt-6 bg-brand text-brand-foreground hover:bg-brand-hover shadow-sm"
+          className="mt-6 bg-brand text-brand-foreground hover:bg-brand-hover"
         >
           <Link href="/quizzes">
             <Compass className="mr-2 h-4 w-4" aria-hidden="true" />

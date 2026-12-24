@@ -76,11 +76,11 @@ export function MilestonesList({ className }: MilestonesListProps) {
         data-testid="milestones-empty"
         aria-label="No milestones yet"
         className={cn(
-          "rounded-xl border border-border bg-card p-5 shadow-xs",
+          "rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm",
           className,
         )}
       >
-        <h2 className="text-sm font-semibold text-foreground mb-1.5">
+        <h2 className="font-display text-lg font-extrabold text-foreground mb-1.5">
           Milestones
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground text-pretty">
@@ -97,18 +97,18 @@ export function MilestonesList({ className }: MilestonesListProps) {
       aria-busy={isStale}
       aria-label="Ranking milestones"
       className={cn(
-        "rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3 shadow-xs",
+        "rounded-2xl border-2 border-border bg-card p-5 space-y-3 brutal-shadow-sm",
         className,
       )}
     >
-      <h2 className="text-sm font-semibold text-foreground">Milestones</h2>
-      <ul className="space-y-2 list-none">
+      <h2 className="font-display text-lg font-extrabold text-foreground">Milestones</h2>
+      <ul className="space-y-2.5 list-none">
         {milestones.map((m) => {
           const isFeatured = FEATURED_MILESTONES.has(m.milestone);
           return (
             <li
               key={m.milestone}
-              className="flex items-center gap-3 rounded-lg border border-border/70 bg-muted/20 p-3"
+              className="flex items-center gap-3 rounded-xl border-2 border-border bg-background p-3 brutal-shadow-xs"
             >
               {isFeatured ? (
                 <Trophy

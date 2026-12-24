@@ -65,11 +65,11 @@ export const ProfileHeader = memo(function ProfileHeader({
 
   return (
     <>
-      <div className="border border-border rounded-2xl mt-6 overflow-hidden">
+      <div className="border-2 border-border rounded-2xl bg-card brutal-shadow-md mt-4 overflow-hidden">
         {/* Cover Image */}
         <section
           aria-label="Cover image"
-          className="relative h-32 bg-linear-to-r from-default/30 via-default/20 to-default/10"
+          className="relative h-36 bg-sidebar bg-editorial-grid border-b-2 border-border"
         >
           {summary?.bgImageUrl && (
             <Image
@@ -112,7 +112,7 @@ export const ProfileHeader = memo(function ProfileHeader({
 
               <div className="flex-1 pt-2">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h1 className="text-2xl font-bold text-foreground">
+                  <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground">
                     {displayName}
                   </h1>
                   {user.isVip || summary?.isVip ? <VipBadge size="sm" /> : null}
@@ -234,7 +234,7 @@ export const ProfileHeader = memo(function ProfileHeader({
                 id="profile-link"
                 readOnly
                 value={profileUrl}
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 w-full rounded-xl border-2 border-border bg-card px-3 py-1 text-sm font-medium brutal-shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
                 aria-label="Profile URL"
               />
             </div>

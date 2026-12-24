@@ -1,17 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { unwrapEnvelope } from "@/lib/api";
+import { useSupportControllerGetInfo } from "@/lib/api/generated/hooks/support/support";
 
-import { SUPPORT_KEYS } from "@/features/support/query-keys";
-import { getSupportInfo } from "@/features/support/services/support.service";
-
-import type { SupportInfo } from "@/features/support/services/support.service";
+import type { SupportInfoDto } from "@/lib/api/generated/schemas";
 
 export function useSupportInfo() {
-  return useQuery<SupportInfo, Error>({
-    queryKey: SUPPORT_KEYS.info(),
-    queryFn: getSupportInfo,
-    staleTime: 10 * 60_000,
-    retry: false,
+  return useSupportControllerGetInfo<SupportInfoDto>({
+    query: {
+      staleTime: 10 * 60_000,
+      retry: false,
+      select: (response) =>
+        unwrapEnvelope(
+          response,
+          "Support info response missing data envelope",
+        ),
+    },
   });
 }

@@ -1,4 +1,5 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { socialControllerGetMutualFriends } from "@/lib/api/generated/hooks/social/social";
 
 import { toMutual } from "@/features/social/dto-adapters";
 import { addSocialMutualBreadcrumb } from "@/features/social/lib/social-telemetry";
@@ -7,7 +8,6 @@ import { MUTUAL_TOTAL_HARD_CAP } from "@/features/social/mutual-count-invariants
 import type { MutualSurface } from "@/features/social/lib/social-telemetry";
 import type { SocialListVisibility } from "@/features/social/social-list-visibility";
 import type { SocialMutualDto } from "@/features/social/types";
-import type { SocialControllerGetMutualFriendsResult } from "@/lib/api/generated/social/social";
 
 export interface MutualServiceResult {
   readonly items: readonly SocialMutualDto[];
@@ -37,7 +37,9 @@ function clampTotal(total: number): number {
   return Math.floor(total);
 }
 
-function projectMutualPage(envelope: SocialControllerGetMutualFriendsResult): {
+function projectMutualPage(
+  envelope: Awaited<ReturnType<typeof socialControllerGetMutualFriends>>,
+): {
   items: SocialMutualDto[];
   total: number;
 } {
@@ -57,11 +59,8 @@ export async function getMutualFriends(
     targetUserId,
     surface: "mutuals-friends",
   });
-  const wire: SocialControllerGetMutualFriendsResult =
-    await getSocial().socialControllerGetMutualFriends(
-      targetUserId,
-      pagination,
-    );
+  const wire: Awaited<ReturnType<typeof socialControllerGetMutualFriends>> =
+    await socialControllerGetMutualFriends(targetUserId, pagination);
   const envelope = requireEnvelope(
     wire,
     "Get mutual friends response missing envelope",

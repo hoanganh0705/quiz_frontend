@@ -5,11 +5,7 @@ import type {
   ReviewReportDtoStatus,
 } from "@/lib/api/generated/schemas";
 
-import type {
-  CommentHideRequestDto,
-  CommentReportsPage,
-  CommentRestoreRequestDto,
-} from "@/features/admin/services/comment-moderation.service";
+import type { CommentReportsPage } from "@/features/admin/services/comment-moderation.service";
 
 export type CommentReportState = ReportDtoStatus;
 
@@ -40,7 +36,13 @@ export type { CommentReportsPage };
 
 export const COMMENT_REPORTS_PAGE_SIZE = 20;
 
-export type { CommentHideRequestDto, CommentRestoreRequestDto };
+export interface CommentHideRequestDto {
+  reason?: string;
+}
+
+export interface CommentRestoreRequestDto {
+  reason?: string;
+}
 
 export type CommentReportShowFilter = "pending" | "resolved";
 

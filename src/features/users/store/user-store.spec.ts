@@ -103,6 +103,7 @@ describe("useUserStore.fetchCurrentUser — reactive 429 retry-after", () => {
         pushNotifications: true,
         leaderboardVisible: true,
       },
+      isVip: false,
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
     };
@@ -136,6 +137,7 @@ describe("useUserStore.fetchCurrentUser — reactive 429 retry-after", () => {
         pushNotifications: true,
         leaderboardVisible: true,
       },
+      isVip: false,
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
     };
@@ -168,6 +170,7 @@ describe("useUserStore.fetchCurrentUser — reactive 429 retry-after", () => {
         pushNotifications: true,
         leaderboardVisible: true,
       },
+      isVip: false,
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
     };

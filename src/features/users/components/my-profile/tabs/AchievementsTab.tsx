@@ -1,10 +1,5 @@
 import { memo } from "react";
 
-import { Card } from "@/components/ui/Card";
-import { CardContent } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/Card";
-import { CardTitle } from "@/components/ui/Card";
-
 import { BadgeGallery } from "../BadgeGallery";
 import { RankingPanel } from "../RankingPanel";
 
@@ -19,14 +14,15 @@ export const AchievementsTab = memo(function AchievementsTab({
       <RankingPanel refreshInterval={refreshInterval} />
 
       {/* Badges Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Badges</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BadgeGallery />
-        </CardContent>
-      </Card>
+      <section className="space-y-3" aria-labelledby="profile-badges-heading">
+        <h2
+          id="profile-badges-heading"
+          className="text-base font-bold tracking-tight text-foreground"
+        >
+          Badges
+        </h2>
+        <BadgeGallery />
+      </section>
     </div>
   );
 });

@@ -1,11 +1,13 @@
-import { getUsers } from "@/lib/api";
+import { userControllerMe } from "@/lib/api/generated/hooks/users/users";
+
 import type { UserMeResponseDto } from "@/lib/api/generated/schemas";
 
-export type { UserControllerMeResult } from "@/lib/api/generated/users/users";
+export type UserControllerMeResult = Awaited<
+  ReturnType<typeof userControllerMe>
+>;
 
 export async function getCurrentUser(): Promise<UserMeResponseDto> {
-  const sdk = getUsers();
-  const result = await sdk.userControllerMe();
+  const result = await userControllerMe();
   if (!result || (result as { data?: unknown }).data === undefined) {
     throw new Error("No data returned from /users/me");
   }

@@ -4,11 +4,6 @@ import { Suspense } from "react";
 
 import { AuthCardSkeleton } from "@/features/auth/components/auth-card-layout";
 import { RecoveryEmailView } from "@/features/auth/components/recovery-email-view";
-import {
-  COPY_KEYS,
-  resolveCopy,
-  resolveCooldown,
-} from "@/features/auth/copy/recovery-copy";
 import { useForgotPassword } from "@/features/auth/forms/use-forgot-password";
 
 const TEST_IDS = {
@@ -34,12 +29,12 @@ function ForgotPasswordInner() {
   const errorCopy =
     isError && state.errorKind !== "acknowledgement"
       ? state.errorKind === "rate_limited"
-        ? resolveCopy(COPY_KEYS.forgot.error.rate_limited)
-        : resolveCopy(COPY_KEYS.forgot.error.server)
+        ? "Too many requests. Please wait a moment before trying again."
+        : "We could not send the email. Please try again — your details are still in the form."
       : null;
 
   const cooldownSeconds = isCooldown
-    ? Math.ceil(cooldownRemainingMs / 1000)
+    ? Math.max(0, Math.ceil(cooldownRemainingMs / 1000))
     : 0;
 
   return (
@@ -47,15 +42,15 @@ function ForgotPasswordInner() {
       testIds={TEST_IDS}
       copy={{
         idleTitle: "Forgot password",
-        idleHelp: resolveCopy(COPY_KEYS.forgot.idle.help),
-        placeholder: resolveCopy(COPY_KEYS.forgot.idle.placeholder),
+        idleHelp:
+          "Send a password reset link to the address you used at sign-up.",
+        placeholder: "Email address",
         submitLabel: "Send reset link",
-        loadingLabel: resolveCopy(COPY_KEYS.forgot.loading),
-        acknowledgementTitle: resolveCopy(
-          COPY_KEYS.forgot.acknowledgement.title,
-        ),
-        acknowledgementBody: resolveCopy(COPY_KEYS.forgot.acknowledgement.body),
-        cooldownLabel: resolveCooldown(cooldownSeconds),
+        loadingLabel: "Sending…",
+        acknowledgementTitle: "Check your inbox",
+        acknowledgementBody:
+          "If the address you entered is eligible for a new link, you will receive an email shortly. You can close this tab — the link works on this device.",
+        cooldownLabel: `You can request another in ${cooldownSeconds}s.`,
       }}
       isPending={isPending}
       isCooldown={isCooldown}

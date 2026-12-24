@@ -61,25 +61,25 @@ export const ConversationListItem = memo(function ConversationListItem({
       }}
       aria-current={isActive ? "true" : undefined}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+        "flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isActive
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "hover:bg-main-hover text-foreground",
+          ? "border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs"
+          : "border-transparent text-foreground hover:bg-accent/55",
       )}
     >
       <div className="relative shrink-0">
-        <Avatar className="size-10">
+        <Avatar className="size-10 border-2 border-border">
           {conversation.peer.avatarUrl ? (
             <AvatarImage src={conversation.peer.avatarUrl} alt={peerLabel} />
           ) : null}
-          <AvatarFallback className="bg-brand/15 text-xs font-semibold text-brand">
+          <AvatarFallback className="bg-accent text-xs font-extrabold text-accent-foreground">
             {getInitials(peerLabel)}
           </AvatarFallback>
         </Avatar>
         {isOnline ? (
           <span
             aria-label="Online"
-            className="absolute right-0 bottom-0 size-2.5 rounded-full bg-success ring-2 ring-card"
+            className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success"
           />
         ) : null}
       </div>
@@ -89,12 +89,19 @@ export const ConversationListItem = memo(function ConversationListItem({
           <span
             className={cn(
               "truncate text-sm",
-              hasUnread || isActive ? "font-semibold" : "font-medium",
+              hasUnread || isActive ? "font-extrabold" : "font-semibold",
             )}
           >
             {peerLabel}
           </span>
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+          <span
+            className={cn(
+              "shrink-0 font-mono text-[11px] font-medium tabular-nums",
+              isActive
+                ? "text-sidebar-accent-foreground/75"
+                : "text-muted-foreground",
+            )}
+          >
             {formatRelativeTime(timestamp)}
           </span>
         </div>
@@ -104,10 +111,14 @@ export const ConversationListItem = memo(function ConversationListItem({
             className={cn(
               "truncate text-xs",
               isTyping
-                ? "font-medium text-brand"
-                : hasUnread
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground",
+                ? isActive
+                  ? "font-bold text-sidebar-accent-foreground"
+                  : "font-bold text-brand"
+                : isActive
+                  ? "font-medium text-sidebar-accent-foreground/85"
+                  : hasUnread
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground",
             )}
           >
             {isTyping
@@ -116,7 +127,14 @@ export const ConversationListItem = memo(function ConversationListItem({
           </p>
 
           {hasUnread ? (
-            <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-brand px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-brand-foreground">
+            <span
+              className={cn(
+                "inline-flex min-w-5 shrink-0 items-center justify-center rounded-full border-2 border-border px-1.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums",
+                isActive
+                  ? "bg-card text-foreground"
+                  : "bg-brand text-brand-foreground",
+              )}
+            >
               {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}
             </span>
           ) : null}

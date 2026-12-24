@@ -2,12 +2,13 @@
 
 import { useCallback } from "react";
 
+import { Inbox } from "lucide-react";
+
 import { useToast } from "@/providers/ToastProvider";
 
-import { FriendRequestEmptyState } from "@/features/social/components/FriendRequestEmptyState";
 import { FriendRequestItem } from "@/features/social/components/FriendRequestItem";
 import { FriendRequestSkeleton } from "@/features/social/components/FriendRequestSkeleton";
-import { SocialListErrorState } from "@/features/social/components/SocialListErrorState";
+import { SocialUserListShell } from "@/features/social/components/SocialUserListShell";
 import { useIncomingRequests } from "@/features/social/hooks/useIncomingRequests";
 import { useRespondFriendRequest } from "@/features/social/hooks/useRespondFriendRequest";
 
@@ -95,48 +96,42 @@ export function IncomingRequestsListPage(
 ): ReactElement {
   const { requests, isLoading, error, retry } = useIncomingRequests();
 
-  if (isLoading && requests.length === 0) {
-    return (
-      <div data-testid="incoming-requests-page-loading" className="p-2">
-        <FriendRequestSkeleton count={5} />
-      </div>
-    );
-  }
-
-  if (error !== null) {
-    return (
-      <div data-testid="incoming-requests-page-error" className="p-2">
-        <SocialListErrorState
-          error={error}
-          isStale={false}
-          onRetry={() => {
-            void retry();
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (requests.length === 0) {
-    return (
-      <div data-testid="incoming-requests-page-empty" className="p-6">
-        <FriendRequestEmptyState kind="incoming" />
-      </div>
-    );
-  }
-
   return (
-    <div
-      data-testid="incoming-requests-page"
-      className="flex flex-col gap-2 p-4"
+    <SocialUserListShell
+      itemCount={requests.length}
+      isLoading={isLoading}
+      error={error}
+      errorDisplay="always"
+      onRetry={() => {
+        void retry();
+      }}
+      skeleton={<FriendRequestSkeleton count={5} />}
+      loadingTestId="incoming-requests-page-loading"
+      loadingClassName="p-2"
+      errorTestId="incoming-requests-page-error"
+      errorClassName="p-2"
+      emptyTestId="incoming-requests-page-empty"
+      emptyClassName="p-6"
+      empty={{
+        icon: Inbox,
+        title: "No incoming requests",
+        description:
+          "When someone sends you a friend request, it'll show up here.",
+        testId: "friend-request-empty-state-incoming",
+      }}
+      as="div"
+      listTestId="incoming-requests-page"
+      listClassName="flex flex-col gap-2 p-4"
+      header={
+        <header>
+          <h1 className="text-lg font-semibold">Incoming requests</h1>
+          <p className="text-sm text-muted-foreground">
+            {requests.length} pending{" "}
+            {requests.length === 1 ? "request" : "requests"}
+          </p>
+        </header>
+      }
     >
-      <header>
-        <h1 className="text-lg font-semibold">Incoming requests</h1>
-        <p className="text-sm text-muted-foreground">
-          {requests.length} pending{" "}
-          {requests.length === 1 ? "request" : "requests"}
-        </p>
-      </header>
       <ul role="list" className="flex flex-col gap-1">
         {requests.map((request) => (
           <li key={request.id}>
@@ -154,6 +149,6 @@ export function IncomingRequestsListPage(
           </li>
         ))}
       </ul>
-    </div>
+    </SocialUserListShell>
   );
 }

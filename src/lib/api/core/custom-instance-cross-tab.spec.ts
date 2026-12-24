@@ -11,10 +11,8 @@ vi.mock("@/lib/auth/auth-cookies", () => ({
   writeLoginSync: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({
-  getAuth: vi.fn(() => ({
-    authControllerRefreshToken: vi.fn(),
-  })),
+vi.mock("@/lib/api/generated/hooks/auth/auth", () => ({
+  authControllerRefreshToken: vi.fn(),
 }));
 
 

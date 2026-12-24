@@ -128,13 +128,16 @@ export function QuizzesDirectoryPage({
       aria-labelledby="quizzes-directory-title"
       data-testid="quizzes-directory-page"
     >
-      <header className="space-y-2">
+      <header className="space-y-2 border-b-2 border-border pb-6">
         <h1
           id="quizzes-directory-title"
-          className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground"
+          className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground"
         >
           All Quizzes
         </h1>
+        <p className="max-w-2xl text-sm sm:text-base text-muted-foreground">
+          Browse quizzes by category, difficulty, and community activity.
+        </p>
       </header>
 
       {/* Discovery Launchpad Rails */}
@@ -158,39 +161,34 @@ export function QuizzesDirectoryPage({
 
       {/* Catalog & Filter Workspace */}
       <section className="space-y-6" aria-label="Quiz directory">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <Sparkles
-                className="h-5 w-5 text-brand shrink-0"
-                aria-hidden="true"
-              />
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+                <Sparkles className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
+              </span>
               <h2
                 id="catalog-heading"
-                className="text-xl sm:text-2xl font-bold tracking-tight text-foreground"
+                className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground"
               >
                 Explore Catalog
               </h2>
             </div>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="text-sm sm:text-base text-muted-foreground mt-1">
               Filter by category, sort by popularity or freshness, and find your
               next challenge.
             </p>
           </div>
           {items.length > 0 && !isLoading ? (
-            <span className="text-xs text-muted-foreground font-medium">
-              Showing{" "}
-              <span className="text-foreground font-semibold">
-                {items.length}
-              </span>{" "}
-              quizzes
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-border bg-card px-3.5 py-1 font-mono text-xs font-extrabold tabular-nums text-foreground">
+              Showing {items.length} {items.length === 1 ? "quiz" : "quizzes"}
             </span>
           ) : null}
         </div>
 
         {/* Filter bar slot primitive — anchored directly above the directory grid */}
         <div
-          className="rounded-xl border border-border bg-card p-4 shadow-2xs"
+          className="rounded-2xl border-2 border-border bg-accent/45 p-4 sm:p-5 brutal-shadow-sm"
           aria-label="Quiz filters"
         >
           <FilterBar
@@ -204,7 +202,7 @@ export function QuizzesDirectoryPage({
         <div aria-labelledby="catalog-heading">
           {isLoading ? (
             <div
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               aria-busy="true"
               aria-label="Loading quizzes"
               data-testid="quizzes-directory-loading"
@@ -215,15 +213,16 @@ export function QuizzesDirectoryPage({
             </div>
           ) : error ? (
             <div
-              className="text-center py-12 rounded-xl border border-border bg-card/40"
+              className="text-center py-12 rounded-2xl border-2 border-destructive bg-card brutal-shadow-sm"
               role="alert"
               data-testid="quizzes-directory-error"
             >
-              <p className="text-destructive text-base font-medium mb-3">
+              <p className="text-destructive text-base font-bold mb-4">
                 Could not load quizzes. Please try again.
               </p>
               <Button
                 variant="outline"
+                className="rounded-full"
                 onClick={() => void refresh()}
                 data-testid="quizzes-directory-retry"
               >
@@ -238,7 +237,7 @@ export function QuizzesDirectoryPage({
           ) : (
             <>
               <div
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 role="list"
                 aria-label="Quizzes"
                 data-testid="quizzes-directory-grid"
@@ -292,11 +291,10 @@ function DirectoryQuizCard({
 }): React.ReactElement {
   const href = `/quizzes/${item.slug || item.quizId}`;
   const difficulty = item.publishedVersion?.difficulty;
-  const fallbackGradient = gradientFromId(item.quizId);
 
   return (
     <div
-      className="relative h-full transition-transform duration-200 hover:-translate-y-0.5"
+      className="relative h-full"
       data-testid="quizzes-directory-card"
       data-quiz-id={item.quizId}
     >
@@ -307,21 +305,11 @@ function DirectoryQuizCard({
         imageUrl={item.imageUrl ?? null}
         imageAlt=""
         initials={initialsFromId(item.quizId)}
+        fallbackBackground={gradientFromId(item.quizId)}
         aspectRatio="16/9"
         coverSize="md"
         badges={difficulty ? <DifficultyBadge difficulty={difficulty} /> : null}
       />
-      {item.imageUrl ? null : (
-        <span
-          aria-hidden="true"
-          data-testid="quizzes-directory-card-fallback"
-          data-quiz-id={item.quizId}
-          style={{ background: fallbackGradient }}
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 flex aspect-video w-full items-center justify-center rounded-t-xl text-lg font-semibold uppercase text-white"
-        >
-          {initialsFromId(item.quizId)}
-        </span>
-      )}
     </div>
   );
 }
@@ -357,43 +345,41 @@ function QuizListingStrip({
       data-testid={testid}
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
+        <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
           {variant === "trending" ? (
-            <TrendingUp
-              className="h-4 w-4 text-brand shrink-0"
-              aria-hidden="true"
-            />
+            <span className="inline-flex size-8 items-center justify-center rounded-xl border-2 border-border bg-accent text-brand brutal-shadow-xs">
+              <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </span>
           ) : (
-            <Flame
-              className="h-4 w-4 text-amber-500 shrink-0"
-              aria-hidden="true"
-            />
+            <span className="inline-flex size-8 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+              <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </span>
           )}
           <span>{title}</span>
         </h2>
       </div>
       {showSkeleton ? (
-        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 -mx-3 px-3 scroll-px-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 scroll-px-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {Array.from({ length: STRIP_LIMIT }).map((_, i) => (
             <div
               key={i}
-              className="flex flex-col justify-between w-64 shrink-0 snap-start rounded-xl border border-border/60 bg-card p-4 min-h-[96px]"
+              className="flex flex-col justify-between w-[76%] sm:w-[42%] md:w-[29%] lg:w-[26.5%] shrink-0 snap-start rounded-2xl border-2 border-border/30 bg-card p-4 min-h-[108px]"
             >
               <div className="space-y-2">
                 <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
                 <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
               </div>
-              <div className="h-3 w-1/3 rounded bg-muted/70 mt-2 animate-pulse" />
+              <div className="h-6 w-24 rounded-full bg-muted/70 mt-3 animate-pulse" />
             </div>
           ))}
         </div>
       ) : showError ? (
         <div
           role="alert"
-          className="flex flex-col items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-destructive bg-destructive/10 p-4 text-sm brutal-shadow-xs"
           data-testid={`${testid}-error`}
         >
-          <span className="font-medium text-foreground">
+          <span className="font-bold text-foreground">
             Couldn’t load {title.toLowerCase()}.
           </span>
           <span className="text-xs text-muted-foreground">
@@ -401,21 +387,21 @@ function QuizListingStrip({
           </span>
         </div>
       ) : quizzes.length === 0 ? null : (
-        <div className="flex gap-4 overflow-x-auto pb-3 pt-1 -mx-3 px-3 scroll-px-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-4 overflow-x-auto pt-2 pb-4 px-2.5 -mx-2.5 scroll-px-2.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {quizzes.map((quiz) => (
             <Link
               key={quiz.quizId}
               href={`/quizzes/${quiz.slug || quiz.quizId}`}
-              className="group flex flex-col justify-between w-64 shrink-0 snap-start rounded-xl border border-border/80 bg-card p-4 transition-all duration-200 hover:border-brand/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex flex-col justify-between w-[76%] sm:w-[42%] md:w-[29%] lg:w-[26.5%] shrink-0 snap-start rounded-2xl border-2 border-border bg-card p-4 sm:p-5 brutal-shadow-sm brutal-press"
               data-testid={cardTestid}
               data-quiz-id={quiz.quizId}
             >
-              <h3 className="font-semibold text-sm line-clamp-2 text-foreground group-hover:text-brand transition-colors leading-snug">
+              <h3 className="font-display font-extrabold text-base line-clamp-2 text-pretty text-foreground group-hover:text-brand transition-colors leading-snug">
                 {quiz.title}
               </h3>
-              <div className="mt-3 flex items-center text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5 text-xs font-medium">
-                  <Users className="h-3 w-3" aria-hidden="true" />
+              <div className="mt-3.5 flex items-center text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow px-3 py-0.5 font-mono text-xs font-extrabold tabular-nums text-sidebar-accent-foreground">
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {quiz.totalAttempts}{" "}
                     {quiz.totalAttempts === 1 ? "attempt" : "attempts"}

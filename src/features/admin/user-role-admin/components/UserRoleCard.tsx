@@ -66,14 +66,14 @@ export function UserRoleCard({
 
   return (
     <div
-      className="flex min-h-[440px] flex-col justify-between rounded-lg border border-border/80 bg-card p-6 shadow-xs"
+      className="flex min-h-[440px] flex-col justify-between rounded-2xl border-2 border-border bg-card p-6 brutal-shadow-md"
       data-testid="user-role-card"
     >
       <div>
         {/* User header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border/80 pb-5">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-border/20 pb-5">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted border border-border/60">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brutal-cyan border-2 border-border">
               {user.avatar ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img

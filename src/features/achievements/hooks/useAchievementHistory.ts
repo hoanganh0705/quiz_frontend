@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 
 import { ApiError, useCursorPaginated } from "@/lib/api";
+import { getMyAchievementHistory } from "@/lib/api/generated/hooks/achievements/achievements";
 
-import { getMyAchievementHistory } from "@/features/achievements/services/achievements.service";
 import {
   ACHIEVEMENT_CACHE_KEYS,
   DEFAULT_ACHIEVEMENT_HISTORY_FILTERS,
@@ -51,7 +51,7 @@ export function useAchievementHistory(
 
   const fetcher = useMemo(
     () =>
-      async ({ page }: OffsetFetcherArgs<AchievementHistoryFilters>) => {
+      async ({ page, signal }: OffsetFetcherArgs<AchievementHistoryFilters>) => {
         if (!isAuthenticated) {
           return {
             items: [] as readonly AchievementHistoryEntry[],
@@ -65,10 +65,12 @@ export function useAchievementHistory(
         const limit = filters.limit ?? DEFAULT_LIMIT;
         const offset = (page - 1) * limit;
 
-        const { items, pagination } = await getMyAchievementHistory({
-          offset,
-          limit,
-        });
+        const response = await getMyAchievementHistory(
+          { offset, limit },
+          signal,
+        );
+        const items = response.data ?? [];
+        const pagination = response.meta?.pagination;
 
         const entries = items.map(toAchievementHistoryEntry);
         return {

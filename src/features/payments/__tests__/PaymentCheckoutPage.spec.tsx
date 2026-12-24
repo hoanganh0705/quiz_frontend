@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import type { PaymentOrderDetail } from "../types/payment.types";
 
 const mockPush = vi.fn();
+const mockReplace = vi.fn();
 const mockToast = {
   success: vi.fn(),
   error: vi.fn(),
@@ -30,7 +31,7 @@ const mockResetIntent = vi.fn();
 const mockGetPaymentOrder = vi.fn();
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 
 vi.mock("qrcode", () => ({
@@ -125,6 +126,7 @@ function makeOrder(
 describe("PaymentCheckoutPage", () => {
   beforeEach(() => {
     mockPush.mockReset();
+    mockReplace.mockReset();
     mockToast.success.mockReset();
     mockToast.error.mockReset();
     mockUsePaymentOrderSync.mockReset();
@@ -237,6 +239,23 @@ describe("PaymentCheckoutPage", () => {
       expect(mockCreateMutate).toHaveBeenCalledWith("vip_pass_monthly");
       expect(mockPush).toHaveBeenCalledWith("/payments/fresh-order-999");
     });
+  });
+
+  it("redirects immediately to /vip when order is cancelled", async () => {
+    mockUsePaymentOrderSync.mockReturnValue({
+      data: makeOrder({ status: "cancelled" }),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      isSocketConnected: false,
+    });
+
+    render(<PaymentCheckoutPage orderId="11111111-2222-3333-4444-555555555555" />);
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/vip");
+    });
+    expect(screen.queryByText("Order cancelled")).not.toBeInTheDocument();
   });
 });
 

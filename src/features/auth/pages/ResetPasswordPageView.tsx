@@ -7,8 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { LOGIN_ROUTE } from "@/shared/config/routes";
-
 import { useToast } from "@/providers/ToastProvider";
 
 import {
@@ -16,16 +14,25 @@ import {
   AuthCardSkeleton,
 } from "@/features/auth/components/auth-card-layout";
 import { PasswordInput } from "@/features/auth/components/password-input";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/recovery-copy";
 import {
   resetPasswordSchema,
   tokenResetSchema,
   toResetPasswordDto,
-  type ResetPasswordFormValues,
 } from "@/features/auth/forms/schemas/reset-password.schema";
 import { useResetPassword } from "@/features/auth/forms/use-reset-password";
 
 import { Button } from "@/components/ui/Button";
+
+import { LOGIN_ROUTE } from "@/shared/config/routes";
+
+import type { ResetPasswordFormValues } from "@/features/auth/forms/schemas/reset-password.schema";
+
+const INVALID_LINK_TITLE = "This link is no longer valid";
+const INVALID_LINK_BODY =
+  "Password reset links are single-use. If the link you opened is no longer recognised, you can request a new one below — the result above does not reveal which case applies.";
+const SUCCESS_TITLE = "Your password is updated";
+const SUCCESS_BODY =
+  "If the link you opened was recognised, your password is now updated. We are signing you out and taking you to the sign-in page.";
 
 function isWellFormedResetToken(token: string | null): boolean {
   if (!token) return false;
@@ -67,10 +74,7 @@ function ResetPasswordInner() {
 
   useEffect(() => {
     if (state.status === "success") {
-      toast.success(
-        resolveCopy(COPY_KEYS.reset.success.title),
-        resolveCopy(COPY_KEYS.reset.success.body),
-      );
+      toast.success(SUCCESS_TITLE, SUCCESS_BODY);
       router.replace(state.nextRoute);
     }
   }, [state, router, toast]);
@@ -86,22 +90,19 @@ function ResetPasswordInner() {
     if (state.errorKind === "rate_limited") {
       toast.warning(
         "Too many attempts",
-        resolveCopy(COPY_KEYS.reset.error.rate_limited),
+        "Too many requests. Please wait a moment before trying again.",
       );
     } else if (state.errorKind === "invalid_link") {
-      toast.error(
-        resolveCopy(COPY_KEYS.reset.invalid.title),
-        resolveCopy(COPY_KEYS.reset.invalid.body),
-      );
+      toast.error(INVALID_LINK_TITLE, INVALID_LINK_BODY);
     } else if (state.errorKind === "validation") {
       toast.error(
         "Invalid password",
-        resolveCopy(COPY_KEYS.reset.error.validation),
+        "Please check the new password and try again. The form values are still in place.",
       );
     } else {
       toast.error(
         "Couldn't update password",
-        resolveCopy(COPY_KEYS.reset.error.server),
+        "We could not update your password. Please try again — your details are still in the form.",
       );
     }
   }, [state, toast]);
@@ -111,20 +112,20 @@ function ResetPasswordInner() {
       <div className="space-y-2">
         <h1 className="text-2xl font-bold text-foreground">
           {isSuccess
-            ? resolveCopy(COPY_KEYS.reset.success.title)
+            ? SUCCESS_TITLE
             : isPending
-              ? resolveCopy(COPY_KEYS.reset.loading.title)
+              ? "Updating your password"
               : isInvalidLink
-                ? resolveCopy(COPY_KEYS.reset.invalid.title)
+                ? INVALID_LINK_TITLE
                 : "Reset your password"}
         </h1>
         <p className="text-sm text-muted-foreground" data-testid="reset-help">
           {isSuccess
-            ? resolveCopy(COPY_KEYS.reset.success.body)
+            ? SUCCESS_BODY
             : isPending
-              ? resolveCopy(COPY_KEYS.reset.loading.body)
+              ? "Hang tight while we update your password. You can close this tab — the reset works once."
               : isInvalidLink
-                ? resolveCopy(COPY_KEYS.reset.invalid.body)
+                ? INVALID_LINK_BODY
                 : "Enter the new password for your account."}
         </p>
       </div>
@@ -136,9 +137,7 @@ function ResetPasswordInner() {
           data-token-present={tokenFromUrl ? "true" : "false"}
           data-token-valid={tokenIsValid ? "true" : "false"}
         >
-          <p className="text-sm text-muted-foreground">
-            {resolveCopy(COPY_KEYS.reset.invalid.body)}
-          </p>
+          <p className="text-sm text-muted-foreground">{INVALID_LINK_BODY}</p>
         </div>
       )}
 
@@ -203,9 +202,7 @@ function ResetPasswordInner() {
             className="w-full"
             data-testid="reset-submit"
           >
-            {isPending
-              ? resolveCopy(COPY_KEYS.reset.loading.title)
-              : "Update password"}
+            {isPending ? "Updating your password" : "Update password"}
           </Button>
         </form>
       )}
@@ -215,7 +212,7 @@ function ResetPasswordInner() {
           className="text-xs text-muted-foreground"
           data-testid="reset-success-body"
         >
-          {resolveCopy(COPY_KEYS.reset.success.body)}
+          {SUCCESS_BODY}
         </p>
       )}
 
@@ -226,23 +223,19 @@ function ResetPasswordInner() {
           data-error-kind={state.errorKind}
         >
           {state.errorKind === "validation"
-            ? resolveCopy(COPY_KEYS.reset.error.validation)
+            ? "Please check the new password and try again. The form values are still in place."
             : state.errorKind === "rate_limited"
-              ? resolveCopy(COPY_KEYS.reset.error.rate_limited)
-              : resolveCopy(COPY_KEYS.reset.error.server)}
+              ? "Too many requests. Please wait a moment before trying again."
+              : "We could not update your password. Please try again — your details are still in the form."}
         </p>
       )}
 
       <div className="flex flex-col gap-2 text-sm">
         <Button asChild variant="outline">
-          <Link href="/forgot-password">
-            {resolveCopy(COPY_KEYS.reset.invalid.forgotLabel)}
-          </Link>
+          <Link href="/forgot-password">Request a new reset link</Link>
         </Button>
         <Button asChild variant="ghost">
-          <Link href={LOGIN_ROUTE}>
-            {resolveCopy(COPY_KEYS.reset.invalid.loginLabel)}
-          </Link>
+          <Link href={LOGIN_ROUTE}>Sign in</Link>
         </Button>
       </div>
     </AuthCardLayout>

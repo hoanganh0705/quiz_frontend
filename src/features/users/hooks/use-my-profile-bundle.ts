@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 
-import { getUsers } from "@/lib/api";
+import { userControllerGetMyProfileBundle } from "@/lib/api/generated/hooks/users/users";
 
 import {
   useProfileBundleBase,
@@ -14,7 +14,7 @@ export type UseMyProfileBundleResult = ProfileBundleResult;
 
 export function useMyProfileBundle(): UseMyProfileBundleResult {
   const fetchEnvelope = useCallback(
-    () => getUsers().userControllerGetMyProfileBundle(),
+    () => userControllerGetMyProfileBundle(),
     [],
   );
 

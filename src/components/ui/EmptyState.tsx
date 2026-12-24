@@ -15,7 +15,7 @@ export interface EmptyStateAction {
   icon?: LucideIcon;
 }
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
   icon: ComponentType<{ className?: string }>;
   title: string;
   description: string;
@@ -23,6 +23,7 @@ interface EmptyStateProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   headingLevel?: "h2" | "h3";
+  "data-testid"?: string;
 }
 
 export function EmptyState({
@@ -33,6 +34,7 @@ export function EmptyState({
   className,
   size = "md",
   headingLevel = "h3",
+  "data-testid": testId,
 }: EmptyStateProps) {
   const sizeClasses = {
     sm: {
@@ -63,21 +65,27 @@ export function EmptyState({
 
   return (
     <div
+      data-testid={testId}
       className={cn(
-        "flex flex-col items-center justify-center px-4 text-center",
+        "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/70 bg-card/70 px-6 text-center",
         sizes.container,
         className,
       )}
     >
-      <div className={cn("rounded-full bg-muted", sizes.iconWrapper)}>
+      <div
+        className={cn(
+          "rounded-2xl border-2 border-border bg-brutal-yellow-soft brutal-shadow-xs",
+          sizes.iconWrapper,
+        )}
+      >
         <Icon
-          className={cn("text-muted-foreground", sizes.icon)}
+          className={cn("text-foreground", sizes.icon)}
           aria-hidden="true"
         />
       </div>
       <HeadingTag
         className={cn(
-          "font-semibold mb-2 text-foreground max-w-full break-words",
+          "font-display font-extrabold mb-2 text-foreground max-w-full break-words",
           sizes.title,
         )}
       >

@@ -67,33 +67,26 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
   return (
     <section
       aria-label="Arena pulse"
-      className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-4"
+      className="rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm space-y-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          {activeTab === "climbers" ? (
-            <Flame
-              className="h-4 w-4 shrink-0 text-amber-500"
-              aria-hidden="true"
-            />
-          ) : activeTab === "pyramid" ? (
-            <BarChart3
-              className="h-4 w-4 shrink-0 text-brand"
-              aria-hidden="true"
-            />
-          ) : (
-            <Trophy
-              className="h-4 w-4 shrink-0 text-amber-500"
-              aria-hidden="true"
-            />
-          )}
-          <h2 className="text-base font-bold tracking-tight text-foreground truncate">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+            {activeTab === "climbers" ? (
+              <Flame className="h-4 w-4" aria-hidden="true" />
+            ) : activeTab === "pyramid" ? (
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground truncate">
             Arena Pulse
           </h2>
         </div>
 
         {activeTab === "climbers" && period === "all_time" ? (
-          <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground shrink-0">
+          <span className="rounded-full border-2 border-border bg-accent px-2.5 py-0.5 text-xs font-bold text-foreground shrink-0">
             Monthly pace
           </span>
         ) : null}
@@ -106,13 +99,13 @@ export const ArenaPulseRailCard = memo(function ArenaPulseRailCard({
       >
         <TabsList
           aria-label="Arena pulse sections"
-          className="grid w-full grid-cols-3 gap-1 rounded-md border border-border/70 bg-muted/60 p-1 h-auto"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl border-2 border-border bg-muted p-1 h-auto"
         >
           {PULSE_TABS.map((tab) => (
             <TabsTrigger
               key={tab.id}
               value={tab.id}
-              className="h-8 rounded-md px-2 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:font-semibold"
+              className="h-9 rounded-lg px-2 text-xs font-bold data-[state=active]:border-border data-[state=active]:bg-brutal-yellow data-[state=active]:text-sidebar-accent-foreground data-[state=active]:brutal-shadow-xs"
             >
               {tab.label}
             </TabsTrigger>

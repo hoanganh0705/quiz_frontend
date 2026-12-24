@@ -104,10 +104,10 @@ export function VipUpgradeDialog({
         data-testid="vip-upgrade-dialog"
       >
         <DialogHeader className="space-y-2">
-          <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-            <Icon className="h-5 w-5" aria-hidden="true" />
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+            <Icon className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
           </div>
-          <DialogTitle className="text-lg font-bold tracking-tight">
+          <DialogTitle className="font-display text-xl font-extrabold tracking-tight">
             {copy.title}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
@@ -119,7 +119,7 @@ export function VipUpgradeDialog({
           {copy.highlights.map((item) => (
             <li key={item} className="flex items-start gap-2.5">
               <Check
-                className="h-4 w-4 shrink-0 text-blue-600 dark:text-indigo-400 mt-0.5"
+                className="h-4 w-4 shrink-0 text-brand stroke-[2.5] mt-0.5"
                 aria-hidden="true"
               />
               <span>{item}</span>

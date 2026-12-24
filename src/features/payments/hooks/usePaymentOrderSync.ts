@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 
 import { useResolvedQueryClient } from "@/providers/QueryProvider";
+
+import { useUserStore } from "@/features/users/store/user-store";
 
 import { subscribeToRealtimeInvalidation } from "@/lib/realtime";
 
@@ -42,6 +44,8 @@ export function usePaymentOrderSync(orderId: string) {
     queryClient,
   );
 
+  const syncedFulfilledRef = useRef<string | null>(null);
+
   const invalidatePayment = useCallback(() => {
     void queryClient.invalidateQueries({
       queryKey: PAYMENT_QUERY_KEYS.order(orderId),
@@ -52,7 +56,20 @@ export function usePaymentOrderSync(orderId: string) {
     void queryClient.invalidateQueries({
       queryKey: ["vip"],
     });
+    void useUserStore.getState().fetchCurrentUser();
   }, [orderId, queryClient]);
+
+  // Immediately refresh user profile + VIP status when the order settles as fulfilled.
+  useEffect(() => {
+    if (
+      query.data?.status === "fulfilled" &&
+      syncedFulfilledRef.current !== orderId
+    ) {
+      syncedFulfilledRef.current = orderId;
+      void queryClient.invalidateQueries({ queryKey: ["vip"] });
+      void useUserStore.getState().fetchCurrentUser();
+    }
+  }, [orderId, query.data?.status, queryClient]);
 
   // Immediate refresh when returning from mobile banking apps (visibilitychange / focus).
   useEffect(() => {

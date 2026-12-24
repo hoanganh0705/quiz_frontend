@@ -2,9 +2,9 @@ import { addBreadcrumb, redactValue } from "./telemetry";
 
 import type { RedactionPath } from "./telemetry";
 
-export const EPIC_7_1_BREADCRUMB_CATEGORY = "admin:7.1" as const;
+export const ADMIN_BREADCRUMB_CATEGORY = "admin" as const;
 
-export const ADMIN_EPIC_7_1_VERSION = "1.0.0" as const;
+export const ADMIN_TELEMETRY_VERSION = "1.0.0" as const;
 
 export type AdminBreadcrumbStatus =
   | "started"
@@ -42,13 +42,13 @@ export interface AddAdminAuditBreadcrumbInput {
 
 export function addAdminBreadcrumb(input: AddAdminBreadcrumbInput): void {
   addBreadcrumb({
-    category: EPIC_7_1_BREADCRUMB_CATEGORY,
+    category: ADMIN_BREADCRUMB_CATEGORY,
     data: {
       action: input.action,
       route: input.route,
       status: input.status,
       durationMs: input.durationMs,
-      epic: ADMIN_EPIC_7_1_VERSION,
+      version: ADMIN_TELEMETRY_VERSION,
       targetType: input.targetType,
       targetId: input.targetId,
       code: input.code,
@@ -66,7 +66,7 @@ export function addAdminAuditBreadcrumb(
   input: AddAdminAuditBreadcrumbInput,
 ): void {
   addBreadcrumb({
-    category: EPIC_7_1_BREADCRUMB_CATEGORY,
+    category: ADMIN_BREADCRUMB_CATEGORY,
     data: {
       action: input.action,
       route: input.route,
@@ -74,7 +74,7 @@ export function addAdminAuditBreadcrumb(
       after: input.after,
       status: input.status,
       durationMs: input.durationMs,
-      epic: ADMIN_EPIC_7_1_VERSION,
+      version: ADMIN_TELEMETRY_VERSION,
       requestId: input.requestId,
       correlationId: input.correlationId,
     },

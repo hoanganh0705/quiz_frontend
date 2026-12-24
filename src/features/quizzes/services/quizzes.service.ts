@@ -1,5 +1,36 @@
-import { getAdminQuizzes, getHome, getQuizzes } from "@/lib/api";
+import { quizAdminControllerAdminUpdate } from "@/lib/api/generated/hooks/admin-quizzes/admin-quizzes";
+import { homeControllerGetBundle } from "@/lib/api/generated/hooks/home/home";
+import {
+  quizControllerCreateQuiz,
+  quizControllerCreateQuizQuestion,
+  quizControllerCreateQuizQuestions,
+  quizControllerCreateQuizVersion,
+  quizControllerDeleteQuiz,
+  quizControllerDeleteQuizQuestion,
+  quizControllerDeleteQuizVersion,
+  quizControllerGetMyQuizAnalytics,
+  quizControllerGetPopularQuizzes,
+  quizControllerGetQuizById,
+  quizControllerGetQuizVersionDetail,
+  quizControllerGetRelatedQuizzes,
+  quizControllerGetTrendingQuizzes,
+  quizControllerListMyDraftQuizzes,
+  quizControllerListMyPublishedQuizzes,
+  quizControllerListMyQuizzes,
+  quizControllerListQuizVersions,
+  quizControllerListQuizzes,
+  quizControllerPublishQuizVersion,
+  quizControllerUpdateQuiz,
+  quizControllerUpdateQuizQuestion,
+  quizControllerUpdateQuizVersion,
+} from "@/lib/api/generated/hooks/quizzes/quizzes";
 
+import type {
+  BulkCreateQuestionsDto,
+  BulkQuestionsResultDto,
+  CreateQuestionDto,
+  QuizAuthorQuestionDto,
+} from "@/features/quizzes/types/author-dtos";
 import type {
   AdminUpdateQuizDto,
   CreateQuizDto,
@@ -8,37 +39,62 @@ import type {
   CreateQuizVersionDto,
   HomeControllerGetBundle200,
   QuizResponseDto,
-  QuizStatsResponseDto,
   UpdateQuizDto,
   UpdateQuizQuestionDto,
   UpdateQuizVersionDto,
 } from "@/lib/api/generated/schemas";
-import type {
-  BulkCreateQuestionsDto,
-  BulkQuestionsResultDto,
-  CreateQuestionDto,
-  QuizAuthorQuestionDto,
-} from "@/features/quizzes/types/author-dtos";
 
-export type {
-  QuizControllerCreateQuizResult,
-  QuizControllerUpdateQuizResult,
-  QuizControllerDeleteQuizResult,
-  QuizControllerListMyQuizzesResult,
-  QuizControllerListMyDraftQuizzesResult,
-  QuizControllerListMyPublishedQuizzesResult,
-  QuizControllerGetMyQuizAnalyticsResult,
-  QuizControllerCreateQuizVersionResult,
-  QuizControllerListQuizVersionsResult,
-  QuizControllerGetQuizVersionDetailResult,
-  QuizControllerUpdateQuizVersionResult,
-  QuizControllerPublishQuizVersionResult,
-  QuizControllerDeleteQuizVersionResult,
-  QuizControllerCreateQuizQuestionResult,
-  QuizControllerUpdateQuizQuestionResult,
-  QuizControllerDeleteQuizQuestionResult,
-  QuizControllerCreateQuizQuestionsResult,
-} from "@/lib/api/generated/quizzes/quizzes";
+export type QuizControllerCreateQuizResult = Awaited<
+  ReturnType<typeof quizControllerCreateQuiz>
+>;
+export type QuizControllerUpdateQuizResult = Awaited<
+  ReturnType<typeof quizControllerUpdateQuiz>
+>;
+export type QuizControllerDeleteQuizResult = Awaited<
+  ReturnType<typeof quizControllerDeleteQuiz>
+>;
+export type QuizControllerListMyQuizzesResult = Awaited<
+  ReturnType<typeof quizControllerListMyQuizzes>
+>;
+export type QuizControllerListMyDraftQuizzesResult = Awaited<
+  ReturnType<typeof quizControllerListMyDraftQuizzes>
+>;
+export type QuizControllerListMyPublishedQuizzesResult = Awaited<
+  ReturnType<typeof quizControllerListMyPublishedQuizzes>
+>;
+export type QuizControllerGetMyQuizAnalyticsResult = Awaited<
+  ReturnType<typeof quizControllerGetMyQuizAnalytics>
+>;
+export type QuizControllerCreateQuizVersionResult = Awaited<
+  ReturnType<typeof quizControllerCreateQuizVersion>
+>;
+export type QuizControllerListQuizVersionsResult = Awaited<
+  ReturnType<typeof quizControllerListQuizVersions>
+>;
+export type QuizControllerGetQuizVersionDetailResult = Awaited<
+  ReturnType<typeof quizControllerGetQuizVersionDetail>
+>;
+export type QuizControllerUpdateQuizVersionResult = Awaited<
+  ReturnType<typeof quizControllerUpdateQuizVersion>
+>;
+export type QuizControllerPublishQuizVersionResult = Awaited<
+  ReturnType<typeof quizControllerPublishQuizVersion>
+>;
+export type QuizControllerDeleteQuizVersionResult = Awaited<
+  ReturnType<typeof quizControllerDeleteQuizVersion>
+>;
+export type QuizControllerCreateQuizQuestionResult = Awaited<
+  ReturnType<typeof quizControllerCreateQuizQuestion>
+>;
+export type QuizControllerUpdateQuizQuestionResult = Awaited<
+  ReturnType<typeof quizControllerUpdateQuizQuestion>
+>;
+export type QuizControllerDeleteQuizQuestionResult = Awaited<
+  ReturnType<typeof quizControllerDeleteQuizQuestion>
+>;
+export type QuizControllerCreateQuizQuestionsResult = Awaited<
+  ReturnType<typeof quizControllerCreateQuizQuestions>
+>;
 
 export interface ListMyQuizzesParams {
   cursor?: string;
@@ -46,67 +102,56 @@ export interface ListMyQuizzesParams {
 }
 
 export async function createQuiz(payload: CreateQuizDto) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerCreateQuiz(payload);
+  return quizControllerCreateQuiz(payload);
 }
 
 export async function updateQuiz(quizId: string, payload: UpdateQuizDto) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerUpdateQuiz(quizId, payload);
+  return quizControllerUpdateQuiz(quizId, payload);
 }
 
 export async function adminUpdateQuiz(
   quizId: string,
   payload: AdminUpdateQuizDto,
 ) {
-  const sdk = getAdminQuizzes();
-  return sdk.quizAdminControllerAdminUpdate(quizId, payload);
+  return quizAdminControllerAdminUpdate(quizId, payload);
 }
 
 export async function deleteQuiz(quizId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerDeleteQuiz(quizId);
+  return quizControllerDeleteQuiz(quizId);
 }
 
 export async function getMyQuizzes(params?: ListMyQuizzesParams) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerListMyQuizzes(params);
+  return quizControllerListMyQuizzes(params);
 }
 
 export async function getMyQuizzesDrafts(params?: ListMyQuizzesParams) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerListMyDraftQuizzes(params);
+  return quizControllerListMyDraftQuizzes(params);
 }
 
 export async function getMyQuizzesPublished(params?: ListMyQuizzesParams) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerListMyPublishedQuizzes(params);
+  return quizControllerListMyPublishedQuizzes(params);
 }
 
 export async function getMyQuizAnalytics() {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetMyQuizAnalytics();
+  return quizControllerGetMyQuizAnalytics();
 }
 
 export async function createQuizVersion(
   quizId: string,
   payload: CreateQuizVersionDto,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerCreateQuizVersion(quizId, payload);
+  return quizControllerCreateQuizVersion(quizId, payload);
 }
 
 export async function getQuizVersions(
   quizId: string,
   params?: ListMyQuizzesParams,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerListQuizVersions(quizId, params);
+  return quizControllerListQuizVersions(quizId, params);
 }
 
 export async function getQuizVersionDetail(quizId: string, versionId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetQuizVersionDetail(quizId, versionId);
+  return quizControllerGetQuizVersionDetail(quizId, versionId);
 }
 
 export async function updateQuizVersion(
@@ -114,18 +159,15 @@ export async function updateQuizVersion(
   versionId: string,
   payload: UpdateQuizVersionDto,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerUpdateQuizVersion(quizId, versionId, payload);
+  return quizControllerUpdateQuizVersion(quizId, versionId, payload);
 }
 
 export async function publishQuizVersion(quizId: string, versionId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerPublishQuizVersion(quizId, versionId);
+  return quizControllerPublishQuizVersion(quizId, versionId);
 }
 
 export async function deleteQuizVersion(quizId: string, versionId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerDeleteQuizVersion(quizId, versionId);
+  return quizControllerDeleteQuizVersion(quizId, versionId);
 }
 
 export async function createQuizQuestion(
@@ -133,8 +175,7 @@ export async function createQuizQuestion(
   versionId: string,
   payload: CreateQuizQuestionDto,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerCreateQuizQuestion(quizId, versionId, payload);
+  return quizControllerCreateQuizQuestion(quizId, versionId, payload);
 }
 
 export async function bulkCreateQuizQuestions(
@@ -142,8 +183,7 @@ export async function bulkCreateQuizQuestions(
   versionId: string,
   payload: CreateQuizQuestionsDto,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerCreateQuizQuestions(quizId, versionId, payload);
+  return quizControllerCreateQuizQuestions(quizId, versionId, payload);
 }
 
 export interface ListQuizzesParams {
@@ -155,16 +195,10 @@ export interface ListQuizzesParams {
   creatorId?: string;
   featured?: boolean;
   isHidden?: boolean;
-  /**
-   * Aborts the underlying request when fired. The generated SDK signature
-   * does not declare it, but Axios forwards `signal` natively; this cast
-   * threads it through without touching generated code.
-   */
   signal?: AbortSignal;
 }
 
 export async function listQuizzes(params?: ListQuizzesParams) {
-  const sdk = getQuizzes();
   const forwarded: Record<string, unknown> = {};
   if (params?.q !== undefined && params.q.trim().length > 0) {
     forwarded.q = params.q.trim();
@@ -178,9 +212,9 @@ export async function listQuizzes(params?: ListQuizzesParams) {
   if (params?.creatorId !== undefined) forwarded.creatorId = params.creatorId;
   if (params?.featured !== undefined) forwarded.featured = params.featured;
   if (params?.isHidden !== undefined) forwarded.isHidden = params.isHidden;
-  if (params?.signal !== undefined) forwarded.signal = params.signal;
-  return sdk.quizControllerListQuizzes(
-    forwarded as Parameters<typeof sdk.quizControllerListQuizzes>[0],
+  return quizControllerListQuizzes(
+    forwarded as Parameters<typeof quizControllerListQuizzes>[0],
+    params?.signal,
   );
 }
 
@@ -188,23 +222,20 @@ export async function getQuizzesPopular(params?: {
   limit?: number;
   categoryId?: string;
 }) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetPopularQuizzes(params);
+  return quizControllerGetPopularQuizzes(params);
 }
 
 export async function getQuizzesTrending(params?: {
   limit?: number;
   categoryId?: string;
 }) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetTrendingQuizzes(params);
+  return quizControllerGetTrendingQuizzes(params);
 }
 
 export async function getQuizByIdOrSlug(
   idOrSlug: string,
 ): Promise<QuizResponseDto | null> {
-  const sdk = getQuizzes();
-  const envelope = await sdk.quizControllerGetQuizById(idOrSlug);
+  const envelope = await quizControllerGetQuizById(idOrSlug);
   return envelope?.data ?? null;
 }
 
@@ -212,8 +243,7 @@ export async function getQuizzesRelated(
   idOrSlug: string,
   params?: { limit?: number },
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizControllerGetRelatedQuizzes(idOrSlug, params);
+  return quizControllerGetRelatedQuizzes(idOrSlug, params);
 }
 
 export async function getQuizBySlug(slug: string) {
@@ -224,7 +254,7 @@ export type HomeBundleData = NonNullable<HomeControllerGetBundle200["data"]>;
 export type FeaturedRefreshHandle = (data: HomeBundleData | null) => void;
 
 export async function refreshHomeBundle(): Promise<HomeBundleData | null> {
-  const envelope = await getHome().homeControllerGetBundle();
+  const envelope = await homeControllerGetBundle();
   return (envelope?.data as HomeBundleData | undefined) ?? null;
 }
 
@@ -232,11 +262,7 @@ export async function listVersionQuestions(
   quizId: string,
   versionId: string,
 ): Promise<{ questions: QuizAuthorQuestionDto[] }> {
-  const sdk = getQuizzes();
-  const response = await sdk.quizControllerGetQuizVersionDetail(
-    quizId,
-    versionId,
-  );
+  const response = await quizControllerGetQuizVersionDetail(quizId, versionId);
   const questions = response.data?.questions ?? [];
 
   return { questions };
@@ -247,7 +273,6 @@ export async function createVersionQuestion(
   versionId: string,
   payload: CreateQuestionDto,
 ): Promise<QuizAuthorQuestionDto> {
-  const sdk = getQuizzes();
   const sdkPayload: CreateQuizQuestionDto = {
     position: payload.position,
     questionText: payload.questionText,
@@ -264,7 +289,7 @@ export async function createVersionQuestion(
     })),
   };
 
-  const response = await sdk.quizControllerCreateQuizQuestion(
+  const response = await quizControllerCreateQuizQuestion(
     quizId,
     versionId,
     sdkPayload,
@@ -286,7 +311,6 @@ export async function updateVersionQuestion(
   questionId: string,
   payload: Omit<CreateQuestionDto, "position">,
 ): Promise<QuizAuthorQuestionDto> {
-  const sdk = getQuizzes();
   const sdkPayload: UpdateQuizQuestionDto = {
     questionText: payload.questionText,
     explanation: payload.explanation ?? null,
@@ -302,7 +326,7 @@ export async function updateVersionQuestion(
     })),
   };
 
-  const response = await sdk.quizControllerUpdateQuizQuestion(
+  const response = await quizControllerUpdateQuizQuestion(
     quizId,
     versionId,
     questionId,
@@ -324,8 +348,7 @@ export async function deleteVersionQuestion(
   versionId: string,
   questionId: string,
 ): Promise<{ questionId: string; deleted: boolean; message: string }> {
-  const sdk = getQuizzes();
-  const response = await sdk.quizControllerDeleteQuizQuestion(
+  const response = await quizControllerDeleteQuizQuestion(
     quizId,
     versionId,
     questionId,
@@ -346,7 +369,6 @@ export async function bulkCreateVersionQuestions(
   versionId: string,
   payload: BulkCreateQuestionsDto,
 ): Promise<BulkQuestionsResultDto> {
-  const sdk = getQuizzes();
   const sdkPayload: CreateQuizQuestionsDto = {
     questions: payload.questions.map((q) => ({
       position: q.position,
@@ -363,7 +385,7 @@ export async function bulkCreateVersionQuestions(
     })),
   };
 
-  const response = await sdk.quizControllerCreateQuizQuestions(
+  const response = await quizControllerCreateQuizQuestions(
     quizId,
     versionId,
     sdkPayload,

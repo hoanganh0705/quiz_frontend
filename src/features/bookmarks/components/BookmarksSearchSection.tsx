@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
-
-import { Bookmark, Folder, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 import { useSearchBookmarks } from "@/features/bookmarks/hooks/useSearchBookmarks";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Skeleton } from "@/components/ui/Skeleton";
+
+import {
+  CompactBookmarkCard,
+  CompactBookmarkCardSkeleton,
+} from "./CompactBookmarkCard";
 
 export interface BookmarksSearchSectionProps {
   query: string;
@@ -62,17 +64,7 @@ export function BookmarksSearchSection({
       {isSearching ? (
         <section aria-label="Bookmark search results" className="space-y-3">
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="rounded-xl border border-border/70 bg-card p-3.5 space-y-2"
-                >
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3.5 w-1/2" />
-                </div>
-              ))}
-            </div>
+            <CompactBookmarkCardSkeleton />
           ) : error ? (
             <p className="text-sm text-muted-foreground" role="status">
               Couldn&apos;t search bookmarks right now. Please try again.
@@ -89,29 +81,13 @@ export function BookmarksSearchSection({
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => (
-                <div
+                <CompactBookmarkCard
                   key={`${item.collectionId}-${item.quizId}`}
-                  className="group rounded-xl border border-border/70 bg-card p-3.5 transition-colors hover:border-border flex flex-col justify-between gap-2.5"
-                >
-                  <Link
-                    href={`/quizzes/${item.slug}`}
-                    className="flex items-start gap-2.5 min-w-0"
-                  >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                      <Bookmark className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground group-hover:text-brand line-clamp-2 transition-colors">
-                      {item.title}
-                    </span>
-                  </Link>
-                  <Link
-                    href={`/bookmarks/${item.collectionId}`}
-                    className="inline-flex w-fit items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Folder className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.collectionName}</span>
-                  </Link>
-                </div>
+                  slug={item.slug}
+                  title={item.title}
+                  collectionId={item.collectionId}
+                  collectionName={item.collectionName}
+                />
               ))}
             </div>
           )}

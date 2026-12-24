@@ -137,7 +137,7 @@ export function AttemptBreakdown(
   return (
     <section
       className={cn(
-        "rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4",
+        "rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4",
         className,
       )}
       aria-labelledby="attempt-breakdown-heading"
@@ -173,10 +173,10 @@ export function AttemptBreakdown(
                   onClick={() => setFilter(opt.id)}
                   data-testid={`attempt-breakdown-filter-${opt.id}`}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
-                      ? "border-brand bg-brand/10 text-brand"
-                      : "border-border bg-background text-muted-foreground hover:text-foreground",
+                      ? "border-brand bg-accent text-foreground font-semibold"
+                      : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
                   )}
                 >
                   <span>{opt.label}</span>
@@ -236,7 +236,7 @@ function BreakdownRow(props: {
         <BreakdownMarkerBadge marker={marker} />
       </header>
 
-      <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 rounded-lg bg-muted/35 p-3 border border-border/50 text-xs">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-border/60 pt-3 text-xs">
         <div className="flex flex-col gap-0.5 min-w-0">
           <dt className="font-medium text-muted-foreground">Your answer</dt>
           <dd
@@ -252,7 +252,7 @@ function BreakdownRow(props: {
         <div className="flex flex-col gap-0.5 min-w-0">
           <dt className="font-medium text-muted-foreground">Correct option</dt>
           <dd
-            className="font-sans text-sm font-medium text-emerald-700 dark:text-emerald-400 wrap-break-word"
+            className="font-sans text-sm font-medium text-emerald-800 dark:text-emerald-300 wrap-break-word"
             data-testid={`attempt-breakdown-row-${q.questionId}-correct`}
           >
             {formatCorrectOptions(q.answerOptions)}
@@ -262,26 +262,26 @@ function BreakdownRow(props: {
 
       {optionsWithExplanations.length > 0 ? (
         <div
-          className="space-y-2"
+          className="space-y-2 border-t border-border/60 pt-3"
           data-testid={`attempt-breakdown-row-${q.questionId}-option-explanations`}
         >
           <p className="text-xs font-semibold text-foreground">
             Answer explanations
           </p>
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {optionsWithExplanations.map((opt) => {
               const isSelected = q.selectedOptionId === opt.optionId;
               const toneClass = opt.isCorrect
-                ? "border-emerald-500/30 bg-emerald-500/8"
+                ? "border-l-emerald-500"
                 : isSelected
-                  ? "border-rose-500/30 bg-rose-500/8"
-                  : "border-border/60 bg-muted/25";
+                  ? "border-l-rose-500"
+                  : "border-l-border";
 
               return (
                 <li
                   key={opt.optionId}
                   className={cn(
-                    "rounded-lg border px-3 py-2 text-xs space-y-1",
+                    "border-l-2 pl-3 py-0.5 text-xs space-y-1",
                     toneClass,
                   )}
                   data-testid={`attempt-breakdown-option-explanation-${opt.optionId}`}
@@ -291,12 +291,12 @@ function BreakdownRow(props: {
                       {opt.value}
                     </span>
                     {opt.isCorrect ? (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-2xs font-semibold text-emerald-800 dark:text-emerald-200">
                         Correct
                       </span>
                     ) : null}
                     {isSelected && !opt.isCorrect ? (
-                      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-2xs font-semibold text-rose-700 dark:text-rose-300">
+                      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-2xs font-semibold text-rose-800 dark:text-rose-200">
                         Your choice
                       </span>
                     ) : null}
@@ -313,7 +313,7 @@ function BreakdownRow(props: {
 
       {q.explanation ? (
         <div
-          className="rounded-lg bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground border border-border/50 leading-relaxed"
+          className="border-t border-border/60 pt-3 text-xs text-muted-foreground leading-relaxed"
           data-testid="attempt-question-feedback"
         >
           <span className="font-semibold text-foreground">Explanation: </span>
@@ -333,7 +333,7 @@ function BreakdownMarkerBadge(props: {
       return (
         <Badge
           variant="outline"
-          className="shrink-0 gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+          className="shrink-0 gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
           data-testid="attempt-breakdown-marker-correct"
         >
           <CheckCircle2 className="size-3" aria-hidden="true" />
@@ -344,7 +344,7 @@ function BreakdownMarkerBadge(props: {
       return (
         <Badge
           variant="outline"
-          className="shrink-0 gap-1 border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+          className="shrink-0 gap-1 border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200"
           data-testid="attempt-breakdown-marker-incorrect"
         >
           <XCircle className="size-3" aria-hidden="true" />

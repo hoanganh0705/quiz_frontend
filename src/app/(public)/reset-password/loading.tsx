@@ -1,5 +1,11 @@
-import { AuthCardSkeleton } from "@/features/auth/components/auth-card-layout";
+import { AuthFormPageSkeleton } from "@/components/ui/loading-states/PageSkeletons";
 
 export default function ResetPasswordLoading() {
-  return <AuthCardSkeleton testId="reset-password-skeleton" rows={3} />;
+  return (
+    <AuthFormPageSkeleton
+      ariaLabel="Loading reset password"
+      testId="reset-password-skeleton"
+      fields={3}
+    />
+  );
 }

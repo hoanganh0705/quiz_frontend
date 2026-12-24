@@ -1,24 +1,30 @@
-import { JetBrains_Mono, Outfit } from "next/font/google";
+import { Bricolage_Grotesque, DM_Mono } from "next/font/google";
 
 /**
- * Display + UI sans. Distinct from Inter (the universal AI-tell face):
- * geometric, slightly rounded, optimized for screens. 400/500/600/700 cover
- * the Tailwind ramp so `font-bold` (700) and `font-medium` (500) resolve to
- * real glyphs instead of synthesized fakes.
+ * Bricolage Grotesque Variable — global editorial display & UI sans.
+ * Loaded as a full variable font (`weight: "variable"`) with `opsz` and `wdth`
+ * axes enabled so condensed display headings (`wdth: 85`) and body copy render
+ * with the authentic variable typeface everywhere.
  */
-export const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+export const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin", "vietnamese"],
+  weight: "variable",
+  axes: ["opsz", "wdth"],
   display: "swap",
   variable: "--font-app-sans",
 });
 
 /**
- * Mono for error IDs, audit log payloads, code-style spans.
+ * Editorial monospace for timers, scores, XP, ranks,
+ * question indices, and keyboard shortcuts.
  */
-export const jetbrainsMono = JetBrains_Mono({
+export const dmMono = DM_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   display: "swap",
   variable: "--font-app-mono",
 });
+
+// Preserve legacy exports as aliases in case any test or module imports them.
+export const outfit = bricolageGrotesque;
+export const jetbrainsMono = dmMono;

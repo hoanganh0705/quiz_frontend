@@ -2,23 +2,27 @@
 
 import { useCallback, useRef, useState } from "react";
 
+import { ApiError } from "@/lib/api";
+import { hideComment } from "@/lib/api/generated/hooks/comments/comments";
+import { addCommentModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, getComments } from "@/lib/api";
-import { addCommentModerationBreadcrumb } from "@/lib/observability/admin-telemetry";
-
 import { patchCommentReport } from "@/features/admin/services/comment-moderation.service";
-import { broadcastCommentModerationInvalidate } from "../cache/comment-moderation-cross-tab";
-import { commentReportsKeyMatcher } from "./useCommentReports";
+
 import {
   COMMENT_REPORT_ACTIONS,
   getSdkStatusForCommentReportAction,
   isCommentReportConsumerAction,
   requiresCompanionHide,
-  type CommentReportActionMetadata,
-  type CommentReportConsumerAction,
 } from "../action-enum";
-import { type CommentReportDto } from "../admin-comment-report-types";
+import { broadcastCommentModerationInvalidate } from "../cache/comment-moderation-cross-tab";
+import { commentReportsKeyMatcher } from "./useCommentReports";
+
+import type {
+  CommentReportActionMetadata,
+  CommentReportConsumerAction,
+} from "../action-enum";
+import type { CommentReportDto } from "../admin-comment-report-types";
 
 export interface ResolveOptions {
   note?: string;
@@ -64,8 +68,7 @@ function nowMs(): number {
 }
 
 async function callAdminHideComment(commentId: string): Promise<void> {
-  const sdk = getComments();
-  await sdk.hideComment(commentId);
+  await hideComment(commentId);
 }
 
 function commentsKeyMatcher(key: unknown): boolean {

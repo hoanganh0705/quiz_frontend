@@ -1,19 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
-
-import { ApiError, useCursorPaginated } from "@/lib/api";
-import type { CursorFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
-
+import { useCallback, useMemo } from "react";
 
 import { toSocialUserSummaryFromFriendRow } from "@/features/social/dto-adapters";
 import { getFriendsOfUser } from "@/features/social/services";
-import {
-  SOCIAL_CACHE_KEYS,
-  type SocialUserSummaryDto,
-} from "@/features/social/types";
+import { SOCIAL_CACHE_KEYS } from "@/features/social/types";
 
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { useSocialCursorList } from "./useSocialCursorList";
+
+import type { SocialUserSummaryDto } from "@/features/social/types";
+import type { ApiError } from "@/lib/api";
 
 export interface UseFriendsResult {
   users: readonly SocialUserSummaryDto[];
@@ -25,99 +21,51 @@ export interface UseFriendsResult {
   retry: () => Promise<void>;
 }
 
-const EMPTY_PAGE = Object.freeze({
-  items: [] as readonly SocialUserSummaryDto[],
-  nextCursor: null as string | null,
-  hasNextPage: false,
-  limit: 0,
-});
-
-const PLACEHOLDER_RESULT: UseFriendsResult = Object.freeze({
-  users: [],
-  isLoading: false,
-  isStale: false,
-  hasMore: false,
-  loadMore: () => undefined,
-  error: null,
-  retry: () => Promise.resolve(),
-});
+const FRIENDS_EMPTY_ERROR_CODES = ["USER_NOT_FOUND"] as const;
 
 export function useFriends(userId: string | null): UseFriendsResult {
-  const auth = useAuthSession();
-  const isAuthenticated = auth.isAuthenticated;
-
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!isAuthenticated) return null;
-    if (userId === null) return null;
-    return SOCIAL_CACHE_KEYS.makeFriendsKey(userId);
-  }, [isAuthenticated, userId]);
-
-  const fetcher = useMemo(
-    () =>
-      async ({
-        cursor,
-      }: CursorFetcherArgs<Record<string, never>>): Promise<{
-        items: readonly SocialUserSummaryDto[];
-        nextCursor: string | null;
-        hasNextPage: boolean;
-        limit: number;
-      }> => {
-        if (!isAuthenticated || userId === null) {
-          return EMPTY_PAGE;
-        }
-        try {
-          const wire = await getFriendsOfUser(userId, {
-            limit: 25,
-            cursor,
-          });
-          const items = (wire.data ?? []).map((row) =>
-            toSocialUserSummaryFromFriendRow(row),
-          );
-          const pagination = wire.meta?.pagination;
-          const limit = pagination?.limit ?? items.length;
-          return {
-            items,
-            nextCursor: pagination?.nextCursor ?? null,
-            hasNextPage: pagination?.hasNextPage ?? false,
-            limit,
-          };
-        } catch (err) {
-          const apiErr = err as Partial<ApiError> | null;
-          if (
-            apiErr &&
-            (apiErr.code === "GLOBAL_NOT_FOUND" ||
-              apiErr.code === "USER_NOT_FOUND" ||
-              apiErr.status === 404)
-          ) {
-            return EMPTY_PAGE;
-          }
-
-          throw err;
-        }
-      },
-    [isAuthenticated, userId],
+  const key = useMemo<readonly unknown[] | null>(
+    () => (userId === null ? null : SOCIAL_CACHE_KEYS.makeFriendsKey(userId)),
+    [userId],
   );
 
-  const result = useCursorPaginated<
-    SocialUserSummaryDto,
-    Record<string, never>
-  >({
-    key: key ?? [],
-    fetcher,
-    params: {},
-    paginationKind: "cursor",
-  });
+  const fetchPage = useCallback(
+    async (cursor: string | null) => {
+      const wire = await getFriendsOfUser(userId as string, {
+        limit: 25,
+        cursor,
+      });
+      const items = (wire.data ?? []).map((row) =>
+        toSocialUserSummaryFromFriendRow(row),
+      );
+      const pagination = wire.meta?.pagination;
+      return {
+        items,
+        nextCursor:
+          typeof pagination?.nextCursor === "string"
+            ? pagination.nextCursor
+            : null,
+        hasNextPage: pagination?.hasNextPage ?? false,
+        limit: pagination?.limit ?? items.length,
+      };
+    },
+    [userId],
+  );
 
-  if (!isAuthenticated) return PLACEHOLDER_RESULT;
-  if (userId === null) return PLACEHOLDER_RESULT;
+  const { items, isLoading, isStale, hasMore, loadMore, error, retry } =
+    useSocialCursorList<SocialUserSummaryDto>({
+      key,
+      fetchPage,
+      emptyOnErrorCodes: FRIENDS_EMPTY_ERROR_CODES,
+    });
 
   return {
-    users: result.items,
-    isLoading: result.isLoading,
-    isStale: false,
-    hasMore: result.hasMore,
-    loadMore: result.loadMore,
-    error: result.error,
-    retry: result.refresh,
+    users: items,
+    isLoading,
+    isStale,
+    hasMore,
+    loadMore,
+    error,
+    retry,
   };
 }

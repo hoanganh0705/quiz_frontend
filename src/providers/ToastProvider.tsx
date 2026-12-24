@@ -273,7 +273,9 @@ const VARIANT_STYLES: Readonly<
     ToastVariant,
     {
       container: string;
+      bodyClass: string;
       iconClass: string;
+      closeClass: string;
       role: "alert" | "status";
       ariaLive: "assertive" | "polite";
     }
@@ -281,38 +283,56 @@ const VARIANT_STYLES: Readonly<
 > = {
   default: {
     container: "border-border bg-card text-foreground",
-    iconClass: "text-muted-foreground",
+    bodyClass: "text-foreground/80",
+    iconClass: "text-foreground",
+    closeClass:
+      "border-border text-foreground hover:bg-accent",
     role: "status",
     ariaLive: "polite",
   },
   error: {
-    container: "border-destructive/40 bg-card text-foreground",
-    iconClass: "text-destructive",
+    container: "border-border bg-rose-400 text-sidebar-accent-foreground",
+    bodyClass: "text-sidebar-accent-foreground/85",
+    iconClass: "text-sidebar-accent-foreground",
+    closeClass:
+      "border-sidebar-accent-foreground/75 text-sidebar-accent-foreground hover:bg-black/10",
     role: "alert",
     ariaLive: "assertive",
   },
   warning: {
-    container: "border-amber-500/40 bg-card text-foreground",
-    iconClass: "text-amber-600 dark:text-amber-400",
+    container: "border-border bg-brutal-yellow text-sidebar-accent-foreground",
+    bodyClass: "text-sidebar-accent-foreground/85",
+    iconClass: "text-sidebar-accent-foreground",
+    closeClass:
+      "border-sidebar-accent-foreground/75 text-sidebar-accent-foreground hover:bg-black/10",
     role: "alert",
     ariaLive: "polite",
   },
   success: {
-    container: "border-emerald-500/40 bg-card text-foreground",
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    container: "border-border bg-emerald-400 text-sidebar-accent-foreground",
+    bodyClass: "text-sidebar-accent-foreground/85",
+    iconClass: "text-sidebar-accent-foreground",
+    closeClass:
+      "border-sidebar-accent-foreground/75 text-sidebar-accent-foreground hover:bg-black/10",
     role: "status",
     ariaLive: "polite",
   },
   info: {
-    container: "border-brand/40 bg-card text-foreground",
-    iconClass: "text-brand",
+    container: "border-border bg-sky-400 text-sidebar-accent-foreground",
+    bodyClass: "text-sidebar-accent-foreground/85",
+    iconClass: "text-sidebar-accent-foreground",
+    closeClass:
+      "border-sidebar-accent-foreground/75 text-sidebar-accent-foreground hover:bg-black/10",
     role: "status",
     ariaLive: "polite",
   },
 };
 
 function ToastVariantIcon({ variant }: { variant: ToastVariant }) {
-  const iconClass = cn("h-4 w-4 shrink-0 mt-0.5", VARIANT_STYLES[variant].iconClass);
+  const iconClass = cn(
+    "h-5 w-5 shrink-0 mt-0.5 stroke-[2.5]",
+    VARIANT_STYLES[variant].iconClass,
+  );
 
   switch (variant) {
     case "error":
@@ -343,16 +363,16 @@ function ToastCard({ entry, onDismiss }: ToastCardProps) {
       data-testid={`toast-${entry.id}`}
       data-toast-variant={entry.variant}
       className={cn(
-        "pointer-events-auto flex items-start gap-2.5 rounded-xl border shadow-lg",
-        "p-3 pr-2",
+        "pointer-events-auto flex items-start gap-3 rounded-xl border-[3px] brutal-shadow-md",
+        "px-4 py-3.5",
         style.container,
       )}
     >
       <ToastVariantIcon variant={entry.variant} />
-      <div className="flex-1 min-w-0 space-y-1">
-        <p className="text-sm font-semibold leading-snug">{entry.title}</p>
+      <div className="flex-1 min-w-0 space-y-0.5">
+        <p className="text-sm font-extrabold leading-snug">{entry.title}</p>
         {entry.body ? (
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <p className={cn("text-xs font-medium leading-relaxed", style.bodyClass)}>
             {entry.body}
           </p>
         ) : null}
@@ -361,10 +381,13 @@ function ToastCard({ entry, onDismiss }: ToastCardProps) {
         type="button"
         aria-label="Dismiss notification"
         data-testid={`toast-dismiss-${entry.id}`}
-        className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
+        className={cn(
+          "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors",
+          style.closeClass,
+        )}
         onClick={() => onDismiss(entry.id)}
       >
-        <X className="h-4 w-4" aria-hidden="true" />
+        <X className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
       </button>
     </div>
   );

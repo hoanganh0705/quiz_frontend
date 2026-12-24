@@ -1,17 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { unwrapEnvelope } from "@/lib/api";
+import { useSupportControllerGetArticles } from "@/lib/api/generated/hooks/support/support";
 
-import { SUPPORT_KEYS } from "@/features/support/query-keys";
-import { getSupportArticles } from "@/features/support/services/support.service";
-
-import type { SupportArticle } from "@/features/support/services/support.service";
+import type { SupportArticleDto } from "@/lib/api/generated/schemas";
 
 export function useSupportArticles() {
-  return useQuery<SupportArticle[], Error>({
-    queryKey: SUPPORT_KEYS.articles(),
-    queryFn: getSupportArticles,
-    staleTime: 5 * 60_000,
-    retry: false,
+  return useSupportControllerGetArticles<SupportArticleDto[]>({
+    query: {
+      staleTime: 5 * 60_000,
+      retry: false,
+      select: (response) =>
+        Array.isArray(response)
+          ? (response as unknown as SupportArticleDto[])
+          : unwrapEnvelope(
+              response as unknown as { data?: SupportArticleDto[] },
+              "Support articles response missing data envelope",
+            ),
+    },
   });
 }

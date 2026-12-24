@@ -127,7 +127,7 @@ export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
       <div
         role="group"
         aria-label="Filter badges by tier"
-        className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-muted/60 p-1 border border-border/40 backdrop-blur-xs"
+        className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border-2 border-border bg-card p-1.5 brutal-shadow-xs"
       >
         <TierChip
           label="All"
@@ -148,8 +148,8 @@ export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/40 py-12 px-4 text-center backdrop-blur-xs">
-          <p className="text-sm font-medium text-muted-foreground">
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card py-12 px-4 text-center">
+          <p className="text-sm font-bold text-muted-foreground">
             No badges found for the selected filter.
           </p>
         </div>
@@ -159,15 +159,13 @@ export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
           const TierIcon = tierCfg.icon;
           const tierBadges = grouped[tier];
           return (
-            <div key={tier} className="space-y-3">
-              <h2
-                className={`flex items-center gap-2 text-sm font-bold uppercase tracking-wider ${tierCfg.textColor}`}
-              >
+            <div key={tier} className="space-y-3.5">
+              <h2 className="font-display inline-flex items-center gap-2 rounded-full border-2 border-border bg-brutal-yellow-soft px-3.5 py-1 text-sm font-extrabold text-foreground brutal-shadow-xs">
                 <TierIcon aria-hidden="true" className="h-4 w-4" />
                 {TIER_LABEL[tier]}
               </h2>
 
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {tierBadges.map((badge) => {
                   const BadgeIcon = getBadgeIconComponent(
                     badge.name,
@@ -188,15 +186,18 @@ export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
                           setInspectBadgeCode(badge.code || badge.id);
                         }
                       }}
-                      className={`group relative flex items-center gap-3.5 rounded-xl border bg-card/80 p-3.5 backdrop-blur-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tierCfg.cardBorder} ${tierCfg.cardHoverGlow}`}
+                      className="group relative flex items-center gap-3.5 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm transition-colors cursor-pointer hover:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <div
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${tierCfg.iconBg}`}
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-border ${tierCfg.iconBg}`}
                       >
-                        <BadgeIcon aria-hidden="true" className="h-5 w-5" />
+                        <BadgeIcon
+                          aria-hidden="true"
+                          className="h-5 w-5 stroke-[2.4]"
+                        />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                        <p className="font-display truncate text-base font-extrabold tracking-tight text-foreground group-hover:text-brand transition-colors">
                           {badge.name}
                         </p>
                         {badge.description ? (
@@ -205,9 +206,9 @@ export function BadgeGallery({ initialTier, className }: BadgeGalleryProps) {
                           </p>
                         ) : null}
                       </div>
-                      <div className="shrink-0 flex items-center gap-1 font-mono text-xs tabular-nums text-muted-foreground">
-                        <Users className="h-3 w-3 opacity-60" aria-hidden="true" />
-                        <span>{badge.totalEarned.toLocaleString()} earned</span>
+                      <div className="shrink-0 flex items-center gap-1 rounded-full border-2 border-border bg-brutal-yellow-soft px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-foreground">
+                        <Users className="h-3 w-3" aria-hidden="true" />
+                        <span>{badge.totalEarned.toLocaleString()}</span>
                       </div>
                     </li>
                   );
@@ -243,13 +244,7 @@ interface TierChipProps {
   onClick: () => void;
 }
 
-function TierChip({ label, active, tier, onClick }: TierChipProps) {
-  const tierCfg = tier ? TIER_CONFIG[tier] : null;
-
-  const activeClasses = tierCfg
-    ? tierCfg.chipActive
-    : "bg-background text-foreground shadow-xs font-semibold";
-
+function TierChip({ label, active, onClick }: TierChipProps) {
   return (
     <Button
       type="button"
@@ -258,10 +253,10 @@ function TierChip({ label, active, tier, onClick }: TierChipProps) {
       onClick={onClick}
       aria-pressed={active}
       data-testid={`badge-tier-chip-${label.toLowerCase()}`}
-      className={`h-8 rounded-lg text-xs font-medium transition-all ${
+      className={`h-9 rounded-xl border-2 px-3.5 text-xs font-bold transition-colors ${
         active
-          ? activeClasses
-          : "text-muted-foreground hover:text-foreground hover:bg-background/50"
+          ? "border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs hover:bg-brutal-yellow"
+          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent"
       }`}
     >
       {label}

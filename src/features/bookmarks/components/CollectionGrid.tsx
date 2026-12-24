@@ -1,21 +1,17 @@
 "use client";
 
 import { memo } from "react";
-import { Button } from "@/components/ui/Button";
+
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { BookmarkCollection } from "@/features/bookmarks/types";
+
 import CollectionCard from "./CollectionCard";
+
+import type { BookmarkCollection } from "@/features/bookmarks/types";
 
 interface CollectionGridProps {
   collections: readonly BookmarkCollection[];
 
   isLoading?: boolean;
-
-  isLoadingMore?: boolean;
-
-  hasMore?: boolean;
-
-  onLoadMore?: () => void;
 
   selectedId?: string | null;
 
@@ -54,9 +50,6 @@ const SkeletonGrid = memo(function SkeletonGrid() {
 const CollectionGrid = memo(function CollectionGrid({
   collections,
   isLoading = false,
-  isLoadingMore = false,
-  hasMore = false,
-  onLoadMore,
   selectedId,
   onSelect,
   onRename,
@@ -88,18 +81,6 @@ const CollectionGrid = memo(function CollectionGrid({
           />
         ))}
       </div>
-
-      {hasMore && onLoadMore && (
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            onClick={onLoadMore}
-            disabled={isLoadingMore}
-          >
-            {isLoadingMore ? "Loading..." : "Load more"}
-          </Button>
-        </div>
-      )}
     </div>
   );
 });

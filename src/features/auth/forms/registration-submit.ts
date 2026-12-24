@@ -2,7 +2,7 @@ import {
   mapRegisterError,
   type RegisterErrorKind,
   type RegisterFieldErrors,
-} from "@/features/auth/errors/register-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import { register as defaultRegister } from "@/features/auth/services/auth.service";
 import { savePendingVerificationEmail } from "@/features/auth/utils/pending-verification-email";
 

@@ -1,38 +1,35 @@
 "use client";
 
 import { useCallback } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { isApiError, type ApiError } from "@/lib/api";
-import { getUserCopy } from "@/lib/api/error-codes";
-import type { UserCopyEntry } from "@/lib/api/error-codes";
-import {
-  useOptimisticMutation,
-  type OptimisticMutationResult,
-} from "@/lib/api/useOptimisticMutation";
+import { isApiError } from "@/lib/api";
+import { useOptimisticMutation } from "@/lib/api/useOptimisticMutation";
+
 import { deleteCollection } from "@/features/bookmarks/api";
-import type { BookmarkCollection } from "@/features/bookmarks/types";
+
+import {
+  deriveOptimisticStatus,
+  invalidateCollectionsCache,
+} from "./_bookmarkMutationHelpers";
 import { BOOKMARK_COLLECTIONS_KEY } from "./useCollections";
+
+import type { ApiError } from "@/lib/api";
+import type { UserCopyEntry } from "@/lib/api/error-codes";
+import type { OptimisticMutationResult } from "@/lib/api/useOptimisticMutation";
+import type { BookmarkCollection } from "@/features/bookmarks/types";
 
 export interface UseDeleteCollectionOptions {
   onSuccess?: () => void;
-
   onError?: (code: string) => void;
 }
 
 export interface UseDeleteCollectionReturn {
   remove: (collectionId: string) => Promise<OptimisticMutationResult<void>>;
-
   isPending: boolean;
-
   isSuccess: boolean;
-
   isError: boolean;
-
   lastError: UserCopyEntry | null;
-
   lastApiError: ApiError | null;
-
   reset: () => void;
 }
 
@@ -44,61 +41,36 @@ export function useDeleteCollection(
   const {
     mutate,
     lastResult,
-    lastError: rawLastError,
     reset: resetOptimistic,
   } = useOptimisticMutation();
 
   const remove = useCallback(
-    async (collectionId: string) => {
-      const result = await mutate<BookmarkCollection[], void>({
+    async (collectionId: string) =>
+      mutate<BookmarkCollection[], void>({
         key: BOOKMARK_COLLECTIONS_KEY,
-        optimisticData: (current): BookmarkCollection[] => {
-          if (!current || !Array.isArray(current)) {
-            return current ?? [];
-          }
-
-          return current.filter(
-            (c: BookmarkCollection) => c.collectionId !== collectionId,
-          );
-        },
+        optimisticData: (current): BookmarkCollection[] =>
+          Array.isArray(current)
+            ? current.filter(
+                (c: BookmarkCollection) => c.collectionId !== collectionId,
+              )
+            : (current ?? []),
         run: async () => {
           await deleteCollection(collectionId);
         },
         onSuccess: () => {
-          void getQueryClient().invalidateQueries({
-            queryKey: BOOKMARK_COLLECTIONS_KEY,
-          });
+          invalidateCollectionsCache();
           onSuccess?.();
         },
         onError: (apiError: ApiError | unknown) => {
           if (isApiError(apiError) && apiError.status === 404) {
-            void getQueryClient().invalidateQueries({
-              queryKey: BOOKMARK_COLLECTIONS_KEY,
-            });
-
+            invalidateCollectionsCache();
             return;
           }
-          const code = isApiError(apiError) ? apiError.code : "GLOBAL_UNKNOWN";
-          onError?.(code);
+          onError?.(isApiError(apiError) ? apiError.code : "GLOBAL_UNKNOWN");
         },
-      });
-
-      return result;
-    },
+      }),
     [mutate, onSuccess, onError],
   );
-
-  const isPending = lastResult !== null && lastResult.status === "pending";
-  const isSuccess = lastResult !== null && lastResult.status === "success";
-  const isError = lastResult !== null && lastResult.status === "reverted";
-
-  const lastApiError: ApiError | null =
-    isError && isApiError(lastResult.apiError)
-      ? (lastResult.apiError as ApiError)
-      : null;
-
-  const lastError: UserCopyEntry | null =
-    lastApiError !== null ? getUserCopy(lastApiError.code) : null;
 
   const reset = useCallback(() => {
     resetOptimistic();
@@ -106,11 +78,7 @@ export function useDeleteCollection(
 
   return {
     remove,
-    isPending,
-    isSuccess,
-    isError,
-    lastError,
-    lastApiError,
+    ...deriveOptimisticStatus(lastResult),
     reset,
   };
 }

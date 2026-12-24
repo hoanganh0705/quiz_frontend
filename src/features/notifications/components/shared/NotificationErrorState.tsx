@@ -1,9 +1,7 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-
 import { ErrorState } from "@/components/ui/loading-states/ErrorState";
-import { getUserCopy } from "@/lib/api/error-codes";
+
 import type { ApiError } from "@/lib/api/core/ApiError";
 
 interface NotificationErrorStateProps {
@@ -17,32 +15,12 @@ export function NotificationErrorState({
   onRetry,
   className,
 }: NotificationErrorStateProps) {
-  const copy = error ? getUserCopy(error.code) : null;
-
-  const title = copy?.title ?? "Something went wrong";
-  const message =
-    copy?.body ?? "An unexpected error occurred. Please try again.";
-
-  const variant: "network" | "server" | "notFound" | "default" =
-    error?.status === 0
-      ? "network"
-      : error?.status === 404
-        ? "notFound"
-        : error && error.status >= 500
-          ? "server"
-          : "default";
-
   return (
-    <div className={className} data-testid="notification-error-state">
-      <ErrorState
-        title={title}
-        message={message}
-        onRetry={onRetry}
-        variant={variant}
-        showIcon={true}
-      />
-    </div>
+    <ErrorState
+      error={error}
+      onRetry={onRetry}
+      className={className}
+      data-testid="notification-error-state"
+    />
   );
 }
-
-export const NOTIFICATION_ERROR_ICON = AlertTriangle;

@@ -113,7 +113,7 @@ export function QuizCtaStrip({
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
       aria-label="Quiz actions"

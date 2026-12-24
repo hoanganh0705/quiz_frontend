@@ -1,13 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useCategoryControllerGetPopularCategories } from "@/lib/api/generated/hooks/categories/categories";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, coerceToApiError } from "@/lib/api";
-import type { RankedCategoryResponseDto } from "@/lib/api/generated/schemas";
-
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { getCategoriesRanked } from "@/features/categories/services/categories.service";
+
+import type { RankedCategoryResponseDto } from "@/lib/api/generated/schemas";
 
 export interface UseCategoriesRankedParams {
   limit?: number;
@@ -22,19 +21,18 @@ export interface UseCategoriesRankedResult {
 export function useCategoriesRanked(
   params: UseCategoriesRankedParams = {},
 ): UseCategoriesRankedResult {
-  const { data, error, isLoading } = useQuery(
+  const { data, error, isLoading } = useCategoryControllerGetPopularCategories(
+    { limit: params.limit },
     {
-      queryKey: CATEGORY_KEYS.ranked(params),
-      queryFn: async () => {
-        const result = await getCategoriesRanked({ limit: params.limit });
-        return result.data ?? [];
+      query: {
+        queryKey: CATEGORY_KEYS.ranked(params),
       },
     },
     getQueryClient(),
   );
 
   return {
-    categories: data ?? [],
+    categories: data?.data ?? [],
     isLoading,
     error: error ? coerceToApiError(error) : null,
   };

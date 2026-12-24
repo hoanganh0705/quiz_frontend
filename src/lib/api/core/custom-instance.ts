@@ -4,8 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getQueryClient } from "@/providers/QueryProvider";
-
+import { authControllerRefreshToken } from "@/lib/api/generated/hooks/auth/auth";
 import {
   clearAuthToken,
   getAuthToken,
@@ -20,25 +19,24 @@ import {
 } from "@/lib/auth/deletion-bridge";
 import { isRefreshTerminalError } from "@/lib/auth/refresh-error-codes";
 import { clearVerificationFlags } from "@/lib/auth/verification-flag";
+import { getQueryClient } from "@/providers/QueryProvider";
 
 import { env } from "@/shared/config/env";
 import { logger } from "@/shared/log";
 
-import { getAuth } from "../generated/auth/auth";
-
 import { ApiError } from "./ApiError";
 import {
+  broadcastLoggedOut,
+  broadcastTokenRefreshed,
   initAuthChannel,
   subscribeToAuthEvents,
-  broadcastTokenRefreshed,
-  broadcastLoggedOut,
   type AuthEvent,
 } from "./broadcast-channel";
 import {
+  _resetCooldownForTesting,
+  clearCooldown,
   isInCooldown,
   startCooldown,
-  clearCooldown,
-  _resetCooldownForTesting,
 } from "./refresh-cooldown";
 
 const fromAxios = ApiError.fromAxios.bind(ApiError);
@@ -266,7 +264,7 @@ customInstance.interceptors.response.use(
 );
 
 async function doRefresh(): Promise<string> {
-  const response = await getAuth().authControllerRefreshToken();
+  const response = await authControllerRefreshToken();
 
   const responseObj = response as unknown as {
     data?: { accessToken?: unknown };

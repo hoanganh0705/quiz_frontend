@@ -1,30 +1,26 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  AlertCircle,
   AlertTriangle,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Loader2,
   Pencil,
   Plus,
   RotateCw,
-  Search,
   Trash2,
-  X,
 } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 import { getQueryClient } from "@/providers/QueryProvider";
+import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/providers/ToastProvider";
 
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
 import {
   adminUpdateQuiz,
   deleteQuiz,
@@ -32,18 +28,18 @@ import {
   updateQuiz,
 } from "@/features/quizzes/services/quizzes.service";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/AlertDialog";
-import { Badge } from "@/components/ui/Badge";
+import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
+import {
+  DATA_TABLE_TBODY_CLASS,
+  DATA_TABLE_THEAD_ROW_CLASS,
+  DATA_TABLE_TR_CLASS,
+  DataTableContainer,
+  DataTableFilterPills,
+  DataTableSearchInput,
+  DataTableStatusPill,
+  DataTableToolbar,
+} from "@/components/ui/DataTableShell";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +51,7 @@ import {
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+import { OffsetPagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
@@ -445,8 +442,6 @@ export function QuizAdminPage() {
   const allQuizzes = useMemo(() => extractQuizItems(query.data), [query.data]);
   const totalPages = Math.max(1, Math.ceil(allQuizzes.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const rangeStart = allQuizzes.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(safePage * PAGE_SIZE, allQuizzes.length);
 
   const quizzes = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
@@ -497,67 +492,29 @@ export function QuizAdminPage() {
         </Button>
       </header>
 
-      <section
-        aria-label="Quiz moderation list"
-        className="rounded-xl border border-border bg-card overflow-hidden shadow-xs"
-      >
+      <DataTableContainer aria-label="Quiz moderation list">
         {/* Integrated Toolbar */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-border bg-muted/20 px-4 py-3">
+        <DataTableToolbar>
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center flex-1 min-w-0">
-            <div className="relative w-full sm:max-w-xs">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search quizzes by title..."
-                aria-label="Search quizzes by title"
-                className="pl-9 pr-9 h-10 sm:h-9 bg-background"
-              />
-              {searchInput.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSearchInput("")}
-                  aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <DataTableSearchInput
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Search quizzes by title..."
+              ariaLabel="Search quizzes by title"
+              clearAriaLabel="Clear search"
+            />
 
-            <div
-              className="flex items-center gap-1.5 flex-wrap"
-              role="group"
-              aria-label="Filter quizzes by status"
-            >
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "featured", label: "Featured" },
-                  { id: "hidden", label: "Hidden" },
-                ] as const
-              ).map((item) => (
-                <Button
-                  key={item.id}
-                  type="button"
-                  size="sm"
-                  variant={statusFilter === item.id ? "default" : "outline"}
-                  aria-pressed={statusFilter === item.id}
-                  onClick={() => handleFilterChange(item.id)}
-                  className={cn(
-                    "h-9 sm:h-8",
-                    statusFilter === item.id &&
-                      "bg-brand text-brand-foreground hover:bg-brand-hover",
-                  )}
-                >
-                  {item.label}
-                </Button>
-              ))}
-            </div>
+            <DataTableFilterPills
+              options={[
+                { value: "all", label: "All" },
+                { value: "featured", label: "Featured" },
+                { value: "hidden", label: "Hidden" },
+              ]}
+              value={statusFilter}
+              onChange={handleFilterChange}
+              ariaLabel="Filter quizzes by status"
+              mode="group"
+            />
           </div>
 
           <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
@@ -565,7 +522,7 @@ export function QuizAdminPage() {
               <Skeleton className="h-4 w-20" />
             ) : (
               <span
-                className="text-xs font-mono tabular-nums text-muted-foreground"
+                className="text-xs font-mono font-bold tabular-nums text-foreground"
                 role="status"
                 aria-live="polite"
               >
@@ -577,7 +534,7 @@ export function QuizAdminPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="h-9 sm:h-8 gap-1.5"
+              className="h-9 rounded-full gap-1.5 px-3.5 hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
               disabled={query.isFetching}
               onClick={() => {
                 void query.refetch();
@@ -591,12 +548,13 @@ export function QuizAdminPage() {
               Refresh
             </Button>
           </div>
-        </div>
+        </DataTableToolbar>
 
         {/* Desktop Column Header */}
         <div
           className={cn(
-            "hidden border-b border-border/80 bg-muted/30 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-muted-foreground",
+            "hidden px-4 py-3 sm:px-5",
+            DATA_TABLE_THEAD_ROW_CLASS,
             DESKTOP_ROW_GRID_CLASS,
           )}
           aria-hidden="true"
@@ -641,39 +599,22 @@ export function QuizAdminPage() {
             ))}
           </div>
         ) : query.isError ? (
-          <div
-            className="p-6 space-y-4"
-            role="alert"
+          <AdminErrorState
+            error={
+              query.error instanceof Error
+                ? query.error
+                : new Error(
+                    "An unexpected error occurred while fetching quizzes.",
+                  )
+            }
+            title="Failed to load quizzes"
+            retryText="Try Again"
+            onRetry={() => {
+              void query.refetch();
+            }}
+            className="p-6"
             data-testid="quiz-admin-error"
-          >
-            <div className="flex items-start gap-3">
-              <AlertCircle
-                className="h-5 w-5 text-destructive shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <h2 className="text-base font-semibold text-foreground">
-                  Failed to load quizzes
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {query.error instanceof Error
-                    ? query.error.message
-                    : "An unexpected error occurred while fetching quizzes."}
-                </p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 sm:h-9 gap-2"
-              onClick={() => {
-                void query.refetch();
-              }}
-            >
-              <RotateCw className="h-4 w-4" aria-hidden="true" />
-              Try Again
-            </Button>
-          </div>
+          />
         ) : quizzes.length === 0 ? (
           <EmptyState
             icon={BookOpen}
@@ -710,7 +651,8 @@ export function QuizAdminPage() {
           <>
             <div
               className={cn(
-                "divide-y divide-border/60 transition-opacity duration-150",
+                DATA_TABLE_TBODY_CLASS,
+                "transition-opacity duration-150",
                 query.isFetching && !query.isLoading && "opacity-65",
               )}
               data-testid="quiz-admin-list"
@@ -725,13 +667,14 @@ export function QuizAdminPage() {
                   <article
                     key={quiz.quizId}
                     className={cn(
-                      "px-4 py-3 flex flex-col gap-3 transition-colors hover:bg-muted/35",
+                      "px-4 py-3.5 sm:px-5 flex flex-col gap-3",
+                      DATA_TABLE_TR_CLASS,
                       DESKTOP_ROW_GRID_CLASS,
                     )}
                   >
                     {/* Quiz column */}
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted">
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-border bg-muted">
                         {quiz.imageUrl ? (
                           <Image
                             src={quiz.imageUrl}
@@ -772,36 +715,24 @@ export function QuizAdminPage() {
                     {/* Status column */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       {quiz.isFeatured && (
-                        <Badge
-                          variant="outline"
-                          className="border-brand/25 bg-brand/15 text-brand text-xs"
-                        >
+                        <DataTableStatusPill tone="yellow">
                           Featured
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                       {quiz.isHidden && (
-                        <Badge
-                          variant="outline"
-                          className="border-amber-500/25 bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs"
-                        >
+                        <DataTableStatusPill tone="rose">
                           Hidden
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                       {quiz.isVerified && (
-                        <Badge
-                          variant="outline"
-                          className="border-emerald-500/25 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs"
-                        >
+                        <DataTableStatusPill tone="emerald">
                           Verified
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                       {!hasSpecialStatus && (
-                        <Badge
-                          variant="outline"
-                          className="border-border bg-muted/50 text-muted-foreground text-xs"
-                        >
+                        <DataTableStatusPill tone="cyan">
                           Public
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                     </div>
 
@@ -851,53 +782,18 @@ export function QuizAdminPage() {
               })}
             </div>
 
-            {totalPages > 1 && (
-              <nav
-                aria-label="Quizzes pagination"
-                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border bg-muted/20 px-4 py-3"
-              >
-                <span className="text-xs font-mono tabular-nums text-muted-foreground">
-                  Showing {rangeStart}–{rangeEnd} of {allQuizzes.length} quizzes
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-9 sm:h-8 gap-1"
-                    disabled={safePage <= 1 || query.isFetching}
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(1, prev - 1))
-                    }
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    Previous
-                  </Button>
-
-                  <span className="px-2 text-xs font-mono tabular-nums text-muted-foreground">
-                    Page {safePage} of {totalPages}
-                  </span>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-9 sm:h-8 gap-1"
-                    disabled={safePage >= totalPages || query.isFetching}
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                    }
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              </nav>
-            )}
+            <OffsetPagination
+              page={safePage}
+              totalPages={totalPages}
+              totalItems={allQuizzes.length}
+              itemLabel="quizzes"
+              onPageChange={setCurrentPage}
+              isLoading={query.isFetching}
+              className="border-t border-border bg-muted/20 px-4 py-3"
+            />
           </>
         )}
-      </section>
+      </DataTableContainer>
 
       <EditQuizDialog
         quiz={editingQuiz}
@@ -905,46 +801,21 @@ export function QuizAdminPage() {
         onSaved={handleQuizSaved}
       />
 
-      <AlertDialog
+      <ConfirmDialog
         open={deletingQuiz !== null}
-        onOpenChange={(open) => {
-          if (!open && !deleteMutation.isPending) setDeletingQuiz(null);
+        kind="destructive-permanent"
+        entityLabel={deletingQuiz?.title}
+        confirmLabel={deleteMutation.isPending ? "Deleting…" : "Delete Quiz"}
+        loading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (deletingQuiz) {
+            deleteMutation.mutate(deletingQuiz.quizId);
+          }
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Quiz</AlertDialogTitle>
-            <AlertDialogDescription>
-              Permanently delete{" "}
-              <span className="font-semibold text-foreground">
-                {deletingQuiz?.title}
-              </span>
-              ? This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleteMutation.isPending}
-              aria-busy={deleteMutation.isPending}
-              onClick={(event) => {
-                event.preventDefault();
-                if (deletingQuiz) {
-                  deleteMutation.mutate(deletingQuiz.quizId);
-                }
-              }}
-              className="gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleteMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              {deleteMutation.isPending ? "Deleting…" : "Delete Quiz"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onCancel={() => {
+          if (!deleteMutation.isPending) setDeletingQuiz(null);
+        }}
+      />
     </div>
   );
 }

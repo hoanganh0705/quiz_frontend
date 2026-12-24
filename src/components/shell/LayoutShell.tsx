@@ -28,6 +28,7 @@ import {
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
+import { MobileBottomNav } from "./MobileBottomNav";
 import { QuickSearch } from "./QuickSearch";
 import { ShortcutsHelpModal } from "./ShortcutsHelpModal";
 
@@ -131,7 +132,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="min-w-0 overflow-x-clip pt-16">
+      <SidebarInset className="min-w-0 overflow-x-clip bg-background pt-[72px] pb-20 md:pb-0">
         <AppHeader />
         <AppBreadcrumbs />
         <div
@@ -143,6 +144,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
         </div>
       </SidebarInset>
 
+      <MobileBottomNav />
       <QuickSearch />
       <ShortcutsHelpModal />
       <ChatPresenceSyncLayer />

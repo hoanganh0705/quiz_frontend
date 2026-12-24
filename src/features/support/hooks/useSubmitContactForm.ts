@@ -1,16 +1,27 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
-
-import { submitContactForm } from "@/features/support/services/support.service";
+import { unwrapEnvelope } from "@/lib/api";
+import { useSupportControllerSubmitContact } from "@/lib/api/generated/hooks/support/support";
 
 import type {
-  ContactFormRequest,
-  ContactFormResponse,
-} from "@/features/support/services/support.service";
+  ContactFormDto,
+  ContactFormResponseDto,
+} from "@/lib/api/generated/schemas";
 
 export function useSubmitContactForm() {
-  return useMutation<ContactFormResponse, Error, ContactFormRequest>({
-    mutationFn: submitContactForm,
-  });
+  const mutation = useSupportControllerSubmitContact();
+
+  return {
+    ...mutation,
+    mutate: (payload: ContactFormDto) => mutation.mutate({ data: payload }),
+    mutateAsync: async (
+      payload: ContactFormDto,
+    ): Promise<ContactFormResponseDto> => {
+      const response = await mutation.mutateAsync({ data: payload });
+      return unwrapEnvelope(
+        response,
+        "Contact form response missing data envelope",
+      );
+    },
+  };
 }

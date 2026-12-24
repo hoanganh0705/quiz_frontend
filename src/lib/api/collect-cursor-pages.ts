@@ -2,7 +2,7 @@ export interface CursorPageEnvelope<T> {
   data?: T[];
   meta?: {
     pagination?: {
-      nextCursor?: string | null;
+      nextCursor?: string | Record<string, unknown> | null;
       hasNextPage?: boolean;
     };
   };
@@ -39,7 +39,11 @@ export async function collectAllCursorPages<T>(
     }
 
     const pagination = result.meta?.pagination;
-    if (!pagination?.hasNextPage || !pagination.nextCursor) {
+    if (
+      !pagination?.hasNextPage ||
+      typeof pagination.nextCursor !== "string" ||
+      pagination.nextCursor.length === 0
+    ) {
       break;
     }
     cursor = pagination.nextCursor;

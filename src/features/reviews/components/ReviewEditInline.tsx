@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 
 import { isApiError } from "@/lib/api";
@@ -8,15 +9,16 @@ import { getUserCopy } from "@/lib/api/error-codes";
 import { reviewFormSchema } from "@/lib/forms/presets";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
-import { cn } from "@/shared/utils/merge-class-names";
 
 import { StarRatingInput } from "@/features/reviews/components/StarRatingInput";
 import { useDeleteReview } from "@/features/reviews/hooks/useDeleteReview";
 import { useEditReview } from "@/features/reviews/hooks/useEditReview";
 
-import { ConfirmDialog } from "@/components/primitives";
+import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 import type { MyReviewDto } from "@/features/reviews/types";
 
@@ -144,6 +146,23 @@ export function ReviewEditInline({
         ? getUserCopy(deleteError.code)
         : null;
 
+    const deleteConfirmDialog = (
+      <ConfirmDialog
+        open={dialogOpen}
+        kind="destructive-permanent"
+        entityLabel="your review"
+        typedConfirmRequired
+        typedOverride="delete"
+        confirmLabel="Delete"
+        onConfirm={() => {
+          void remove();
+        }}
+        onCancel={() => setConfirmOpen(false)}
+        loading={isDeleting}
+        data-testid={`review-delete-confirm-${reviewId}`}
+      />
+    );
+
     if (variant === "embedded") {
       return (
         <>
@@ -204,20 +223,7 @@ export function ReviewEditInline({
             ) : null}
           </div>
 
-          <ConfirmDialog
-            open={dialogOpen}
-            kind="destructive-permanent"
-            entityLabel="your review"
-            typedConfirmRequired
-            typedOverride="delete"
-            confirmLabel="Delete"
-            onConfirm={() => {
-              void remove();
-            }}
-            onCancel={() => setConfirmOpen(false)}
-            loading={isDeleting}
-            data-testid={`review-delete-confirm-${reviewId}`}
-          />
+          {deleteConfirmDialog}
         </>
       );
     }
@@ -322,20 +328,7 @@ export function ReviewEditInline({
           ) : null}
         </div>
 
-        <ConfirmDialog
-          open={dialogOpen}
-          kind="destructive-permanent"
-          entityLabel="your review"
-          typedConfirmRequired
-          typedOverride="delete"
-          confirmLabel="Delete"
-          onConfirm={() => {
-            void remove();
-          }}
-          onCancel={() => setConfirmOpen(false)}
-          loading={isDeleting}
-          data-testid={`review-delete-confirm-${reviewId}`}
-        />
+        {deleteConfirmDialog}
         <span
           className="sr-only"
           data-testid={`review-edit-inline-validity-${reviewId}`}

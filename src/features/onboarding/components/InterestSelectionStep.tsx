@@ -216,7 +216,7 @@ export const InterestSelectionStep = memo(function InterestSelectionStep({
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-          What topics interest you? 🎯
+          What topics interest you?
         </h2>
         <p className="text-muted-foreground">
           Select at least 1 category to personalize your quiz recommendations
@@ -250,11 +250,10 @@ export const InterestSelectionStep = memo(function InterestSelectionStep({
               type="button"
               onClick={() => toggleInterest(category.id)}
               className={cn(
-                "relative p-4 rounded-xl border-2 transition-all duration-200 text-left",
-                "hover:scale-[1.02] hover:shadow-md",
+                "relative p-4 rounded-2xl border-2 border-border transition-colors text-left cursor-pointer",
                 isSelected(category.id)
-                  ? "border-brand bg-brand/10 shadow-sm"
-                  : "border-border hover:border-brand/50 bg-card",
+                  ? "bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs"
+                  : "bg-card hover:bg-accent/50",
               )}
               aria-label={`${category.name} - ${isSelected(category.id) ? "selected" : "not selected"}`}
               aria-pressed={isSelected(category.id)}

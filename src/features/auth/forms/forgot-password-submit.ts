@@ -3,7 +3,7 @@ import { forgotPassword as defaultForgotPassword } from "@/features/auth/service
 import {
   mapForgotPasswordError,
   type ForgotPasswordErrorKind,
-} from "@/features/auth/errors/recovery-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 
 import { FORGOT_PASSWORD_COOLDOWN_MS } from "./recovery-cooldown";
 

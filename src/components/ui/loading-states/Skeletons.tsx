@@ -7,7 +7,7 @@ export function LeaderboardRowSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-3 bg-muted/30 rounded-lg",
+        "flex items-center justify-between p-3.5 bg-card border-2 border-border/40 rounded-xl",
         className,
       )}
     >
@@ -48,7 +48,12 @@ export function ProfileHeaderSkeleton({ className }: { className?: string }) {
 
 export function StatsCardSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("p-4 border border-border rounded-lg", className)}>
+    <div
+      className={cn(
+        "p-4 border-2 border-border/40 bg-card rounded-2xl",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between mb-2">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-8 w-8 rounded-full" />

@@ -31,12 +31,12 @@ function formatFullTimestamp(iso: string): string {
 function getActionBadgeStyle(action: string): string {
   const lower = action.toLowerCase();
   if (lower.includes("delete") || lower.includes("revoke") || lower.includes("ban")) {
-    return "bg-destructive/10 text-destructive border border-destructive/20";
+    return "bg-destructive/15 text-destructive border-2 border-border";
   }
   if (lower.includes("grant") || lower.includes("create") || lower.includes("add")) {
-    return "bg-primary/10 text-primary border border-primary/20";
+    return "bg-accent text-accent-foreground border-2 border-border";
   }
-  return "bg-muted text-foreground/80 border border-border/50";
+  return "bg-muted text-foreground border-2 border-border";
 }
 
 export interface AuditLogDetailPanelProps {
@@ -100,13 +100,13 @@ export function AuditLogDetailPanel({
           {displayedEntry && (
             <div className="space-y-5 text-sm">
               {/* Event Summary Card */}
-              <div className="rounded-lg border border-border/80 bg-card p-4 space-y-3">
+              <div className="rounded-xl border-2 border-border bg-card p-4 space-y-3 brutal-shadow-xs">
                 <div data-testid="audit-log-detail-action">
                   <span className="text-xs font-mono font-medium uppercase tracking-wider text-muted-foreground block mb-1">
                     Action
                   </span>
                   <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-xs font-medium ${getActionBadgeStyle(
+                    className={`inline-flex max-w-full break-all rounded-full px-3 py-0.5 font-mono text-xs font-semibold ${getActionBadgeStyle(
                       displayedEntry.action,
                     )}`}
                   >
@@ -125,7 +125,7 @@ export function AuditLogDetailPanel({
               </div>
 
               {/* Resource & Actor Card */}
-              <div className="rounded-lg border border-border/80 bg-card p-4 space-y-3.5">
+              <div className="rounded-xl border-2 border-border bg-card p-4 space-y-3.5 brutal-shadow-xs">
                 <div data-testid="audit-log-detail-target">
                   <span className="text-xs font-mono font-medium uppercase tracking-wider text-muted-foreground block mb-1">
                     Target
@@ -151,7 +151,7 @@ export function AuditLogDetailPanel({
               </div>
 
               {/* Identity & Traceability Card */}
-              <div className="rounded-lg border border-border/80 bg-muted/30 p-4 space-y-3">
+              <div className="rounded-xl border-2 border-border bg-muted/40 p-4 space-y-3">
                 <div data-testid="audit-log-detail-id">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-medium uppercase tracking-wider text-muted-foreground">

@@ -58,20 +58,20 @@ function SubsystemRow({
   icon: Icon,
 }: SubsystemCardProps) {
   const content = (
-    <div className="group flex items-center justify-between p-3.5 rounded-xl border border-border bg-card/60 hover:bg-card hover:border-primary/40 transition-all shadow-2xs">
+    <div className="group flex items-center justify-between p-4 rounded-2xl border-2 border-border bg-card brutal-shadow-xs transition-colors hover:bg-accent/45">
       <div className="flex items-center gap-3 min-w-0 pr-3">
         {Icon ? (
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-            <Icon className="size-4" aria-hidden="true" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-cyan text-sidebar-accent-foreground">
+            <Icon className="size-4 stroke-[2.25]" aria-hidden="true" />
           </div>
         ) : null}
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+            <span className="font-display font-extrabold text-sm text-foreground truncate">
               {title}
             </span>
             {category ? (
-              <span className="hidden sm:inline-block font-mono text-xs text-muted-foreground uppercase tracking-wider bg-muted/70 px-1.5 py-0.5 rounded">
+              <span className="hidden sm:inline-block font-mono text-[11px] font-bold text-foreground border border-border bg-brutal-yellow-soft px-2 py-0.5 rounded-full">
                 {category}
               </span>
             ) : null}
@@ -83,18 +83,15 @@ function SubsystemRow({
       <div className="flex items-center gap-2.5 shrink-0">
         <Badge
           variant="outline"
-          className="border-success/35 bg-success/10 text-success dark:bg-success/20 text-xs gap-1 font-medium"
+          className="border-border bg-emerald-400/35 text-emerald-950 dark:bg-emerald-500/25 dark:text-emerald-200 text-xs gap-1 font-extrabold"
         >
           <CheckCircle2 className="size-3" aria-hidden="true" />
           <span>Active</span>
         </Badge>
 
         {href && (
-          <div className="size-8 flex items-center justify-center rounded-lg text-muted-foreground group-hover:text-foreground group-hover:bg-muted/60 transition-colors">
-            <ExternalLink
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
+          <div className="size-8 flex items-center justify-center rounded-full border-2 border-border bg-card text-foreground group-hover:bg-brutal-yellow group-hover:text-sidebar-accent-foreground transition-colors">
+            <ExternalLink className="size-3.5" aria-hidden="true" />
           </div>
         )}
       </div>
@@ -156,7 +153,7 @@ export default function AdminSettingsPage() {
         </h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {/* Personal User Settings Card */}
-          <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
+          <Card className="group flex flex-col justify-between transition-colors hover:bg-accent/25">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
                 <UserCog className="size-4.5 shrink-0 text-brand" aria-hidden="true" />
@@ -185,7 +182,7 @@ export default function AdminSettingsPage() {
           </Card>
 
           {/* Audit Logs Shortcut Card */}
-          <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
+          <Card className="group flex flex-col justify-between transition-colors hover:bg-accent/25">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
                 <Activity className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
@@ -214,7 +211,7 @@ export default function AdminSettingsPage() {
           </Card>
 
           {/* Roles & Permissions Shortcut Card */}
-          <Card className="group flex flex-col justify-between border-border/80 bg-card shadow-xs hover:border-primary/40 hover:shadow-sm transition-all">
+          <Card className="group flex flex-col justify-between transition-colors hover:bg-accent/25">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
                 <ShieldCheck className="size-4.5 shrink-0 text-success" aria-hidden="true" />
@@ -310,7 +307,7 @@ export default function AdminSettingsPage() {
           Platform Health & Operations
         </h2>
         <div className="grid gap-4 md:grid-cols-2 items-stretch">
-          <Card className="flex flex-col justify-between border-border/80 bg-card shadow-xs">
+          <Card className="flex flex-col justify-between">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2 text-foreground">
                 <Server className="size-4 text-brand" aria-hidden="true" />
@@ -357,7 +354,7 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
 
-          <Card className="flex flex-col justify-between border-border/80 bg-card shadow-xs">
+          <Card className="flex flex-col justify-between">
             <div>
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-2 text-foreground">

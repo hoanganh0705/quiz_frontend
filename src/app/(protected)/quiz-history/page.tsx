@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { QuizHistoryPage } from "@/features/attempts";
+import { QuizHistoryPage } from "@/features/attempts/components/QuizHistoryPage";
 
 import { buildMetadata } from "@/shared/lib/seo";
 

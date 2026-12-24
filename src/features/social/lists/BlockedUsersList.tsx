@@ -1,6 +1,8 @@
 "use client";
 
-import { type ReactElement, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { ShieldOff } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
@@ -9,19 +11,21 @@ import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useBlockedUsers } from "@/features/social/hooks/useBlockedUsers";
 import { useSocialListVisibility } from "@/features/social/hooks/useSocialListVisibility";
 import { useUnblock } from "@/features/social/hooks/useUnblock";
-
-import type { ApiError } from "@/lib/api";
-
 import { addSocialListBreadcrumb } from "@/features/social/lib/social-telemetry";
+import { getBlockErrorMessage } from "@/features/social/utils/social-copy";
+
+import { InlineError } from "@/components/ui/loading-states/ErrorState";
+
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
-import { BlockErrorBanner } from "../components/BlockErrorBanner";
-import { SocialListEmptyState } from "../components/SocialListEmptyState";
-import { SocialListErrorState } from "../components/SocialListErrorState";
 import { PrivacyRestrictedNotice } from "../components/PrivacyRestrictedNotice";
 import { SocialListRow } from "../components/SocialListRow";
 import { SocialListSkeleton } from "../components/SocialListSkeleton";
+import { SocialUserListShell } from "../components/SocialUserListShell";
 import { UnblockConfirmDialog } from "../components/UnblockConfirmDialog";
+
+import type { ReactElement } from "react";
+import type { ApiError } from "@/lib/api";
 
 const BLOCKED_NOT_FOUND_CODES = new Set<string>([
   "GLOBAL_NOT_FOUND",
@@ -68,38 +72,39 @@ function BlockedUserRowWithUnblock({
     }
     prevPendingRef.current = isPending;
   }, [isPending, error, displayName, toast]);
+
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-sm text-muted-foreground">
         Unblock {displayName}
       </span>
-      {(
-        <>
-          <button
-            type="button"
-            className="shrink-0 rounded border border-border px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-            data-testid={`blocked-user-row-unblock-${userId}`}
-            aria-label={`Unblock ${displayName}`}
-            disabled={isPending}
-            onClick={() => {
-              setDialogOpen(true);
-            }}
-          >
-            Unblock
-          </button>
+      <button
+        type="button"
+        className="shrink-0 rounded border border-border px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+        data-testid={`blocked-user-row-unblock-${userId}`}
+        aria-label={`Unblock ${displayName}`}
+        disabled={isPending}
+        onClick={() => {
+          setDialogOpen(true);
+        }}
+      >
+        Unblock
+      </button>
 
-          <UnblockConfirmDialog
-            open={dialogOpen}
-            onOpenChange={setDialogOpen}
-            onConfirm={() => {
-              setDialogOpen(false);
-              void unblock();
-            }}
-            isPending={isPending}
-          />
+      <UnblockConfirmDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onConfirm={() => {
+          setDialogOpen(false);
+          void unblock();
+        }}
+        isPending={isPending}
+      />
 
-          {error !== null && !isPending && <BlockErrorBanner error={error} />}
-        </>
+      {error !== null && !isPending && (
+        <div role="alert" aria-live="polite" className="mt-2">
+          <InlineError message={getBlockErrorMessage(error)} />
+        </div>
       )}
     </div>
   );
@@ -111,7 +116,6 @@ export function BlockedUsersList(): ReactElement {
   const visibility = useSocialListVisibility(viewerId);
 
   const { users, isLoading, isStale, error, retry } = useBlockedUsers();
-  const showUnblockAffordance = true;
 
   const prevFetchStateRef = useRef<"loading" | "done" | "error">(
     isLoading ? "loading" : error !== null ? "error" : "done",
@@ -144,7 +148,7 @@ export function BlockedUsersList(): ReactElement {
     );
   }
 
-  if (!visibility.canViewBlocked) {
+  if (!visibility.canViewBlocked || isPermissionDeniedError(error)) {
     return (
       <div className={PAGE_CONTAINER_CLASS}>
         <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
@@ -152,60 +156,37 @@ export function BlockedUsersList(): ReactElement {
     );
   }
 
-  if (isPermissionDeniedError(error)) {
-    return (
-      <div className={PAGE_CONTAINER_CLASS}>
-        <PrivacyRestrictedNotice variant="not_available" resourceKind="blocked" />
-      </div>
-    );
-  }
-
-  if (isLoading && users.length === 0) {
-    return (
-      <div className={PAGE_CONTAINER_CLASS}>
-        <SocialListSkeleton />
-      </div>
-    );
-  }
-
-  if (error !== null && users.length === 0) {
-    return (
-      <div className={PAGE_CONTAINER_CLASS}>
-        <SocialListErrorState
-          error={error}
-          isStale={isStale}
-          onRetry={() => {
-            void retry();
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (users.length === 0) {
-    return (
-      <div className={`${PAGE_CONTAINER_CLASS} space-y-6`}>
-        <header className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-            Blocked Users
-          </h1>
-        </header>
-        <SocialListEmptyState kind="blocked" viewerIsOwner={true} />
-      </div>
-    );
-  }
+  const pageHeader = (
+    <header className="space-y-1">
+      <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+        Blocked Users
+      </h1>
+    </header>
+  );
 
   return (
-    <section
-      data-testid="blocked-users-list"
-      aria-label="Blocked users"
-      className={`${PAGE_CONTAINER_CLASS} space-y-6`}
+    <SocialUserListShell
+      itemCount={users.length}
+      isLoading={isLoading}
+      isStale={isStale}
+      error={error}
+      onRetry={() => {
+        void retry();
+      }}
+      stateWrapperClassName={PAGE_CONTAINER_CLASS}
+      emptyClassName={`${PAGE_CONTAINER_CLASS} space-y-6`}
+      emptyHeader={pageHeader}
+      empty={{
+        icon: ShieldOff,
+        title: "No blocked users",
+        description: "Users you block will appear here.",
+        testId: "social-list-empty-state-blocked",
+      }}
+      listTestId="blocked-users-list"
+      ariaLabel="Blocked users"
+      listClassName={`${PAGE_CONTAINER_CLASS} space-y-6`}
+      header={pageHeader}
     >
-      <header className="space-y-1">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          Blocked Users
-        </h1>
-      </header>
       <ul className="flex flex-col gap-3">
         {users.map((blocked) => (
           <li
@@ -222,17 +203,15 @@ export function BlockedUsersList(): ReactElement {
                 Blocked since {blocked.since.slice(0, 10)}
               </p>
             </div>
-            {showUnblockAffordance ? (
-              <div className="shrink-0">
-                <BlockedUserRowWithUnblock
-                  userId={blocked.userId}
-                  displayName={blocked.user.displayName ?? blocked.user.userName}
-                />
-              </div>
-            ) : null}
+            <div className="shrink-0">
+              <BlockedUserRowWithUnblock
+                userId={blocked.userId}
+                displayName={blocked.user.displayName ?? blocked.user.userName}
+              />
+            </div>
           </li>
         ))}
       </ul>
-    </section>
+    </SocialUserListShell>
   );
 }

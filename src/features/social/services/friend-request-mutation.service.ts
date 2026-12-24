@@ -1,4 +1,10 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import {
+  socialControllerCancelFriendRequest,
+  socialControllerRemoveFriend,
+  socialControllerRespondToFriendRequest,
+  socialControllerSendFriendRequest,
+} from "@/lib/api/generated/hooks/social/social";
 
 import {
   addFriendRequestMutationBreadcrumb,
@@ -63,7 +69,7 @@ export async function sendFriendRequest(userId: string): Promise<void> {
     method: "POST",
     route: "social.sendFriendRequest",
     call: async () => {
-      void (await getSocial().socialControllerSendFriendRequest(userId));
+      void (await socialControllerSendFriendRequest(userId));
 
       return undefined as void;
     },
@@ -81,7 +87,7 @@ export async function respondFriendRequest(
     method: "POST",
     route: "social.respondFriendRequest",
     call: async () => {
-      void (await getSocial().socialControllerRespondToFriendRequest(
+      void (await socialControllerRespondToFriendRequest(
         friendshipId,
         { accept: action === "accept" },
       ));
@@ -99,7 +105,7 @@ export async function cancelFriendRequest(friendshipId: string): Promise<void> {
     method: "DELETE",
     route: "social.cancelFriendRequest",
     call: async () => {
-      void (await getSocial().socialControllerCancelFriendRequest(
+      void (await socialControllerCancelFriendRequest(
         friendshipId,
       ));
 
@@ -115,7 +121,7 @@ export async function unfriend(userId: string): Promise<void> {
     method: "DELETE",
     route: "social.removeFriend",
     call: async () => {
-      void (await getSocial().socialControllerRemoveFriend(userId));
+      void (await socialControllerRemoveFriend(userId));
 
       return undefined as void;
     },

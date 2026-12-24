@@ -3,6 +3,7 @@ export { AppHeader } from "./AppHeader";
 export { AppSidebar } from "./AppSidebar";
 export { FollowedLookupHydrator } from "./FollowedLookupHydrator";
 export { LayoutShell } from "./LayoutShell";
+export { MobileBottomNav } from "./MobileBottomNav";
 export { ModeToggle } from "./ModeToggle";
 export { QuickSearch } from "./QuickSearch";
 export { ShortcutsHelpModal } from "./ShortcutsHelpModal";

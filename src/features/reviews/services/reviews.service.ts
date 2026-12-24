@@ -1,30 +1,34 @@
-import { ApiError, getQuizzes, getReviews, getUsers } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { orvalCustomInstance } from "@/lib/api/core/custom-instance";
 import { inspectEnvelope } from "@/lib/api/core/unwrap";
+import {
+  quizReviewControllerCreateReview,
+  quizReviewControllerDeleteReview,
+  quizReviewControllerListReviews,
+  quizReviewControllerUpdateReview,
+} from "@/lib/api/generated/hooks/quizzes/quizzes";
+import {
+  reviewControllerGetReviewById,
+  reviewControllerMarkReviewHelpful,
+  reviewControllerRemoveHelpfulVote,
+} from "@/lib/api/generated/hooks/reviews/reviews";
+import {
+  userReviewControllerGetMyReviewForQuiz,
+  userReviewControllerListMyReportedReviews,
+} from "@/lib/api/generated/hooks/users/users";
 
 import type {
   CreateReviewDto,
-  UpdateReviewDto,
   HelpfulReviewDto,
   ReportedReviewItemDto,
   ReviewDetailResponseDto,
+  UpdateReviewDto,
   UserReviewControllerListMyReportedReviewsParams,
 } from "@/lib/api/generated/schemas";
 
-export type {
-  QuizReviewControllerCreateReviewResult,
-  QuizReviewControllerListReviewsResult,
-  QuizReviewControllerUpdateReviewResult,
-  QuizReviewControllerDeleteReviewResult,
-} from "@/lib/api/generated/quizzes/quizzes";
-
-export type {
-  ReviewControllerMarkReviewHelpfulResult,
-  ReviewControllerRemoveHelpfulVoteResult,
-  ReviewControllerGetReviewByIdResult,
-} from "@/lib/api/generated/reviews/reviews";
-
-export type { UserReviewControllerGetMyReviewForQuizResult } from "@/lib/api/generated/users/users";
+export type ReviewControllerGetReviewByIdResult = Awaited<
+  ReturnType<typeof reviewControllerGetReviewById>
+>;
 
 export interface ListReviewsParams {
   cursor?: string;
@@ -35,31 +39,26 @@ export async function listQuizReviews(
   quizId: string,
   params?: ListReviewsParams,
 ) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerListReviews(quizId, params);
+  return quizReviewControllerListReviews(quizId, params);
 }
 
 export async function createReview(quizId: string, payload: CreateReviewDto) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerCreateReview(quizId, payload);
+  return quizReviewControllerCreateReview(quizId, payload);
 }
 
 export async function updateReview(quizId: string, payload: UpdateReviewDto) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerUpdateReview(quizId, payload);
+  return quizReviewControllerUpdateReview(quizId, payload);
 }
 
 export async function deleteReview(quizId: string) {
-  const sdk = getQuizzes();
-  return sdk.quizReviewControllerDeleteReview(quizId);
+  return quizReviewControllerDeleteReview(quizId);
 }
 
 export async function getMyQuizReview(
   quizId: string,
 ): Promise<ReviewDetailResponseDto | null> {
-  const sdk = getUsers();
   try {
-    const result = await sdk.userReviewControllerGetMyReviewForQuiz(quizId);
+    const result = await userReviewControllerGetMyReviewForQuiz(quizId);
     const unwrapped = inspectEnvelope<ReviewDetailResponseDto>(result);
     return unwrapped.kind === "envelope" ? (unwrapped.value ?? null) : null;
   } catch (err) {
@@ -74,18 +73,15 @@ export async function markReviewHelpful(
   reviewId: string,
   payload: HelpfulReviewDto,
 ) {
-  const sdk = getReviews();
-  return sdk.reviewControllerMarkReviewHelpful(reviewId, payload);
+  return reviewControllerMarkReviewHelpful(reviewId, payload);
 }
 
 export async function unmarkReviewHelpful(reviewId: string) {
-  const sdk = getReviews();
-  return sdk.reviewControllerRemoveHelpfulVote(reviewId);
+  return reviewControllerRemoveHelpfulVote(reviewId);
 }
 
 export async function getReviewById(reviewId: string) {
-  const sdk = getReviews();
-  return sdk.reviewControllerGetReviewById(reviewId);
+  return reviewControllerGetReviewById(reviewId);
 }
 
 export type ReviewReportReason =
@@ -127,8 +123,7 @@ export async function listReviews(quizId: string, params?: { limit?: number }) {
 export async function listMyReportedReviews(
   params?: UserReviewControllerListMyReportedReviewsParams,
 ): Promise<ReportedReviewItemDto[]> {
-  const sdk = getUsers();
-  const response = await sdk.userReviewControllerListMyReportedReviews(params);
+  const response = await userReviewControllerListMyReportedReviews(params);
   const raw = response?.data;
   if (!Array.isArray(raw)) {
     return [];

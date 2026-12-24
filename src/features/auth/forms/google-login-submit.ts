@@ -5,7 +5,7 @@ import {
 import {
   mapGoogleLoginError,
   type GoogleLoginErrorKind,
-} from "@/features/auth/errors/oauth-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import { googleLogin as authServiceGoogleLogin } from "@/features/auth/services/auth.service";
 
 import type { LoginResponseDto } from "@/lib/api/generated/schemas/loginResponseDto";

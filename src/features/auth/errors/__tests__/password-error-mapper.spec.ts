@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import {
-  mapPasswordError,
-  isInvalidCurrentPassword,
-  isPasswordReuse,
-  isPasswordValidation,
-  isAuthTerminalPasswordError,
-  isPasswordConflict,
-  isPasswordErrorRetryable,
-  type PasswordErrorInput,
-} from "../password-error-mapper";
+
 import {
   AUTH_INVALID_CURRENT_PASSWORD,
   AUTH_INVALID_TOKEN,
   AUTH_PASSWORD_REUSE,
   AUTH_RESOURCE_CONFLICT,
   GLOBAL_VALIDATION_FAILED,
+  isAuthTerminalPasswordError,
+  isInvalidCurrentPassword,
+  isPasswordConflict,
+  isPasswordErrorRetryable,
+  isPasswordReuse,
+  isPasswordValidation,
+  mapPasswordError,
   PASSWORD_RECOVERYABLE_STATUSES,
-} from "../auth-error-codes";
+} from "@/features/auth/errors/auth-errors";
+
+import type { PasswordErrorInput } from "@/features/auth/errors/auth-errors";
 
 describe("mapPasswordError — AUTH_INVALID_CURRENT_PASSWORD", () => {
   it('classifies AUTH_INVALID_CURRENT_PASSWORD as "invalid_current"', () => {

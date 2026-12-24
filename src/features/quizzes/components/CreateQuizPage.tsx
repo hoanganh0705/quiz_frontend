@@ -78,17 +78,17 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
   return (
     <div className="min-h-screen bg-background" data-testid="create-quiz-page">
       {/* Authoritative Studio Header */}
-      <header className="bg-card/30 backdrop-blur-xs">
+      <header className="border-b-2 border-border bg-card bg-editorial-grid">
         <div className={`${PAGE_GUTTER_CLASS} py-6`}>
           {/* Breadcrumb / Back Navigation */}
           <div className="flex items-center gap-2 mb-3">
             <Link
               href="/my-quizzes"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-md px-1 py-0.5 -ml-1"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 py-1 text-xs font-bold text-foreground brutal-shadow-xs transition-colors hover:bg-brutal-yellow hover:text-sidebar-accent-foreground group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Return to My Quizzes dashboard"
             >
               <ArrowLeft
-                className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+                className="h-3.5 w-3.5"
                 aria-hidden="true"
               />
               <span>Back to My Quizzes</span>
@@ -96,21 +96,12 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20 shadow-xs">
-                <Sparkles className="h-6 w-6" aria-hidden="true" />
+            <div className="flex items-center gap-4">
+              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+                <Sparkles className="h-6 w-6 stroke-[2.25]" aria-hidden="true" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-brand">
-                    Quiz Studio
-                  </span>
-                  <span className="text-muted-foreground/40">•</span>
-                  <span className="text-xs text-muted-foreground">
-                    Draft Mode
-                  </span>
-                </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
                   Create New Quiz
                 </h1>
               </div>
@@ -119,7 +110,7 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
             <div className="flex items-center gap-2 text-xs">
               {draft.savedAt ? (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1 font-mono text-xs text-muted-foreground shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow-soft px-3.5 py-1 font-mono text-xs font-bold text-foreground brutal-shadow-xs"
                   data-testid="draft-status-pill"
                 >
                   <Clock
@@ -129,9 +120,9 @@ export const CreateQuizPage = memo(function CreateQuizPage() {
                   <span>Draft auto-saving enabled</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/20 px-3 py-1 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-accent px-3.5 py-1 text-xs font-bold text-foreground brutal-shadow-xs">
                   <Compass
-                    className="h-3.5 w-3.5 text-brand/70"
+                    className="h-3.5 w-3.5 text-brand"
                     aria-hidden="true"
                   />
                   <span>New Creation</span>

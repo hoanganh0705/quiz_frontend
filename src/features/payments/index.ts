@@ -1,7 +1,6 @@
+export { MyPaymentsPage } from "./components/MyPaymentsPage";
 export { PaymentCheckoutPage } from "./components/PaymentCheckoutPage";
-export { PaymentOrderHistoryList } from "./components/PaymentOrderHistoryList";
 export { PaymentStatusBadge } from "./components/PaymentStatusBadge";
-export { PendingPaymentBanner } from "./components/PendingPaymentBanner";
 export { VietQrCard } from "./components/VietQrCard";
 
 export { useCancelPaymentOrder } from "./hooks/useCancelPaymentOrder";

@@ -72,7 +72,7 @@ export function QuizHistoryFilterBar(
     <section
       aria-label="Filter quiz history"
       className={cn(
-        "rounded-xl border border-border/70 bg-card/70 p-3.5 sm:p-4",
+        "rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm",
         className,
       )}
       data-testid="quiz-history-filter-bar"
@@ -82,7 +82,7 @@ export function QuizHistoryFilterBar(
         <div className="flex flex-col gap-1.5 sm:w-44 sm:shrink-0">
           <Label
             htmlFor="quiz-history-filter-status"
-            className="text-xs font-medium text-muted-foreground"
+            className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
           >
             Status
           </Label>
@@ -94,7 +94,7 @@ export function QuizHistoryFilterBar(
           >
             <SelectTrigger
               id="quiz-history-filter-status"
-              className="h-10 w-full sm:h-9"
+              className="h-10 w-full"
               data-testid="quiz-history-filter-status-trigger"
             >
               <SelectValue />
@@ -113,7 +113,7 @@ export function QuizHistoryFilterBar(
         <div className="flex flex-col gap-1.5 sm:w-44 sm:shrink-0">
           <Label
             htmlFor="quiz-history-filter-date"
-            className="text-xs font-medium text-muted-foreground"
+            className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
           >
             Date range
           </Label>
@@ -125,7 +125,7 @@ export function QuizHistoryFilterBar(
           >
             <SelectTrigger
               id="quiz-history-filter-date"
-              className="h-10 w-full sm:h-9"
+              className="h-10 w-full"
               data-testid="quiz-history-filter-date-trigger"
             >
               <SelectValue />
@@ -144,13 +144,13 @@ export function QuizHistoryFilterBar(
         <div className="col-span-2 flex flex-1 flex-col gap-1.5">
           <Label
             htmlFor="quiz-history-filter-search"
-            className="text-xs font-medium text-muted-foreground"
+            className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
           >
             Search quiz
           </Label>
           <div className="relative">
             <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -161,7 +161,7 @@ export function QuizHistoryFilterBar(
               onChange={(e) => {
                 onFilterChange("search", e.target.value);
               }}
-              className="h-10 pl-9 sm:h-9 bg-background"
+              className="h-10 pl-10 bg-background"
               data-testid="quiz-history-filter-search-input"
             />
           </div>
@@ -174,7 +174,7 @@ export function QuizHistoryFilterBar(
             variant="outline"
             disabled={!hasActiveFilters}
             onClick={onReset}
-            className="h-10 w-full gap-1.5 sm:h-9 sm:w-auto"
+            className="h-10 w-full gap-1.5 rounded-full sm:w-auto"
             data-testid="quiz-history-filter-reset"
           >
             <RotateCcwIcon className="h-3.5 w-3.5" aria-hidden="true" />

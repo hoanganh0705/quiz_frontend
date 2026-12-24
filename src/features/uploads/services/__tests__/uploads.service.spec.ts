@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { customInstance, getUploads } from "@/lib/api";
+import { customInstance } from "@/lib/api";
+import { uploadControllerBindUpload } from "@/lib/api/generated/hooks/uploads/uploads";
 
 import {
   bindUploadedAsset,
@@ -15,9 +16,10 @@ vi.mock("@/lib/api", () => ({
   customInstance: {
     request: (...args: unknown[]) => mockRequest(...args),
   },
-  getUploads: () => ({
-    uploadControllerBindUpload: (...args: unknown[]) => mockBindUpload(...args),
-  }),
+}));
+
+vi.mock("@/lib/api/generated/hooks/uploads/uploads", () => ({
+  uploadControllerBindUpload: (...args: unknown[]) => mockBindUpload(...args),
 }));
 
 const VALID_AVATAR_PUBLIC_ID =
@@ -30,7 +32,7 @@ describe("uploads.service", () => {
     mockBindUpload.mockReset();
     mockRequest.mockReset();
     void customInstance;
-    void getUploads;
+    void uploadControllerBindUpload;
   });
 
   afterEach(() => {
@@ -110,10 +112,10 @@ describe("uploads.service", () => {
       ).resolves.toEqual(response);
 
       expect(mockBindUpload).toHaveBeenCalledTimes(1);
-      expect(mockBindUpload).toHaveBeenCalledWith(
-        encodeURIComponent(VALID_AVATAR_PUBLIC_ID),
-        { purpose: "avatar" },
-      );
+      expect(mockBindUpload).toHaveBeenCalledWith({
+        publicId: VALID_AVATAR_PUBLIC_ID,
+        purpose: "avatar",
+      });
     });
 
     it("supports the quiz purpose", async () => {
@@ -129,10 +131,10 @@ describe("uploads.service", () => {
         purpose: "quiz",
       });
 
-      expect(mockBindUpload).toHaveBeenCalledWith(
-        encodeURIComponent(VALID_QUIZ_PUBLIC_ID),
-        { purpose: "quiz" },
-      );
+      expect(mockBindUpload).toHaveBeenCalledWith({
+        publicId: VALID_QUIZ_PUBLIC_ID,
+        purpose: "quiz",
+      });
     });
 
     it("rejects a malformed publicId before the SDK is called", async () => {

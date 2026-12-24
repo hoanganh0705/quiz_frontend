@@ -29,6 +29,8 @@ import {
   useUnblock,
   useUnfriend,
 } from "@/features/social/hooks";
+import { useUser } from "@/features/users/store/user-store";
+import { VipAvatarRing, VipBadge } from "@/features/vip";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -60,6 +62,8 @@ export const ProfileHero = memo(function ProfileHero({
   const router = useRouter();
   const toast = useToast();
   const auth = useAuthSession();
+  const currentUser = useUser();
+  const isProfileVip = Boolean(summary?.isVip || (isSelf && currentUser?.isVip));
 
   const { relationship } = useRelationship(resolvedUserId);
   const { send: sendFriendRequest, isPending: isSendPending } =
@@ -214,10 +218,10 @@ export const ProfileHero = memo(function ProfileHero({
   const totalXP = summary?.xpTotal ?? currentLevelXP;
 
   return (
-    <div className="relative rounded-xl border border-border/80 bg-card overflow-hidden shadow-xs mb-6">
+    <div className="relative rounded-2xl border-2 border-border bg-card overflow-hidden brutal-shadow-md mb-6">
       <section
         aria-label="Cover banner"
-        className="relative h-44 sm:h-52 w-full overflow-hidden bg-linear-to-r from-brand/25 via-indigo-600/15 to-purple-600/25 dark:from-brand/35 dark:via-indigo-950/40 dark:to-purple-950/50"
+        className="relative h-44 sm:h-52 w-full overflow-hidden bg-sidebar bg-editorial-grid border-b-2 border-border"
       >
         {summary?.bgImageUrl ? (
           <Image
@@ -227,27 +231,40 @@ export const ProfileHero = memo(function ProfileHero({
             className="object-cover"
             priority
           />
-        ) : (
-          <div className="absolute inset-0">
-            <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-brand/15 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-64 h-64 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
-          </div>
-        )}
+        ) : null}
       </section>
 
       <div className="px-6 sm:px-8 pb-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-16 sm:-mt-20 mb-6">
           <div className="relative">
-            <Avatar className="h-28 w-28 sm:h-36 sm:w-36 border-4 border-card rounded-2xl shadow-lg ring-2 ring-primary/20 bg-card">
-              <AvatarImage
-                src={summary?.avatarUrl ?? player.avatarUrl ?? undefined}
-                alt={`${displayName}'s avatar`}
-                className="object-cover"
-              />
-              <AvatarFallback className="text-3xl font-bold rounded-2xl bg-primary/10 text-primary">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <VipAvatarRing
+              isVip={isProfileVip}
+              size="lg"
+              gapClassName="bg-card"
+            >
+              <Avatar
+                className={
+                  isProfileVip
+                    ? "h-28 w-28 sm:h-36 sm:w-36 bg-card"
+                    : "h-28 w-28 sm:h-36 sm:w-36 border-2 border-border rounded-2xl brutal-shadow-sm bg-card"
+                }
+              >
+                <AvatarImage
+                  src={summary?.avatarUrl ?? player.avatarUrl ?? undefined}
+                  alt={`${displayName}'s avatar`}
+                  className="object-cover"
+                />
+                <AvatarFallback
+                  className={
+                    isProfileVip
+                      ? "text-3xl font-extrabold bg-brutal-yellow text-sidebar-accent-foreground"
+                      : "text-3xl font-extrabold rounded-2xl bg-brutal-yellow text-sidebar-accent-foreground"
+                  }
+                >
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            </VipAvatarRing>
           </div>
 
           <nav
@@ -362,6 +379,7 @@ export const ProfileHero = memo(function ProfileHero({
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               {displayName}
             </h1>
+            {isProfileVip ? <VipBadge size="sm" /> : null}
             <Badge
               variant="outline"
               className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono tabular-nums"

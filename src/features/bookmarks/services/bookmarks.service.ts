@@ -1,25 +1,56 @@
-import { getBookmarks } from "@/lib/api";
+import {
+  bookmarkControllerAddBookmark,
+  bookmarkControllerAddBookmarksBulk,
+  bookmarkControllerCreateCollection,
+  bookmarkControllerDeleteCollection,
+  bookmarkControllerGetBookmarkStatus,
+  bookmarkControllerGetRecentBookmarks,
+  bookmarkControllerListBookmarksInCollection,
+  bookmarkControllerListCollections,
+  bookmarkControllerRemoveBookmark,
+  bookmarkControllerRemoveBookmarksBulk,
+  bookmarkControllerSearchBookmarks,
+  bookmarkControllerUpdateCollection,
+} from "@/lib/api/generated/hooks/bookmarks/bookmarks";
 
 import type {
-  CreateCollectionDto,
-  UpdateCollectionDto,
   AddBookmarkDto,
   BulkAddBookmarksDto,
   BulkRemoveBookmarksDto,
+  CreateCollectionDto,
+  UpdateCollectionDto,
 } from "@/lib/api/generated/schemas";
 
-export type {
-  BookmarkControllerCreateCollectionResult,
-  BookmarkControllerListCollectionsResult,
-  BookmarkControllerListBookmarksInCollectionResult,
-  BookmarkControllerUpdateCollectionResult,
-  BookmarkControllerDeleteCollectionResult,
-  BookmarkControllerAddBookmarkResult,
-  BookmarkControllerAddBookmarksBulkResult,
-  BookmarkControllerRemoveBookmarksBulkResult,
-  BookmarkControllerGetBookmarkStatusResult,
-  BookmarkControllerRemoveBookmarkResult,
-} from "@/lib/api/generated/bookmarks/bookmarks";
+export type BookmarkControllerCreateCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerCreateCollection>
+>;
+export type BookmarkControllerListCollectionsResult = Awaited<
+  ReturnType<typeof bookmarkControllerListCollections>
+>;
+export type BookmarkControllerListBookmarksInCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerListBookmarksInCollection>
+>;
+export type BookmarkControllerUpdateCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerUpdateCollection>
+>;
+export type BookmarkControllerDeleteCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerDeleteCollection>
+>;
+export type BookmarkControllerAddBookmarkResult = Awaited<
+  ReturnType<typeof bookmarkControllerAddBookmark>
+>;
+export type BookmarkControllerAddBookmarksBulkResult = Awaited<
+  ReturnType<typeof bookmarkControllerAddBookmarksBulk>
+>;
+export type BookmarkControllerRemoveBookmarksBulkResult = Awaited<
+  ReturnType<typeof bookmarkControllerRemoveBookmarksBulk>
+>;
+export type BookmarkControllerGetBookmarkStatusResult = Awaited<
+  ReturnType<typeof bookmarkControllerGetBookmarkStatus>
+>;
+export type BookmarkControllerRemoveBookmarkResult = Awaited<
+  ReturnType<typeof bookmarkControllerRemoveBookmark>
+>;
 
 export interface ListBookmarksParams {
   cursor?: string;
@@ -32,19 +63,17 @@ export interface ListCollectionsParams {
 }
 
 export async function createCollection(payload: CreateCollectionDto) {
-  const sdk = getBookmarks();
   const body: CreateCollectionDto = {
     name: payload.name,
     ...(payload.description !== undefined
       ? { description: payload.description }
       : {}),
   };
-  return sdk.bookmarkControllerCreateCollection(body);
+  return bookmarkControllerCreateCollection(body);
 }
 
 export async function listCollections() {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerListCollections();
+  return bookmarkControllerListCollections();
 }
 
 /**
@@ -53,8 +82,7 @@ export async function listCollections() {
  * bookmarked quizzes inside the collection, not the collection metadata itself.
  */
 export async function getCollection(collectionId: string) {
-  const sdk = getBookmarks();
-  const response = await sdk.bookmarkControllerListCollections();
+  const response = await bookmarkControllerListCollections();
   const items = (
     response as unknown as {
       data?: { items?: Array<Record<string, unknown>> };
@@ -78,58 +106,50 @@ export async function updateCollection(
   collectionId: string,
   payload: UpdateCollectionDto,
 ) {
-  const sdk = getBookmarks();
   const body: UpdateCollectionDto = {
     ...(payload.name !== undefined ? { name: payload.name } : {}),
     ...(payload.description !== undefined
       ? { description: payload.description }
       : {}),
   };
-  return sdk.bookmarkControllerUpdateCollection(collectionId, body);
+  return bookmarkControllerUpdateCollection(collectionId, body);
 }
 
 export async function deleteCollection(collectionId: string) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerDeleteCollection(collectionId);
+  return bookmarkControllerDeleteCollection(collectionId);
 }
 
 export async function addBookmark(
   collectionId: string,
   payload: AddBookmarkDto,
 ) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerAddBookmark(collectionId, payload);
+  return bookmarkControllerAddBookmark(collectionId, payload);
 }
 
 export async function addBookmarksBulk(
   collectionId: string,
   payload: BulkAddBookmarksDto,
 ) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerAddBookmarksBulk(collectionId, payload);
+  return bookmarkControllerAddBookmarksBulk(collectionId, payload);
 }
 
 export async function removeBookmarksBulk(
   collectionId: string,
   payload: BulkRemoveBookmarksDto,
 ) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerRemoveBookmarksBulk(collectionId, payload);
+  return bookmarkControllerRemoveBookmarksBulk(collectionId, payload);
 }
 
 export async function removeBookmark(collectionId: string, quizId: string) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerRemoveBookmark(collectionId, quizId);
+  return bookmarkControllerRemoveBookmark(collectionId, quizId);
 }
 
 export async function getBookmarkStatus(quizId: string) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerGetBookmarkStatus(quizId);
+  return bookmarkControllerGetBookmarkStatus(quizId);
 }
 
 export async function listBookmarksInCollection(collectionId: string) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerListBookmarksInCollection(collectionId);
+  return bookmarkControllerListBookmarksInCollection(collectionId);
 }
 
 export async function searchBookmarks(params: {
@@ -137,14 +157,12 @@ export async function searchBookmarks(params: {
   cursor?: string;
   limit?: number;
 }) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerSearchBookmarks(params);
+  return bookmarkControllerSearchBookmarks(params);
 }
 
 export async function getRecentBookmarks(params?: {
   cursor?: string;
   limit?: number;
 }) {
-  const sdk = getBookmarks();
-  return sdk.bookmarkControllerGetRecentBookmarks(params);
+  return bookmarkControllerGetRecentBookmarks(params);
 }

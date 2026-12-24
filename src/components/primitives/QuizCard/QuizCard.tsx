@@ -5,12 +5,19 @@ import {
 import { EntityCard } from "@/components/primitives/EntityCard";
 
 import { DifficultyBadge } from "@/shared/ui/DifficultyBadge";
-import { initialsFromId } from "@/shared/utils/entity-decoration";
+import {
+  gradientFromId,
+  initialsFromId,
+} from "@/shared/utils/entity-decoration";
 import { formatDurationMs } from "@/shared/utils/format-duration";
 
 import type { QuizListItemDto } from "@/lib/api/generated/schemas";
 
-const BADGE = "rounded-full border bg-background px-2 py-0.5 text-xs";
+const VERIFIED_BADGE =
+  "rounded-full border-2 border-border bg-accent px-2.5 py-0.5 text-xs font-bold text-foreground";
+
+const FEATURED_BADGE =
+  "rounded-full border-2 border-border bg-brutal-yellow px-2.5 py-0.5 text-xs font-bold text-sidebar-accent-foreground";
 
 export interface QuizCardProps {
   quiz: QuizListItemDto;
@@ -40,6 +47,7 @@ export function QuizCard({ quiz, className, bookmarkSlot }: QuizCardProps) {
       description={quiz.description}
       imageUrl={quiz.imageUrl}
       initials={initialsFromId(quiz.quizId)}
+      fallbackBackground={gradientFromId(quiz.quizId)}
       aspectRatio="16/9"
       coverSize="md"
       className={className}
@@ -50,8 +58,12 @@ export function QuizCard({ quiz, className, bookmarkSlot }: QuizCardProps) {
       }}
       badges={
         <>
-          {quiz.isVerified ? <span className={BADGE}>Verified</span> : null}
-          {quiz.isFeatured ? <span className={BADGE}>Featured</span> : null}
+          {quiz.isVerified ? (
+            <span className={VERIFIED_BADGE}>Verified</span>
+          ) : null}
+          {quiz.isFeatured ? (
+            <span className={FEATURED_BADGE}>Featured</span>
+          ) : null}
           {difficulty ? <DifficultyBadge difficulty={difficulty} /> : null}
         </>
       }
