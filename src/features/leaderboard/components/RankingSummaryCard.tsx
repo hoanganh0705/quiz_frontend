@@ -119,16 +119,16 @@ export function RankingSummaryCard({
       data-testid="ranking-summary-card"
       aria-label="Your ranking summary"
       className={cn(
-        "rounded-xl border border-border bg-card p-4 sm:p-6 space-y-3 shadow-xs",
+        "rounded-2xl border-2 border-border bg-card bg-editorial-grid p-5 sm:p-6 space-y-4 brutal-shadow-md",
         className,
       )}
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-foreground">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-xl font-extrabold text-foreground">
             Your ranking
           </h2>
-          <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+          <span className="rounded-full border-2 border-border bg-brutal-yellow px-3 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground">
             {PERIOD_LABEL[period]}
           </span>
         </div>
@@ -140,19 +140,19 @@ export function RankingSummaryCard({
 
       <div
         className={cn(
-          "grid grid-cols-2 gap-4",
+          "grid grid-cols-2 gap-3.5",
           period !== "all_time" ? "sm:grid-cols-3" : "sm:grid-cols-2",
         )}
       >
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="rounded-xl border-2 border-border bg-card p-3.5 brutal-shadow-xs">
+          <p className="text-xs font-bold text-muted-foreground">
             {period === "all_time"
               ? "Global rank"
               : `${PERIOD_LABEL[period]} rank`}
           </p>
           <p
             className={cn(
-              "mt-1 font-mono text-2xl font-bold tabular-nums",
+              "mt-1 font-mono text-2xl font-extrabold tabular-nums",
               periodRank !== null
                 ? getRankColor(periodRank)
                 : "text-muted-foreground",
@@ -162,25 +162,25 @@ export function RankingSummaryCard({
           </p>
         </div>
 
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="rounded-xl border-2 border-border bg-card p-3.5 brutal-shadow-xs">
+          <p className="text-xs font-bold text-muted-foreground">
             {period === "all_time"
               ? "Total XP"
               : `${PERIOD_LABEL[period]} XP`}
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-foreground">
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-foreground">
             {periodXp.toLocaleString()}
           </p>
         </div>
 
         {period !== "all_time" ? (
-          <div className="col-span-2 sm:col-span-1 border-t border-border/60 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+          <div className="col-span-2 sm:col-span-1 rounded-xl border-2 border-border bg-accent p-3.5 brutal-shadow-xs">
+            <p className="text-xs font-bold text-muted-foreground">
               All-time standing
             </p>
-            <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+            <p className="mt-1 font-mono text-xl font-extrabold tabular-nums text-foreground">
               {allTimeRank !== null ? `#${allTimeRank.toLocaleString()}` : "—"}{" "}
-              <span className="text-sm font-normal text-muted-foreground">
+              <span className="text-sm font-semibold text-muted-foreground">
                 · {allTimeXp.toLocaleString()} XP
               </span>
             </p>

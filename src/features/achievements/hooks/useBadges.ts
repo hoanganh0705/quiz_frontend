@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useListBadgeCatalog } from "@/lib/api/generated/hooks/achievements/achievements";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
-import { listBadges } from "@/features/achievements/services/achievements.service";
 import {
-  DEFAULT_BADGE_CATALOG_FILTERS,
   ACHIEVEMENT_CACHE_KEYS,
+  DEFAULT_BADGE_CATALOG_FILTERS,
   toBadgeSummary,
   type AchievementErrorCode,
   type BadgeCatalogFilters,
@@ -29,33 +30,38 @@ export interface UseBadgesResult {
 export function useBadges(
   filters: BadgeCatalogFilters = DEFAULT_BADGE_CATALOG_FILTERS,
 ): UseBadgesResult {
-  const key = useMemo(
-    () =>
-      ACHIEVEMENT_CACHE_KEYS.catalog(filters),
-    [filters],
-  );
+  const queryClient = useResolvedQueryClient();
 
-  const fetcher = useCallback(async () => {
-    const wire =
-      ((await listBadges()) as unknown as Array<
-        BadgeCatalogItemResponseDto | NormalizedBadge
-      >) ?? [];
-    return wire.map(toBadgeSummary);
-  }, []);
+  const { data, error, isLoading, isFetching, refetch } =
+    useListBadgeCatalog<BadgeSummary[]>(
+      undefined,
+      {
+        query: {
+          queryKey: ACHIEVEMENT_CACHE_KEYS.catalog(filters),
+          retry: false,
+          staleTime: 0,
+          refetchOnWindowFocus: false,
+          select: (response) =>
+            (
+              (response.data ?? []) as unknown as Array<
+                BadgeCatalogItemResponseDto | NormalizedBadge
+              >
+            ).map(toBadgeSummary),
+        },
+      },
+      queryClient,
+    );
 
-  const result = useSingleWithRetry<BadgeSummary[]>({
-    key,
-    fetcher,
-  });
-
-  const isStale = result.data !== undefined && result.isRetrying;
+  const retry = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   return {
-    badges: result.data ?? [],
-    isLoading: result.isLoading,
-    error: result.error as ApiError | null,
-    retry: result.retry,
-    isStale,
+    badges: data ?? [],
+    isLoading,
+    error: error ? coerceToApiError(error) : null,
+    retry,
+    isStale: data !== undefined && isFetching,
   };
 }
 

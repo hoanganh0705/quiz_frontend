@@ -1,5 +1,11 @@
-import { AuthCardSkeleton } from "@/features/auth/components/auth-card-layout";
+import { AuthFormPageSkeleton } from "@/components/ui/loading-states/PageSkeletons";
 
 export default function VerifyEmailLoading() {
-  return <AuthCardSkeleton testId="verify-email-skeleton" rows={1} />;
+  return (
+    <AuthFormPageSkeleton
+      ariaLabel="Loading email verification"
+      testId="verify-email-skeleton"
+      fields={1}
+    />
+  );
 }

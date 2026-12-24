@@ -7,7 +7,7 @@ import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import {
   mapLogoutError,
   type LogoutErrorKind,
-} from "@/features/auth/errors/login-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import { logout as defaultLogout } from "@/features/auth/services/auth.service";
 import type { AuthControllerLogoutResult } from "@/lib/api/generated/auth/auth";
 

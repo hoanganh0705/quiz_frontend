@@ -157,3 +157,29 @@ export function createBroadcastChannel<TEvent extends { tabId: string }>(
     publish,
   };
 }
+
+/**
+ * Convenience wrapper for single-event-type channels that share the standard
+ * `{ type, tabId, timestamp }` envelope.
+ */
+export function createTypedEventChannel<
+  TType extends string,
+  TEvent extends { type: TType; tabId: string; timestamp: number },
+>(
+  name: string,
+  eventType: TType,
+  validatePayload: (data: Partial<TEvent>) => boolean,
+): BroadcastChannelApi<TEvent> {
+  return createBroadcastChannel<TEvent>(name, {
+    validate: (data): TEvent | null => {
+      if (typeof data !== "object" || data === null) return null;
+      const candidate = data as Partial<TEvent>;
+      if (candidate.type !== eventType) return null;
+      if (typeof candidate.tabId !== "string" || candidate.tabId.length === 0) {
+        return null;
+      }
+      if (!validatePayload(candidate)) return null;
+      return candidate as TEvent;
+    },
+  });
+}

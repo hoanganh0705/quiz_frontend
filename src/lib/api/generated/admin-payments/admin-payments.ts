@@ -56,7 +56,7 @@ const adminRetryPaymentFulfillment = (
       );
     }
   /**
- * Opens a processing refund record for the order.
+ * Opens a processing refund record for a fulfilled or reviewable order.
  * @summary Initiate a full or partial refund (admin)
  */
 const adminInitiatePaymentRefund = (
@@ -86,7 +86,7 @@ const adminCompletePaymentRefund = (
       );
     }
   /**
- * Creates or updates a product SKU in payment_products.
+ * Creates or updates a prepaid pass SKU in payment_products.
  * @summary Create or upsert a payment product (admin)
  */
 const adminUpsertPaymentProduct = (

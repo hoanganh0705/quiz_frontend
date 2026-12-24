@@ -4,7 +4,8 @@ import { useCallback } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 
-import { getAuth, unwrapEnvelope } from "@/lib/api";
+import { unwrapEnvelope } from "@/lib/api";
+import { authControllerGetCurrentUser } from "@/lib/api/generated/hooks/auth/auth";
 
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import { AUTH_KEYS } from "@/features/auth/query-keys";
@@ -77,7 +78,7 @@ export function useAuthIdentity(): AuthIdentityValue {
   const query = useQuery<CurrentUserResponseDto, Error>({
     queryKey: AUTH_KEYS.me(),
     queryFn: async () => {
-      const response = await getAuth().authControllerGetCurrentUser();
+      const response = await authControllerGetCurrentUser();
       return unwrapEnvelope(
         response as { data?: CurrentUserResponseDto },
         "No data returned from /auth/me",

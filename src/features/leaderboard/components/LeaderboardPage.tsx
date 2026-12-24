@@ -228,11 +228,11 @@ export function LeaderboardPage({
         ) : null
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-            <div className="flex flex-col gap-2.5 border-b border-border/70 bg-muted/25 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <div className="rounded-2xl border-2 border-border bg-card overflow-hidden brutal-shadow-md">
+            <div className="flex flex-col gap-2.5 border-b-2 border-border bg-accent/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 max-w-xs">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground"
                   aria-hidden="true"
                 />
                 <input
@@ -247,32 +247,32 @@ export function LeaderboardPage({
                   }}
                   placeholder="Filter loaded players…"
                   aria-label="Filter loaded players"
-                  className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-8 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-default focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="h-10 w-full rounded-full border-2 border-border bg-card pl-10 pr-8 text-sm font-medium text-foreground placeholder:text-muted-foreground brutal-shadow-xs transition-colors focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 />
                 {searchFilter.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setSearchFilter("")}
                     aria-label="Clear player filter"
-                    className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <X className="h-3 w-3" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-2">
-                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                <span className="font-mono text-xs font-bold tabular-nums text-foreground">
                   Showing {filteredEntries.length} of {sortedEntries.length}{" "}
                   players
                 </span>
                 {selfEntryInList ? (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     onClick={handleJumpToSelf}
-                    className="h-8 text-xs"
+                    className="h-9 rounded-full px-3.5 text-xs"
                   >
                     <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
                     Jump to #{selfEntryInList.rank}
@@ -283,7 +283,7 @@ export function LeaderboardPage({
 
             <div
               aria-hidden="true"
-              className="flex items-center justify-between gap-3 sm:gap-4 border-b border-border/60 bg-muted/40 px-3 py-2 sm:px-4 text-xs font-medium text-muted-foreground"
+              className="flex items-center justify-between gap-3 sm:gap-4 border-b-2 border-border bg-muted/60 px-3 py-2.5 sm:px-4 text-xs font-extrabold text-foreground"
             >
               <div className="flex flex-1 items-center gap-3 sm:gap-4">
                 <span className="w-14 sm:w-16 text-right">Rank</span>
@@ -336,7 +336,7 @@ export function LeaderboardPage({
                 disabled={isLoadingMore}
                 aria-busy={isLoadingMore}
                 data-testid="leaderboard-load-more"
-                className="min-h-10 sm:min-h-9 px-5 text-xs sm:text-sm text-muted-foreground hover:text-foreground border-border/80"
+                className="h-10 rounded-full px-6 text-sm hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
               >
                 {isLoadingMore ? (
                   <>

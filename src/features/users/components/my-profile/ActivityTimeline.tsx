@@ -112,9 +112,13 @@ export const ActivityTimeline = memo(function ActivityTimeline({
           Activity
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="p-0">
         {/* Activity list */}
-        <div className="space-y-2" role="list" aria-label="Activity timeline">
+        <div
+          className="divide-y divide-border/60"
+          role="list"
+          aria-label="Activity timeline"
+        >
           {items.map((activity) => (
             <ActivityItem key={activity.id} activity={activity} />
           ))}
@@ -122,7 +126,7 @@ export const ActivityTimeline = memo(function ActivityTimeline({
 
         {/* Load more */}
         {hasMore && (
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center border-t border-border/60 py-4">
             <Button
               variant="outline"
               size="sm"

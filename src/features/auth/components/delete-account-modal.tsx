@@ -1,21 +1,11 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { AlertTriangle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/deletion-copy";
-import { isInvalidCurrentPasswordDeletion } from "@/features/auth/errors/deletion-error-mapper";
-import {
-  DELETION_INTENT_TOKEN,
-  type UseDeleteAccountResult,
-} from "@/features/auth/hooks/use-delete-account";
+import { isInvalidCurrentPasswordDeletion } from "@/features/auth/errors/auth-errors";
+import { DELETION_INTENT_TOKEN } from "@/features/auth/hooks/use-delete-account";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -29,16 +19,15 @@ import {
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 
-import {
-  DeleteAccountBannerError,
-  resolveDeleteAccountCopy,
-} from "./delete-account-banner-error";
+import { DeleteAccountBannerError } from "./delete-account-banner-error";
+import { PasswordInput } from "./password-input";
+
+import type { FormEvent } from "react";
+import type { UseDeleteAccountResult } from "@/features/auth/hooks/use-delete-account";
 
 export interface DeleteAccountModalProps {
   open: boolean;
-
   onOpenChange: (open: boolean) => void;
-
   hook: UseDeleteAccountResult;
 }
 
@@ -49,13 +38,11 @@ export function DeleteAccountModal({
 }: DeleteAccountModalProps): React.JSX.Element {
   const [password, setPassword] = useState("");
   const [typedConfirmation, setTypedConfirmation] = useState("");
-  const [revealPassword, setRevealPassword] = useState(false);
 
   useEffect(() => {
     return () => {
       setPassword("");
       setTypedConfirmation("");
-      setRevealPassword(false);
     };
   }, []);
 
@@ -99,7 +86,6 @@ export function DeleteAccountModal({
       }
       if (!next) {
         hook.reset({ setPassword, setTypedConfirmation });
-        setRevealPassword(false);
       }
       onOpenChange(next);
     },
@@ -123,8 +109,6 @@ export function DeleteAccountModal({
     handleCloseAttempt(false);
   }, [handleCloseAttempt]);
 
-  const copy = useMemo(() => resolveDeleteAccountCopy(), []);
-
   return (
     <Dialog open={open} onOpenChange={handleCloseAttempt}>
       <DialogContent
@@ -143,9 +127,13 @@ export function DeleteAccountModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-            {copy.title}
+            Delete your account?
           </DialogTitle>
-          <DialogDescription>{copy.body}</DialogDescription>
+          <DialogDescription>
+            This permanently deletes your account, profile, and saved data.
+            Other devices signed in to this account will be signed out
+            immediately. This cannot be undone.
+          </DialogDescription>
         </DialogHeader>
 
         {isCleanup || isCompleted ? (
@@ -155,12 +143,17 @@ export function DeleteAccountModal({
                 className="h-5 w-5 animate-spin text-foreground"
                 aria-hidden="true"
               />
-              <h2 className="text-lg font-semibold">{copy.cleanupHeading}</h2>
+              <h2 className="text-lg font-semibold">
+                Your account is being deleted
+              </h2>
             </div>
-            <p className="text-sm text-muted-foreground">{copy.cleanupBody}</p>
+            <p className="text-sm text-muted-foreground">
+              We are clearing your local data and signing you out of every
+              device. You will be redirected to the public homepage shortly.
+            </p>
             {isCompleted ? (
               <p className="text-sm text-muted-foreground">
-                {resolveCopy(COPY_KEYS.deletion.publicLanding.notice)}
+                Your account has been deleted. Sign up again any time.
               </p>
             ) : null}
           </div>
@@ -175,75 +168,60 @@ export function DeleteAccountModal({
               role="note"
             >
               <p className="text-sm font-medium text-destructive">
-                {copy.consequenceHeading}
+                What gets deleted
               </p>
               <p className="mt-2 text-sm text-destructive/80">
-                {copy.consequenceBody}
+                Your profile, your quizzes, your bookmarks, your activity
+                history, and every active session will be removed. The
+                refresh-token cookie will be cleared.
               </p>
             </div>
 
             {bannerError ? (
               <DeleteAccountBannerError
                 classification={bannerError}
-                copy={copy}
                 onRecheck={handleRecheck}
               />
             ) : null}
 
             <div className="space-y-2">
-              <Label htmlFor="delete-account-password">
-                {copy.passwordLabel}
-              </Label>
-              <div className="relative">
-                <Input
-                  id="delete-account-password"
-                  type={revealPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={copy.passwordPlaceholder}
-                  autoComplete="current-password"
-                  disabled={passwordDisabled}
-                  aria-invalid={passwordFieldError}
-                  aria-describedby={
-                    passwordFieldError
-                      ? "delete-account-password-error"
-                      : undefined
-                  }
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setRevealPassword((v) => !v)}
-                  disabled={passwordDisabled}
-                  aria-label={revealPassword ? copy.hide : copy.reveal}
-                  className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                  tabIndex={0}
-                >
-                  {revealPassword ? (
-                    <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
+              <Label htmlFor="delete-account-password">Current password</Label>
+              <PasswordInput
+                id="delete-account-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your current password"
+                autoComplete="current-password"
+                disabled={passwordDisabled}
+                aria-invalid={passwordFieldError}
+                aria-describedby={
+                  passwordFieldError
+                    ? "delete-account-password-error"
+                    : undefined
+                }
+                iconClassName="h-4 w-4"
+                className="pr-10"
+              />
               {passwordFieldError ? (
                 <p
                   id="delete-account-password-error"
                   className="text-sm text-destructive"
                   role="alert"
                 >
-                  {copy.invalidCurrentField}
+                  Current password is incorrect
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="delete-account-typed">{copy.typedLabel}</Label>
+              <Label htmlFor="delete-account-typed">
+                Type DELETE to confirm
+              </Label>
               <Input
                 id="delete-account-typed"
                 value={typedConfirmation}
                 onChange={(e) => setTypedConfirmation(e.target.value)}
-                placeholder={copy.typedPlaceholder}
+                placeholder="DELETE"
                 disabled={passwordDisabled}
                 aria-describedby="delete-account-typed-hint"
                 className="font-mono"
@@ -252,7 +230,7 @@ export function DeleteAccountModal({
                 id="delete-account-typed-hint"
                 className="text-xs text-muted-foreground"
               >
-                {copy.typedHint}
+                Enter the word DELETE in capital letters to confirm.
               </p>
             </div>
           </form>
@@ -266,7 +244,7 @@ export function DeleteAccountModal({
               onClick={handleCancel}
               disabled={isPending}
             >
-              {copy.cancel}
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -274,7 +252,7 @@ export function DeleteAccountModal({
               variant="destructive"
               disabled={!canSubmit}
               aria-busy={isPending}
-              aria-label={copy.submit}
+              aria-label="Permanently delete my account"
             >
               {isPending ? (
                 <>
@@ -282,10 +260,10 @@ export function DeleteAccountModal({
                     className="mr-2 h-4 w-4 animate-spin"
                     aria-hidden="true"
                   />
-                  {copy.submitPending}
+                  Deleting your account…
                 </>
               ) : (
-                copy.submit
+                "Permanently delete my account"
               )}
             </Button>
           </DialogFooter>
@@ -296,13 +274,13 @@ export function DeleteAccountModal({
               variant="outline"
               disabled
               aria-busy={true}
-              aria-label={copy.cleanupPending}
+              aria-label="Signing you out everywhere…"
             >
               <Loader2
                 className="mr-2 h-4 w-4 animate-spin"
                 aria-hidden="true"
               />
-              {copy.cleanupPending}
+              Signing you out everywhere…
             </Button>
           </DialogFooter>
         ) : null}

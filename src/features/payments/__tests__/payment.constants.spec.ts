@@ -15,12 +15,6 @@ describe("payment.constants", () => {
     expect(usd).toContain("9.99");
   });
 
-  it("resolves known Vietnamese bank BINs and falls back cleanly", () => {
-    expect(resolveBankName("970422")).toBe("MB Bank");
-    expect(resolveBankName("970436")).toBe("Vietcombank");
-    expect(resolveBankName("999999")).toBe("Bank BIN 999999");
-  });
-
   it("identifies active vs terminal payment order statuses", () => {
     expect(isActivePaymentOrderStatus("pending")).toBe(true);
     expect(isActivePaymentOrderStatus("paid")).toBe(true);

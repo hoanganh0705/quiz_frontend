@@ -4,13 +4,19 @@ import { Loader2 } from "lucide-react";
 
 import { cn } from "@/shared/utils/merge-class-names";
 
-import {
-  COPY_KEYS,
-  registrationCopy,
-  resolveCopy,
-} from "@/features/auth/copy/registration-copy";
+import type { AvailabilityStatus } from "@/features/auth/errors/auth-errors";
 
-import type { AvailabilityStatus } from "@/features/auth/errors/register-error-mapper";
+const AVAILABILITY_TEXT: Record<AvailabilityStatus, string> = {
+  idle: "",
+  silent: "",
+  checking: "Checking…",
+  available: "Available",
+  unavailable: "Not available",
+  rate_limited:
+    "Too many checks. You can still submit — we will confirm everything by email.",
+  server:
+    "We cannot check right now. You can still submit — we will confirm by email.",
+};
 
 export interface AvailabilityIndicatorProps {
   status: AvailabilityStatus;
@@ -24,10 +30,6 @@ export function AvailabilityIndicator({
   if (status === "idle" || status === "silent") {
     return null;
   }
-
-  const text = resolveCopy(
-    COPY_KEYS.availability[status as keyof typeof COPY_KEYS.availability],
-  );
 
   const assertive = status === "rate_limited" || status === "server";
 
@@ -50,7 +52,7 @@ export function AvailabilityIndicator({
         <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
       ) : null}
       <span aria-hidden={status === "checking" ? "true" : undefined}>
-        {text || registrationCopy.availability.silent}
+        {AVAILABILITY_TEXT[status]}
       </span>
     </div>
   );

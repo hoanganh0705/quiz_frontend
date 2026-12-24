@@ -36,7 +36,7 @@ export function AttemptHeader(props: AttemptHeaderProps): React.ReactElement {
     >
       <div className="min-w-0">
         <h2
-          className="truncate text-lg font-semibold"
+          className="font-display truncate text-xl font-bold tracking-tight text-foreground"
           data-testid="attempt-header-title"
         >
           {title}
@@ -51,12 +51,13 @@ export function AttemptHeader(props: AttemptHeaderProps): React.ReactElement {
       <div className="flex items-center gap-2">
         <Button
           type="button"
-          variant="destructive"
+          variant="outline"
           size="sm"
           disabled={transient || status === "abandoned"}
           onClick={onAbandon}
           data-testid="attempt-header-abandon"
           aria-label="Abandon attempt"
+          className="rounded-full border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
         >
           Abandon attempt
         </Button>

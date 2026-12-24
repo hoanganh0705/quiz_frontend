@@ -6,7 +6,7 @@
  *
  * ## Composition contract
  *
- * This card owns the US-2.8.1 visual contract:
+ * This card owns the security summary visual contract:
  *
  *   - **Email verification** — boolean badge ("Verified" /
  *     "Not verified").
@@ -34,7 +34,7 @@
  * change their password); the second case is a *neutral* data
  * gap. Rendering both as "0 days" or "Never changed" would
  * collapse the user-facing distinction and break the
- * US-2.8.1 acceptance criterion.
+ * security summary acceptance criterion.
  *
  * ## Status states
  *
@@ -55,18 +55,20 @@
  * lands, with no API change to this card.
  *
  * @see AccountSecurityDto
- * @see SecuritySummarySkeleton (2.8.T11)
- * @see useSecurityDashboard (2.8.T7)
+ * @see SecuritySummarySkeleton
+ * @see useSecurityDashboard
  */
 
 import { memo, useMemo } from "react";
+
+import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { InlineError } from "@/components/ui/loading-states/ErrorState";
-import { Button } from "@/components/ui/Button";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
-import type { SecurityDashboardStatus } from "@/features/auth/hooks/use-security-dashboard";
-import type { AccountSecurityDto } from "@/lib/api";
+
 import { SecuritySummarySkeleton } from "./security-summary-skeleton";
+
+import type { AccountSecurityDto } from "@/lib/api";
+import type { SecurityDashboardStatus } from "@/features/auth/hooks/use-security-dashboard";
 
 export interface SecuritySummaryCardProps {
   data: AccountSecurityDto | null;
@@ -118,29 +120,18 @@ function resolvePasswordAge(
   lastPasswordChangeAt: string | null,
 ): string {
   if (passwordAgeDays === null && lastPasswordChangeAt === null) {
-    return resolveCopy(COPY_KEYS.dashboard.passwordAge.unknown);
+    return "Never changed";
   }
   if (passwordAgeDays === null) {
-    return resolveCopy(COPY_KEYS.dashboard.passwordAge.notAvailable);
+    return "Not available";
   }
-  if (passwordAgeDays === 1) {
-    return resolveCopy(COPY_KEYS.dashboard.passwordAge.daysSingular);
-  }
-  return resolveCopy(
-    COPY_KEYS.dashboard.passwordAge.daysPlural(passwordAgeDays),
-  );
+  return passwordAgeDays === 1 ? "1 day" : `${passwordAgeDays} days`;
 }
 
-/**
- * Pluralised device-count label.
- */
 function resolveSessionCountLabel(activeSessionCount: number): string {
-  if (activeSessionCount === 1) {
-    return resolveCopy(COPY_KEYS.dashboard.activeSessionCount.singular);
-  }
-  return resolveCopy(
-    COPY_KEYS.dashboard.activeSessionCount.plural(activeSessionCount),
-  );
+  return activeSessionCount === 1
+    ? "1 device"
+    : `${activeSessionCount} devices`;
 }
 
 function SecuritySummaryCardInner({
@@ -149,12 +140,11 @@ function SecuritySummaryCardInner({
   error,
   refetch,
 }: SecuritySummaryCardProps) {
-  // Loading / pre-fetch idle branch — stable footprint, no error flash.
   if (status === "idle" || status === "loading") {
     return (
       <Card data-testid="security-summary-card" data-status="loading">
         <CardHeader>
-          <CardTitle>{resolveCopy(COPY_KEYS.dashboard.title)}</CardTitle>
+          <CardTitle>Security</CardTitle>
         </CardHeader>
         <CardContent>
           <SecuritySummarySkeleton />
@@ -163,20 +153,21 @@ function SecuritySummaryCardInner({
     );
   }
 
-  // Error branch — inline banner with Retry button.
   if (status === "error" || !data) {
+    const baseBody =
+      "We could not load your security summary. Please try again.";
     const inlineMessage = error?.message
-      ? `${resolveCopy(COPY_KEYS.dashboard.error.loadFailed.body)} (${error.message})`
-      : resolveCopy(COPY_KEYS.dashboard.error.loadFailed.body);
+      ? `${baseBody} (${error.message})`
+      : baseBody;
 
     return (
       <Card data-testid="security-summary-card" data-status="error">
         <CardHeader>
-          <CardTitle>{resolveCopy(COPY_KEYS.dashboard.title)}</CardTitle>
+          <CardTitle>Security</CardTitle>
         </CardHeader>
         <CardContent>
           <InlineError
-            message={`${resolveCopy(COPY_KEYS.dashboard.error.loadFailed.title)} — ${inlineMessage}`}
+            message={`Unable to load security summary — ${inlineMessage}`}
           />
           <div className="mt-3">
             <Button
@@ -194,11 +185,10 @@ function SecuritySummaryCardInner({
     );
   }
 
-  // Success branch — render every AccountSecurityDto field.
   return (
     <Card data-testid="security-summary-card" data-status="success">
       <CardHeader>
-        <CardTitle>{resolveCopy(COPY_KEYS.dashboard.title)}</CardTitle>
+        <CardTitle>Security</CardTitle>
       </CardHeader>
       <CardContent>
         <SuccessFields data={data} />
@@ -227,9 +217,7 @@ function SuccessFields({ data }: { data: AccountSecurityDto }) {
     [data.activeSessionCount],
   );
 
-  const emailVerifiedLabel = data.emailVerified
-    ? resolveCopy(COPY_KEYS.dashboard.emailVerified.verified)
-    : resolveCopy(COPY_KEYS.dashboard.emailVerified.unverified);
+  const emailVerifiedLabel = data.emailVerified ? "Verified" : "Not verified";
 
   return (
     <dl
@@ -237,7 +225,7 @@ function SuccessFields({ data }: { data: AccountSecurityDto }) {
       data-testid="security-summary-fields"
     >
       <Field
-        label={resolveCopy(COPY_KEYS.dashboard.emailVerified.label)}
+        label="Email verification"
         testId="security-summary-email-verified"
         className={
           data.emailVerified
@@ -249,21 +237,21 @@ function SuccessFields({ data }: { data: AccountSecurityDto }) {
       </Field>
 
       <Field
-        label={resolveCopy(COPY_KEYS.dashboard.activeSessionCount.label)}
+        label="Active sessions"
         testId="security-summary-session-count"
       >
         {sessionCountLabel}
       </Field>
 
       <Field
-        label={resolveCopy(COPY_KEYS.dashboard.lastLogin.label)}
+        label="Last successful sign-in"
         testId="security-summary-last-login"
       >
-        {lastLoginText ?? resolveCopy(COPY_KEYS.dashboard.lastLogin.unknown)}
+        {lastLoginText ?? "No sign-ins recorded yet"}
       </Field>
 
       <Field
-        label={resolveCopy(COPY_KEYS.dashboard.passwordAge.label)}
+        label="Password age"
         testId="security-summary-password-age"
       >
         {passwordAgeText}

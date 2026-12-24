@@ -243,7 +243,7 @@ export function SearchInput({
           aria-label="Recent searches"
           className={cn(
             "absolute top-full left-0 right-0 z-50 mt-1",
-            "rounded-lg border bg-background shadow-lg",
+            "rounded-2xl border-2 border-border bg-popover brutal-shadow-md",
             "max-h-72 overflow-y-auto",
             "divide-y divide-border",
           )}

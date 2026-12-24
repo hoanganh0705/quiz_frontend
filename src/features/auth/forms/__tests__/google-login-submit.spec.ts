@@ -4,8 +4,8 @@ import {
   AUTH_OAUTH_ACCOUNT_ALREADY_EXISTS,
   AUTH_OAUTH_INVALID_TOKEN,
   AUTH_OAUTH_LINKING_REQUIRED,
-} from "@/features/auth/errors/oauth-error-codes";
-import { mapGoogleLoginError } from "@/features/auth/errors/oauth-error-mapper";
+  mapGoogleLoginError,
+} from "@/features/auth/errors/auth-errors";
 
 import { googleLoginSubmit } from "../google-login-submit";
 

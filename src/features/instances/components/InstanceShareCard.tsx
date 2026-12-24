@@ -121,20 +121,20 @@ export function InstanceShareCard({
     <>
       <Card
         className={cn(
-          "rounded-2xl border border-border/80 bg-card/70 shadow-xs backdrop-blur-xs overflow-hidden",
+          "py-0 rounded-2xl border-2 border-border bg-card brutal-shadow-sm overflow-hidden",
           className,
         )}
         data-testid="instance-share-card"
       >
         <CardContent className="p-4 sm:p-5 space-y-4">
           {/* Header row: Title & Room Code */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                <Share2 className="h-4 w-4" />
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-border/15 pb-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground">
+                <Share2 className="h-4 w-4 stroke-[2.25]" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="font-display text-base font-extrabold text-foreground">
                   Invite Players & Share Room
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -145,17 +145,17 @@ export function InstanceShareCard({
 
             {/* Room Code Badge */}
             <div className="flex items-center gap-2 self-start sm:self-auto">
-              <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+              <span className="text-xs font-bold text-muted-foreground">
                 Room Code:
               </span>
               <button
                 type="button"
                 onClick={handleCopyPin}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-xs font-bold transition-all",
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-border font-mono text-xs font-extrabold brutal-shadow-xs transition-colors cursor-pointer",
                   hasCopiedPin
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-brand/30 bg-brand/5 text-brand hover:bg-brand/10",
+                    ? "bg-emerald-400/35 text-emerald-950 dark:text-emerald-200"
+                    : "bg-brutal-yellow text-sidebar-accent-foreground hover:bg-brutal-yellow/85",
                 )}
                 title="Click to copy Room Code"
                 data-testid="copy-room-pin-button"

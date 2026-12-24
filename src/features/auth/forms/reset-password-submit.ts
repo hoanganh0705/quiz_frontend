@@ -6,7 +6,7 @@ import { clearAuthToken } from "@/lib/auth/auth-cookies";
 import {
   mapResetPasswordError,
   type ResetPasswordErrorKind,
-} from "@/features/auth/errors/recovery-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 
 export type ResetSubmitResult =
   | { kind: "success"; nextRoute: "/login" }

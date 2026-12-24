@@ -67,7 +67,7 @@ function RoutePermissionDeniedNotice({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="w-full max-w-md rounded-xl border border-border bg-card shadow-sm">
+      <div className="w-full max-w-md rounded-2xl border-2 border-border bg-card brutal-shadow-md">
         <EmptyState
           icon={ShieldOff}
           title={copy.title}

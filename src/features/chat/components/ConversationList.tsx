@@ -41,11 +41,11 @@ export function ConversationList({
 }: ConversationListProps) {
   return (
     <div className="flex h-full flex-col border-border bg-card">
-      <div className="border-b border-border p-3">
+      <div className="border-b-2 border-border bg-accent/45 p-3.5">
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-foreground"
           />
           <Input
             type="search"
@@ -53,12 +53,12 @@ export function ConversationList({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search conversations..."
             aria-label="Search conversations"
-            className="rounded-md pl-9"
+            className="h-10 rounded-full bg-card pl-10"
           />
         </div>
       </div>
 
-      <div className="flex-1 space-y-1 overflow-y-auto p-2">
+      <div className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
         {isLoading ? (
           <div className="space-y-2 p-1" aria-label="Loading conversations">
             {Array.from({ length: 5 }).map((_, idx) => (
@@ -73,10 +73,10 @@ export function ConversationList({
           </div>
         ) : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <MessageCircle className="size-5" />
+            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+              <MessageCircle className="size-5 stroke-[2.25]" />
             </div>
-            <p className="text-sm font-semibold text-foreground">
+            <p className="text-sm font-bold text-foreground">
               {search.trim().length > 0
                 ? "No matching conversations"
                 : "No messages yet"}
@@ -87,7 +87,7 @@ export function ConversationList({
                 : "Start a 1-on-1 chat with any of your friends."}
             </p>
             {search.trim().length === 0 ? (
-              <Button asChild variant="outline" size="sm" className="mt-4">
+              <Button asChild variant="outline" size="sm" className="mt-4 rounded-full">
                 <Link href="/friends">
                   <Users className="mr-1.5 size-3.5" />
                   Go to Friends

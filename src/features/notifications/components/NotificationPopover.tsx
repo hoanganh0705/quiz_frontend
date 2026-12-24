@@ -119,25 +119,25 @@ export function NotificationPopover({
   return (
     <DropdownMenuContent
       align="end"
-      className="w-[calc(100vw-2rem)] sm:w-80 md:w-96 p-0 max-w-md"
+      className="w-[calc(100vw-2rem)] sm:w-96 p-0 max-w-md overflow-hidden rounded-2xl border-2 border-border bg-card brutal-shadow-lg"
       sideOffset={8}
       data-testid="notification-popover"
     >
-      <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border">
+      <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b-2 border-border bg-accent/70">
         <div className="flex flex-col">
-          <DropdownMenuLabel className="p-0 text-sm sm:text-base font-semibold">
+          <DropdownMenuLabel className="p-0 font-display text-lg font-extrabold tracking-tight text-foreground">
             Notifications
           </DropdownMenuLabel>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-mono font-bold text-muted-foreground">
             {headerSubtitle}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           {hasUnread && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-7 px-2 text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+              className="h-8 rounded-full bg-card px-2.5 text-xs font-bold text-foreground hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -157,9 +157,9 @@ export function NotificationPopover({
           )}
           {items.length > 0 && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="h-8 rounded-full bg-card px-2.5 text-xs font-bold text-foreground hover:bg-destructive hover:text-destructive-foreground"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -226,14 +226,14 @@ export function NotificationPopover({
         </DropdownMenuGroup>
       </ScrollArea>
 
-      <DropdownMenuSeparator className="m-0" />
-      <div className="flex items-center justify-end px-3 sm:px-4 py-2">
+      <DropdownMenuSeparator className="m-0 h-0.5 bg-border" />
+      <div className="flex items-center justify-end bg-background px-4 py-2.5">
         <Link
           href="/notifications"
-          className="inline-flex items-center gap-1 text-xs sm:text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+          className="inline-flex items-center gap-1 rounded-full border-2 border-border bg-card px-3.5 py-1 text-xs font-bold text-foreground brutal-shadow-xs transition-colors hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
         >
           View all
-          <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </DropdownMenuContent>

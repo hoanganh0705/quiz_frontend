@@ -16,6 +16,9 @@ import type {
   AttemptControllerStartAttempt201,
   AttemptControllerSubmitAnswer201,
   AttemptControllerWithdrawAnswer200,
+  CheckMissedQuestionDto,
+  CheckPracticeMissedQuestion200,
+  GetPracticeMissedQuestions200,
   StartAttemptDto,
   SubmitAnswerDto
 } from '.././schemas';
@@ -141,7 +144,34 @@ const attemptControllerGetAttemptReview = (
     },
       );
     }
-  return {attemptControllerStartAttempt,attemptControllerGetAttemptById,attemptControllerSubmitAnswer,attemptControllerGetAttemptAnswers,attemptControllerWithdrawAnswer,attemptControllerAbandonAttempt,attemptControllerCompleteAttempt,attemptControllerListMyAttempts,attemptControllerGetAttemptReview}};
+  /**
+ * Returns the questions answered incorrectly or skipped in a completed attempt so VIP users can run a focused, zero-XP mastery drill without affecting leaderboards or streaks.
+ * @summary Get missed questions for VIP practice drill
+ */
+const getPracticeMissedQuestions = (
+    attemptId: string,
+ ) => {
+      return orvalCustomInstance<GetPracticeMissedQuestions200>(
+      {url: `/api/v1/attempts/${attemptId}/missed-questions`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * Evaluates a single practice answer against authoritative option correctness and returns explanations. Awards zero XP and leaves attempt history, rankings, and streaks unchanged.
+ * @summary Check an answer in VIP Practice Missed Questions drill
+ */
+const checkPracticeMissedQuestion = (
+    attemptId: string,
+    checkMissedQuestionDto: CheckMissedQuestionDto,
+ ) => {
+      return orvalCustomInstance<CheckPracticeMissedQuestion200>(
+      {url: `/api/v1/attempts/${attemptId}/missed-questions/check`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: checkMissedQuestionDto
+    },
+      );
+    }
+  return {attemptControllerStartAttempt,attemptControllerGetAttemptById,attemptControllerSubmitAnswer,attemptControllerGetAttemptAnswers,attemptControllerWithdrawAnswer,attemptControllerAbandonAttempt,attemptControllerCompleteAttempt,attemptControllerListMyAttempts,attemptControllerGetAttemptReview,getPracticeMissedQuestions,checkPracticeMissedQuestion}};
 export type AttemptControllerStartAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerStartAttempt']>>>
 export type AttemptControllerGetAttemptByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetAttemptById']>>>
 export type AttemptControllerSubmitAnswerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerSubmitAnswer']>>>
@@ -151,3 +181,5 @@ export type AttemptControllerAbandonAttemptResult = NonNullable<Awaited<ReturnTy
 export type AttemptControllerCompleteAttemptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerCompleteAttempt']>>>
 export type AttemptControllerListMyAttemptsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerListMyAttempts']>>>
 export type AttemptControllerGetAttemptReviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['attemptControllerGetAttemptReview']>>>
+export type GetPracticeMissedQuestionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['getPracticeMissedQuestions']>>>
+export type CheckPracticeMissedQuestionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getAttempts>['checkPracticeMissedQuestion']>>>

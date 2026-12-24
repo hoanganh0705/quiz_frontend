@@ -92,8 +92,10 @@ export function InstanceCard({ instance, className }: InstanceCardProps) {
   return (
     <Card
       className={cn(
-        "group relative flex flex-col justify-between overflow-hidden transition-all duration-200 hover:shadow-md hover:border-brand/40 bg-card",
-        isClosed && "opacity-80 bg-muted/20 border-muted/60",
+        "group relative flex flex-col justify-between overflow-hidden py-0 transition-colors",
+        isClosed
+          ? "bg-muted/70 border-2 border-border/45 shadow-none hover:bg-muted"
+          : "bg-card border-2 border-border brutal-shadow-sm hover:bg-accent/35",
         className,
       )}
       role="listitem"
@@ -153,7 +155,7 @@ export function InstanceCard({ instance, className }: InstanceCardProps) {
           {isJoinable ? (
             <Button
               asChild
-              className="w-full bg-brand text-brand-foreground hover:bg-brand-hover shadow-sm font-medium"
+              className="w-full bg-brand text-brand-foreground hover:bg-brand-hover font-bold"
               size="default"
               data-testid={`join-instance-button-${instanceId}`}
             >
@@ -167,7 +169,7 @@ export function InstanceCard({ instance, className }: InstanceCardProps) {
               type="button"
               variant="outline"
               disabled
-              className="w-full border-border/70 text-muted-foreground font-medium"
+              className="w-full font-bold"
               size="default"
               data-testid={`in-progress-instance-button-${instanceId}`}
             >
@@ -177,8 +179,8 @@ export function InstanceCard({ instance, className }: InstanceCardProps) {
           ) : (
             <Button
               asChild
-              variant="ghost"
-              className="w-full text-muted-foreground hover:bg-muted font-medium"
+              variant="outline"
+              className="w-full bg-card text-foreground hover:bg-brutal-yellow hover:text-sidebar-accent-foreground font-bold"
               size="default"
               data-testid={`view-instance-button-${instanceId}`}
             >

@@ -1,10 +1,11 @@
-import { getAuth } from "@/lib/api";
 import { ApiError } from "@/lib/api/core/ApiError";
-import { mapDeletionError } from "@/features/auth/errors/deletion-error-mapper";
+import { authControllerGetCurrentUser } from "@/lib/api/generated/hooks/auth/auth";
+
 import {
   AUTH_INVALID_TOKEN,
   isUserNotFoundError,
-} from "@/features/auth/errors/auth-error-codes";
+  mapDeletionError,
+} from "@/features/auth/errors/auth-errors";
 
 export type DeletionAccountExistence =
   "exists" | "already_deleted" | "disabled" | "unknown";
@@ -19,7 +20,7 @@ export interface RevalidateAccountExistsDeps {
 
 const defaultRevalidateDeps: RevalidateAccountExistsDeps = {
   fetchIdentity: async (): Promise<unknown> => {
-    const data = await getAuth().authControllerGetCurrentUser();
+    const data = await authControllerGetCurrentUser();
     return data.data ?? null;
   },
 };

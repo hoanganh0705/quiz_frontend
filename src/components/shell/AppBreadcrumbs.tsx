@@ -30,6 +30,7 @@ const SEGMENT_NAME_MAP: Readonly<Record<string, string>> = {
   "my-quizzes": "My Quizzes",
   "my-profile": "My Profile",
   "quiz-history": "Quiz History",
+  payments: "My Orders",
   bookmarks: "Bookmarks",
   notifications: "Notifications",
   preferences: "Preferences",
@@ -125,30 +126,36 @@ export const AppBreadcrumbs = memo(function AppBreadcrumbs() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={cn(PAGE_GUTTER_CLASS, "pt-3 pb-0.5")}
+      className={cn(PAGE_GUTTER_CLASS, "pt-3 pb-1")}
     >
-      <ol className="flex items-center gap-1 text-xs text-foreground-secondary overflow-x-auto whitespace-nowrap scrollbar-none">
+      <ol className="flex items-center gap-1.5 text-xs font-medium text-foreground-secondary overflow-x-auto whitespace-nowrap scrollbar-none">
         <li>
-          <Link href="/" className="hover:text-foreground transition-colors">
+          <Link
+            href="/"
+            className="rounded-full px-1.5 py-0.5 hover:bg-accent hover:text-foreground transition-colors"
+          >
             Home
           </Link>
         </li>
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           return (
-            <li key={crumb.href} className="flex items-center gap-1 shrink-0">
+            <li key={crumb.href} className="flex items-center gap-1.5 shrink-0">
               <ChevronRight
-                className="h-3 w-3 text-muted-foreground/60"
+                className="h-3 w-3 text-muted-foreground"
                 aria-hidden="true"
               />
               {isLast ? (
-                <span className="text-foreground font-medium" aria-current="page">
+                <span
+                  className="rounded-full border-2 border-border bg-brutal-yellow-soft px-2.5 py-0.5 font-bold text-foreground"
+                  aria-current="page"
+                >
                   {crumb.label}
                 </span>
               ) : crumb.routable ? (
                 <Link
                   href={crumb.href}
-                  className="hover:text-foreground transition-colors"
+                  className="rounded-full px-1.5 py-0.5 hover:bg-accent hover:text-foreground transition-colors"
                 >
                   {crumb.label}
                 </Link>

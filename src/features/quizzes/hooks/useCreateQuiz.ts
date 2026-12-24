@@ -1,12 +1,16 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-
-import { isApiError, type ApiError } from "@/lib/api";
-import { inspectEnvelope } from "@/lib/api/core/unwrap";
-import type { CreateQuizDto } from "@/lib/api/generated/schemas";
+import { useCallback } from "react";
 
 import { createQuiz } from "@/features/quizzes/services/quizzes.service";
+
+import {
+  unwrapEnvelopeOrThrow,
+  useSingleFlightMutation,
+} from "./_singleFlightMutation";
+
+import type { ApiError } from "@/lib/api";
+import type { CreateQuizDto } from "@/lib/api/generated/schemas";
 import type { QuizCreateFormValues } from "@/lib/forms";
 import type {
   CreateQuizSuccessResult,
@@ -15,7 +19,6 @@ import type {
 
 export interface UseCreateQuizOptions {
   onSuccess?: (result: CreateQuizSuccessResult) => void;
-
   onError?: (apiError: ApiError) => void;
 }
 
@@ -26,17 +29,12 @@ export interface UseCreateQuizReturn {
       skipAcknowledgements?: boolean;
     },
   ) => Promise<CreateQuizSuccessResult | null>;
-
   isSubmitting: boolean;
-
   error: ApiError | null;
-
   resetError: () => void;
 }
 
-function buildPayload(
-  values: QuizCreateFormValues,
-): CreateQuizDto {
+function buildPayload(values: QuizCreateFormValues): CreateQuizDto {
   return {
     title: values.title,
     description: values.description ?? undefined,
@@ -51,79 +49,35 @@ function buildPayload(
 export function useCreateQuiz(
   options: UseCreateQuizOptions = {},
 ): UseCreateQuizReturn {
-  const { onSuccess, onError } = options;
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<ApiError | null>(null);
-
-  const inFlightRef = useRef<Promise<CreateQuizSuccessResult | null> | null>(
-    null,
+  const { execute, isPending, error, resetError } = useSingleFlightMutation(
+    async (values: QuizCreateFormValues): Promise<CreateQuizSuccessResult> => {
+      const response = await createQuiz(buildPayload(values));
+      const quiz = unwrapEnvelopeOrThrow<{ quizId: string; slug: string }>(
+        response,
+        "Unexpected response shape from POST /quizzes",
+      );
+      if (!quiz.quizId) {
+        throw new Error("Unexpected response shape from POST /quizzes");
+      }
+      return { id: quiz.quizId, slug: quiz.slug };
+    },
+    { onSuccess: options.onSuccess, onError: options.onError },
   );
 
   const submit = useCallback(
     async (
       values: QuizCreateFormValues,
-      opts?: {
-        skipAcknowledgements?: boolean;
-      },
+      opts?: { skipAcknowledgements?: boolean },
     ): Promise<CreateQuizSuccessResult | null> => {
-      if (inFlightRef.current) {
-        return inFlightRef.current;
-      }
-
       if (!opts?.skipAcknowledgements && !values.acknowledgements) {
         return null;
       }
-
-      setIsSubmitting(true);
-      setError(null);
-
-      const core = (async (): Promise<CreateQuizSuccessResult | null> => {
-        try {
-          const payload = buildPayload(values);
-          const response = await createQuiz(payload);
-          const unwrapped = inspectEnvelope<{ quizId: string; slug: string }>(
-            response,
-          );
-          const quiz = unwrapped.kind === "envelope" ? unwrapped.value : null;
-          if (!quiz?.quizId) {
-            throw new Error("Unexpected response shape from POST /quizzes");
-          }
-
-          const result: CreateQuizSuccessResult = {
-            id: quiz.quizId,
-            slug: quiz.slug,
-          };
-
-          onSuccess?.(result);
-          return result;
-        } catch (err) {
-          if (isApiError(err)) {
-            setError(err);
-            onError?.(err);
-            throw err;
-          }
-          throw err;
-        }
-      })();
-
-      inFlightRef.current = core;
-
-      try {
-        return await core;
-      } finally {
-        inFlightRef.current = null;
-        setIsSubmitting(false);
-      }
+      return execute(values);
     },
-    [onSuccess, onError],
+    [execute],
   );
 
-  const resetError = useCallback(() => {
-    setError(null);
-  }, []);
-
-  return { submit, isSubmitting, error, resetError };
+  return { submit, isSubmitting: isPending, error, resetError };
 }
 
 export type { SlugAvailabilityResult };

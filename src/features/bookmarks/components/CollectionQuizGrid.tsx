@@ -1,8 +1,8 @@
 "use client";
 
+import { memo, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useCallback, useMemo } from "react";
 
 import { Clock, Play, Plus, Trash2 } from "lucide-react";
 
@@ -21,11 +21,7 @@ interface CollectionQuizGridProps {
 
   onSelectionChange: (selectedIds: Set<string>) => void;
 
-  hasMore?: boolean;
-
   isLoading?: boolean;
-
-  onLoadMore?: () => void;
 
   onRemoveSelected?: () => void;
 
@@ -59,7 +55,7 @@ function EmptyQuizList({ onAddQuizzes }: { onAddQuizzes?: () => void }) {
       <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
         <Plus className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-medium mb-2">This collection is empty</h3>
+      <h2 className="text-lg font-medium mb-2">This collection is empty</h2>
       <p className="text-sm text-muted-foreground mb-4 max-w-sm">
         Add quizzes to this collection to get started. You can search for
         quizzes and add them in bulk.
@@ -78,9 +74,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
   quizzes,
   selectedQuizIds,
   onSelectionChange,
-  hasMore = false,
   isLoading = false,
-  onLoadMore,
   onRemoveSelected,
   removeLabel = "Remove selected",
   onAddQuizzes,
@@ -147,7 +141,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
               checked={allSelected}
               ref={(el) => {
                 if (el)
-                  (el as HTMLInputElement).indeterminate =
+                  (el as unknown as HTMLInputElement).indeterminate =
                     selectAllIndeterminate;
               }}
               onCheckedChange={handleSelectAll}
@@ -191,10 +185,10 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
           return (
             <div
               key={quiz.bookmarkId}
-              className={`group relative rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden transition-all duration-200 ${
+              className={`group relative rounded-2xl border-2 bg-card text-card-foreground brutal-shadow-xs overflow-hidden transition-colors ${
                 isSelected
                   ? "ring-2 ring-primary ring-offset-2 dark:ring-offset-background"
-                  : "hover:shadow-md hover:border-border"
+                  : "border-border hover:bg-accent/25"
               }`}
             >
               {/* Selection checkbox — visible on hover/focus or while selecting */}
@@ -211,7 +205,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
                     handleQuizToggle(quiz.quizId, Boolean(checked))
                   }
                   aria-label={`Select ${quiz.quizTitle}`}
-                  className="bg-background/80 backdrop-blur-sm"
+                  className="bg-card"
                 />
               </div>
 
@@ -219,7 +213,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
               <Link href={`/quizzes/${quiz.quizSlug}`} className="block">
                 <div className="relative h-40">
                   <Image
-                    src={quiz.quizImageUrl || "/placeholder.webp"}
+                    src={quiz.quizImageUrl || "/placeholder.svg"}
                     alt={quiz.quizTitle}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -228,7 +222,7 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
                   {quiz.quizIsFeatured && (
                     <Badge
                       variant="secondary"
-                      className="absolute top-3 right-3 bg-yellow-500 text-yellow-950 text-xs"
+                      className="absolute top-3 right-3 border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground text-xs font-bold"
                     >
                       Featured
                     </Badge>
@@ -239,9 +233,9 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
               {/* Card content */}
               <div className="p-3">
                 <Link href={`/quizzes/${quiz.quizSlug}`} className="block">
-                  <h3 className="font-semibold text-sm line-clamp-2 mb-2 hover:text-primary transition-colors">
+                  <h2 className="font-semibold text-sm line-clamp-2 mb-2 hover:text-primary transition-colors">
                     {quiz.quizTitle}
-                  </h3>
+                  </h2>
                 </Link>
 
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
@@ -260,15 +254,6 @@ const CollectionQuizGrid = memo(function CollectionQuizGrid({
           );
         })}
       </div>
-
-      {/* Load more */}
-      {hasMore && (
-        <div className="flex justify-center pt-4">
-          <Button variant="outline" onClick={onLoadMore} disabled={isLoading}>
-            Load more quizzes
-          </Button>
-        </div>
-      )}
     </div>
   );
 });

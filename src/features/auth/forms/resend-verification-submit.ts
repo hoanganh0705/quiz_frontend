@@ -3,7 +3,7 @@ import { resendVerificationEmail as defaultResend } from "@/features/auth/servic
 import {
   mapResendVerificationError,
   type ResendVerificationErrorKind,
-} from "@/features/auth/errors/verify-email-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 
 import { toResendVerificationDto } from "./schemas/recovery-email.schema";
 

@@ -6,18 +6,29 @@ import { cn } from "@/shared/utils/merge-class-names";
 
 import type { InstanceSocketConnectionState } from "@/features/instances/types/instance.types";
 
-export interface InstanceConnectionStatusProps {
-  connectionState: InstanceSocketConnectionState;
+export type ConnectionIndicatorState =
+  | "connecting"
+  | "reconnecting"
+  | "disconnected"
+  | "auth_failed";
 
-  className?: string;
+export interface ConnectionStatusCopyOverride {
+  label?: string;
+  description?: string;
 }
 
-type IndicatorState =
-  "connecting" | "reconnecting" | "disconnected" | "auth_failed";
+export interface InstanceConnectionStatusProps {
+  connectionState: InstanceSocketConnectionState;
+  className?: string;
+  copyOverrides?: Partial<
+    Record<ConnectionIndicatorState, ConnectionStatusCopyOverride>
+  >;
+  "data-testid"?: string;
+}
 
 function deriveIndicatorState(
   connectionState: InstanceSocketConnectionState,
-): IndicatorState | null {
+): ConnectionIndicatorState | null {
   switch (connectionState) {
     case "connecting":
       return "connecting";
@@ -36,7 +47,7 @@ function deriveIndicatorState(
 }
 
 const STATE_PRESENTATION: Record<
-  IndicatorState,
+  ConnectionIndicatorState,
   {
     label: string;
     description: string;
@@ -94,11 +105,16 @@ const STATE_PRESENTATION: Record<
 export function InstanceConnectionStatus({
   connectionState,
   className,
+  copyOverrides,
+  "data-testid": testId = "instance-connection-status",
 }: InstanceConnectionStatusProps) {
   const indicator = deriveIndicatorState(connectionState);
   if (indicator === null) return null;
 
   const presentation = STATE_PRESENTATION[indicator];
+  const override = copyOverrides?.[indicator];
+  const label = override?.label ?? presentation.label;
+  const description = override?.description ?? presentation.description;
   const { Icon } = presentation;
 
   return (
@@ -110,7 +126,7 @@ export function InstanceConnectionStatus({
       )}
       role={presentation.role}
       aria-live="polite"
-      data-testid="instance-connection-status"
+      data-testid={testId}
       data-state={indicator}
     >
       <Icon
@@ -122,8 +138,8 @@ export function InstanceConnectionStatus({
         aria-hidden="true"
       />
       <div className="flex-1 min-w-0">
-        <p className="font-medium leading-none">{presentation.label}</p>
-        <p className="text-xs opacity-80 mt-0.5">{presentation.description}</p>
+        <p className="font-medium leading-none">{label}</p>
+        <p className="text-xs opacity-80 mt-0.5">{description}</p>
       </div>
     </div>
   );

@@ -1,16 +1,14 @@
 "use client";
 
-import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
-
 import QuizCategories from "@/features/categories/components/QuizCategories";
-import PlayerRanking from "@/features/leaderboard/components/PlayerRanking";
 import { HowItWorks } from "@/features/marketing";
-import QuizCardDifficultyList from "@/features/quizzes/components/QuizCardDifficultyList";
 import RecentlyPlayedSection from "@/features/users/components/RecentlyPlayedSection";
 
-import { HomeFeaturedRail } from "./HomeFeaturedRail";
+import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
+
+import { HomeArenaSplit } from "./HomeArenaSplit";
+import { HomeExploreStage } from "./HomeExploreStage";
 import { HomeHeroSection } from "./HomeHeroSection";
-import { HomeMetricRail } from "./HomeMetricRail";
 import { RecentWinnersRail } from "./RecentWinnersRail";
 
 import type { Category } from "@/features/categories/types";
@@ -41,44 +39,34 @@ export function HomePage({
 }: HomePageProps): React.ReactElement {
   return (
     <div
-      className={`${PAGE_CONTAINER_CLASS} overflow-x-hidden space-y-12 md:space-y-16`}
+      className={`${PAGE_CONTAINER_CLASS} overflow-x-hidden space-y-12 md:space-y-14`}
     >
-      {/* 1. Hero & Core Value Proposition */}
-      <HomeHeroSection featuredQuiz={featured?.[0] ?? null} />
+      {/* 1. Bento Spotlight Hero (CTAs, Quick Topics & #1 Spotlight Poster) */}
+      <HomeHeroSection
+        featuredQuiz={featured?.[0] ?? null}
+        categories={categories}
+      />
 
-      {/* 2. Resumption Hook (authenticated players jump back in immediately) */}
+      {/* 2. Resumption Hook (authenticated returning players jump right back in) */}
       <RecentlyPlayedSection />
 
-      {/* 3. Category Arenas */}
-      <QuizCategories categories={categories} />
-
-      {/* 4. Curated Spotlight */}
-      <HomeFeaturedRail items={featured} />
-
-      {/* 5. Live Momentum & Social Proof (Recent XP Winners) */}
+      {/* 3. Live Momentum & Social Proof (Recent XP Winners right below the hero) */}
       <RecentWinnersRail data={recentWinners} />
 
-      {/* 6. Skill-Based Discovery (Quizzes by Difficulty) */}
-      <QuizCardDifficultyList />
+      {/* 4. Unified "Explore Quizzes" Stage (Featured / Trending / Popular + Difficulty) */}
+      <HomeExploreStage
+        featured={featured}
+        trending={trending}
+        popular={popular}
+      />
 
-      {/* 7. Community Feeds (Trending & Popular Rails) */}
-      <div className="flex flex-col gap-10">
-        <HomeMetricRail
-          variant="trending"
-          items={trending}
-          categories={categories}
-        />
-        <HomeMetricRail
-          variant="popular"
-          items={popular}
-          categories={categories}
-        />
-      </div>
+      {/* 5. Competitive Arena Split (Top Champions + Daily Challenge & Live Battles) */}
+      <HomeArenaSplit topPlayers={topPlayers} />
 
-      {/* 8. Competitive Apex (Top Players Leaderboard) */}
-      <PlayerRanking initialPlayers={topPlayers} />
+      {/* 6. Visual Category Arenas */}
+      <QuizCategories categories={categories} />
 
-      {/* 9. Platform Primer & Onboarding (How It Works) */}
+      {/* 7. Compact Platform Primer */}
       <HowItWorks />
     </div>
   );

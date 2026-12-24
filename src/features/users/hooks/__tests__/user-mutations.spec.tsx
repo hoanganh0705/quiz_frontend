@@ -4,9 +4,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getAuth } from "@/lib/api";
 import { ApiError } from "@/lib/api/core/ApiError";
 import { broadcastProfileUpdated } from "@/lib/api/core/profile-broadcast-channel";
+import {
+  authControllerLinkGoogleAccount,
+  authControllerListOAuthAccounts,
+  authControllerUnlinkGoogleAccount,
+} from "@/lib/api/generated/hooks/auth/auth";
 import { addTelemetryBreadcrumb } from "@/lib/observability/telemetry";
 import { getQueryClient } from "@/providers/QueryProvider";
 
@@ -26,25 +30,21 @@ import {
 import { useUserStore } from "@/features/users/store/user-store";
 
 import type { ReactNode } from "react";
-
+import type {
+  UserControllerUpdateMeResult,
+  UserControllerUpdateMeSettingsResult,
+} from "@/features/users/services/users.service";
 import type {
   OAuthLinkedAccountDto,
   UnlinkOAuthAccountResponseDto,
   UserMeResponseDto,
 } from "@/lib/api/generated/schemas";
 
-import type {
-  UserControllerUpdateMeResult,
-  UserControllerUpdateMeSettingsResult,
-} from "@/features/users/services/users.service";
-
-vi.mock("@/lib/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/api")>();
-  return {
-    ...actual,
-    getAuth: vi.fn(),
-  };
-});
+vi.mock("@/lib/api/generated/hooks/auth/auth", () => ({
+  authControllerLinkGoogleAccount: vi.fn(),
+  authControllerListOAuthAccounts: vi.fn(),
+  authControllerUnlinkGoogleAccount: vi.fn(),
+}));
 
 vi.mock("@/lib/api/core/profile-broadcast-channel", async (importOriginal) => {
   const actual =
@@ -75,7 +75,9 @@ vi.mock("@/features/users/services/users.service", () => ({
   updateMySettings: vi.fn(),
 }));
 
-const mockedGetAuth = vi.mocked(getAuth);
+const mockedListOAuthAccounts = vi.mocked(authControllerListOAuthAccounts);
+const mockedLinkGoogleAccount = vi.mocked(authControllerLinkGoogleAccount);
+const mockedUnlinkGoogleAccount = vi.mocked(authControllerUnlinkGoogleAccount);
 const mockedBroadcastProfileUpdated = vi.mocked(broadcastProfileUpdated);
 const mockedAddTelemetryBreadcrumb = vi.mocked(addTelemetryBreadcrumb);
 const mockedGetQueryClient = vi.mocked(getQueryClient);
@@ -116,6 +118,7 @@ const BASE_USER: UserMeResponseDto = {
   xpTotal: 2500,
   currentStreak: 5,
   longestStreak: 12,
+  isVip: false,
   settings: {
     preferences: { theme: "dark", soundEnabled: true },
     privacy: { showStatistics: true },
@@ -364,12 +367,9 @@ describe("User mutation hooks", () => {
   describe("OAuth account hooks (useOAuthAccounts, useLinkGoogleAccount, useUnlinkGoogleAccount)", () => {
     it("useOAuthAccounts fetches and unwraps linked OAuth accounts", async () => {
       const { Wrapper } = createQueryWrapper();
-      const listMock = vi.fn().mockResolvedValue({
+      mockedListOAuthAccounts.mockResolvedValue({
         data: { accounts: [LINKED_GOOGLE_ACCOUNT] },
-      });
-      mockedGetAuth.mockReturnValue({
-        authControllerListOAuthAccounts: listMock,
-      } as unknown as ReturnType<typeof getAuth>);
+      } as unknown as Awaited<ReturnType<typeof authControllerListOAuthAccounts>>);
 
       const { result } = renderHook(() => useOAuthAccounts(), {
         wrapper: Wrapper,
@@ -377,19 +377,16 @@ describe("User mutation hooks", () => {
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-      expect(listMock).toHaveBeenCalledTimes(1);
+      expect(mockedListOAuthAccounts).toHaveBeenCalledTimes(1);
       expect(result.current.data).toEqual([LINKED_GOOGLE_ACCOUNT]);
     });
 
     it("useLinkGoogleAccount links Google account and invalidates OAUTH_ACCOUNT_KEYS.all", async () => {
       const { queryClient, Wrapper } = createQueryWrapper();
       const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
-      const linkMock = vi.fn().mockResolvedValue({
+      mockedLinkGoogleAccount.mockResolvedValue({
         data: LINKED_GOOGLE_ACCOUNT,
-      });
-      mockedGetAuth.mockReturnValue({
-        authControllerLinkGoogleAccount: linkMock,
-      } as unknown as ReturnType<typeof getAuth>);
+      } as unknown as Awaited<ReturnType<typeof authControllerLinkGoogleAccount>>);
 
       const { result } = renderHook(() => useLinkGoogleAccount(), {
         wrapper: Wrapper,
@@ -402,7 +399,9 @@ describe("User mutation hooks", () => {
         });
       });
 
-      expect(linkMock).toHaveBeenCalledWith({ idToken: "google-id-token-abc" });
+      expect(mockedLinkGoogleAccount).toHaveBeenCalledWith({
+        idToken: "google-id-token-abc",
+      });
       expect(linked).toEqual(LINKED_GOOGLE_ACCOUNT);
       expect(invalidateSpy).toHaveBeenCalledWith({
         queryKey: OAUTH_ACCOUNT_KEYS.all,
@@ -417,9 +416,7 @@ describe("User mutation hooks", () => {
         "GLOBAL_CONFLICT",
         "Google account already linked",
       );
-      mockedGetAuth.mockReturnValue({
-        authControllerLinkGoogleAccount: vi.fn().mockRejectedValue(conflictErr),
-      } as unknown as ReturnType<typeof getAuth>);
+      mockedLinkGoogleAccount.mockRejectedValue(conflictErr);
 
       const { result } = renderHook(() => useLinkGoogleAccount(), {
         wrapper: Wrapper,
@@ -444,12 +441,11 @@ describe("User mutation hooks", () => {
         unlinked: true,
         message: "Google account unlinked",
       };
-      const unlinkMock = vi.fn().mockResolvedValue({
+      mockedUnlinkGoogleAccount.mockResolvedValue({
         data: unlinkPayload,
-      });
-      mockedGetAuth.mockReturnValue({
-        authControllerUnlinkGoogleAccount: unlinkMock,
-      } as unknown as ReturnType<typeof getAuth>);
+      } as unknown as Awaited<
+        ReturnType<typeof authControllerUnlinkGoogleAccount>
+      >);
 
       const { result } = renderHook(() => useUnlinkGoogleAccount(), {
         wrapper: Wrapper,
@@ -460,7 +456,7 @@ describe("User mutation hooks", () => {
         response = await result.current.mutateAsync();
       });
 
-      expect(unlinkMock).toHaveBeenCalledTimes(1);
+      expect(mockedUnlinkGoogleAccount).toHaveBeenCalledTimes(1);
       expect(response).toEqual(unlinkPayload);
       expect(invalidateSpy).toHaveBeenCalledWith({
         queryKey: OAUTH_ACCOUNT_KEYS.all,
@@ -475,9 +471,7 @@ describe("User mutation hooks", () => {
         "GLOBAL_BAD_REQUEST",
         "Cannot unlink only sign-in method",
       );
-      mockedGetAuth.mockReturnValue({
-        authControllerUnlinkGoogleAccount: vi.fn().mockRejectedValue(badReqErr),
-      } as unknown as ReturnType<typeof getAuth>);
+      mockedUnlinkGoogleAccount.mockRejectedValue(badReqErr);
 
       const { result } = renderHook(() => useUnlinkGoogleAccount(), {
         wrapper: Wrapper,

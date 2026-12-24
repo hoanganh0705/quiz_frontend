@@ -21,12 +21,8 @@ import type {
 
 export interface UseCollectionQuizzesResult {
   quizzes: readonly CollectionQuiz[];
-  cursor: string | null;
-  hasMore: boolean;
   isLoading: boolean;
-  isLoadingMore: boolean;
   error: ApiError | null;
-  loadMore: () => void;
   refresh: () => Promise<void>;
 }
 
@@ -80,20 +76,10 @@ export function useCollectionQuizzes(
     await query.refetch();
   }, [enabled, query]);
 
-  // Backend GET /api/v1/bookmarks/collections/:collectionId returns the full
-  // collection in one response (non-paginated), so hasMore is always false.
-  const loadMore = useCallback(() => {
-    // No additional pages to load.
-  }, []);
-
   return {
     quizzes,
-    cursor: null,
-    hasMore: false,
     isLoading: enabled && query.isLoading && !query.error,
-    isLoadingMore: false,
     error,
-    loadMore,
     refresh,
   };
 }

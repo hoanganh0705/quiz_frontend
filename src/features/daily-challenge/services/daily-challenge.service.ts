@@ -1,5 +1,12 @@
-import { ApiError, getDailyChallenge, isApiError } from "@/lib/api";
+import { ApiError, isApiError } from "@/lib/api";
+import {
+  dailyChallengeControllerGetHistory,
+  dailyChallengeControllerGetToday,
+  dailyChallengeControllerSubmitAnswer,
+} from "@/lib/api/generated/hooks/daily-challenge/daily-challenge";
 
+import type { DailyChallengeAnswerDto } from "@/lib/api/generated/schemas/dailyChallengeAnswerDto";
+import type { DailyChallengeHistoryItemDto } from "@/lib/api/generated/schemas/dailyChallengeHistoryItemDto";
 import type {
   DailyChallengeAnswerResponseView,
   DailyChallengeCategoryBreakdownItemView,
@@ -12,7 +19,6 @@ import type {
   GetDailyChallengeHistoryParams,
   SubmitDailyChallengeAnswerParams,
 } from "../types/dto";
-import type { DailyChallengeHistoryItemDto } from "@/lib/api/generated/schemas/dailyChallengeHistoryItemDto";
 
 function toErrorResult(error: unknown): { kind: "error"; error: ApiError } {
   if (isApiError(error)) {
@@ -70,13 +76,7 @@ function toStreakFreezeView(
 function toTodayView(
   dto:
     | NonNullable<
-        Awaited<
-          ReturnType<
-            ReturnType<
-              typeof getDailyChallenge
-            >["dailyChallengeControllerGetToday"]
-          >
-        >["data"]
+        Awaited<ReturnType<typeof dailyChallengeControllerGetToday>>["data"]
       >
     | undefined,
 ): DailyChallengeView | null {
@@ -94,6 +94,9 @@ function toTodayView(
       difficulty.charAt(0).toUpperCase() + difficulty.slice(1),
     totalQuestions: dto.questionCount,
     rewardXp: dto.rewardXp,
+    perCorrectXp:
+      toNumberOrNull((dto as { perCorrectXp?: unknown }).perCorrectXp) ?? 20,
+    xpEarned: toNumberOrNull((dto as { xpEarned?: unknown }).xpEarned),
     expiresAt: dto.expiresAt,
     status: dto.status,
     scorePercent: toNumberOrNull(dto.scorePercent),
@@ -128,8 +131,7 @@ export async function getDailyChallengeToday(): Promise<
   DailyChallengeResult<DailyChallengeView>
 > {
   try {
-    const envelope =
-      await getDailyChallenge().dailyChallengeControllerGetToday();
+    const envelope = await dailyChallengeControllerGetToday();
     const view = toTodayView(envelope?.data);
     if (!view) {
       return {
@@ -151,11 +153,10 @@ export async function getDailyChallengeHistoryPage(
   params: GetDailyChallengeHistoryParams,
 ): Promise<DailyChallengeResult<DailyChallengeHistoryPage>> {
   try {
-    const response =
-      await getDailyChallenge().dailyChallengeControllerGetHistory({
-        ...(params.cursor ? { cursor: params.cursor } : {}),
-        limit: params.limit,
-      });
+    const response = await dailyChallengeControllerGetHistory({
+      ...(params.cursor ? { cursor: params.cursor } : {}),
+      limit: params.limit,
+    });
     const rawItems = (response?.data ?? []) as DailyChallengeHistoryItemDto[];
     const items = rawItems
       .map((dto) => toHistoryItemView(dto))
@@ -180,15 +181,13 @@ export async function submitDailyChallengeAnswer(
   payload: SubmitDailyChallengeAnswerParams,
 ): Promise<DailyChallengeResult<DailyChallengeAnswerResponseView>> {
   try {
-    const body: import("@/lib/api/generated/schemas/dailyChallengeAnswerDto").DailyChallengeAnswerDto =
-      {
-        questionIndex: payload.questionIndex,
-        ...(payload.selectedOptionId !== null
-          ? { selectedOptionId: payload.selectedOptionId }
-          : {}),
-      };
-    const response =
-      await getDailyChallenge().dailyChallengeControllerSubmitAnswer(body);
+    const body: DailyChallengeAnswerDto = {
+      questionIndex: payload.questionIndex,
+      ...(payload.selectedOptionId !== null
+        ? { selectedOptionId: payload.selectedOptionId }
+        : {}),
+    };
+    const response = await dailyChallengeControllerSubmitAnswer(body);
     const dto = response?.data;
     if (!dto) {
       return {
@@ -208,6 +207,10 @@ export async function submitDailyChallengeAnswer(
         totalQuestions: dto.totalQuestions,
         completed: dto.completed,
         scorePercent: toNumberOrNull(dto.scorePercent),
+        xpEarned: toNumberOrNull((dto as { xpEarned?: unknown }).xpEarned),
+        perCorrectXp:
+          toNumberOrNull((dto as { perCorrectXp?: unknown }).perCorrectXp) ??
+          20,
         explanation: dto.explanation ?? null,
         selectedOptionExplanation: dto.selectedOptionExplanation ?? null,
         correctOptionExplanation: dto.correctOptionExplanation ?? null,

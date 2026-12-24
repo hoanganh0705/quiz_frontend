@@ -8,21 +8,18 @@ import { useQuizHistoryStats } from "@/features/attempts/hooks/useQuizHistorySta
 import { VipUpgradeDialog } from "@/features/vip";
 
 import { Button } from "@/components/ui/Button";
+import { MetricCard } from "@/components/ui/MetricCard";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+import { formatDurationSeconds } from "@/shared/utils/format-duration";
+
+import type { MetricCardProps } from "@/components/ui/MetricCard";
 
 function formatDuration(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
     return "0m";
   }
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  }
-  if (minutes > 0) {
-    return `${minutes}m`;
-  }
-  return `${Math.round(totalSeconds)}s`;
+  return formatDurationSeconds(totalSeconds);
 }
 
 export function QuizHistoryStatsStrip(): React.ReactElement | null {
@@ -34,16 +31,19 @@ export function QuizHistoryStatsStrip(): React.ReactElement | null {
       <section
         aria-label="Quiz history summary"
         aria-busy="true"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-3.5 sm:grid-cols-4"
         data-testid="quiz-history-stats-loading"
       >
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-xl border border-border/70 bg-card p-4 space-y-2"
+            className="rounded-2xl border-2 border-border bg-card p-4 sm:p-5 brutal-shadow-sm space-y-3"
           >
-            <Skeleton className="h-3.5 w-20" />
-            <Skeleton className="h-7 w-16" />
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="size-9 rounded-xl" />
+            </div>
+            <Skeleton className="h-8 w-16" />
           </div>
         ))}
       </section>
@@ -56,28 +56,34 @@ export function QuizHistoryStatsStrip(): React.ReactElement | null {
 
   const avgScore = Math.round(stats.averageScore * 10) / 10;
 
-  const cards = [
+  const cards: ReadonlyArray<
+    Pick<MetricCardProps, "label" | "value" | "icon" | "tone">
+  > = [
     {
       label: "Total Attempts",
       value: stats.totalAttempts.toLocaleString(),
       icon: Trophy,
+      tone: "yellow",
     },
     {
       label: "Completed",
       value: stats.completedAttempts.toLocaleString(),
       icon: CheckCircle2,
+      tone: "emerald",
     },
     {
       label: "Average Score",
       value: `${avgScore}%`,
       icon: Target,
+      tone: "accent",
     },
     {
       label: "Time Spent",
       value: formatDuration(stats.totalTimeSpentSeconds),
       icon: Clock,
+      tone: "default",
     },
-  ] as const;
+  ];
 
   const statsWithWindow = stats as typeof stats & {
     historyWindowDays?: number | null;
@@ -91,34 +97,23 @@ export function QuizHistoryStatsStrip(): React.ReactElement | null {
   return (
     <section
       aria-label="Quiz history summary"
-      className="space-y-3"
+      className="space-y-4"
       data-testid="quiz-history-stats"
     >
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="rounded-xl border border-border/70 bg-card p-4 flex flex-col gap-1.5"
-          >
-            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>{label}</span>
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
-              {value}
-            </p>
-          </div>
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        {cards.map((card) => (
+          <MetricCard key={card.label} {...card} className="sm:p-5" />
         ))}
       </div>
 
       {showHistoryUpgradeBanner ? (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/5 px-4 py-3 dark:border-indigo-400/30 dark:bg-indigo-500/10"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border bg-brutal-yellow-soft px-4 py-3.5 brutal-shadow-xs"
           data-testid="quiz-history-vip-banner"
         >
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm font-medium text-foreground">
             Showing your last{" "}
-            <span className="font-mono font-semibold tabular-nums text-foreground">
+            <span className="font-mono font-bold tabular-nums text-foreground">
               {statsWithWindow.historyWindowDays}
             </span>{" "}
             days of quiz history and accuracy trends.
@@ -127,9 +122,13 @@ export function QuizHistoryStatsStrip(): React.ReactElement | null {
             type="button"
             size="sm"
             variant="outline"
+            className="rounded-full bg-brutal-yellow text-sidebar-accent-foreground hover:bg-brutal-yellow/90"
             onClick={() => setVipDialogOpen(true)}
           >
-            <Crown className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+            <Crown
+              className="h-3.5 w-3.5 mr-1.5 stroke-[2.25]"
+              aria-hidden="true"
+            />
             Unlock Full History
           </Button>
           <VipUpgradeDialog

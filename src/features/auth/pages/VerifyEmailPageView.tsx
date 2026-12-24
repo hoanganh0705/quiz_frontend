@@ -15,15 +15,7 @@ import {
   AuthCardSkeleton,
 } from "@/features/auth/components/auth-card-layout";
 import { OtpInput } from "@/features/auth/components/otp-input";
-import {
-  COPY_KEYS,
-  resolveCooldown,
-  resolveCopy,
-} from "@/features/auth/copy/verify-email-copy";
-import {
-  verifyEmailOtpSchema,
-  type VerifyEmailOtpFormValues,
-} from "@/features/auth/forms/schemas/verify-email.schema";
+import { verifyEmailOtpSchema } from "@/features/auth/forms/schemas/verify-email.schema";
 import { useResendVerification } from "@/features/auth/forms/use-resend-verification";
 import { useVerifyEmail } from "@/features/auth/forms/use-verify-email";
 import {
@@ -38,12 +30,40 @@ import { Label } from "@/components/ui/Label";
 
 import { LOGIN_ROUTE } from "@/shared/config/routes";
 
+import type {
+  ResendVerificationErrorKind,
+  VerifyEmailErrorKind,
+} from "@/features/auth/errors/auth-errors";
+import type { VerifyEmailOtpFormValues } from "@/features/auth/forms/schemas/verify-email.schema";
+
+const VERIFY_ERROR_MESSAGES: Record<VerifyEmailErrorKind, string> = {
+  invalid_otp:
+    "That verification code is invalid. Check the code and try again, or request a new one.",
+  expired_otp: "Your verification code has expired. Request a new code below.",
+  max_attempts:
+    "Too many incorrect attempts. This code is no longer valid — please request a new code.",
+  rate_limited:
+    "Too many verification attempts. Please wait a moment before trying again.",
+  server:
+    "We couldn't verify your email right now. Please try again in a moment.",
+};
+
+const RESEND_ERROR_MESSAGES: Record<ResendVerificationErrorKind, string> = {
+  rate_limited:
+    "Too many requests. Please wait a moment before requesting another code.",
+  server:
+    "We could not send a new verification code. Please try again in a moment.",
+};
+
 function VerifyEmailInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  const queryEmail = useMemo(() => searchParams.get("email") ?? "", [searchParams]);
+  const queryEmail = useMemo(
+    () => searchParams.get("email") ?? "",
+    [searchParams],
+  );
   const [initialEmail] = useState<string>(() => {
     const fromQuery = queryEmail.trim();
     if (fromQuery) {
@@ -53,7 +73,11 @@ function VerifyEmailInner() {
     return readPendingVerificationEmail();
   });
 
-  const { state: verifyState, submit: submitOtp, reset: resetVerify } = useVerifyEmail();
+  const {
+    state: verifyState,
+    submit: submitOtp,
+    reset: resetVerify,
+  } = useVerifyEmail();
   const { state: resendState, start: startResend } = useResendVerification();
 
   const lastVerifyErrorRef = useRef<string | null>(null);
@@ -89,15 +113,16 @@ function VerifyEmailInner() {
   const isResendPending = resendState.status === "pending";
   const isResendCooldown = resendState.status === "cooldown";
   const cooldownSeconds = isResendCooldown
-    ? Math.ceil(resendState.cooldownRemainingMs / 1000)
+    ? Math.max(0, Math.ceil(resendState.cooldownRemainingMs / 1000))
     : 0;
+  const cooldownLabel = `You can request a new code in ${cooldownSeconds}s.`;
 
   useEffect(() => {
     if (verifyState.status !== "done") return;
     clearPendingVerificationEmail();
     toast.success(
-      resolveCopy(COPY_KEYS.verify.acknowledgement.title),
-      resolveCopy(COPY_KEYS.verify.acknowledgement.body),
+      "Email verified!",
+      "Your email address has been verified. You can now sign in to your account.",
     );
   }, [verifyState.status, toast]);
 
@@ -110,7 +135,7 @@ function VerifyEmailInner() {
     if (lastVerifyErrorRef.current === key) return;
     lastVerifyErrorRef.current = key;
 
-    const message = resolveCopy(COPY_KEYS.verify.error[key]);
+    const message = VERIFY_ERROR_MESSAGES[key];
     if (key === "rate_limited") {
       toast.warning("Too many attempts", message);
     } else {
@@ -123,8 +148,8 @@ function VerifyEmailInner() {
       if (lastResendEventRef.current !== "cooldown") {
         lastResendEventRef.current = "cooldown";
         toast.info(
-          resolveCopy(COPY_KEYS.resend.acknowledgement.title),
-          resolveCopy(COPY_KEYS.resend.acknowledgement.body),
+          "Code sent",
+          "If the address you entered is eligible, a new 6-digit verification code has been sent.",
         );
       }
       return;
@@ -133,7 +158,7 @@ function VerifyEmailInner() {
       const key = `error:${resendState.errorKind}`;
       if (lastResendEventRef.current !== key) {
         lastResendEventRef.current = key;
-        const message = resolveCopy(COPY_KEYS.resend.error[resendState.errorKind]);
+        const message = RESEND_ERROR_MESSAGES[resendState.errorKind];
         if (resendState.errorKind === "rate_limited") {
           toast.warning("Too many requests", message);
         } else {
@@ -172,13 +197,14 @@ function VerifyEmailInner() {
             />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            {resolveCopy(COPY_KEYS.verify.acknowledgement.title)}
+            Email verified!
           </h1>
           <p
             className="text-sm text-muted-foreground leading-relaxed"
             data-testid="verify-acknowledgement-body"
           >
-            {resolveCopy(COPY_KEYS.verify.acknowledgement.body)}
+            Your email address has been verified. You can now sign in to your
+            account.
           </p>
         </div>
 
@@ -189,7 +215,7 @@ function VerifyEmailInner() {
           data-testid="verify-login-link"
           onClick={() => router.push(LOGIN_ROUTE)}
         >
-          {resolveCopy(COPY_KEYS.verify.acknowledgement.loginLabel)}
+          Go to Sign in
         </Button>
       </AuthCardLayout>
     );
@@ -197,7 +223,7 @@ function VerifyEmailInner() {
 
   const verifyErrorCopy =
     verifyState.status === "error"
-      ? resolveCopy(COPY_KEYS.verify.error[verifyState.errorKind])
+      ? VERIFY_ERROR_MESSAGES[verifyState.errorKind]
       : null;
 
   const canSubmit =
@@ -214,10 +240,11 @@ function VerifyEmailInner() {
           <Mail className="h-6 w-6 text-primary" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold text-foreground">
-          {resolveCopy(COPY_KEYS.verify.idle.title)}
+          Verify your email
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          {resolveCopy(COPY_KEYS.verify.idle.body)}
+          Enter the 6-digit verification code we sent to your email address. The
+          code expires in 10 minutes.
         </p>
       </div>
 
@@ -227,14 +254,12 @@ function VerifyEmailInner() {
         data-testid="verify-email-form"
       >
         <div className="space-y-2">
-          <Label htmlFor="verify-email-input">
-            {resolveCopy(COPY_KEYS.verify.idle.emailLabel)}
-          </Label>
+          <Label htmlFor="verify-email-input">Email address</Label>
           <Input
             id="verify-email-input"
             type="email"
             autoComplete="email"
-            placeholder={resolveCopy(COPY_KEYS.verify.idle.emailPlaceholder)}
+            placeholder="you@example.com"
             disabled={isPending}
             aria-invalid={!!errors.email}
             data-testid="verify-email-input"
@@ -254,7 +279,7 @@ function VerifyEmailInner() {
             htmlFor="verify-otp-0"
             className="block text-center text-sm font-medium"
           >
-            {resolveCopy(COPY_KEYS.verify.idle.codeLabel)}
+            6-digit verification code
           </Label>
           <Controller
             name="otp"
@@ -305,17 +330,17 @@ function VerifyEmailInner() {
           {isPending ? (
             <span className="inline-flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              {resolveCopy(COPY_KEYS.verify.loading.body)}
+              Checking your verification code…
             </span>
           ) : (
-            resolveCopy(COPY_KEYS.verify.idle.submitLabel)
+            "Verify email"
           )}
         </Button>
       </form>
 
       <div className="space-y-2 border-t border-border pt-4 text-center">
         <p className="text-xs text-muted-foreground">
-          {resolveCopy(COPY_KEYS.resend.idle.help)}
+          Didn&apos;t receive a code?
         </p>
         <Button
           type="button"
@@ -330,17 +355,17 @@ function VerifyEmailInner() {
           data-testid="resend-otp-button"
         >
           {isResendPending
-            ? resolveCopy(COPY_KEYS.resend.loading)
+            ? "Sending…"
             : isResendCooldown
-              ? resolveCooldown(cooldownSeconds)
-              : resolveCopy(COPY_KEYS.resend.idle.buttonLabel)}
+              ? cooldownLabel
+              : "Resend code"}
         </Button>
         {isResendCooldown && (
           <p
             className="text-xs font-mono tabular-nums text-muted-foreground"
             data-testid="resend-cooldown"
           >
-            {resolveCooldown(cooldownSeconds)}
+            {cooldownLabel}
           </p>
         )}
       </div>

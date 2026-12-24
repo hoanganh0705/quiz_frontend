@@ -1,11 +1,12 @@
-import { getUsers } from "@/lib/api";
+import {
+  userControllerListMyActivity,
+  userControllerListUserQuizzes,
+} from "@/lib/api/generated/hooks/users/users";
 
 import type {
   QuizListItemDto,
   UserActivityItemDto,
-  UserControllerGetMyRanking200,
   UserControllerListMyActivityParams,
-  UserRankingResponseDto,
 } from "@/lib/api/generated/schemas";
 
 export type {
@@ -29,26 +30,9 @@ export type ListMyActivityResult = {
 export async function listMyActivity(
   params?: UserControllerListMyActivityParams,
 ): Promise<ListMyActivityResult> {
-  const sdk = getUsers();
-  const response = await sdk.userControllerListMyActivity(params);
+  const response = await userControllerListMyActivity(params);
   return response as ListMyActivityResult;
 }
-
-export async function getMyRanking(): Promise<UserRankingResponseDto> {
-  const sdk = getUsers();
-  const response =
-    (await sdk.userControllerGetMyRanking()) as UserControllerGetMyRanking200;
-  return response.data as unknown as UserRankingResponseDto;
-}
-
-export type GetMyAnalyticsResult = {
-  xpTotal?: number;
-  quizzesCompleted?: number;
-  averageScore?: number;
-  totalTimeSpentMinutes?: number;
-  currentStreak?: number;
-  longestStreak?: number;
-};
 
 export interface ListUserQuizzesResult {
   data?: QuizListItemDto[];
@@ -72,65 +56,13 @@ export async function listUserQuizzes(
   userId: string,
   params?: ListUserQuizzesParams,
 ): Promise<ListUserQuizzesResult> {
-  const sdk = getUsers();
   const forwarded: Record<string, unknown> = {};
   if (params?.cursor !== undefined) forwarded.cursor = params.cursor;
   if (params?.limit !== undefined) forwarded.limit = params.limit;
   if (params?.status !== undefined) forwarded.status = params.status;
-  const response = await sdk.userControllerListUserQuizzes(
+  const response = await userControllerListUserQuizzes(
     userId,
-    forwarded as Parameters<typeof sdk.userControllerListUserQuizzes>[1],
+    forwarded as Parameters<typeof userControllerListUserQuizzes>[1],
   );
   return response as ListUserQuizzesResult;
-}
-
-export async function getMyAnalytics(): Promise<GetMyAnalyticsResult> {
-  const sdk = getUsers();
-  const response = await sdk.userControllerGetMyAnalytics();
-  const envelope = response as unknown as {
-    data?: Record<string, unknown> & {
-      summary?: {
-        totalAttempts?: number;
-        completedQuizzes?: number;
-        averageScore?: number;
-      };
-    };
-    summary?: {
-      totalAttempts?: number;
-      completedQuizzes?: number;
-      averageScore?: number;
-    };
-  } & GetMyAnalyticsResult;
-
-  const payload = envelope?.data ?? envelope;
-  const summary = payload?.summary;
-
-  return {
-    xpTotal:
-      typeof payload?.xpTotal === "number" ? payload.xpTotal : undefined,
-    quizzesCompleted:
-      typeof payload?.quizzesCompleted === "number"
-        ? payload.quizzesCompleted
-        : typeof summary?.completedQuizzes === "number"
-          ? summary.completedQuizzes
-          : undefined,
-    averageScore:
-      typeof payload?.averageScore === "number"
-        ? payload.averageScore
-        : typeof summary?.averageScore === "number"
-          ? summary.averageScore
-          : undefined,
-    totalTimeSpentMinutes:
-      typeof payload?.totalTimeSpentMinutes === "number"
-        ? payload.totalTimeSpentMinutes
-        : undefined,
-    currentStreak:
-      typeof payload?.currentStreak === "number"
-        ? payload.currentStreak
-        : undefined,
-    longestStreak:
-      typeof payload?.longestStreak === "number"
-        ? payload.longestStreak
-        : undefined,
-  };
 }

@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
+
+import { Loader2, RefreshCw } from "lucide-react";
+
+import { useVerifyPassword } from "@/features/auth/hooks/use-verify-password";
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,23 +16,17 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { InlineError } from "@/components/ui/loading-states/ErrorState";
+
 import { cn } from "@/shared/utils/merge-class-names";
-import { useVerifyPassword } from "@/features/auth/hooks/use-verify-password";
-import {
-  COPY_KEYS as PASSWORD_COPY_KEYS,
-  resolveCopy as resolvePasswordCopy,
-} from "@/features/auth/copy/password-copy";
+
+import { PasswordInput } from "./password-input";
 
 export interface VerifyPasswordModalProps {
   open: boolean;
-
   onClose: () => void;
-
   onVerified: () => void;
-
   hookDeps?: Parameters<typeof useVerifyPassword>[0];
 }
 
@@ -39,26 +37,19 @@ export function VerifyPasswordModal({
   hookDeps,
 }: VerifyPasswordModalProps) {
   const passwordFieldId = useId();
-
   const { verify, status, error, result, reset } = useVerifyPassword(hookDeps);
-
   const [password, setPassword] = useState("");
-  const [reveal, setReveal] = useState(false);
 
   useEffect(() => {
     if (open) {
       reset();
       setPassword("");
-      setReveal(false);
-      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [open, reset]);
 
   useEffect(() => {
     if (status === "success" && result?.valid === true) {
       onVerified();
-      // Parent owns the open state — do NOT call reset() here
-      // because the modal is closing.
     }
   }, [status, result, onVerified]);
 
@@ -71,7 +62,6 @@ export function VerifyPasswordModal({
   useEffect(() => {
     if (error?.classification.kind === "invalid_current") {
       setPassword("");
-      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [error]);
 
@@ -79,7 +69,6 @@ export function VerifyPasswordModal({
     (e: React.FormEvent<HTMLFormElement>): void => {
       e.preventDefault();
       if (!password || status === "pending") return;
-
       void verify(password);
     },
     [password, status, verify],
@@ -88,7 +77,6 @@ export function VerifyPasswordModal({
   const handleCancel = useCallback((): void => {
     reset();
     setPassword("");
-    setReveal(false);
     onClose();
   }, [onClose, reset]);
 
@@ -96,20 +84,16 @@ export function VerifyPasswordModal({
 
   const fieldErrorCopy =
     classification === "invalid_current"
-      ? resolvePasswordCopy(
-          PASSWORD_COPY_KEYS.password.verifyError.invalidCurrent,
-        )
+      ? "Current password is incorrect"
       : null;
 
   const bannerCopy =
     classification === "retryable"
-      ? resolvePasswordCopy(PASSWORD_COPY_KEYS.password.verifyError.retryable)
+      ? "We could not confirm your password. Please try again."
       : classification === "auth_terminal"
-        ? resolvePasswordCopy(
-            PASSWORD_COPY_KEYS.password.verifyError.authTerminal,
-          )
+        ? "Your session has expired. Please sign in again."
         : classification === "conflict"
-          ? resolvePasswordCopy(PASSWORD_COPY_KEYS.password.error.conflict)
+          ? "This account cannot change its password here. Use the recovery link below to set one up."
           : null;
 
   const submitDisabled = !password || status === "pending";
@@ -127,70 +111,41 @@ export function VerifyPasswordModal({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         className="sm:max-w-md"
-
         data-testid="verify-password-modal"
       >
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {resolvePasswordCopy(PASSWORD_COPY_KEYS.password.verify.title)}
-          </AlertDialogTitle>
+          <AlertDialogTitle>Confirm your password</AlertDialogTitle>
           <AlertDialogDescription>
-            {resolvePasswordCopy(PASSWORD_COPY_KEYS.password.verify.body)}
+            Enter your current password to continue. This step proves it is you
+            before we make a change to your account.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-2">
             <Label htmlFor={passwordFieldId} className="text-sm font-medium">
-              {resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.verify.fieldLabel,
-              )}
+              Current password
             </Label>
-            <div className="relative">
-              <Input
-                id={passwordFieldId}
-
-                type={reveal ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.verify.fieldPlaceholder,
-                )}
-                disabled={status === "pending"}
-                aria-invalid={classification === "invalid_current"}
-                aria-describedby={
-                  fieldErrorCopy ? `${passwordFieldId}-error` : undefined
-                }
-                className={cn(
-                  "pr-10",
-                  classification === "invalid_current" &&
-                    "border-destructive focus-visible:border-destructive",
-                )}
-              />
-              <button
-                type="button"
-                onClick={() => setReveal((r) => !r)}
-                disabled={status === "pending"}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                aria-label={
-                  reveal
-                    ? resolvePasswordCopy(
-                        PASSWORD_COPY_KEYS.password.verify.hide,
-                      )
-                    : resolvePasswordCopy(
-                        PASSWORD_COPY_KEYS.password.verify.reveal,
-                      )
-                }
-                data-testid="verify-password-reveal"
-              >
-                {reveal ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
+            <PasswordInput
+              id={passwordFieldId}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your current password"
+              disabled={status === "pending"}
+              aria-invalid={classification === "invalid_current"}
+              aria-describedby={
+                fieldErrorCopy ? `${passwordFieldId}-error` : undefined
+              }
+              toggleTestId="verify-password-reveal"
+              iconClassName="w-4 h-4"
+              toggleClassName="right-2"
+              className={cn(
+                "pr-10",
+                classification === "invalid_current" &&
+                  "border-destructive focus-visible:border-destructive",
+              )}
+            />
             {fieldErrorCopy && (
               <p
                 id={`${passwordFieldId}-error`}
@@ -227,14 +182,8 @@ export function VerifyPasswordModal({
             </div>
           )}
 
-          {/* Generic error banner for unknown shapes that did not
-              fold into a known classification. */}
           {error && !bannerCopy && !fieldErrorCopy && (
-            <InlineError
-              message={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.verifyError.generic,
-              )}
-            />
+            <InlineError message="We could not confirm your password. Please try again." />
           )}
 
           <AlertDialogFooter className="gap-2">
@@ -244,7 +193,7 @@ export function VerifyPasswordModal({
               disabled={status === "pending"}
               data-testid="verify-password-cancel"
             >
-              {resolvePasswordCopy(PASSWORD_COPY_KEYS.password.verify.cancel)}
+              Cancel
             </AlertDialogCancel>
             <Button
               type="submit"
@@ -254,7 +203,7 @@ export function VerifyPasswordModal({
               {status === "pending" && (
                 <Loader2 className="w-4 h-4 animate-spin" />
               )}
-              {resolvePasswordCopy(PASSWORD_COPY_KEYS.password.verify.submit)}
+              Continue
             </Button>
           </AlertDialogFooter>
         </form>

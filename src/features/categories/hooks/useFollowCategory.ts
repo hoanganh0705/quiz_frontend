@@ -2,10 +2,13 @@
 
 import { useCallback } from "react";
 
-import { type OptimisticToggleError, useOptimisticToggle } from "@/lib/api";
+import { useOptimisticToggle } from "@/lib/api";
+import { useCategoryControllerFollowCategory } from "@/lib/api/generated/hooks/categories/categories";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { followCategory } from "@/features/categories/services/categories.service";
+
+import type { OptimisticToggleError } from "@/lib/api";
 
 export interface UseFollowCategoryResult {
   isPending: boolean;
@@ -22,13 +25,18 @@ const NOOP = async (): Promise<void> => {
 };
 
 export function useFollowCategory(id: string | null): UseFollowCategoryResult {
+  const queryClient = useResolvedQueryClient();
+  const { mutateAsync } = useCategoryControllerFollowCategory(
+    undefined,
+    queryClient,
+  );
   const keysToInvalidate = id
     ? ([CATEGORY_KEYS.followed(), CATEGORY_KEYS.details()] as const)
     : [];
 
   const { status, lastError, toggle } = useOptimisticToggle({
     currentValue: false,
-    toggle: id ? () => followCategory(id) : () => Promise.resolve(),
+    toggle: id ? () => mutateAsync({ id }) : () => Promise.resolve(),
     keysToInvalidate,
   });
 

@@ -5,7 +5,7 @@
  *
  * ## Composition contract
  *
- * The row is the leaf unit of the active-sessions list (US-2.8.2).
+ * The row is the leaf unit of the active-sessions list.
  * It owns:
  *
  *   - Every field on `SessionListItemDto` with null-fallback copy
@@ -51,9 +51,10 @@
  */
 
 import { memo, useMemo } from "react";
-import { Button } from "@/components/ui/Button";
+
 import { Badge } from "@/components/ui/Badge";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
+import { Button } from "@/components/ui/Button";
+
 import type { SessionListItemDto } from "@/lib/api";
 
 export interface SessionRowProps {
@@ -97,15 +98,14 @@ function formatTimestamp(iso: string): string {
  * field is missing.
  */
 function buildDeviceLine(session: SessionListItemDto): string {
-  const browser =
-    session.deviceBrowser ?? resolveCopy(COPY_KEYS.sessionList.browserFallback);
-  const os = session.deviceOs ?? resolveCopy(COPY_KEYS.sessionList.osFallback);
+  const browser = session.deviceBrowser ?? "Unknown browser";
+  const os = session.deviceOs ?? "Unknown OS";
   return `${browser} on ${os} · ${session.deviceType}`;
 }
 
 function formatIpAddress(ip: string | null | undefined): string {
   if (!ip) {
-    return resolveCopy(COPY_KEYS.sessionList.ipFallback);
+    return "Unknown IP";
   }
   const trimmed = ip.trim();
   if (trimmed === "::1" || trimmed === "127.0.0.1") {
@@ -157,9 +157,9 @@ function SessionRowInner({
             <Badge
               variant="secondary"
               data-testid="session-row-current-badge"
-              aria-label={resolveCopy(COPY_KEYS.sessionList.currentBadge)}
+              aria-label="This device"
             >
-              {resolveCopy(COPY_KEYS.sessionList.currentBadge)}
+              This device
             </Badge>
           )}
         </div>

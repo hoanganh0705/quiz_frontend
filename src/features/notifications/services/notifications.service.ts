@@ -1,20 +1,33 @@
-import { ApiError, customInstance, getNotifications, unwrapEnvelope } from "@/lib/api";
+import { ApiError, customInstance, unwrapEnvelope } from "@/lib/api";
+import {
+  getNotificationPreferences as getNotificationPreferencesApi,
+  getNotifications as getNotificationsApi,
+  getUnreadCount as getUnreadCountApi,
+  notificationControllerDeleteNotification,
+  notificationControllerMarkAllAsRead,
+  notificationControllerMarkAsRead,
+  notificationControllerMarkAsUnread,
+  updateNotificationPreferences as updateNotificationPreferencesApi,
+} from "@/lib/api/generated/hooks/notifications/notifications";
 
-import type {
-  GetNotificationPreferencesResult,
-  GetNotificationsResult,
-  GetUnreadCountResult,
-  UpdateNotificationPreferencesResult,
-} from "@/lib/api/generated/notifications/notifications";
 import type {
   GetNotificationsParams,
   UpdatePreferencesDto,
 } from "@/lib/api/generated/schemas";
 
+type GetNotificationPreferencesResult = Awaited<
+  ReturnType<typeof getNotificationPreferencesApi>
+>;
+type GetNotificationsResult = Awaited<ReturnType<typeof getNotificationsApi>>;
+type GetUnreadCountResult = Awaited<ReturnType<typeof getUnreadCountApi>>;
+type UpdateNotificationPreferencesResult = Awaited<
+  ReturnType<typeof updateNotificationPreferencesApi>
+>;
+
 export async function listNotifications(
   params?: GetNotificationsParams,
 ): Promise<GetNotificationsResult["data"]> {
-  const data = await getNotifications().getNotifications(params);
+  const data = await getNotificationsApi(params);
   if (!data || (data.data === undefined && data.meta === undefined)) {
     throw ApiError.fromInput({
       status: 500,
@@ -26,7 +39,7 @@ export async function listNotifications(
 }
 
 export async function getUnreadCount(): Promise<GetUnreadCountResult["data"]> {
-  const response = await getNotifications().getUnreadCount();
+  const response = await getUnreadCountApi();
   return unwrapEnvelope(
     response,
     "Unread count response missing data envelope",
@@ -36,7 +49,7 @@ export async function getUnreadCount(): Promise<GetUnreadCountResult["data"]> {
 export async function getNotificationPreferences(): Promise<
   GetNotificationPreferencesResult["data"]
 > {
-  const response = await getNotifications().getNotificationPreferences();
+  const response = await getNotificationPreferencesApi();
   return unwrapEnvelope(
     response,
     "Notification preferences response missing data envelope",
@@ -46,7 +59,7 @@ export async function getNotificationPreferences(): Promise<
 export async function updateNotificationPreferences(
   params: UpdatePreferencesDto,
 ): Promise<UpdateNotificationPreferencesResult["data"]> {
-  const response = await getNotifications().updateNotificationPreferences(params);
+  const response = await updateNotificationPreferencesApi(params);
   return unwrapEnvelope(
     response,
     "Update notification preferences response missing data envelope",
@@ -54,21 +67,20 @@ export async function updateNotificationPreferences(
 }
 
 export async function deleteNotification(id: string): Promise<void> {
-  const _data =
-    await getNotifications().notificationControllerDeleteNotification(id);
+  const _data = await notificationControllerDeleteNotification(id);
   void _data;
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
-  await getNotifications().notificationControllerMarkAsRead(id);
+  await notificationControllerMarkAsRead(id);
 }
 
 export async function markNotificationUnread(id: string): Promise<void> {
-  await getNotifications().notificationControllerMarkAsUnread(id);
+  await notificationControllerMarkAsUnread(id);
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  await getNotifications().notificationControllerMarkAllAsRead();
+  await notificationControllerMarkAllAsRead();
 }
 
 export async function deleteAllNotifications(): Promise<void> {

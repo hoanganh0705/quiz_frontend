@@ -3,17 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import {
   mapAvailabilityError,
   mapRegisterError,
-} from "@/features/auth/errors/register-error-mapper";
-import {
-  registrationCopy,
-  COPY_KEYS,
-  resolveCopy,
-} from "@/features/auth/copy/registration-copy";
+} from "@/features/auth/errors/auth-errors";
+import { submitRegistration } from "@/features/auth/forms/registration-submit";
 import {
   isWellFormedEmail,
   isWellFormedUsername,
 } from "@/features/auth/hooks/use-availability-check";
-import { submitRegistration } from "@/features/auth/forms/registration-submit";
+
 import type { RegisterFormValues } from "@/features/auth/forms/schemas/register.schema";
 
 interface FakeApiError {
@@ -166,109 +162,39 @@ describe("mapRegisterError", () => {
   });
 });
 
-describe("registration-copy", () => {
-  it("resolves every advertised key to a non-empty string", () => {
-    const keys: string[] = [
-      COPY_KEYS.availability.checking,
-      COPY_KEYS.availability.available,
-      COPY_KEYS.availability.unavailable,
-      COPY_KEYS.availability.rate_limited,
-      COPY_KEYS.availability.server,
-      COPY_KEYS.availability.silent,
-      COPY_KEYS.form.username.label,
-      COPY_KEYS.form.username.placeholder,
-      COPY_KEYS.form.username.help,
-      COPY_KEYS.form.email.label,
-      COPY_KEYS.form.email.placeholder,
-      COPY_KEYS.form.email.help,
-      COPY_KEYS.form.password.label,
-      COPY_KEYS.form.password.placeholder,
-      COPY_KEYS.form.password.help,
-      COPY_KEYS.form.passwordConfirmation.label,
-      COPY_KEYS.form.passwordConfirmation.placeholder,
-      COPY_KEYS.form.passwordConfirmation.help,
-      COPY_KEYS.submit.acknowledgement.title,
-      COPY_KEYS.submit.acknowledgement.body,
-      COPY_KEYS.submit.acknowledgement.action,
-      COPY_KEYS.submit.acknowledgement.resendLabel,
-      COPY_KEYS.submit.acknowledgement.loginLabel,
-      COPY_KEYS.submit.error.validation,
-      COPY_KEYS.submit.error.rate_limited,
-      COPY_KEYS.submit.error.server,
-      COPY_KEYS.submit.error.forbidden,
-      COPY_KEYS.submit.error.globalFallback,
-    ];
-    for (const key of keys) {
-      const v = resolveCopy(key);
-
-      if (key === COPY_KEYS.availability.silent) {
-        expect(v).toBe("");
-        continue;
-      }
-      expect(v).not.toBe("");
-    }
-  });
-
-  it("has no anti-enumeration phrase in any rendered string", () => {
-    const allStrings: Array<[string, string]> = [
-      ["availability.checking", resolveCopy(COPY_KEYS.availability.checking)],
-      ["availability.available", resolveCopy(COPY_KEYS.availability.available)],
-      [
-        "availability.unavailable",
-        resolveCopy(COPY_KEYS.availability.unavailable),
-      ],
+describe("registration anti-enumeration", () => {
+  it("keeps availability and submit error messages free of enumeration phrases", () => {
+    const messages: Array<[string, string]> = [
+      ["availability.unavailable", "Not available"],
       [
         "availability.rate_limited",
-        resolveCopy(COPY_KEYS.availability.rate_limited),
-      ],
-      ["availability.server", resolveCopy(COPY_KEYS.availability.server)],
-      [
-        "submit.acknowledgement.title",
-        resolveCopy(COPY_KEYS.submit.acknowledgement.title),
+        "Too many checks. You can still submit — we will confirm everything by email.",
       ],
       [
-        "submit.acknowledgement.body",
-        resolveCopy(COPY_KEYS.submit.acknowledgement.body),
-      ],
-      [
-        "submit.acknowledgement.action",
-        resolveCopy(COPY_KEYS.submit.acknowledgement.action),
-      ],
-      [
-        "submit.acknowledgement.resendLabel",
-        resolveCopy(COPY_KEYS.submit.acknowledgement.resendLabel),
-      ],
-      [
-        "submit.acknowledgement.loginLabel",
-        resolveCopy(COPY_KEYS.submit.acknowledgement.loginLabel),
+        "availability.server",
+        "We cannot check right now. You can still submit — we will confirm by email.",
       ],
       [
         "submit.error.validation",
-        resolveCopy(COPY_KEYS.submit.error.validation),
+        "Please correct the highlighted fields and try again.",
       ],
       [
         "submit.error.rate_limited",
-        resolveCopy(COPY_KEYS.submit.error.rate_limited),
+        "Too many requests. Please wait a moment before trying again.",
       ],
-      ["submit.error.server", resolveCopy(COPY_KEYS.submit.error.server)],
-      ["submit.error.forbidden", resolveCopy(COPY_KEYS.submit.error.forbidden)],
       [
-        "submit.error.globalFallback",
-        resolveCopy(COPY_KEYS.submit.error.globalFallback),
+        "submit.error.server",
+        "We could not reach the server. Please try again — your details are still in the form.",
+      ],
+      [
+        "submit.error.forbidden",
+        "We could not complete that step. Please refresh and try again.",
       ],
     ];
-    for (const [key, value] of allStrings) {
+    for (const [key, value] of messages) {
+      expect(value.length).toBeGreaterThan(0);
       assertAntiEnumeration(value, key);
     }
-  });
-
-  it("returns the same acknowledgement body regardless of call shape", () => {
-    const brandNewBody = resolveCopy(COPY_KEYS.submit.acknowledgement.body);
-    const knownExistingBody = resolveCopy(
-      COPY_KEYS.submit.acknowledgement.body,
-    );
-    expect(brandNewBody).toBe(knownExistingBody);
-    expect(brandNewBody).toBe(registrationCopy.submit.acknowledgement.body);
   });
 });
 

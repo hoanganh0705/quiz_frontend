@@ -5,3 +5,13 @@ npm-debug.log
 README.md
 .next
 .git
+.env
+.env.*
+!.env.example
+coverage
+.agents
+.agent
+.claude
+.codex
+.impeccable
+agent

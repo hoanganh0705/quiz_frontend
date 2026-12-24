@@ -8,8 +8,12 @@ import {
   isApiError,
   useSingleWithRetry,
 } from "@/lib/api";
-import type { SingleFetcher } from "@/lib/api/use-single-with-retry";
-import { getQuizzes } from "@/lib/api";
+import { quizControllerGetQuizAggregate } from "@/lib/api/generated/hooks/quizzes/quizzes";
+
+import { projectQuizToPlayerView } from "@/features/quizzes/lib/quiz-player-view";
+import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
+
+import type { PlayerQuizDetail } from "@/features/quizzes/lib/quiz-player-view";
 import type {
   QuizAggregateResponseDto,
   QuizQuestionPlayerDto,
@@ -17,11 +21,7 @@ import type {
   QuizStatsHistoryPointDto,
   QuizStatsResponseDto,
 } from "@/lib/api/generated/schemas";
-import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
-import {
-  projectQuizToPlayerView,
-  type PlayerQuizDetail,
-} from "@/features/quizzes/lib/quiz-player-view";
+import type { SingleFetcher } from "@/lib/api/use-single-with-retry";
 
 export interface UseQuizAggregateResult {
   quiz: QuizResponseDto | null;
@@ -54,8 +54,9 @@ export function useQuizAggregate(
       async ({ signal }) => {
         let response: QuizAggregateResponseDto | null;
         try {
-          const envelope = await getQuizzes().quizControllerGetQuizAggregate(
+          const envelope = await quizControllerGetQuizAggregate(
             idOrSlug!,
+            signal,
           );
           const payload =
             (envelope?.data as QuizAggregateResponseDto | undefined) ?? null;

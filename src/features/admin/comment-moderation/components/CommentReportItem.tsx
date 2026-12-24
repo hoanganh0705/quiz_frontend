@@ -3,51 +3,21 @@
 import { memo, useCallback, useMemo } from "react";
 
 import { CommentReportActionMenu } from "@/features/admin/comment-moderation/components/CommentReportActionMenu";
+import {
+  formatModerationReason,
+  formatModerationRowTimestamp,
+  MODERATION_STATUS_BADGE,
+  type ModerationRowStatus,
+} from "@/features/admin/utils/moderation";
 
 import { Badge } from "@/components/ui/Badge";
 
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type { CommentReportConsumerAction } from "@/features/admin/comment-moderation/action-enum";
-import type {
-  CommentReportDto,
-  CommentReportState,
-} from "@/features/admin/comment-moderation/admin-comment-report-types";
+import type { CommentReportDto } from "@/features/admin/comment-moderation/admin-comment-report-types";
 
-export type CommentRowStatus = "pending" | "resolved";
-
-const STATUS_PILL_VIEW: Readonly<
-  Record<
-    CommentReportState,
-    { label: string; pill: CommentRowStatus; tone: "amber" | "emerald" }
-  >
-> = Object.freeze({
-  open: { label: "Pending", pill: "pending", tone: "amber" },
-  reviewed: { label: "Reviewed", pill: "resolved", tone: "emerald" },
-  dismissed: { label: "Dismissed", pill: "resolved", tone: "emerald" },
-  actioned: { label: "Actioned", pill: "resolved", tone: "emerald" },
-});
-
-function formatRowTimestamp(value: string | null | undefined): string {
-  if (typeof value !== "string" || value.length === 0) return "";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(parsed);
-}
-
-function formatReason(reason: string): string {
-  if (!reason) return "Reported comment";
-  return reason
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-}
+export type CommentRowStatus = ModerationRowStatus;
 
 export interface CommentReportItemProps {
   report: CommentReportDto;
@@ -70,7 +40,7 @@ export const CommentReportItem = memo(function CommentReportItem({
   className,
 }: CommentReportItemProps): React.ReactElement {
   const statusView = useMemo(
-    () => STATUS_PILL_VIEW[report.status],
+    () => MODERATION_STATUS_BADGE[report.status],
     [report.status],
   );
 
@@ -79,12 +49,11 @@ export const CommentReportItem = memo(function CommentReportItem({
   }, [statusView.pill, report.updatedAt, report.createdAt]);
 
   const timestampLabel = useMemo(() => {
-    const formatted = formatRowTimestamp(timestampValue);
-    return formatted.length === 0 ? "" : formatted;
+    return formatModerationRowTimestamp(timestampValue);
   }, [timestampValue]);
 
   const reasonLabel = useMemo(
-    () => formatReason(report.reason),
+    () => formatModerationReason(report.reason, "Reported comment"),
     [report.reason],
   );
 
@@ -169,7 +138,7 @@ export const CommentReportItem = memo(function CommentReportItem({
           data-pill={statusView.pill}
           className={cn(
             "text-xs font-medium px-2 py-0.5",
-            statusView.tone === "emerald"
+            statusView.tone === "success"
               ? "border-success/30 bg-success/15 text-success dark:bg-success/20"
               : "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300",
           )}

@@ -1,30 +1,40 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { PencilIcon, RotateCcwIcon, Search, Trash2Icon, X } from "lucide-react";
+import { FolderTree, PencilIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { useToast } from "@/providers/ToastProvider";
 
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
 import { usePermission } from "@/features/admin/hooks";
 
+import { Button } from "@/components/ui/Button";
+import {
+  DataTableFilterPills,
+  DataTableSearchInput,
+  DataTableStatusPill,
+  DataTableToolbar,
+} from "@/components/ui/DataTableShell";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+import {
+  formatShortDate as formatDate,
+  formatTimestamp as formatDateTime,
+} from "@/shared/utils/date-utils";
+
+import { useCategoryAdminList } from "../hooks/useCategoryAdminList";
+import { CategoryAdminSkeleton } from "./CategoryAdminSkeleton";
+import { CategoryDeleteConfirmDialog } from "./CategoryDeleteConfirmDialog";
+import { CategoryEditDialog } from "./CategoryEditDialog";
+import { CategoryRestoreDialog } from "./CategoryRestoreDialog";
+
 import type {
+  CategoryDto,
   CategoryListItem,
   DeletedCategoryListItem,
 } from "../category-types";
-import { useCategoryAdminList } from "../hooks/useCategoryAdminList";
-import { CategoryAdminEmptyState } from "./CategoryAdminEmptyState";
-import { CategoryAdminErrorState } from "./CategoryAdminErrorState";
-import { CategoryAdminSkeleton } from "./CategoryAdminSkeleton";
-import { CategoryEditDialog } from "./CategoryEditDialog";
-import { CategoryDeleteConfirmDialog } from "./CategoryDeleteConfirmDialog";
-import { CategoryRestoreDialog } from "./CategoryRestoreDialog";
-import type { CategoryDto } from "../category-types";
 
 export interface CategoryAdminListProps {
   onAddCategory?: () => void;
@@ -36,32 +46,6 @@ type SoftDeletedCategoryListItem = DeletedCategoryListItem;
 const TAB_ACTIVE = "active";
 const TAB_DELETED = "deleted";
 const DEFAULT_TAB = TAB_ACTIVE;
-
-function formatDate(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
-
-function formatDateTime(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 function truncate(text: string | null | undefined, max = 80): string {
   if (!text) return "";
@@ -82,55 +66,55 @@ function ActiveCategoryCard({
   const canDelete = usePermission("category_delete").hasPermission;
 
   return (
-    <div className="flex flex-col justify-between h-full min-h-[148px] rounded-xl border border-border/80 bg-card p-4 shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs hover:border-primary/40">
-      <div className="space-y-2">
+    <div className="flex flex-col justify-between h-full min-h-[156px] rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm transition-colors hover:bg-accent/35">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="font-semibold text-sm text-foreground truncate"
+            className="font-display font-extrabold text-base text-foreground truncate"
             title={category.name}
           >
             {category.name}
           </span>
-          <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded font-mono shrink-0">
+          <DataTableStatusPill tone="cyan" className="shrink-0">
             {category.slug}
-          </span>
+          </DataTableStatusPill>
         </div>
         {category.description ? (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
+          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
             {truncate(category.description, 100)}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground/50 italic">
+          <p className="text-xs text-muted-foreground/60 italic">
             No description provided.
           </p>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-border/40">
-        <span className="text-xs text-muted-foreground font-mono">
+      <div className="flex items-center justify-between gap-2 pt-3 mt-4 border-t-2 border-border/15">
+        <span className="text-xs font-mono font-bold text-muted-foreground">
           {formatDate(category.createdAt)}
         </span>
         <div className="flex items-center gap-1.5">
           {canUpdate && (
             <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+              variant="outline"
+              size="icon"
+              className="size-8 rounded-full hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
               onClick={() => onEdit(category)}
               aria-label={`Edit ${category.name}`}
             >
-              <PencilIcon className="h-4 w-4" />
+              <PencilIcon className="h-3.5 w-3.5" />
             </Button>
           )}
           {canDelete && (
             <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+              variant="outline"
+              size="icon"
+              className="size-8 rounded-full hover:bg-destructive hover:text-destructive-foreground"
               onClick={() => onDelete(category)}
               aria-label={`Delete ${category.name}`}
             >
-              <Trash2Icon className="h-4 w-4" />
+              <Trash2Icon className="h-3.5 w-3.5" />
             </Button>
           )}
         </div>
@@ -149,31 +133,31 @@ function SoftDeletedCategoryCard({
   const canRestore = usePermission("category_restore").hasPermission;
 
   return (
-    <div className="flex flex-col justify-between h-full min-h-[148px] rounded-xl border border-border/80 bg-card p-4 shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs hover:border-primary/40">
-      <div className="space-y-2">
+    <div className="flex flex-col justify-between h-full min-h-[156px] rounded-2xl border-2 border-border/55 bg-muted/60 p-5 transition-colors hover:bg-muted">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="font-semibold text-sm text-foreground truncate"
+            className="font-display font-extrabold text-base text-foreground truncate"
             title={category.name}
           >
             {category.name}
           </span>
-          <span className="text-xs bg-destructive/10 text-destructive px-2 py-0.5 rounded font-mono shrink-0">
+          <DataTableStatusPill tone="rose" className="shrink-0">
             {category.slug}
-          </span>
+          </DataTableStatusPill>
         </div>
         {category.description ? (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
+          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed text-pretty">
             {truncate(category.description, 100)}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground/50 italic">
+          <p className="text-xs text-muted-foreground/60 italic">
             No description provided.
           </p>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-border/40">
+      <div className="flex items-center justify-between gap-2 pt-3 mt-4 border-t-2 border-border/15">
         <div className="text-xs text-muted-foreground space-y-0.5 font-mono">
           <div>Deleted {formatDateTime(category.deletedAt)}</div>
           <div>Created {formatDate(category.createdAt)}</div>
@@ -182,7 +166,7 @@ function SoftDeletedCategoryCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-3 gap-1.5 text-xs shrink-0"
+            className="h-8 rounded-full px-3 gap-1.5 text-xs shrink-0 hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
             onClick={() => onRestore(category)}
             aria-label={`Restore ${category.name}`}
           >
@@ -292,32 +276,68 @@ export function CategoryAdminList({ onAddCategory }: CategoryAdminListProps) {
     active.length === 0 &&
     softDeleted.length === 0;
 
+  const renderEmptySearch = useCallback(
+    (label: string) => (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/50 py-12 px-6 text-center">
+        <p className="text-sm font-semibold text-foreground">
+          No {label} matching &ldquo;{searchQuery}&rdquo;
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Try adjusting your search terms or clearing the filter.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-4 text-xs h-8 px-3"
+          onClick={() => setSearchQuery("")}
+        >
+          Clear search
+        </Button>
+      </div>
+    ),
+    [searchQuery],
+  );
+
   const renderActiveTabContent = useMemo(() => {
     if (isInitialLoading) return <CategoryAdminSkeleton tab="active" />;
-    if (error)
-      return <CategoryAdminErrorState error={error} onRetry={mutate} />;
+    if (error) {
+      return (
+        <AdminErrorState
+          error={error}
+          onRetry={mutate}
+          title="Failed to load categories"
+          message={
+            error.detail || "An unexpected error occurred. Please try again."
+          }
+          retryText="Try Again"
+          variant="server"
+        />
+      );
+    }
     if (active.length === 0) {
-      return <CategoryAdminEmptyState tab="active" onCreate={onAddCategory} />;
+      return (
+        <EmptyState
+          icon={FolderTree}
+          title="No categories yet"
+          description="Create your first category to start organising quizzes by topic."
+          actions={
+            onAddCategory
+              ? [
+                  {
+                    label: "Add Category",
+                    onClick: onAddCategory,
+                    variant: "default",
+                    icon: FolderTree,
+                  },
+                ]
+              : undefined
+          }
+          size="md"
+        />
+      );
     }
     if (filteredActive.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/50 py-12 px-6 text-center">
-          <p className="text-sm font-semibold text-foreground">
-            No categories matching &ldquo;{searchQuery}&rdquo;
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Try adjusting your search terms or clearing the filter.
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4 text-xs h-8 px-3"
-            onClick={() => setSearchQuery("")}
-          >
-            Clear search
-          </Button>
-        </div>
-      );
+      return renderEmptySearch("categories");
     }
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -336,37 +356,39 @@ export function CategoryAdminList({ onAddCategory }: CategoryAdminListProps) {
     error,
     active,
     filteredActive,
-    searchQuery,
+    renderEmptySearch,
     mutate,
     onAddCategory,
   ]);
 
   const renderDeletedTabContent = useMemo(() => {
     if (isInitialLoading) return <CategoryAdminSkeleton tab="deleted" />;
-    if (error)
-      return <CategoryAdminErrorState error={error} onRetry={mutate} />;
+    if (error) {
+      return (
+        <AdminErrorState
+          error={error}
+          onRetry={mutate}
+          title="Failed to load categories"
+          message={
+            error.detail || "An unexpected error occurred. Please try again."
+          }
+          retryText="Try Again"
+          variant="server"
+        />
+      );
+    }
     if (softDeleted.length === 0) {
-      return <CategoryAdminEmptyState tab="deleted" />;
+      return (
+        <EmptyState
+          icon={FolderTree}
+          title="No soft-deleted categories"
+          description="Categories you delete will appear here so you can restore them."
+          size="md"
+        />
+      );
     }
     if (filteredSoftDeleted.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/50 py-12 px-6 text-center">
-          <p className="text-sm font-semibold text-foreground">
-            No soft-deleted categories matching &ldquo;{searchQuery}&rdquo;
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Try adjusting your search terms or clearing the filter.
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4 text-xs h-8 px-3"
-            onClick={() => setSearchQuery("")}
-          >
-            Clear search
-          </Button>
-        </div>
-      );
+      return renderEmptySearch("soft-deleted categories");
     }
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -379,61 +401,55 @@ export function CategoryAdminList({ onAddCategory }: CategoryAdminListProps) {
         ))}
       </div>
     );
-  }, [isInitialLoading, error, softDeleted, filteredSoftDeleted, searchQuery, mutate]);
+  }, [
+    isInitialLoading,
+    error,
+    softDeleted,
+    filteredSoftDeleted,
+    renderEmptySearch,
+    mutate,
+  ]);
+
+  const tabOptions = useMemo(
+    () =>
+      [
+        {
+          value: TAB_ACTIVE,
+          label: active.length > 0 ? `Active (${active.length})` : "Active",
+        },
+        {
+          value: TAB_DELETED,
+          label:
+            softDeleted.length > 0
+              ? `Soft-deleted (${softDeleted.length})`
+              : "Soft-deleted",
+        },
+      ] as const,
+    [active.length, softDeleted.length],
+  );
 
   return (
     <>
-      <Tabs value={currentTab} onValueChange={handleTabChange}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-          <TabsList>
-            <TabsTrigger value={TAB_ACTIVE}>
-              Active
-              {!isDeletedTab && active.length > 0 && (
-                <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
-                  {active.length}
-                </span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value={TAB_DELETED}>
-              Soft-deleted
-              {isDeletedTab && softDeleted.length > 0 && (
-                <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
-                  {softDeleted.length}
-                </span>
-              )}
-            </TabsTrigger>
-          </TabsList>
+      <DataTableToolbar className="mb-5 rounded-2xl border-2 border-border">
+        <DataTableFilterPills
+          options={tabOptions}
+          value={currentTab}
+          onChange={handleTabChange}
+          ariaLabel="Filter categories by status"
+          mode="tablist"
+        />
 
-          {/* Search filter input */}
-          <div className="relative w-full sm:w-64">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
-              aria-hidden="true"
-            />
-            <Input
-              type="text"
-              placeholder="Search categories…"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 pl-9 pr-8 text-xs"
-              aria-label="Search categories by name or slug"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                aria-label="Clear search query"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
+        <DataTableSearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search categories…"
+          ariaLabel="Search categories by name or slug"
+          clearAriaLabel="Clear search query"
+          className="sm:w-72"
+        />
+      </DataTableToolbar>
 
-        <TabsContent value={TAB_ACTIVE}>{renderActiveTabContent}</TabsContent>
-        <TabsContent value={TAB_DELETED}>{renderDeletedTabContent}</TabsContent>
-      </Tabs>
+      {isDeletedTab ? renderDeletedTabContent : renderActiveTabContent}
 
       {/* Edit dialog */}
       <CategoryEditDialog

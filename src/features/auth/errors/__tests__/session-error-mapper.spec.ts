@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
+
 import {
-  mapSessionError,
-  isAlreadyRevoked,
-  isCurrentRevoked,
-  isAuthTerminalSessionError,
-  isSessionErrorRetryable,
-  isSessionConflict,
-  type SessionErrorInput,
-  type SessionErrorTarget,
-} from "../session-error-mapper";
-import {
-  AUTH_SESSION_NOT_FOUND,
   AUTH_INVALID_TOKEN,
   AUTH_RESOURCE_CONFLICT,
+  AUTH_SESSION_NOT_FOUND,
+  isAlreadyRevoked,
+  isAuthTerminalSessionError,
+  isCurrentRevoked,
+  isSessionConflict,
+  isSessionErrorRetryable,
+  mapSessionError,
   SESSION_RECOVERYABLE_STATUSES,
-} from "../auth-error-codes";
+} from "@/features/auth/errors/auth-errors";
+
+import type {
+  SessionErrorInput,
+  SessionErrorTarget,
+} from "@/features/auth/errors/auth-errors";
 
 describe("mapSessionError — AUTH_SESSION_NOT_FOUND", () => {
   it('classifies AUTH_SESSION_NOT_FOUND on target "other" as already_revoked', () => {

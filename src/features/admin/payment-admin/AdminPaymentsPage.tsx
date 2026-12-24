@@ -8,13 +8,13 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  Search,
   Undo2,
 } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
 import {
   PAYMENT_QUERY_KEYS,
   PaymentStatusBadge,
@@ -27,7 +27,15 @@ import {
 } from "@/features/payments";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import {
+  DATA_TABLE_TBODY_CLASS,
+  DATA_TABLE_THEAD_ROW_CLASS,
+  DATA_TABLE_TR_CLASS,
+  DataTableContainer,
+  DataTableFilterPills,
+  DataTableSearchInput,
+  DataTableToolbar,
+} from "@/components/ui/DataTableShell";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +46,7 @@ import {
 } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/Textarea";
 
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
@@ -48,11 +57,13 @@ import type {
   PaymentRefund,
 } from "@/features/payments";
 
+type PaymentFilterValue = "all" | PaymentOrderStatus;
+
 const STATUS_FILTERS: ReadonlyArray<{
   label: string;
-  value: PaymentOrderStatus | undefined;
+  value: PaymentFilterValue;
 }> = [
-  { label: "All", value: undefined },
+  { label: "All", value: "all" },
   { label: "Requires Review", value: "requires_review" },
   { label: "Fulfillment Failed", value: "fulfillment_failed" },
   { label: "Pending", value: "pending" },
@@ -64,9 +75,7 @@ export function AdminPaymentsPage(): React.ReactElement {
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const [statusFilter, setStatusFilter] = useState<
-    PaymentOrderStatus | undefined
-  >(undefined);
+  const [statusFilter, setStatusFilter] = useState<PaymentFilterValue>("all");
   const [orderCodeSearch, setOrderCodeSearch] = useState<string>("");
   const [refundOrder, setRefundOrder] = useState<PaymentOrderSummary | null>(
     null,
@@ -76,6 +85,9 @@ export function AdminPaymentsPage(): React.ReactElement {
   const [activeRefund, setActiveRefund] = useState<PaymentRefund | null>(null);
   const [bankReference, setBankReference] = useState<string>("");
 
+  const activeStatusParam: PaymentOrderStatus | undefined =
+    statusFilter === "all" ? undefined : statusFilter;
+
   const parsedOrderCode =
     orderCodeSearch.trim().length > 0 && /^\d+$/.test(orderCodeSearch.trim())
       ? Number(orderCodeSearch.trim())
@@ -83,12 +95,12 @@ export function AdminPaymentsPage(): React.ReactElement {
 
   const ordersQuery = useQuery({
     queryKey: PAYMENT_QUERY_KEYS.adminOrders({
-      status: statusFilter,
+      status: activeStatusParam,
       providerOrderCode: parsedOrderCode,
     }),
     queryFn: () =>
       adminListPaymentOrders({
-        status: statusFilter,
+        status: activeStatusParam,
         providerOrderCode: parsedOrderCode,
         limit: 30,
       }),
@@ -181,9 +193,9 @@ export function AdminPaymentsPage(): React.ReactElement {
       data-testid="admin-payments-page"
     >
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
-            <CreditCard className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+            <CreditCard className="h-5 w-5 stroke-[2.25]" aria-hidden="true" />
           </div>
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
@@ -195,6 +207,7 @@ export function AdminPaymentsPage(): React.ReactElement {
           type="button"
           variant="outline"
           size="sm"
+          className="rounded-full"
           onClick={() => void ordersQuery.refetch()}
         >
           <RefreshCw className="h-4 w-4 mr-1.5" aria-hidden="true" />
@@ -202,154 +215,198 @@ export function AdminPaymentsPage(): React.ReactElement {
         </Button>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by order status">
-          {STATUS_FILTERS.map((filter) => {
-            const active = statusFilter === filter.value;
-            return (
-              <Button
-                key={filter.label}
-                type="button"
-                size="sm"
-                variant={active ? "default" : "outline"}
-                className="rounded-full"
-                onClick={() => setStatusFilter(filter.value)}
-              >
-                {filter.label}
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full sm:w-64">
-          <Search
-            className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
-            aria-hidden="true"
+      <DataTableContainer>
+        <DataTableToolbar>
+          <DataTableFilterPills
+            options={STATUS_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            ariaLabel="Filter by order status"
           />
-          <Input
+          <DataTableSearchInput
             value={orderCodeSearch}
-            onChange={(e) => setOrderCodeSearch(e.target.value)}
+            onChange={setOrderCodeSearch}
             placeholder="Search PayOS orderCode…"
-            className="pl-9 font-mono text-xs"
-            aria-label="Search by PayOS numeric orderCode"
+            ariaLabel="Search by PayOS numeric orderCode"
           />
-        </div>
-      </div>
+        </DataTableToolbar>
 
-      {ordersQuery.isLoading ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((idx) => (
-            <div
-              key={idx}
-              className="h-16 rounded-xl border bg-muted/40 animate-pulse"
-            />
-          ))}
-        </div>
-      ) : ordersQuery.isError ? (
-        <Card className="rounded-xl border bg-card p-6 flex items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            Couldn&apos;t load payment orders.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void ordersQuery.refetch()}
-          >
-            Retry
-          </Button>
-        </Card>
-      ) : orders.length === 0 ? (
-        <Card className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
-          No payment orders match the current filter.
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {orders.map((order) => {
-            const canRetry =
-              order.status === "fulfillment_failed" ||
-              order.status === "requires_review";
-            const canRefund =
-              order.status === "fulfilled" ||
-              order.status === "partially_refunded" ||
-              order.status === "fulfillment_failed" ||
-              order.status === "requires_review";
-
-            return (
-              <Card
-                key={order.orderId}
-                className="rounded-xl border bg-card p-4 flex flex-wrap items-center justify-between gap-4"
+        {ordersQuery.isLoading ? (
+          <div className="divide-y-2 divide-border/15">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between gap-4 px-5 py-4"
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-foreground">
-                      #{order.orderId.slice(0, 8)}
-                    </span>
-                    <PaymentStatusBadge status={order.status} />
-                    <span className="text-sm font-medium text-foreground">
-                      {order.productName}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground font-mono">
-                    User: {order.userId.slice(0, 8)} &middot;{" "}
-                    {formatMinorCurrency(order.amountMinor, order.currency)}
-                    {order.refundedAmountMinor > 0
-                      ? ` (Refunded: ${formatMinorCurrency(order.refundedAmountMinor, order.currency)})`
-                      : ""}
-                    {" · "}
-                    {new Date(order.createdAt).toLocaleString()}
-                  </p>
-                  {order.failureReason ? (
-                    <p className="text-xs text-amber-700 dark:text-amber-400 font-mono">
-                      Reason: {order.failureReason}
-                    </p>
-                  ) : null}
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-44" />
+                  <Skeleton className="h-3.5 w-60" />
                 </div>
+                <Skeleton className="h-8 w-28 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ) : ordersQuery.isError ? (
+          <AdminErrorState
+            error={
+              ordersQuery.error instanceof Error
+                ? ordersQuery.error
+                : new Error("Couldn't load payment orders.")
+            }
+            title="Couldn't load payment orders"
+            retryText="Retry"
+            onRetry={() => void ordersQuery.refetch()}
+            className="p-6"
+          />
+        ) : orders.length === 0 ? (
+          <div className="px-6 py-12 text-center text-sm font-medium text-muted-foreground">
+            No payment orders match the current filter.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className={DATA_TABLE_THEAD_ROW_CLASS}>
+                  <th scope="col" className="px-5 py-3">
+                    Order / Plan
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Amount
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Date
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Status
+                  </th>
+                  <th scope="col" className="px-5 py-3 text-right">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className={DATA_TABLE_TBODY_CLASS}>
+                {orders.map((order) => {
+                  const canRetry =
+                    order.status === "fulfillment_failed" ||
+                    order.status === "requires_review";
+                  const canRefund =
+                    order.status === "fulfilled" ||
+                    order.status === "partially_refunded" ||
+                    order.status === "fulfillment_failed" ||
+                    order.status === "requires_review";
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={reconcileMutation.isPending}
-                    onClick={() => reconcileMutation.mutate(order.orderId)}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                    Sync PayOS
-                  </Button>
+                  return (
+                    <tr key={order.orderId} className={DATA_TABLE_TR_CLASS}>
+                      <td className="px-5 py-4 align-top">
+                        <div className="space-y-1 min-w-[200px]">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-foreground">
+                              {order.productName}
+                            </span>
+                            <span className="font-mono text-xs text-muted-foreground">
+                              #{order.orderId.slice(0, 8)}
+                            </span>
+                          </div>
+                          <p className="font-mono text-xs text-muted-foreground">
+                            User: {order.userId.slice(0, 8)}
+                          </p>
+                          {order.failureReason ? (
+                            <p className="mt-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-800 dark:text-amber-300 max-w-md break-words">
+                              Reason: {order.failureReason}
+                            </p>
+                          ) : null}
+                        </div>
+                      </td>
 
-                  {canRetry ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={retryFulfillmentMutation.isPending}
-                      onClick={() =>
-                        retryFulfillmentMutation.mutate(order.orderId)
-                      }
-                    >
-                      <RotateCcw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                      Retry Fulfillment
-                    </Button>
-                  ) : null}
+                      <td className="px-4 py-4 align-top whitespace-nowrap">
+                        <span className="font-mono text-sm font-extrabold tabular-nums text-brand">
+                          {formatMinorCurrency(
+                            order.amountMinor,
+                            order.currency,
+                          )}
+                        </span>
+                        {order.refundedAmountMinor > 0 ? (
+                          <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+                            Refunded:{" "}
+                            {formatMinorCurrency(
+                              order.refundedAmountMinor,
+                              order.currency,
+                            )}
+                          </p>
+                        ) : null}
+                      </td>
 
-                  {canRefund ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => openRefundDialog(order)}
-                    >
-                      <Undo2 className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                      Refund
-                    </Button>
-                  ) : null}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                      <td className="px-4 py-4 align-top whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+                        {new Date(order.createdAt).toLocaleString()}
+                      </td>
+
+                      <td className="px-4 py-4 align-top whitespace-nowrap">
+                        <PaymentStatusBadge status={order.status} />
+                      </td>
+
+                      <td className="px-5 py-4 align-top text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full h-8 px-3 text-xs"
+                            disabled={reconcileMutation.isPending}
+                            onClick={() =>
+                              reconcileMutation.mutate(order.orderId)
+                            }
+                          >
+                            <RefreshCw
+                              className="h-3.5 w-3.5 mr-1"
+                              aria-hidden="true"
+                            />
+                            Sync PayOS
+                          </Button>
+
+                          {canRetry ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="rounded-full h-8 px-3 text-xs"
+                              disabled={retryFulfillmentMutation.isPending}
+                              onClick={() =>
+                                retryFulfillmentMutation.mutate(order.orderId)
+                              }
+                            >
+                              <RotateCcw
+                                className="h-3.5 w-3.5 mr-1"
+                                aria-hidden="true"
+                              />
+                              Retry Fulfillment
+                            </Button>
+                          ) : null}
+
+                          {canRefund ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="rounded-full h-8 px-3 text-xs"
+                              onClick={() => openRefundDialog(order)}
+                            >
+                              <Undo2
+                                className="h-3.5 w-3.5 mr-1"
+                                aria-hidden="true"
+                              />
+                              Refund
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </DataTableContainer>
 
       <Dialog
         open={refundOrder !== null}

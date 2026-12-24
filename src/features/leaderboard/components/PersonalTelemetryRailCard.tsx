@@ -100,10 +100,10 @@ export const PersonalTelemetryRailCard = memo(
       return (
         <section
           aria-label="Personal ranking telemetry"
-          className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
+          className="rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm space-y-4"
         >
           <div className="space-y-1.5">
-            <h2 className="text-base font-bold tracking-tight text-foreground">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground">
               Track Your Standing
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -113,7 +113,7 @@ export const PersonalTelemetryRailCard = memo(
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg border border-border/60 bg-muted/30 p-3 space-y-1">
+            <div className="rounded-xl border-2 border-border bg-accent p-3 space-y-1">
               <Target
                 className="h-4 w-4 text-brand"
                 aria-hidden="true"
@@ -207,17 +207,17 @@ export const PersonalTelemetryRailCard = memo(
       <section
         aria-label="Personal ranking telemetry"
         data-testid="leaderboard-personal-standing"
-        className="rounded-xl border border-border bg-card overflow-hidden shadow-xs"
+        className="rounded-2xl border-2 border-border bg-card overflow-hidden brutal-shadow-sm"
       >
-        <div className="border-b border-border/70 bg-brand/5 p-4 sm:p-5 space-y-4">
+        <div className="border-b-2 border-border bg-accent/55 p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="font-display text-base font-extrabold text-foreground">
                   {PERIOD_STANDING_LABEL[period]}
                 </h2>
                 {statusBadge ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
+                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-border bg-brutal-yellow px-2.5 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground">
                     {badges?.isRisingStar ? (
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                     ) : null}

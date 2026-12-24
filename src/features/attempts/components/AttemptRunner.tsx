@@ -213,7 +213,7 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
         </div>
         <Progress
           value={totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0}
-          className="h-2 w-full bg-muted [&_[data-slot=progress-indicator]]:bg-primary"
+          className="h-2 w-full bg-muted [&_[data-slot=progress-indicator]]:bg-brand"
         />
       </div>
 
@@ -221,9 +221,9 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
       {totalQuestions > 1 && (
         <nav
           aria-label="Question Navigator"
-          className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-xl bg-card border border-border/80 shadow-xs"
+          className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-secondary/40 p-3"
         >
-          <span className="text-xs font-mono text-muted-foreground mr-1 hidden sm:inline">
+          <span className="mr-1 hidden font-mono text-xs text-muted-foreground sm:inline">
             Questions:
           </span>
           {runner.questions.map((q, idx) => {
@@ -237,14 +237,15 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
                   setActiveQuestionIndex(idx);
                 }}
                 className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-md font-mono text-xs transition-all cursor-pointer",
-                  isActive && "ring-2 ring-brand bg-brand text-white font-bold",
+                  "flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs transition-colors cursor-pointer",
+                  isActive &&
+                    "border border-brand bg-brand font-bold text-brand-foreground",
                   !isActive &&
                     isAnswered &&
-                    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-medium",
+                    "border border-emerald-500/35 bg-emerald-500/15 font-medium text-emerald-700 dark:text-emerald-300",
                   !isActive &&
                     !isAnswered &&
-                    "bg-muted/50 text-muted-foreground border border-border/70 hover:bg-muted",
+                    "border border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",
                 )}
                 aria-label={`Question ${idx + 1}${isAnswered ? " (Answered)" : ""}`}
                 aria-current={isActive ? "step" : undefined}
@@ -254,15 +255,15 @@ export function AttemptRunner(props: AttemptRunnerProps): React.ReactElement {
             );
           })}
           <div className="ml-auto hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-            <span className="font-mono bg-muted px-1.5 py-0.5 rounded border border-border text-xs">
+            <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px]">
               1-4
             </span>
             <span>Pick</span>
-            <span className="font-mono bg-muted px-1.5 py-0.5 rounded border border-border text-xs">
+            <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px]">
               ←/→
             </span>
             <span>Nav</span>
-            <span className="font-mono bg-muted px-1.5 py-0.5 rounded border border-border text-xs">
+            <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px]">
               ↵
             </span>
             <span>Next</span>
@@ -370,12 +371,12 @@ function AttemptRunnerActiveQuestion({
             disabled={safeIndex === 0}
             onClick={onPrevious}
             data-testid="attempt-runner-previous"
-            className="rounded-xl px-5 cursor-pointer"
+            className="rounded-full px-5 cursor-pointer"
           >
             Previous
           </Button>
 
-          <span className="text-xs font-mono text-muted-foreground">
+          <span className="text-xs font-mono tabular-nums text-muted-foreground">
             {safeIndex + 1} / {total}
           </span>
 
@@ -386,7 +387,7 @@ function AttemptRunnerActiveQuestion({
             disabled={safeIndex >= total - 1}
             onClick={onNext}
             data-testid="attempt-runner-next"
-            className="rounded-xl px-5 cursor-pointer"
+            className="rounded-full px-5 cursor-pointer"
           >
             Next
           </Button>

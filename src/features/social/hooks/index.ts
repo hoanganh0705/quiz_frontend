@@ -97,13 +97,6 @@ export type {
   UseUnfriendResult,
 } from "./useUnfriend";
 
-
-export { useFriendRequestInvalidation } from "./useFriendRequestInvalidation";
-
-export { useBlockInvalidation } from "./useBlockInvalidation";
-
-export { useNotificationEventRouter } from "./useNotificationEventRouter";
-
 export {
   __resetActiveTargetUserIdsForTests,
   getActiveTargetUserIds,

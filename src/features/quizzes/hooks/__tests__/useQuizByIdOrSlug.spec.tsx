@@ -123,7 +123,7 @@ describe("useQuizByIdOrSlug — success", () => {
               value: "Paris",
               createdAt: "2026-01-01T00:00:00.000Z",
               isCorrect: true,
-            },
+            } as never,
           ],
         },
       ],

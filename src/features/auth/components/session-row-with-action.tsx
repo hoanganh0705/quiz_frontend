@@ -6,14 +6,15 @@ import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
 import { SessionRow } from "@/features/auth/components/session-row";
-import { useRevokeSession } from "@/features/auth/hooks/use-revoke-session";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
 import {
   isSessionConflict,
   isSessionErrorRetryable,
-} from "@/features/auth/errors/session-error-mapper";
+} from "@/features/auth/errors/auth-errors";
+import { useRevokeSession } from "@/features/auth/hooks/use-revoke-session";
+
 import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/loading-states/ErrorState";
+
 import type { SessionListItemDto } from "@/lib/api";
 
 export interface SessionRowWithActionProps {
@@ -64,19 +65,13 @@ function SessionRowWithActionInner({
     (isSessionErrorRetryable(error.classification) ||
       isSessionConflict(error.classification));
 
-  const bannerCopy = (() => {
+  const bannerMessage = (() => {
     if (!error) return null;
     if (isSessionErrorRetryable(error.classification)) {
-      return {
-        title: COPY_KEYS.sessionList.error.revokeFailed.title,
-        body: COPY_KEYS.sessionList.error.revokeFailed.body,
-      };
+      return "Could not revoke session — Something went wrong while revoking this session. Please try again.";
     }
     if (isSessionConflict(error.classification)) {
-      return {
-        title: COPY_KEYS.sessionList.error.conflict.title,
-        body: COPY_KEYS.sessionList.error.conflict.body,
-      };
+      return "Could not revoke session — This session could not be revoked because of a conflict. Please refresh and try again.";
     }
     return null;
   })();
@@ -91,11 +86,9 @@ function SessionRowWithActionInner({
         pending={pending}
         onRevoke={session.isCurrentSession ? undefined : revoke}
       />
-      {showBanner && bannerCopy && (
+      {showBanner && bannerMessage && (
         <div className="pl-0 pb-3">
-          <InlineError
-            message={`${resolveCopy(bannerCopy.title)} — ${resolveCopy(bannerCopy.body)}`}
-          />
+          <InlineError message={bannerMessage} />
           <Button
             variant="ghost"
             size="sm"

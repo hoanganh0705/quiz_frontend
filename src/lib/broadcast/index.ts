@@ -1,6 +1,7 @@
 export {
-  createBroadcastChannel,
   __resetBroadcastAvailabilityForTest,
+  createBroadcastChannel,
+  createTypedEventChannel,
 } from "./create-channel";
 export type {
   BroadcastChannelApi,

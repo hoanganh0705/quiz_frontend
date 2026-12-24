@@ -4,17 +4,7 @@ import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Loader2, RefreshCw } from "lucide-react";
 
-import { cn } from "@/shared/utils/merge-class-names";
-
-import {
-  useChangePassword,
-  type ChangePasswordFieldErrors,
-  type UseChangePasswordDeps,
-} from "@/features/auth/hooks/use-change-password";
-import {
-  COPY_KEYS as PASSWORD_COPY_KEYS,
-  resolveCopy as resolvePasswordCopy,
-} from "@/features/auth/copy/password-copy";
+import { useChangePassword } from "@/features/auth/hooks/use-change-password";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -27,17 +17,34 @@ import {
 import { Label } from "@/components/ui/Label";
 import { InlineError } from "@/components/ui/loading-states/ErrorState";
 
+import { cn } from "@/shared/utils/merge-class-names";
+
 import { ChangePasswordSuccessBanner } from "./change-password-success-banner";
 import { PasswordInput } from "./password-input";
 import { PasswordStrengthMeter } from "./password-strength-meter";
 
+import type {
+  ChangePasswordFieldErrors,
+  UseChangePasswordDeps,
+} from "@/features/auth/hooks/use-change-password";
+
 export interface ChangePasswordCardProps {
   hookDeps?: UseChangePasswordDeps;
-
   onCollapseAfterSuccess?: () => void;
 }
 
 type FieldName = "currentPassword" | "newPassword" | "confirmPassword";
+
+const FIELD_ERROR_MESSAGES: Record<string, string> = {
+  invalidCurrent: "Current password is incorrect",
+  reuse: "Choose a password you haven’t used before",
+  mismatch: "Passwords do not match",
+  weak: "Choose a stronger password",
+  equalToCurrent:
+    "Your new password must be different from your current password",
+  required: "This field is required",
+  tooShort: "Use at least 8 characters",
+};
 
 function ChangePasswordCardInner({
   hookDeps,
@@ -120,28 +127,10 @@ function ChangePasswordCardInner({
 
   const errorFor = (field: FieldName): string | null => {
     const err = serverFieldErrors?.[field];
-    if (err) {
-      return resolveFieldErrorKey(field, err);
-    }
-    return null;
-  };
-
-  const resolveFieldErrorKey = (field: FieldName, key: string): string => {
-    const KEY_MAP: Record<string, string> = {
-      invalidCurrent: PASSWORD_COPY_KEYS.password.errors.invalidCurrent,
-      reuse: PASSWORD_COPY_KEYS.password.errors.reuse,
-      mismatch: PASSWORD_COPY_KEYS.password.errors.mismatch,
-      weak: PASSWORD_COPY_KEYS.password.errors.weak,
-      equalToCurrent: PASSWORD_COPY_KEYS.password.errors.equalToCurrent,
-      required: PASSWORD_COPY_KEYS.password.errors.required,
-      tooShort: PASSWORD_COPY_KEYS.password.errors.tooShort,
-    };
-    void field;
-    return resolvePasswordCopy(KEY_MAP[key] ?? key);
+    return err ? (FIELD_ERROR_MESSAGES[err] ?? err) : null;
   };
 
   const showStrengthMeter = newPassword.length > 0;
-
   const submitDisabled =
     status === "pending" ||
     !currentPassword ||
@@ -155,11 +144,11 @@ function ChangePasswordCardInner({
   const classificationKind = error?.classification.kind;
   const bannerCopy =
     classificationKind === "conflict"
-      ? resolvePasswordCopy(PASSWORD_COPY_KEYS.password.error.conflict)
+      ? "This account cannot change its password here. Use the recovery link below to set one up."
       : classificationKind === "auth_terminal"
-        ? resolvePasswordCopy(PASSWORD_COPY_KEYS.password.error.authTerminal)
+        ? "Your session has expired. Please sign in again."
         : classificationKind === "retryable"
-          ? resolvePasswordCopy(PASSWORD_COPY_KEYS.password.error.retryable)
+          ? "We could not change your password. Please try again."
           : null;
 
   return (
@@ -169,15 +158,10 @@ function ChangePasswordCardInner({
       className="mt-6"
     >
       <CardHeader>
-        <CardTitle className="text-xl">
-          {resolvePasswordCopy(
-            PASSWORD_COPY_KEYS.password.changePassword.title,
-          )}
-        </CardTitle>
+        <CardTitle className="text-xl">Change password</CardTitle>
         <CardDescription>
-          {resolvePasswordCopy(
-            PASSWORD_COPY_KEYS.password.changePassword.subtitle,
-          )}
+          Choose a new password for your account. You will stay signed in on
+          this device, but every other session will be signed out.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -193,32 +177,21 @@ function ChangePasswordCardInner({
           aria-busy={status === "pending"}
           data-testid="change-password-form"
         >
-          {/* ─── Current password field ─────────────────────────────── */}
           <div className="space-y-2">
             <Label htmlFor={currentFieldId} className="text-sm font-medium">
-              {resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.currentLabel,
-              )}
+              Current password
             </Label>
             <PasswordInput
               id={currentFieldId}
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.currentPlaceholder,
-              )}
+              placeholder="Enter your current password"
               disabled={status === "pending"}
               aria-invalid={Boolean(currentFieldError)}
               aria-describedby={
                 currentFieldError ? `${currentFieldId}-error` : undefined
               }
-              revealLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.reveal,
-              )}
-              hideLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.hide,
-              )}
               toggleTestId="change-password-current-reveal"
               iconClassName="w-4 h-4"
               toggleClassName="right-2"
@@ -240,32 +213,21 @@ function ChangePasswordCardInner({
             )}
           </div>
 
-          {/* ─── New password field ─────────────────────────────────── */}
           <div className="space-y-2">
             <Label htmlFor={newFieldId} className="text-sm font-medium">
-              {resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.newLabel,
-              )}
+              New password
             </Label>
             <PasswordInput
               id={newFieldId}
               autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.newPlaceholder,
-              )}
+              placeholder="Enter a new password"
               disabled={status === "pending"}
               aria-invalid={Boolean(newFieldError)}
               aria-describedby={
                 newFieldError ? `${newFieldId}-error` : undefined
               }
-              revealLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.reveal,
-              )}
-              hideLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.hide,
-              )}
               toggleTestId="change-password-new-reveal"
               iconClassName="w-4 h-4"
               toggleClassName="right-2"
@@ -291,55 +253,38 @@ function ChangePasswordCardInner({
                 className="mt-2"
                 testId="change-password-strength"
                 labelTestId="change-password-strength-label"
-                heading={resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.strength.heading,
-                )}
-                requirementsCopy={resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.strength.requirements,
-                )}
+                heading="Password strength"
+                requirementsCopy="Use at least 8 characters, with uppercase, numbers, and symbols."
                 labelResolver={(score) =>
-                  resolvePasswordCopy(
-                    score >= 4
-                      ? PASSWORD_COPY_KEYS.password.strength.strong
-                      : score === 3
-                        ? PASSWORD_COPY_KEYS.password.strength.good
-                        : score === 2
-                          ? PASSWORD_COPY_KEYS.password.strength.fair
-                          : score === 1
-                            ? PASSWORD_COPY_KEYS.password.strength.weak
-                            : PASSWORD_COPY_KEYS.password.strength.tooWeak,
-                  )
+                  score >= 4
+                    ? "Strong"
+                    : score === 3
+                      ? "Good"
+                      : score === 2
+                        ? "Fair"
+                        : score === 1
+                          ? "Weak"
+                          : "Too weak"
                 }
               />
             )}
           </div>
 
-          {/* ─── Confirm new password field ─────────────────────────── */}
           <div className="space-y-2">
             <Label htmlFor={confirmFieldId} className="text-sm font-medium">
-              {resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.confirmLabel,
-              )}
+              Confirm new password
             </Label>
             <PasswordInput
               id={confirmFieldId}
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.confirmPlaceholder,
-              )}
+              placeholder="Re-enter your new password"
               disabled={status === "pending"}
               aria-invalid={Boolean(confirmFieldError)}
               aria-describedby={
                 confirmFieldError ? `${confirmFieldId}-error` : undefined
               }
-              revealLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.reveal,
-              )}
-              hideLabel={resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.hide,
-              )}
               toggleTestId="change-password-confirm-reveal"
               iconClassName="w-4 h-4"
               toggleClassName="right-2"
@@ -390,11 +335,7 @@ function ChangePasswordCardInner({
             !currentFieldError &&
             !newFieldError &&
             !confirmFieldError && (
-              <InlineError
-                message={resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.error.generic,
-                )}
-              />
+              <InlineError message="We could not change your password. Please try again." />
             )}
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 border-t border-border">
@@ -403,9 +344,7 @@ function ChangePasswordCardInner({
               className="text-sm text-default hover:underline"
               data-testid="change-password-forgot-link"
             >
-              {resolvePasswordCopy(
-                PASSWORD_COPY_KEYS.password.changePassword.forgotLink,
-              )}
+              Forgot your password?
             </a>
             <div className="flex gap-2">
               <Button
@@ -415,9 +354,7 @@ function ChangePasswordCardInner({
                 disabled={status === "pending"}
                 data-testid="change-password-cancel"
               >
-                {resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.changePassword.cancel,
-                )}
+                Cancel
               </Button>
               <Button
                 type="submit"
@@ -427,9 +364,7 @@ function ChangePasswordCardInner({
                 {status === "pending" && (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 )}
-                {resolvePasswordCopy(
-                  PASSWORD_COPY_KEYS.password.changePassword.submit,
-                )}
+                Change password
               </Button>
             </div>
           </div>

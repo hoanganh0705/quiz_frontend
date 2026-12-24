@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, Inbox, EyeOff } from "lucide-react";
+import { EyeOff, Inbox } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/Skeleton";
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
+
 import { EmptyState } from "@/components/ui/EmptyState";
-import { RequestIdBanner } from "@/features/admin/components/RequestIdBanner";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import type { ApiError } from "@/lib/api/core/ApiError";
 
@@ -119,32 +120,17 @@ export function CommentReportErrorState({
   error,
   onRetry,
   className,
-}: CommentReportErrorStateProps): React.ReactElement {
+}: CommentReportErrorStateProps): React.ReactElement | null {
   return (
-    <div
-      role="alert"
+    <AdminErrorState
+      error={error}
+      onRetry={onRetry}
+      title="Could not load comment reports"
+      message="The comment-reports feed did not respond. Copy the request id and retry, or refresh the page."
+      retryText="Retry"
       className={className}
       data-testid="comment-report-error-state"
-    >
-      <EmptyState
-        icon={AlertTriangle}
-        title="Could not load comment reports"
-        description="The comment-reports feed did not respond. Copy the request id and retry, or refresh the page."
-        actions={
-          typeof onRetry === "function"
-            ? [
-                {
-                  label: "Retry",
-                  onClick: onRetry,
-                },
-              ]
-            : undefined
-        }
-      />
-      <div className="mx-auto mt-3 max-w-sm">
-        <RequestIdBanner error={error} />
-      </div>
-    </div>
+    />
   );
 }
 

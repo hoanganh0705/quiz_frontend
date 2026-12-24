@@ -1,12 +1,23 @@
-import {
-  ApiError,
-  customInstance,
-  getAttempts,
-  getUsers,
-  unwrapEnvelope,
-} from "@/lib/api";
+import { ApiError, customInstance, unwrapEnvelope } from "@/lib/api";
 import { inspectEnvelope } from "@/lib/api/core/unwrap";
+import {
+  attemptControllerAbandonAttempt,
+  attemptControllerCompleteAttempt,
+  attemptControllerGetAttemptAnswers,
+  attemptControllerGetAttemptById,
+  attemptControllerGetAttemptReview,
+  attemptControllerListMyAttempts,
+  attemptControllerStartAttempt,
+  attemptControllerSubmitAnswer,
+  attemptControllerWithdrawAnswer,
+} from "@/lib/api/generated/hooks/attempts/attempts";
+import { quizHistoryControllerGetMyQuizHistoryStats } from "@/lib/api/generated/hooks/users/users";
 
+import type {
+  CheckMissedQuestionPayload,
+  CheckMissedQuestionResponse,
+  PracticeMissedQuestionsResponse,
+} from "@/features/attempts/types/practice-missed.types";
 import type {
   AttemptControllerListMyAttemptsParams,
   AttemptReviewResponseDto,
@@ -16,22 +27,34 @@ import type {
   SubmitAnswerDto,
   UserAttemptStatsResponseDto,
 } from "@/lib/api/generated/schemas";
-import type {
-  CheckMissedQuestionPayload,
-  CheckMissedQuestionResponse,
-  PracticeMissedQuestionsResponse,
-} from "@/features/attempts/types/practice-missed.types";
-import type {
-  AttemptControllerAbandonAttemptResult,
-  AttemptControllerCompleteAttemptResult,
-  AttemptControllerGetAttemptAnswersResult,
-  AttemptControllerGetAttemptByIdResult,
-  AttemptControllerGetAttemptReviewResult,
-  AttemptControllerListMyAttemptsResult,
-  AttemptControllerStartAttemptResult,
-  AttemptControllerSubmitAnswerResult,
-  AttemptControllerWithdrawAnswerResult,
-} from "@/lib/api/generated/attempts/attempts";
+
+export type AttemptControllerStartAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerStartAttempt>
+>;
+export type AttemptControllerGetAttemptByIdResult = Awaited<
+  ReturnType<typeof attemptControllerGetAttemptById>
+>;
+export type AttemptControllerSubmitAnswerResult = Awaited<
+  ReturnType<typeof attemptControllerSubmitAnswer>
+>;
+export type AttemptControllerGetAttemptAnswersResult = Awaited<
+  ReturnType<typeof attemptControllerGetAttemptAnswers>
+>;
+export type AttemptControllerWithdrawAnswerResult = Awaited<
+  ReturnType<typeof attemptControllerWithdrawAnswer>
+>;
+export type AttemptControllerAbandonAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerAbandonAttempt>
+>;
+export type AttemptControllerCompleteAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerCompleteAttempt>
+>;
+export type AttemptControllerListMyAttemptsResult = Awaited<
+  ReturnType<typeof attemptControllerListMyAttempts>
+>;
+export type AttemptControllerGetAttemptReviewResult = Awaited<
+  ReturnType<typeof attemptControllerGetAttemptReview>
+>;
 
 export type ListMyAttemptsParams = AttemptControllerListMyAttemptsParams;
 
@@ -46,43 +69,37 @@ export type SubmitAnswerResultDto = AttemptControllerSubmitAnswerResult;
 export type WithdrawAnswerResultDto = AttemptControllerWithdrawAnswerResult;
 
 export async function startAttempt(quizId: string, payload: StartAttemptDto) {
-  const sdk = getAttempts();
-  return sdk.attemptControllerStartAttempt(quizId, payload);
+  return attemptControllerStartAttempt(quizId, payload);
 }
 
 export async function getAttempt(attemptId: string): Promise<AttemptDto> {
-  const sdk = getAttempts();
-  return sdk.attemptControllerGetAttemptById(attemptId);
+  return attemptControllerGetAttemptById(attemptId);
 }
 
 export async function submitAnswer(
   attemptId: string,
   payload: SubmitAnswerDto,
 ): Promise<SubmitAnswerResultDto> {
-  const sdk = getAttempts();
-  return sdk.attemptControllerSubmitAnswer(attemptId, payload);
+  return attemptControllerSubmitAnswer(attemptId, payload);
 }
 
 export async function withdrawAnswer(
   attemptId: string,
   questionId: string,
 ): Promise<WithdrawAnswerResultDto> {
-  const sdk = getAttempts();
-  return sdk.attemptControllerWithdrawAnswer(attemptId, questionId);
+  return attemptControllerWithdrawAnswer(attemptId, questionId);
 }
 
 export async function abandonAttempt(
   attemptId: string,
 ): Promise<AbandonAttemptDto> {
-  const sdk = getAttempts();
-  return sdk.attemptControllerAbandonAttempt(attemptId);
+  return attemptControllerAbandonAttempt(attemptId);
 }
 
 export async function completeAttempt(
   attemptId: string,
 ): Promise<CompleteAttemptResponseDto> {
-  const sdk = getAttempts();
-  const wire = await sdk.attemptControllerCompleteAttempt(attemptId);
+  const wire = await attemptControllerCompleteAttempt(attemptId);
   return unwrapEnvelope<CompleteAttemptResponseDto>(
     wire as { data?: CompleteAttemptResponseDto },
     "Complete-attempt response envelope was missing the data field",
@@ -90,13 +107,11 @@ export async function completeAttempt(
 }
 
 export async function listMyAttempts(params?: ListMyAttemptsParams) {
-  const sdk = getAttempts();
-  return sdk.attemptControllerListMyAttempts(params);
+  return attemptControllerListMyAttempts(params);
 }
 
 export async function getMyQuizHistoryStats(): Promise<UserAttemptStatsResponseDto | null> {
-  const sdk = getUsers();
-  const response = await sdk.quizHistoryControllerGetMyQuizHistoryStats();
+  const response = await quizHistoryControllerGetMyQuizHistoryStats();
   const wrapped = response as unknown as {
     data?: UserAttemptStatsResponseDto;
   } & UserAttemptStatsResponseDto;
@@ -104,23 +119,20 @@ export async function getMyQuizHistoryStats(): Promise<UserAttemptStatsResponseD
 }
 
 export async function getAttemptReview(attemptId: string) {
-  const sdk = getAttempts();
-  return sdk.attemptControllerGetAttemptReview(attemptId);
+  return attemptControllerGetAttemptReview(attemptId);
 }
 
 export async function getAttemptAnswers(
   attemptId: string,
 ): Promise<AttemptAnswersDto> {
-  const sdk = getAttempts();
-  return sdk.attemptControllerGetAttemptAnswers(attemptId);
+  return attemptControllerGetAttemptAnswers(attemptId);
 }
 
 export async function getActiveAttempt(
   quizId: string,
 ): Promise<AttemptSummaryResponseDto | null> {
-  const sdk = getAttempts();
   try {
-    const wire = await sdk.attemptControllerListMyAttempts({
+    const wire = await attemptControllerListMyAttempts({
       quizId,
       status: "started",
       limit: 1,
@@ -156,9 +168,8 @@ export async function getActiveAttempt(
 export async function getAttemptResult(
   attemptId: string,
 ): Promise<AttemptReviewResponseDto | null> {
-  const sdk = getAttempts();
   try {
-    const wire = await sdk.attemptControllerGetAttemptReview(attemptId);
+    const wire = await attemptControllerGetAttemptReview(attemptId);
     const unwrapped = inspectEnvelope<AttemptReviewResponseDto>(wire);
     return unwrapped.kind === "envelope" ? (unwrapped.value ?? null) : null;
   } catch (err) {
@@ -200,15 +211,3 @@ export async function checkAttemptMissedQuestion(
     "Check missed question response envelope was missing the data field",
   );
 }
-
-export type {
-  AttemptControllerStartAttemptResult,
-  AttemptControllerGetAttemptByIdResult,
-  AttemptControllerSubmitAnswerResult,
-  AttemptControllerGetAttemptAnswersResult,
-  AttemptControllerWithdrawAnswerResult,
-  AttemptControllerAbandonAttemptResult,
-  AttemptControllerCompleteAttemptResult,
-  AttemptControllerListMyAttemptsResult,
-  AttemptControllerGetAttemptReviewResult,
-};

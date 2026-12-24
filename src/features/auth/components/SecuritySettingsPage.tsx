@@ -5,6 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ArrowLeft, Lock } from "lucide-react";
 
+import {
+  isRecentlyVerified,
+  markRecentlyVerified,
+} from "@/lib/auth/verification-flag";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -12,19 +16,10 @@ import { ChangePasswordCard } from "@/features/auth/components/change-password-c
 import { SecuritySummaryCard } from "@/features/auth/components/security-summary-card";
 import { SessionList } from "@/features/auth/components/session-list";
 import { VerifyPasswordModal } from "@/features/auth/components/verify-password-modal";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/security-copy";
 import { useActiveSessions } from "@/features/auth/hooks/use-active-sessions";
 import { defaultChangePasswordDeps } from "@/features/auth/hooks/use-change-password";
 import { useRevokeOtherSessions } from "@/features/auth/hooks/use-revoke-other-sessions";
 import { useSecurityDashboard } from "@/features/auth/hooks/use-security-dashboard";
-import {
-  COPY_KEYS as PASSWORD_COPY_KEYS,
-  resolveCopy as resolvePasswordCopy,
-} from "@/features/auth/copy/password-copy";
-import {
-  isRecentlyVerified,
-  markRecentlyVerified,
-} from "@/lib/auth/verification-flag";
 
 import {
   AlertDialog,
@@ -195,7 +190,7 @@ export default function SecuritySettingsPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-            {resolveCopy(COPY_KEYS.dashboard.title)}
+            Security
           </h1>
         </div>
 
@@ -212,7 +207,7 @@ export default function SecuritySettingsPage() {
       </header>
 
       <section
-        aria-label={resolveCopy(COPY_KEYS.dashboard.title)}
+        aria-label="Security"
         data-testid="security-dashboard-slot"
       >
         <SecuritySummaryCard
@@ -225,9 +220,7 @@ export default function SecuritySettingsPage() {
 
       {showChangePasswordCta && (
         <section
-          aria-label={resolvePasswordCopy(
-            PASSWORD_COPY_KEYS.password.changePassword.title,
-          )}
+          aria-label="Change password"
           data-testid="change-password-cta-slot"
         >
           <Button
@@ -238,18 +231,14 @@ export default function SecuritySettingsPage() {
             data-testid="change-password-cta"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
-            {resolvePasswordCopy(
-              PASSWORD_COPY_KEYS.password.changePassword.title,
-            )}
+            Change password
           </Button>
         </section>
       )}
 
       {isCardMounted && (
         <section
-          aria-label={resolvePasswordCopy(
-            PASSWORD_COPY_KEYS.password.changePassword.title,
-          )}
+          aria-label="Change password"
           data-testid="change-password-slot"
         >
           <ChangePasswordCard
@@ -260,7 +249,7 @@ export default function SecuritySettingsPage() {
       )}
 
       <section
-        aria-label={resolveCopy(COPY_KEYS.sessionList.title)}
+        aria-label="Active sessions"
         data-testid="security-sessions-slot"
       >
         <SessionList
@@ -312,16 +301,15 @@ function RevokeOthersConfirmDialog({
     >
       <AlertDialogContent data-testid="revoke-others-confirm-dialog">
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {resolveCopy(COPY_KEYS.revoke.others.title)}
-          </AlertDialogTitle>
+          <AlertDialogTitle>Revoke all other sessions?</AlertDialogTitle>
           <AlertDialogDescription>
-            {resolveCopy(COPY_KEYS.revoke.others.body)}
+            Every other device or browser signed in to your account will be
+            signed out. You will stay signed in here.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel data-testid="revoke-others-confirm-cancel">
-            {resolveCopy(COPY_KEYS.revoke.others.cancel)}
+            Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
@@ -329,7 +317,7 @@ function RevokeOthersConfirmDialog({
             }}
             data-testid="revoke-others-confirm-action"
           >
-            {resolveCopy(COPY_KEYS.revoke.others.confirm)}
+            Revoke other sessions
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

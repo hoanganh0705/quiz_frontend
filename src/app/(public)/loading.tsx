@@ -1,6 +1,6 @@
 import { PAGE_CONTAINER_CLASS } from "@/shared/layout/constants";
 
-import { HomeHeroSection } from "@/features/quizzes";
+import { HomeHeroSection } from "@/features/quizzes/components/HomeHeroSection";
 import { QuizRailSkeleton } from "@/features/quizzes/components/QuizRailSkeleton";
 import {
   FEATURED_RAIL_LIMIT,

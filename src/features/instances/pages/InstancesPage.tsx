@@ -81,7 +81,7 @@ export function InstancesPage({ className }: InstancesPageProps) {
           <Button
             asChild
             size="sm"
-            className="bg-brand text-brand-foreground hover:bg-brand-hover shadow-sm"
+            className="bg-brand text-brand-foreground hover:bg-brand-hover"
           >
             <Link href="/quizzes">
               <Plus className="mr-1.5 h-4 w-4" />

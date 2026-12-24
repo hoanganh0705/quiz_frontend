@@ -119,7 +119,7 @@ export function FriendsHubPage() {
               Blocked
             </Link>
           </Button>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1 text-xs font-medium backdrop-blur-xs transition-colors hover:border-brand/30">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 py-1 text-xs font-bold">
             <span
               className="h-2 w-2 rounded-full bg-emerald-500"
               aria-hidden="true"
@@ -131,7 +131,7 @@ export function FriendsHubPage() {
           </div>
 
           {incomingRequests.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 backdrop-blur-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow px-3 py-1 text-xs font-extrabold text-sidebar-accent-foreground">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
@@ -144,7 +144,7 @@ export function FriendsHubPage() {
           )}
 
           {outgoingRequests.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs transition-colors hover:border-border">
+            <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-muted px-3 py-1 text-xs font-bold text-foreground">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <span>Sent:</span>
               <span className="font-mono font-bold tabular-nums text-foreground">
@@ -160,14 +160,14 @@ export function FriendsHubPage() {
         {/* Main Content Area: Friends List & Discovery */}
         <div className="lg:col-span-8 space-y-8">
           {/* Card 1: Friends List (Primary Surface) */}
-          <Card className="rounded-xl border bg-card/80 p-5 sm:p-6 backdrop-blur-xs shadow-xs">
+          <Card className="p-5 sm:p-6 gap-0">
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="font-display text-xl font-extrabold tracking-tight">
                     Friends List
                   </h2>
-                  <span className="inline-flex items-center rounded-full bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand font-mono tabular-nums">
+                  <span className="inline-flex items-center rounded-full border-2 border-border bg-brutal-yellow px-2.5 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground font-mono tabular-nums">
                     {friends.length}
                   </span>
                 </div>
@@ -185,11 +185,11 @@ export function FriendsHubPage() {
           </Card>
 
           {/* Card 2: Find Friends (Discovery Surface) */}
-          <Card className="rounded-xl border bg-card/80 p-5 sm:p-6 backdrop-blur-xs shadow-xs">
+          <Card className="p-5 sm:p-6 gap-0">
             <CardHeader className="p-0 pb-4">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2.5">
                 <UserPlus className="h-5 w-5 text-brand" aria-hidden="true" />
-                <h2 className="font-display text-lg font-bold tracking-tight">
+                <h2 className="font-display text-xl font-extrabold tracking-tight">
                   Find Friends
                 </h2>
               </CardTitle>
@@ -245,15 +245,15 @@ export function FriendsHubPage() {
         {/* Companion Sidebar: Friend Requests & Compare Stats */}
         <div className="lg:col-span-4 space-y-8">
           {/* Card 3: Friend Requests (Action & Status Queue) */}
-          <Card className="rounded-xl border bg-card/80 p-5 sm:p-6 backdrop-blur-xs shadow-xs">
+          <Card className="p-5 sm:p-6 gap-0">
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="font-display text-xl font-extrabold tracking-tight">
                     Friend Requests
                   </h2>
                   {incomingRequests.length > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">
+                    <span className="inline-flex items-center rounded-full border-2 border-border bg-brutal-yellow px-2.5 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground font-mono tabular-nums">
                       {incomingRequests.length} new
                     </span>
                   )}
@@ -286,7 +286,7 @@ export function FriendsHubPage() {
           </Card>
 
           {/* Card 4: Compare Stats (Head-to-Head Analytics) */}
-          <Card className="rounded-xl border bg-card/80 p-5 sm:p-6 backdrop-blur-xs shadow-xs">
+          <Card className="rounded-2xl border-2 border-border bg-card p-5 sm:p-6 brutal-shadow-sm">
             <CardHeader className="p-0 pb-4">
               <CardTitle className="flex items-center gap-2">
                 <Swords className="h-5 w-5 text-brand" aria-hidden="true" />
@@ -485,7 +485,7 @@ const SearchResultRow = memo(function SearchResultRow({
   }, [mut]);
 
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-3.5 backdrop-blur-xs transition-colors hover:border-brand/30">
+    <li className="flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card p-3.5 transition-colors hover:bg-accent/30">
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <Avatar className="w-10 h-10 shrink-0 ring-1 ring-border/50">
           <AvatarImage src={coerceAvatarSrc(user.avatarUrl)} alt={name} />
@@ -623,7 +623,7 @@ const RequestRow = memo(function RequestRow({
       : request.requester;
   const name = displayNameOf(subject);
   return (
-    <li className="rounded-xl border border-border bg-card/60 p-3 space-y-2.5 backdrop-blur-xs transition-colors hover:border-brand/20">
+    <li className="rounded-2xl border-2 border-border bg-card p-3 space-y-2.5 transition-colors hover:bg-accent/30">
       <div className="flex items-center gap-2.5 min-w-0">
         <Avatar className="w-8 h-8 shrink-0 ring-1 ring-border/50">
           <AvatarImage src={subject.avatarUrl ?? undefined} alt={name} />
@@ -844,7 +844,7 @@ const FriendRow = memo(function FriendRow({
   const { startConversation, isStarting } = useStartConversation();
 
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-4 backdrop-blur-xs transition-colors hover:border-brand/30">
+    <li className="flex items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card p-4 transition-colors hover:bg-accent/30">
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <Avatar className="w-10 h-10 shrink-0 ring-1 ring-border/50">
           <AvatarImage src={friend.avatarUrl ?? undefined} alt={name} />

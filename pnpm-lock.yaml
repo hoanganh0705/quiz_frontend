@@ -108,9 +108,6 @@ importers:
         specifier: ^5.0.13
         version: 5.0.13(@types/react@19.2.7)(immer@9.0.21)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3))
     devDependencies:
-      '@playwright/test':
-        specifier: ^1.62.0
-        version: 1.62.0
       '@tailwindcss/postcss':
         specifier: ^4.1.18
         version: 4.1.18
@@ -5177,6 +5174,7 @@ snapshots:
   '@playwright/test@1.62.0':
     dependencies:
       playwright: 1.62.0
+    optional: true
 
   '@radix-ui/number@1.1.1': {}
 
@@ -8120,13 +8118,15 @@ snapshots:
 
   picomatch@4.0.3: {}
 
-  playwright-core@1.62.0: {}
+  playwright-core@1.62.0:
+    optional: true
 
   playwright@1.62.0:
     dependencies:
       playwright-core: 1.62.0
     optionalDependencies:
       fsevents: 2.3.2
+    optional: true
 
   pngjs@5.0.0: {}
 

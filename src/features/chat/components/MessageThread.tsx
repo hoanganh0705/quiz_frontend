@@ -352,11 +352,11 @@ export function MessageThread({
 
   if (!conversation) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-background/40 px-6 text-center">
-        <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <MessageSquare className="size-6" />
+      <div className="flex h-full flex-col items-center justify-center bg-background bg-editorial-grid px-6 text-center">
+        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-sm">
+          <MessageSquare className="size-6 stroke-[2.25]" />
         </div>
-        <h2 className="text-base font-semibold text-foreground">
+        <h2 className="font-display text-lg font-extrabold text-foreground">
           Select a conversation
         </h2>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
@@ -384,34 +384,34 @@ export function MessageThread({
 
   return (
     <div className="flex h-full flex-col bg-background">
-      {/* Messenger-style header */}
-      <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
+      {/* Neo-Brutalist thread header */}
+      <div className="flex items-center gap-3 border-b-2 border-border bg-card px-4 py-3.5">
         {onBackMobile ? (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={onBackMobile}
             aria-label="Back to conversations"
-            className="size-8 lg:hidden"
+            className="size-9 rounded-full lg:hidden"
           >
             <ArrowLeft className="size-4" />
           </Button>
         ) : null}
 
         <div className="relative shrink-0">
-          <Avatar className="size-9 shrink-0">
+          <Avatar className="size-10 shrink-0 border-2 border-border">
             {conversation.peer.avatarUrl ? (
               <AvatarImage src={conversation.peer.avatarUrl} alt={peerLabel} />
             ) : null}
-            <AvatarFallback className="bg-brand/15 text-xs font-semibold text-brand">
+            <AvatarFallback className="bg-accent text-xs font-extrabold text-accent-foreground">
               {peerLabel.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           {isPeerOnline ? (
             <span
               aria-label="Online"
-              className="absolute right-0 bottom-0 size-2.5 rounded-full bg-success ring-2 ring-card"
+              className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success"
             />
           ) : null}
         </div>
@@ -419,15 +419,17 @@ export function MessageThread({
         <div className="min-w-0 flex-1">
           <Link
             href={`/users/${conversation.peer.username}`}
-            className="block truncate text-sm font-semibold text-foreground hover:underline"
+            className="block truncate text-base font-extrabold text-foreground hover:text-brand transition-colors"
           >
             {peerLabel}
           </Link>
           <p
             className={
               isPeerTyping
-                ? "truncate text-xs font-medium text-brand"
-                : "truncate text-xs text-muted-foreground"
+                ? "truncate text-xs font-bold text-brand"
+                : isPeerOnline
+                  ? "truncate text-xs font-bold text-emerald-700 dark:text-emerald-400"
+                  : "truncate font-mono text-xs text-muted-foreground"
             }
           >
             {isPeerTyping
@@ -439,8 +441,8 @@ export function MessageThread({
         </div>
       </div>
 
-      {/* Scrollable message list with floating Jump-to-latest control */}
-      <div className="relative flex flex-1 flex-col overflow-hidden">
+      {/* Scrollable message list with subtle editorial grid & floating Jump-to-latest control */}
+      <div className="relative flex flex-1 flex-col overflow-hidden bg-background bg-editorial-grid">
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
@@ -528,7 +530,7 @@ export function MessageThread({
                 >
                   {showTimeDivider ? (
                     <div className="my-4 flex items-center justify-center">
-                      <span className="rounded-full bg-muted/60 px-3 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      <span className="rounded-full border-2 border-border bg-card px-3 py-0.5 font-mono text-[11px] font-bold text-foreground brutal-shadow-xs">
                         {formatTimestamp(message.createdAt)}
                       </span>
                     </div>
@@ -565,21 +567,21 @@ export function MessageThread({
               data-testid="typing-indicator"
               className="mt-3 flex items-end gap-2 text-xs text-muted-foreground"
             >
-              <Avatar className="size-7 shrink-0 ring-1 ring-border/40">
+              <Avatar className="size-7 shrink-0 border-2 border-border">
                 {conversation.peer.avatarUrl ? (
                   <AvatarImage
                     src={conversation.peer.avatarUrl}
                     alt={peerLabel}
                   />
                 ) : null}
-                <AvatarFallback className="bg-brand/15 text-[10px] font-semibold text-brand">
+                <AvatarFallback className="bg-accent text-[10px] font-extrabold text-accent-foreground">
                   {peerLabel.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="inline-flex items-center gap-1 rounded-2xl bg-muted px-3.5 py-2.5">
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:-0.3s]" />
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:-0.15s]" />
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70" />
+              <div className="inline-flex items-center gap-1 rounded-2xl border-2 border-border bg-card px-3.5 py-2.5 brutal-shadow-xs">
+                <span className="size-1.5 animate-bounce rounded-full bg-foreground [animation-delay:-0.3s]" />
+                <span className="size-1.5 animate-bounce rounded-full bg-foreground [animation-delay:-0.15s]" />
+                <span className="size-1.5 animate-bounce rounded-full bg-foreground" />
               </div>
             </div>
           ) : null}
@@ -595,7 +597,7 @@ export function MessageThread({
               variant={newMessagesWhileAway > 0 ? "default" : "secondary"}
               onClick={handleJumpToLatestClick}
               aria-label="Jump to latest messages"
-              className="pointer-events-auto rounded-full shadow-md ring-1 ring-border/60"
+              className="pointer-events-auto rounded-full border-2 border-border brutal-shadow-sm"
             >
               <ArrowDown className="mr-1.5 size-3.5" aria-hidden="true" />
               {newMessagesWhileAway > 0

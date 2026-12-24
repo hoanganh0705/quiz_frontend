@@ -1,5 +1,3 @@
-export { useBookmarks } from "./use-bookmarks";
-
 export {
   useBookmarkCollections,
   bookmarkCollectionsKey,

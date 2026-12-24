@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, Keyboard, Layers, Search } from "lucide-react";
+import { ArrowRight, BookOpen, FileText, Keyboard, Layers, Search } from "lucide-react";
 
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
@@ -24,6 +24,7 @@ import { useKeyboardShortcut } from "@/shared/hooks/use-keyboard-shortcut";
 import { useLocalStorage } from "@/shared/hooks/use-local-storage";
 import { sidebarItems } from "@/shared/layout/constants";
 
+import type { LucideIcon } from "lucide-react";
 import type {
   CategoryResponseDto,
   QuizListItemDto,
@@ -35,7 +36,7 @@ interface SearchResult {
   subtitle: string;
   href: string;
   type: "page" | "category" | "quiz";
-  icon: string;
+  icon: LucideIcon;
 }
 
 const RESULT_GROUP_ORDER = [
@@ -72,25 +73,28 @@ const ResultItem = memo(function ResultItem({
     ),
   };
 
+  const LeadingIcon = result.icon;
+
   return (
     <button
       id={`result-${result.id}`}
       type="button"
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors ${
+      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border-2 border-border brutal-shadow-xs text-left transition-colors ${
         isActive
-          ? "bg-primary/10 dark:bg-primary/20 text-foreground"
-          : "text-foreground/80 hover:bg-muted"
+          ? "bg-brutal-yellow text-sidebar-accent-foreground font-bold"
+          : "bg-card text-foreground hover:bg-accent"
       }`}
       onClick={() => onSelect(result.href, result.title)}
       onMouseEnter={onHover}
       role="option"
       aria-selected={isActive}
     >
-      <span className="text-lg shrink-0" aria-hidden="true">
-        {result.icon}
-      </span>
+      <LeadingIcon
+        className="h-4 w-4 shrink-0 stroke-[2.25]"
+        aria-hidden="true"
+      />
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium truncate">{result.title}</div>
+        <div className="text-sm font-bold truncate">{result.title}</div>
         <div className="text-xs text-muted-foreground truncate">
           {result.subtitle}
         </div>
@@ -198,7 +202,7 @@ export function QuickSearch() {
       subtitle: `Go to ${item.label}`,
       href: item.href,
       type: "page" as const,
-      icon: "📄",
+      icon: item.icon,
     }));
 
     const cats: SearchResult[] = categories
@@ -209,7 +213,7 @@ export function QuickSearch() {
         subtitle: cat.description ?? "Browse this category",
         href: `/categories/${cat.slug}`,
         type: "category" as const,
-        icon: "📂",
+        icon: Layers,
       }));
 
     const quizItems: SearchResult[] = quizzes.map((quiz) => ({
@@ -218,7 +222,7 @@ export function QuickSearch() {
       subtitle: quiz.description ?? quiz.title,
       href: `/quizzes/${quiz.slug}`,
       type: "quiz" as const,
-      icon: "📝",
+      icon: BookOpen,
     }));
 
     const shortcuts: SearchResult[] = [
@@ -228,7 +232,7 @@ export function QuickSearch() {
         subtitle: "View all keyboard shortcuts",
         href: "#shortcuts",
         type: "page" as const,
-        icon: "⌨️",
+        icon: Keyboard,
       },
     ];
 
@@ -403,9 +407,9 @@ export function QuickSearch() {
           navigate results and Enter to open the highlighted item.
         </DialogDescription>
 
-        <div className="flex items-center gap-2 border-b border-border px-3">
+        <div className="flex items-center gap-2 border-b-2 border-border bg-background px-3.5">
           <Search
-            className="h-4 w-4 text-muted-foreground shrink-0"
+            className="h-4 w-4 text-foreground shrink-0"
             aria-hidden="true"
           />
           <Input
@@ -417,7 +421,7 @@ export function QuickSearch() {
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            className="border-0 shadow-none focus-visible:ring-0 h-11 text-sm placeholder:text-muted-foreground"
+            className="border-0 bg-transparent shadow-none focus-visible:shadow-none focus-visible:ring-0 h-12 text-sm placeholder:text-muted-foreground"
             aria-label="Quick search"
             aria-controls="quick-search-results"
             aria-activedescendant={
@@ -426,7 +430,7 @@ export function QuickSearch() {
                 : undefined
             }
           />
-          <kbd className="hidden sm:inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+          <kbd className="hidden sm:inline-flex items-center gap-1 rounded-full border-2 border-border bg-brutal-yellow-soft px-2 py-0.5 font-mono text-[10px] font-bold text-foreground">
             ESC
           </kbd>
         </div>
@@ -450,26 +454,28 @@ export function QuickSearch() {
           ) : (
             <>
               {groupedSections.map((section) => (
-                <div key={section.type}>
-                  <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <div key={section.type} className="space-y-1.5 mb-3 last:mb-0">
+                  <div className="px-2 py-1 text-xs font-bold text-muted-foreground">
                     {section.label}
                   </div>
-                  {section.items.map(({ result, index }) => (
-                    <ResultItem
-                      key={result.id}
-                      result={result}
-                      isActive={index === clampedActiveIndex}
-                      onSelect={handleSelect}
-                      onHover={() => setActiveIndex(index)}
-                    />
-                  ))}
+                  <div className="space-y-2">
+                    {section.items.map(({ result, index }) => (
+                      <ResultItem
+                        key={result.id}
+                        result={result}
+                        isActive={index === clampedActiveIndex}
+                        onSelect={handleSelect}
+                        onHover={() => setActiveIndex(index)}
+                      />
+                    ))}
+                  </div>
                 </div>
               ))}
             </>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t-2 border-border bg-muted/60 px-3.5 py-2.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">

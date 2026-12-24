@@ -27,7 +27,7 @@
  * The card's outer dimensions (`min-h-40`, fixed `padding`, and
  * fixed `gap`) match the skeleton's dimensions exactly. A future
  * change that alters one without the other will fail the
- * `DailyChallengeSkeleton.matchesCardDimensions` test in B3.
+ * `DailyChallengeSkeleton.matchesCardDimensions` test.
  *
  * ## Accessibility
  *
@@ -38,7 +38,7 @@
 
 import Link from "next/link";
 
-import { Calendar, Clock, LogIn, Play, Sparkles, Trophy } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, LogIn, Sparkles, Trophy } from "lucide-react";
 
 import { LOGIN_ROUTE } from "@/shared/config/routes";
 import { cn } from "@/shared/utils/merge-class-names";
@@ -80,17 +80,52 @@ function StatusCta({
   isAuthenticated: boolean;
 }) {
   if (challenge.status === "completed") {
-    const score = challenge.scorePercent ?? 0;
-    const rank = challenge.rank ?? 0;
+    const score = Math.round(challenge.scorePercent ?? 0);
+    const hasRank = challenge.rank !== null && challenge.rank > 0;
+    const perCorrectXp = challenge.perCorrectXp ?? 20;
+    const correctCount = Math.round(
+      ((challenge.scorePercent ?? 0) / 100) * challenge.totalQuestions,
+    );
+    const totalXpEarned =
+      challenge.xpEarned ??
+      (challenge.rewardXp ?? 0) + correctCount * perCorrectXp;
+
     return (
-      <p
-        className="text-sm text-foreground/80 font-mono tabular-nums"
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border bg-emerald-500/12 px-4 py-3.5"
         data-testid="daily-challenge-card-completed"
       >
-        You scored <span className="font-semibold text-foreground">{Math.round(score)}%</span> —
-        Rank <span className="font-semibold text-foreground">#{rank.toLocaleString()}</span> —
-        see you tomorrow.
-      </p>
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-emerald-500 text-white brutal-shadow-xs">
+            <CheckCircle2 className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+          </span>
+          <p className="text-sm font-medium text-foreground">
+            You scored{" "}
+            <span className="font-mono font-extrabold tabular-nums">
+              {score}%
+            </span>
+            {hasRank ? (
+              <>
+                {" "}— Rank{" "}
+                <span className="font-mono font-extrabold tabular-nums">
+                  #{challenge.rank!.toLocaleString()}
+                </span>
+              </>
+            ) : null}
+            {" "}— see you tomorrow.
+          </p>
+        </div>
+
+        {totalXpEarned > 0 ? (
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-brutal-yellow px-3 py-1 font-mono text-xs font-extrabold tabular-nums text-sidebar-accent-foreground brutal-shadow-xs shrink-0"
+            data-testid="daily-challenge-card-xp-earned"
+          >
+            <Sparkles className="h-3.5 w-3.5 stroke-[2.25]" aria-hidden="true" />
+            +{totalXpEarned.toLocaleString()} XP earned
+          </span>
+        ) : null}
+      </div>
     );
   }
 
@@ -154,12 +189,12 @@ export function DailyChallengeCard({
       data-testid="daily-challenge-card"
       data-status={challenge.status}
       className={cn(
-        "min-h-40 rounded-xl border border-border/70 bg-card text-foreground shadow-xs hover:border-brand/30 transition-all duration-200 py-6",
+        "min-h-40 rounded-2xl border-2 border-border bg-card text-foreground brutal-shadow-sm py-6",
         className,
       )}
     >
       <CardHeader>
-        <div className="flex justify-between items-start gap-2">
+        <div className="flex flex-wrap justify-between items-start gap-2">
           <div>
             <CardTitle
               id="daily-challenge-card-title"
@@ -168,11 +203,20 @@ export function DailyChallengeCard({
               {challenge.quizTitle || `${challenge.category} Challenge`}
             </CardTitle>
             <p className="mt-1 text-foreground-secondary text-sm">
-              Take on today&apos;s curated set of questions. Earn XP when you
-              finish.
+              Earn +{challenge.rewardXp} XP on completion plus +
+              {challenge.perCorrectXp ?? 20} XP for every right answer.
             </p>
           </div>
-          <div className="flex items-center space-x-2 text-muted-foreground text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
+            {challenge.status === "completed" ? (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border-2 border-border bg-emerald-500/20 px-3 py-0.5 text-xs font-extrabold text-emerald-800 dark:text-emerald-300"
+                data-testid="daily-challenge-card-completed-badge"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+                Completed
+              </span>
+            ) : null}
             <Badge
               variant={DIFFICULTY_VARIANT[challenge.difficulty]}
               data-testid="daily-challenge-card-difficulty"

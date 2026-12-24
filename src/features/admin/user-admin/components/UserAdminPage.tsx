@@ -2,39 +2,37 @@
 
 import * as React from "react";
 import Link from "next/link";
+
 import {
-  UserPlus,
-  Search,
+  ArrowRight,
+  CheckCircle2,
+  Flame,
+  KeyRound,
+  MoreVertical,
+  RefreshCw,
   Shield,
   ShieldCheck,
-  User as UserIcon,
-  CheckCircle2,
-  MoreVertical,
-  Flame,
   Trash2,
-  RefreshCw,
-  ArrowRight,
-  KeyRound,
-  X,
+  User as UserIcon,
+  UserPlus,
 } from "lucide-react";
 
+import { pushErrorToast } from "@/lib/toast";
+import { useToast } from "@/providers/ToastProvider";
+
+import { useAdminUserList } from "@/features/admin/hooks/useAdminUserList";
+
+import { ConfirmDialog } from "@/components/primitives/ConfirmDialog/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Badge } from "@/components/ui/Badge";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/Select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/DropdownMenu";
+  DATA_TABLE_TBODY_CLASS,
+  DATA_TABLE_THEAD_ROW_CLASS,
+  DATA_TABLE_TR_CLASS,
+  DataTableContainer,
+  DataTableSearchInput,
+  DataTableStatusPill,
+  DataTableToolbar,
+} from "@/components/ui/DataTableShell";
 import {
   Dialog,
   DialogContent,
@@ -44,35 +42,28 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/AlertDialog";
-import { Label } from "@/components/ui/Label";
-import { Skeleton } from "@/components/ui/Skeleton";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { pushErrorToast } from "@/lib/toast";
-import { useToast } from "@/providers/ToastProvider";
-import { useAdminUserList } from "@/features/admin/hooks/useAdminUserList";
-import type { AdminUserDto } from "@/features/admin/services/user-admin.service";
+import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/Label";
+import { OffsetPagination } from "@/components/ui/Pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
 
-function formatDate(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "—";
-  }
-}
+import { formatShortDate as formatDate } from "@/shared/utils/date-utils";
+
+import type { AdminUserDto } from "@/features/admin/services/user-admin.service";
 
 export function UserAdminPage() {
   const {
@@ -241,15 +232,15 @@ export function UserAdminPage() {
   return (
     <div className="min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-border pb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Users
           </h1>
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="gap-2 shrink-0 self-start sm:self-auto shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          className="h-10 rounded-full gap-2 px-5 shrink-0 self-start sm:self-auto"
         >
           <UserPlus className="h-4 w-4" />
           <span>Add User</span>
@@ -257,16 +248,16 @@ export function UserAdminPage() {
       </div>
 
       {/* Bento Sub-Banner for Fine-Grained Role Flow */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border/80 bg-card/60 shadow-2xs text-foreground transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs hover:border-primary/40">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border-2 border-border bg-brutal-yellow-soft brutal-shadow-xs text-foreground">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary">
-            <KeyRound className="size-4" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground">
+            <KeyRound className="size-4 stroke-[2.4]" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate">
+            <p className="font-display text-sm sm:text-base font-extrabold truncate">
               Role &amp; Permission Granular Moderation
             </p>
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-xs text-foreground-secondary truncate">
               Need to grant individual admin rights such as category or comment moderation?
             </p>
           </div>
@@ -275,7 +266,7 @@ export function UserAdminPage() {
           variant="outline"
           size="sm"
           asChild
-          className="shrink-0 gap-1.5 border-border/80 text-foreground hover:bg-muted/50 hover:text-primary transition-colors"
+          className="shrink-0 gap-1.5 rounded-full bg-card hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
         >
           <Link href="/admin/users/roles">
             <span>Manage roles &amp; permissions</span>
@@ -284,83 +275,76 @@ export function UserAdminPage() {
         </Button>
       </div>
 
-      {/* Search & Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 justify-between bg-card p-3 rounded-xl border border-border/80 shadow-2xs">
-        <form
-          onSubmit={handleSearchSubmit}
-          className="flex-1 relative flex items-center min-w-60"
-        >
-          <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by username, email, or name…"
-            className="pl-9 pr-8 h-9 text-xs"
-            aria-label="Search users by username, email, or name"
-          />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Clear search input"
+      {/* Integrated User Table Surface */}
+      <DataTableContainer aria-label="User management list">
+        <DataTableToolbar>
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex-1 relative flex items-center min-w-60"
+          >
+            <DataTableSearchInput
+              value={searchInput}
+              onChange={setSearchInput}
+              onClear={handleClearSearch}
+              placeholder="Search by username, email, or name…"
+              ariaLabel="Search users by username, email, or name"
+              clearAriaLabel="Clear search input"
+              className="sm:max-w-md"
+            />
+          </form>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Select
+              value={query.role ?? "all"}
+              onValueChange={(val) =>
+                setRole(
+                  val === "all"
+                    ? undefined
+                    : (val as "user" | "moderator" | "admin"),
+                )
+              }
             >
-              <X className="size-3.5" />
-            </button>
-          )}
-        </form>
+              <SelectTrigger
+                className="h-10 w-36 rounded-full font-bold text-xs"
+                aria-label="Filter by role"
+              >
+                <SelectValue placeholder="All Roles" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Roles</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="moderator">Moderator</SelectItem>
+                <SelectItem value="user">User</SelectItem>
+              </SelectContent>
+            </Select>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Select
-            value={query.role ?? "all"}
-            onValueChange={(val) =>
-              setRole(
-                val === "all"
-                  ? undefined
-                  : (val as "user" | "moderator" | "admin"),
-              )
-            }
-          >
-            <SelectTrigger className="h-9 w-32.5 text-xs" aria-label="Filter by role">
-              <SelectValue placeholder="All Roles" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="moderator">Moderator</SelectItem>
-              <SelectItem value="user">User</SelectItem>
-            </SelectContent>
-          </Select>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => refresh()}
+              aria-label="Refresh user list"
+              className="size-10 rounded-full hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
+            >
+              <RefreshCw className="size-4" />
+            </Button>
+          </div>
+        </DataTableToolbar>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => refresh()}
-            aria-label="Refresh user list"
-            className="size-9 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <RefreshCw className="size-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* User Table Surface */}
-      <div className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
         {isLoading ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 border-b border-border text-xs uppercase font-semibold text-muted-foreground">
-                <tr>
-                  <th scope="col" className="px-4 py-3">User</th>
-                  <th scope="col" className="px-4 py-3">Display Name</th>
-                  <th scope="col" className="px-4 py-3">Role</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3">Streak</th>
-                  <th scope="col" className="px-4 py-3">Joined</th>
-                  <th scope="col" className="px-4 py-3 text-right">Actions</th>
+              <thead>
+                <tr className={DATA_TABLE_THEAD_ROW_CLASS}>
+                  <th scope="col" className="px-4 py-3.5">User</th>
+                  <th scope="col" className="px-4 py-3.5">Display Name</th>
+                  <th scope="col" className="px-4 py-3.5">Role</th>
+                  <th scope="col" className="px-4 py-3.5">Status</th>
+                  <th scope="col" className="px-4 py-3.5">Streak</th>
+                  <th scope="col" className="px-4 py-3.5">Joined</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className={DATA_TABLE_TBODY_CLASS}>
                 {Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="py-2">
                     <td className="px-4 py-3">
@@ -435,47 +419,44 @@ export function UserAdminPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 border-b border-border text-xs uppercase font-semibold text-muted-foreground">
-                <tr>
-                  <th scope="col" className="px-4 py-3">
+              <thead>
+                <tr className={DATA_TABLE_THEAD_ROW_CLASS}>
+                  <th scope="col" className="px-4 py-3.5">
                     User
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Display Name
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Role
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Status
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Streak
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Joined
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right">
+                  <th scope="col" className="px-4 py-3.5 text-right">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className={DATA_TABLE_TBODY_CLASS}>
                 {users.map((u) => (
-                  <tr
-                    key={u.userId}
-                    className="hover:bg-muted/40 transition-colors duration-150"
-                  >
+                  <tr key={u.userId} className={DATA_TABLE_TR_CLASS}>
                     {/* User Identity */}
-                    <th scope="row" className="px-4 py-3 font-normal text-left">
+                    <th scope="row" className="px-4 py-3.5 font-normal text-left">
                       <div className="flex items-center gap-3">
-                        <div className="size-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-xs text-primary shrink-0 select-none">
+                        <div className="size-9 rounded-full bg-brutal-cyan border-2 border-border flex items-center justify-center font-extrabold text-xs text-sidebar-accent-foreground shrink-0 select-none">
                           {u.displayName
                             ? u.displayName.charAt(0).toUpperCase()
                             : u.username.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-foreground truncate">
+                          <p className="font-bold text-foreground truncate">
                             {u.username}
                           </p>
                           <p className="text-xs text-muted-foreground truncate">
@@ -486,46 +467,37 @@ export function UserAdminPage() {
                     </th>
 
                     {/* Display Name */}
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-muted-foreground">
                       {u.displayName || "—"}
                     </td>
 
                     {/* Role Badge */}
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       {u.role === "admin" ? (
-                        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 gap-1 font-medium">
-                          <ShieldCheck className="size-3" /> Admin
-                        </Badge>
+                        <DataTableStatusPill tone="yellow">
+                          <ShieldCheck className="size-3.5" /> Admin
+                        </DataTableStatusPill>
                       ) : u.role === "moderator" ? (
-                        <Badge variant="outline" className="bg-secondary text-secondary-foreground border-border gap-1 font-medium">
-                          <Shield className="size-3" /> Moderator
-                        </Badge>
+                        <DataTableStatusPill tone="cyan">
+                          <Shield className="size-3.5" /> Moderator
+                        </DataTableStatusPill>
                       ) : (
-                        <Badge
-                          variant="secondary"
-                          className="font-normal text-muted-foreground"
-                        >
+                        <DataTableStatusPill tone="muted">
                           User
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                     </td>
 
                     {/* Status Badge */}
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       {u.isVerified ? (
-                        <Badge
-                          variant="outline"
-                          className="bg-success/10 text-success border-success/20 gap-1 font-medium"
-                        >
-                          <CheckCircle2 className="size-3" /> Verified
-                        </Badge>
+                        <DataTableStatusPill tone="emerald">
+                          <CheckCircle2 className="size-3.5" /> Verified
+                        </DataTableStatusPill>
                       ) : (
-                        <Badge
-                          variant="outline"
-                          className="bg-warning/10 text-warning border-warning/20 font-medium"
-                        >
+                        <DataTableStatusPill tone="amber">
                           Pending
-                        </Badge>
+                        </DataTableStatusPill>
                       )}
                     </td>
 
@@ -595,38 +567,17 @@ export function UserAdminPage() {
 
         {/* Pagination Bar */}
         {pagination && pagination.total > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-muted/20 text-xs text-muted-foreground">
-            <div>
-              Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
-              {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
-              of {pagination.total} users
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagination.page <= 1}
-                onClick={() => setPage(pagination.page - 1)}
-                className="h-8 px-3 text-xs shadow-2xs transition-all hover:-translate-y-0.5 active:translate-y-0"
-                aria-label="Go to previous page"
-              >
-                Previous
-              </Button>
-              <span className="font-mono px-2 text-foreground">Page {pagination.page}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!pagination.hasMore}
-                onClick={() => setPage(pagination.page + 1)}
-                className="h-8 px-3 text-xs shadow-2xs transition-all hover:-translate-y-0.5 active:translate-y-0"
-                aria-label="Go to next page"
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <OffsetPagination
+            page={pagination.page}
+            totalPages={Math.max(1, Math.ceil(pagination.total / pagination.limit))}
+            totalItems={pagination.total}
+            itemLabel="users"
+            onPageChange={setPage}
+            isLoading={isLoading}
+            className="border-t-2 border-border bg-accent/40 px-4 py-3"
+          />
         )}
-      </div>
+      </DataTableContainer>
 
       {/* Modal: Create User */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -785,42 +736,20 @@ export function UserAdminPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Modal: Delete User Confirmation (AlertDialog) */}
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="sm:max-w-105">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
-              <Trash2 className="size-5" />
-              Delete User Account
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to soft-delete{" "}
-              <strong>{selectedUser?.username}</strong>? This will revoke active
-              sessions and prevent the account from logging in.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel type="button" asChild>
-              <Button
-                variant="outline"
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-            </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Button
-                variant="destructive"
-                onClick={handleDeleteSubmit}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Deleting…" : "Confirm Delete"}
-              </Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Modal: Delete User Confirmation */}
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        kind="destructive-permanent"
+        entityLabel={selectedUser?.username}
+        confirmLabel={isSubmitting ? "Deleting…" : "Confirm Delete"}
+        loading={isSubmitting}
+        onConfirm={() => {
+          void handleDeleteSubmit();
+        }}
+        onCancel={() => {
+          if (!isSubmitting) setDeleteDialogOpen(false);
+        }}
+      />
     </div>
   );
 }

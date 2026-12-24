@@ -2,13 +2,15 @@
 
 import { Clock, HelpCircle, Star, Users, Zap } from "lucide-react";
 
+import { getDifficultyStyle } from "@/shared/ui/DifficultyBadge";
+import { formatDurationMs as formatSharedDurationMs } from "@/shared/utils/format-duration";
 import { cn } from "@/shared/utils/merge-class-names";
 
+import type { QuizStatsResponseDto } from "@/lib/api/generated/schemas/quizStatsResponseDto";
 import type {
   PlayerPublishedVersion,
   PlayerQuizDetail,
 } from "../lib/quiz-player-view";
-import type { QuizStatsResponseDto } from "@/lib/api/generated/schemas/quizStatsResponseDto";
 
 const ROW_OUTER =
   "flex w-full flex-wrap items-center gap-x-6 gap-y-3 overflow-x-hidden text-sm";
@@ -35,41 +37,18 @@ export function formatDurationMs(
   ) {
     return "—";
   }
-  const totalMinutes = Math.round(durationMs / 60_000);
-  if (totalMinutes === 0) {
-    const seconds = Math.max(1, Math.round(durationMs / 1_000));
-    return `${seconds}s`;
-  }
-  if (totalMinutes < 60) {
-    return `${totalMinutes}m`;
-  }
-  const hours = Math.floor(totalMinutes / 60);
-  const remainingMinutes = totalMinutes % 60;
-  if (remainingMinutes === 0) {
-    return `${hours}h`;
-  }
-  return `${hours}h ${remainingMinutes}m`;
+  return formatSharedDurationMs(durationMs);
 }
 
 function formatDifficulty(
   difficulty: PlayerPublishedVersion["difficulty"] | undefined,
 ): string {
   if (!difficulty) return "—";
-  return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+  return getDifficultyStyle(difficulty).label || difficulty;
 }
 
 function difficultyBadgeClasses(difficulty?: string | null): string {
-  const norm = (difficulty ?? "").toLowerCase();
-  if (norm === "easy") {
-    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  }
-  if (norm === "medium") {
-    return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
-  }
-  if (norm === "hard") {
-    return "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400";
-  }
-  return "border-border bg-muted text-muted-foreground";
+  return getDifficultyStyle(difficulty).soft;
 }
 
 function difficultyIconClasses(difficulty?: string | null): string {

@@ -1,10 +1,9 @@
-import { getAchievements } from "@/lib/api";
-import type { ReevaluateUserResponseDto } from "@/lib/api/generated/schemas";
+import {
+  reevaluateUserBadges,
+  revokeUserBadge as revokeUserBadgeApi,
+} from "@/lib/api/generated/hooks/achievements/achievements";
 
-export type {
-  ReevaluateUserBadgesResult,
-  RevokeUserBadgeResult,
-} from "@/lib/api/generated/achievements/achievements";
+import type { ReevaluateUserResponseDto } from "@/lib/api/generated/schemas";
 
 export type AchievementReevaluateResponseDto = ReevaluateUserResponseDto;
 
@@ -18,8 +17,7 @@ export async function reevaluateUserAchievements(
   userId: string,
 ): Promise<AchievementReevaluateResponseDto> {
   // REVAL_RUNNING
-  const sdk = getAchievements();
-  const wrapped = await sdk.reevaluateUserBadges(userId);
+  const wrapped = await reevaluateUserBadges(userId);
   return (
     (wrapped.data.data as AchievementReevaluateResponseDto) ??
     (wrapped.data as unknown as AchievementReevaluateResponseDto)
@@ -31,8 +29,7 @@ export async function revokeUserBadge(
   badgeId: string,
 ): Promise<AchievementBadgeRevokeResponseDto> {
   // BADGE_NOT_GRANTED
-  const sdk = getAchievements();
-  await sdk.revokeUserBadge(userId, badgeId);
+  await revokeUserBadgeApi(userId, badgeId);
   return {
     userId,
     badgeId,

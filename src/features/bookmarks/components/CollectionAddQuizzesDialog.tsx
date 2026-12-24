@@ -60,7 +60,10 @@ export default function CollectionAddQuizzesDialog({
 }: CollectionAddQuizzesDialogProps) {
   const toast = useToast();
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedQuery = useDebouncedValue(searchQuery.trim(), 250);
+  const { debouncedValue: debouncedQuery } = useDebouncedValue(
+    searchQuery.trim(),
+    250,
+  );
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [selectedLabels, setSelectedLabels] = useState<Record<string, string>>(
@@ -86,10 +89,10 @@ export default function CollectionAddQuizzesDialog({
       return items
         .filter((item) => item.isHidden !== true)
         .map((item) => ({
-          quizId: item.quizId,
-          quizTitle: item.title,
-          quizSlug: item.slug,
-          quizImageUrl: item.imageUrl ?? null,
+          quizId: String(item.quizId),
+          quizTitle: String(item.title),
+          quizSlug: String(item.slug),
+          quizImageUrl: typeof item.imageUrl === "string" ? item.imageUrl : null,
           isFeatured: item.isFeatured === true,
         }));
     },
@@ -170,8 +173,8 @@ export default function CollectionAddQuizzesDialog({
       ).length;
       const failedItems = response.results.filter((r) => r.status !== "success");
       const isDuplicateFailure = (item: BulkOperationResult): boolean =>
-        item.code === "409" ||
-        item.code === "BOOKMARK_ALREADY_EXISTS" ||
+        item.code === 409 ||
+        String(item.code) === "BOOKMARK_ALREADY_EXISTS" ||
         (item.message ?? "").toLowerCase().includes("already");
       const nonDuplicateFailures = failedItems.filter(
         (item) => !isDuplicateFailure(item),

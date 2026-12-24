@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { buildMetadata } from "@/shared/lib/seo";
 
-import { QuizzesDirectoryPage } from "@/features/quizzes";
+import { QuizzesDirectoryPage } from "@/features/quizzes/components/QuizzesDirectoryPage";
 
 import QuizzesLoading from "./loading";
 

@@ -1,19 +1,20 @@
-import { getLeaderboards, getSocial, unwrapEnvelope } from "@/lib/api";
+import { unwrapEnvelope } from "@/lib/api";
+import {
+  rankingControllerGetGlobalLeaderboard,
+  rankingControllerGetLeaderboardDistribution,
+  rankingControllerGetMyPercentile,
+  rankingControllerGetMyRank,
+  rankingControllerGetMyRankMovement,
+  rankingControllerGetMyRankingHistory,
+  rankingControllerGetMyRankingMilestones,
+  rankingControllerGetNearbyRanks,
+  rankingControllerGetRecentWinners,
+  rankingControllerGetTopMovers,
+  rankingControllerGetUserRank,
+  rankingControllerGetUserRankingHistory,
+} from "@/lib/api/generated/hooks/leaderboards/leaderboards";
+import { socialControllerGetFriendLeaderboard } from "@/lib/api/generated/hooks/social/social";
 
-import type {
-  RankingControllerGetGlobalLeaderboardResult,
-  RankingControllerGetLeaderboardDistributionResult,
-  RankingControllerGetMyPercentileResult,
-  RankingControllerGetMyRankingHistoryResult,
-  RankingControllerGetMyRankingMilestonesResult,
-  RankingControllerGetMyRankMovementResult,
-  RankingControllerGetMyRankResult,
-  RankingControllerGetNearbyRanksResult,
-  RankingControllerGetRecentWinnersResult,
-  RankingControllerGetTopMoversResult,
-  RankingControllerGetUserRankingHistoryResult,
-  RankingControllerGetUserRankResult,
-} from "@/lib/api/generated/leaderboards/leaderboards";
 import type {
   FriendLeaderboardDto,
   RankingControllerGetGlobalLeaderboardPeriod,
@@ -26,7 +27,43 @@ import type {
   RankingControllerGetUserRankingHistoryParams,
 } from "@/lib/api/generated/schemas";
 
-export type { RankingControllerGetGlobalLeaderboardResult };
+export type RankingControllerGetGlobalLeaderboardResult = Awaited<
+  ReturnType<typeof rankingControllerGetGlobalLeaderboard>
+>;
+
+type RankingControllerGetLeaderboardDistributionResult = Awaited<
+  ReturnType<typeof rankingControllerGetLeaderboardDistribution>
+>;
+type RankingControllerGetMyPercentileResult = Awaited<
+  ReturnType<typeof rankingControllerGetMyPercentile>
+>;
+type RankingControllerGetMyRankingHistoryResult = Awaited<
+  ReturnType<typeof rankingControllerGetMyRankingHistory>
+>;
+type RankingControllerGetMyRankingMilestonesResult = Awaited<
+  ReturnType<typeof rankingControllerGetMyRankingMilestones>
+>;
+type RankingControllerGetMyRankMovementResult = Awaited<
+  ReturnType<typeof rankingControllerGetMyRankMovement>
+>;
+type RankingControllerGetMyRankResult = Awaited<
+  ReturnType<typeof rankingControllerGetMyRank>
+>;
+type RankingControllerGetNearbyRanksResult = Awaited<
+  ReturnType<typeof rankingControllerGetNearbyRanks>
+>;
+type RankingControllerGetRecentWinnersResult = Awaited<
+  ReturnType<typeof rankingControllerGetRecentWinners>
+>;
+type RankingControllerGetTopMoversResult = Awaited<
+  ReturnType<typeof rankingControllerGetTopMovers>
+>;
+type RankingControllerGetUserRankingHistoryResult = Awaited<
+  ReturnType<typeof rankingControllerGetUserRankingHistory>
+>;
+type RankingControllerGetUserRankResult = Awaited<
+  ReturnType<typeof rankingControllerGetUserRank>
+>;
 
 export type LeaderboardPeriod = RankingControllerGetGlobalLeaderboardPeriod;
 
@@ -39,7 +76,7 @@ export async function getLeaderboardWithPagination(
   period: LeaderboardPeriod,
   params: GetLeaderboardWithPaginationParams,
 ): Promise<RankingControllerGetGlobalLeaderboardResult["data"]> {
-  const response = await getLeaderboards().rankingControllerGetGlobalLeaderboard({
+  const response = await rankingControllerGetGlobalLeaderboard({
     period,
     limit: params.limit,
     offset: params.offset,
@@ -53,31 +90,28 @@ export async function getLeaderboardWithPagination(
 export async function getMyRank(): Promise<
   RankingControllerGetMyRankResult["data"]
 > {
-  const response = await getLeaderboards().rankingControllerGetMyRank();
+  const response = await rankingControllerGetMyRank();
   return unwrapEnvelope(response, "My rank response missing data envelope");
 }
 
 export async function getMyPercentile(
   params?: RankingControllerGetMyPercentileParams,
 ): Promise<RankingControllerGetMyPercentileResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetMyPercentile(params);
+  const response = await rankingControllerGetMyPercentile(params);
   return response.data ?? undefined;
 }
 
 export async function getMyRankMovement(
   params?: RankingControllerGetMyRankMovementParams,
 ): Promise<RankingControllerGetMyRankMovementResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetMyRankMovement(params);
+  const response = await rankingControllerGetMyRankMovement(params);
   return response.data ?? undefined;
 }
 
 export async function getMyRankingHistory(
   params?: RankingControllerGetMyRankingHistoryParams,
 ): Promise<RankingControllerGetMyRankingHistoryResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetMyRankingHistory(params);
+  const response = await rankingControllerGetMyRankingHistory(params);
   return unwrapEnvelope(
     response,
     "Ranking history response missing data envelope",
@@ -87,8 +121,7 @@ export async function getMyRankingHistory(
 export async function getMyRankingMilestones(): Promise<
   RankingControllerGetMyRankingMilestonesResult["data"]
 > {
-  const response =
-    await getLeaderboards().rankingControllerGetMyRankingMilestones();
+  const response = await rankingControllerGetMyRankingMilestones();
   return unwrapEnvelope(
     response,
     "Ranking milestones response missing data envelope",
@@ -98,8 +131,7 @@ export async function getMyRankingMilestones(): Promise<
 export async function getNearbyRanks(
   params?: RankingControllerGetNearbyRanksParams,
 ): Promise<RankingControllerGetNearbyRanksResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetNearbyRanks(params);
+  const response = await rankingControllerGetNearbyRanks(params);
   return unwrapEnvelope(
     response,
     "Nearby ranks response missing data envelope",
@@ -109,8 +141,7 @@ export async function getNearbyRanks(
 export async function getLeaderboardDistribution(
   params?: RankingControllerGetLeaderboardDistributionParams,
 ): Promise<RankingControllerGetLeaderboardDistributionResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetLeaderboardDistribution(params);
+  const response = await rankingControllerGetLeaderboardDistribution(params);
   return unwrapEnvelope(
     response,
     "Leaderboard distribution response missing data envelope",
@@ -120,22 +151,21 @@ export async function getLeaderboardDistribution(
 export async function getTopMovers(
   params?: RankingControllerGetTopMoversParams,
 ): Promise<RankingControllerGetTopMoversResult["data"]> {
-  const response =
-    await getLeaderboards().rankingControllerGetTopMovers(params);
+  const response = await rankingControllerGetTopMovers(params);
   return unwrapEnvelope(response, "Top movers response missing data envelope");
 }
 
 export async function getRecentWinners(): Promise<
   RankingControllerGetRecentWinnersResult["data"] | null
 > {
-  const response = await getLeaderboards().rankingControllerGetRecentWinners();
+  const response = await rankingControllerGetRecentWinners();
   return response.data ?? null;
 }
 
 export async function getUserRank(
   userId: string,
 ): Promise<RankingControllerGetUserRankResult["data"] | null> {
-  const response = await getLeaderboards().rankingControllerGetUserRank(userId);
+  const response = await rankingControllerGetUserRank(userId);
   return response.data ?? null;
 }
 
@@ -143,11 +173,7 @@ export async function getUserRankingHistory(
   userId: string,
   params?: RankingControllerGetUserRankingHistoryParams,
 ): Promise<RankingControllerGetUserRankingHistoryResult["data"] | null> {
-  const response =
-    await getLeaderboards().rankingControllerGetUserRankingHistory(
-      userId,
-      params,
-    );
+  const response = await rankingControllerGetUserRankingHistory(userId, params);
   return response.data ?? null;
 }
 
@@ -155,7 +181,7 @@ export async function getFriendLeaderboard(
   period: LeaderboardPeriod,
   limit: number,
 ): Promise<FriendLeaderboardDto | null> {
-  const response = await getSocial().socialControllerGetFriendLeaderboard({
+  const response = await socialControllerGetFriendLeaderboard({
     period,
     limit,
   });

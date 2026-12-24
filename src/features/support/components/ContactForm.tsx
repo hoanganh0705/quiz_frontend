@@ -126,12 +126,14 @@ export function ContactForm({ category }: { category?: string } = {}) {
   };
 
   return (
-    <div className="space-y-8 rounded-xl border border-border/80 bg-card p-6 shadow-xs sm:p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-foreground">Contact Support</h2>
+    <div className="overflow-hidden rounded-2xl border-2 border-border bg-card brutal-shadow-md">
+      <div className="border-b-2 border-border bg-accent/45 px-6 py-5 sm:px-8">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+          Contact Support
+        </h2>
       </div>
 
-      <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="space-y-6 p-6 sm:p-8" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="name" className="text-foreground font-medium">
@@ -301,11 +303,11 @@ export function ContactForm({ category }: { category?: string } = {}) {
 
         {submitSuccess ? (
           <div
-            className="p-4 bg-success/10 border border-success/20 rounded-lg"
+            className="rounded-xl border-2 border-border bg-emerald-400 p-4 text-sidebar-accent-foreground brutal-shadow-xs"
             role="status"
             aria-live="polite"
           >
-            <p className="text-success text-sm font-medium">
+            <p className="text-sm font-bold">
               Your message has been submitted successfully. We&apos;ll get back
               to you soon.
             </p>
@@ -314,11 +316,11 @@ export function ContactForm({ category }: { category?: string } = {}) {
 
         {submitError ? (
           <div
-            className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg"
+            className="rounded-xl border-2 border-border bg-rose-400 p-4 text-sidebar-accent-foreground brutal-shadow-xs"
             role="alert"
             aria-live="assertive"
           >
-            <p className="text-destructive text-sm font-medium">
+            <p className="text-sm font-bold">
               Failed to submit your message. Please try again or email us
               directly at support@quizhub.com.
             </p>
@@ -328,7 +330,7 @@ export function ContactForm({ category }: { category?: string } = {}) {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="px-8 shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          className="rounded-full px-8"
         >
           {isSubmitting ? (
             <>

@@ -6,11 +6,13 @@
  * OpenAPI spec version: 1.0
  */
 import type { DailyChallengeResponseDtoDifficulty } from './dailyChallengeResponseDtoDifficulty';
+import type { DailyChallengeResponseDtoXpEarned } from './dailyChallengeResponseDtoXpEarned';
 import type { DailyChallengeResponseDtoStatus } from './dailyChallengeResponseDtoStatus';
 import type { DailyChallengeResponseDtoScorePercent } from './dailyChallengeResponseDtoScorePercent';
 import type { DailyChallengeResponseDtoRank } from './dailyChallengeResponseDtoRank';
 import type { DailyChallengeResponseDtoCategoryName } from './dailyChallengeResponseDtoCategoryName';
 import type { DailyChallengeResponseDtoStreak } from './dailyChallengeResponseDtoStreak';
+import type { DailyChallengeResponseDtoStreakFreeze } from './dailyChallengeResponseDtoStreakFreeze';
 
 export interface DailyChallengeResponseDto {
   /** Challenge date (YYYY-MM-DD, UTC) */
@@ -25,8 +27,15 @@ export interface DailyChallengeResponseDto {
   difficulty: DailyChallengeResponseDtoDifficulty;
   /** Total question count for the published version */
   questionCount: number;
-  /** XP awarded on completion of the day */
+  /** Base completion XP awarded on finishing the daily challenge */
   rewardXp: number;
+  /** Additional bonus XP awarded for each correctly answered question */
+  perCorrectXp?: number;
+  /**
+   * Total XP earned by the viewer on this day (completion bonus + per-correct bonus). Only present when completed.
+   * @nullable
+   */
+  xpEarned?: DailyChallengeResponseDtoXpEarned;
   /** Timestamp at which the day window expires (next 00:00 UTC) */
   expiresAt: string;
   /** Lifecycle status — see class header for semantics */
@@ -51,4 +60,9 @@ export interface DailyChallengeResponseDto {
    * @nullable
    */
   streak?: DailyChallengeResponseDtoStreak;
+  /**
+   * Earned Streak Freeze inventory and 3/7/14-day milestone progress for the authenticated viewer.
+   * @nullable
+   */
+  streakFreeze?: DailyChallengeResponseDtoStreakFreeze;
 }

@@ -20,7 +20,7 @@ import { PracticeMissedDrillDialog } from "@/features/attempts/components/Practi
 import { useAttemptResult } from "@/features/attempts/hooks/useAttemptResult";
 import { scoreSummaryFromResult } from "@/features/attempts/types/attempt-result.types";
 import { useUser } from "@/features/users/store/user-store";
-import { VipBadge, VipUpgradeDialog } from "@/features/vip";
+import { VipBadge, VipUpgradeDialog, useVipStatus } from "@/features/vip";
 
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -47,7 +47,8 @@ export function AttemptResultView({
   const router = useRouter();
   const { push } = useToast();
   const user = useUser();
-  const isVip = Boolean(user?.isVip);
+  const { data: vipStatus } = useVipStatus();
+  const isVip = Boolean(user?.isVip || vipStatus?.isVip);
   const [practiceOpen, setPracticeOpen] = React.useState(false);
   const [vipUpgradeOpen, setVipUpgradeOpen] = React.useState(false);
 

@@ -7,7 +7,7 @@ import { toLoginDto } from "./schemas/login.schema";
 import {
   mapLoginError,
   type LoginErrorKind,
-} from "@/features/auth/errors/login-error-mapper";
+} from "@/features/auth/errors/auth-errors";
 import { login as authServiceLogin } from "@/features/auth/services/auth.service";
 
 import type { LoginResponseDto } from "@/lib/api/generated/schemas/loginResponseDto";

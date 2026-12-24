@@ -1,5 +1,10 @@
-export type { CurrentUserResponseDto } from "@/lib/api/generated/schemas";
+import type { authControllerGetCurrentUser } from "@/lib/api/generated/hooks/auth/auth";
 
-export type { AuthControllerGetCurrentUserResult } from "@/lib/api/generated/auth/auth";
+export type {
+  CurrentUserResponseDto,
+  UserMeResponseDto,
+} from "@/lib/api/generated/schemas";
 
-export type { UserMeResponseDto } from "@/lib/api/generated/schemas";
+export type AuthControllerGetCurrentUserResult = Awaited<
+  ReturnType<typeof authControllerGetCurrentUser>
+>;

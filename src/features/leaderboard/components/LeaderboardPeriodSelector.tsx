@@ -2,6 +2,8 @@
 
 import { useId } from "react";
 
+import { Button } from "@/components/ui/Button";
+
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type { LeaderboardPeriod } from "@/features/leaderboard/services/leaderboard.service";
@@ -37,7 +39,7 @@ export function LeaderboardPeriodSelector({
       role="group"
       aria-labelledby={groupLabelId}
       className={cn(
-        "inline-flex h-10 sm:h-9 items-center gap-1 rounded-lg border border-border/70 bg-muted/60 p-1",
+        "inline-flex h-11 sm:h-10 items-center gap-1 rounded-xl border-2 border-border bg-muted p-1",
         className,
       )}
     >
@@ -47,9 +49,11 @@ export function LeaderboardPeriodSelector({
       {PERIOD_OPTIONS.map((option) => {
         const isSelected = option.value === period;
         return (
-          <button
+          <Button
             key={option.value}
             type="button"
+            variant={isSelected ? "secondary" : "ghost"}
+            size="sm"
             aria-pressed={isSelected}
             onClick={() => {
               if (!isSelected) {
@@ -57,15 +61,12 @@ export function LeaderboardPeriodSelector({
               }
             }}
             className={cn(
-              "inline-flex h-full items-center justify-center rounded-md px-3.5 text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer",
-              "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              isSelected
-                ? "bg-background text-foreground shadow-xs font-semibold"
-                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+              "h-full rounded-lg px-3.5 text-xs sm:text-sm font-bold",
+              !isSelected && "text-muted-foreground hover:bg-card hover:text-foreground",
             )}
           >
             {option.label}
-          </button>
+          </Button>
         );
       })}
     </div>

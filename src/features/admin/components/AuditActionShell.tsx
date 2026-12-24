@@ -24,7 +24,7 @@ export interface AuditActionShellState {
 }
 
 export interface AuditActionBreadcrumbStarted {
-  surface: "admin:7.1";
+  surface: "admin";
   action: string;
   status: "started";
   before: unknown;
@@ -32,7 +32,7 @@ export interface AuditActionBreadcrumbStarted {
 }
 
 export interface AuditActionBreadcrumbSuccess {
-  surface: "admin:7.1";
+  surface: "admin";
   action: string;
   status: "success";
   before: unknown;
@@ -41,7 +41,7 @@ export interface AuditActionBreadcrumbSuccess {
 }
 
 export interface AuditActionBreadcrumbFailure {
-  surface: "admin:7.1";
+  surface: "admin";
   action: string;
   status: "failure";
   before: unknown;
@@ -105,7 +105,7 @@ export function AuditActionShell({
 
     const startedAt = Date.now();
     emit({
-      surface: "admin:7.1",
+      surface: "admin",
       action,
       status: "started",
       before: redactedBefore,
@@ -120,7 +120,7 @@ export function AuditActionShell({
       const finishedAt = Date.now();
       const redactedAfter = redactValue(afterSnapshot, redactFields);
       emit({
-        surface: "admin:7.1",
+        surface: "admin",
         action,
         status: "success",
         before: redactedBefore,
@@ -168,7 +168,7 @@ export function AuditActionShell({
         redactFields,
       );
       emit({
-        surface: "admin:7.1",
+        surface: "admin",
         action,
         status: "failure",
         before: redactedBefore,

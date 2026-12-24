@@ -20,7 +20,7 @@ export function AuthCardLayout({
     >
       <div
         className={cn(
-          "w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-6 shadow-sm",
+          "w-full max-w-md space-y-6 rounded-2xl border-2 border-border bg-card p-6 brutal-shadow-md",
           className,
         )}
       >

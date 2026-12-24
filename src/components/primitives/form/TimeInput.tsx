@@ -172,7 +172,7 @@ export function TimeInput({
           role="dialog"
           aria-label="Time picker"
           className={cn(
-            "absolute top-full z-50 mt-1.5 w-52 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg",
+            "absolute top-full z-50 mt-1.5 w-52 rounded-2xl border-2 border-border bg-popover p-3 text-popover-foreground brutal-shadow-md",
             popoverAlign === "end" ? "right-0" : "left-0",
           )}
         >

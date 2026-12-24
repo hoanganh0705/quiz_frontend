@@ -123,8 +123,13 @@ function FilterBarContent({
       )}
     >
       {/* Category dropdown */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={categorySelectId}>Category</Label>
+      <div className="flex flex-col gap-2">
+        <Label
+          htmlFor={categorySelectId}
+          className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
+        >
+          Category
+        </Label>
         <Select
           value={state.categoryId ?? ALL_CATEGORIES_VALUE}
           onValueChange={(value) => {
@@ -136,6 +141,7 @@ function FilterBarContent({
         >
           <SelectTrigger
             id={categorySelectId}
+            className="h-10 bg-card"
             data-testid="filter-bar-category-trigger"
           >
             <SelectValue placeholder="All categories" />
@@ -152,8 +158,13 @@ function FilterBarContent({
       </div>
 
       {/* Sort dropdown */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={sortSelectId}>Sort</Label>
+      <div className="flex flex-col gap-2">
+        <Label
+          htmlFor={sortSelectId}
+          className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
+        >
+          Sort
+        </Label>
         <Select
           value={state.sort ?? DEFAULT_SORT_VALUE}
           onValueChange={(value) => {
@@ -166,6 +177,7 @@ function FilterBarContent({
         >
           <SelectTrigger
             id={sortSelectId}
+            className="h-10 bg-card"
             data-testid="filter-bar-sort-trigger"
           >
             <SelectValue placeholder="Default" />
@@ -181,9 +193,11 @@ function FilterBarContent({
         </Select>
       </div>
 
-      {/* Difficulty radio group */}
-      <div className="flex flex-col gap-1.5">
-        <Label>Difficulty</Label>
+      {/* Difficulty radio pills */}
+      <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
+        <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+          Difficulty
+        </Label>
         <RadioGroup
           value={state.difficulty ?? "all"}
           onValueChange={(value) => {
@@ -196,26 +210,33 @@ function FilterBarContent({
             });
           }}
           aria-label="Filter by difficulty"
-          className="mt-2"
+          className="flex flex-wrap items-center gap-2"
           data-testid="filter-bar-difficulty"
         >
           {DIFFICULTY_OPTIONS.map((option) => {
             const optionId = `${idPrefix}-${option.id}`;
+            const isSelected = (state.difficulty ?? "all") === option.value;
             return (
-              <div key={option.value} className="flex items-center space-x-2">
+              <div key={option.value} className="relative">
                 <RadioGroupItem
                   value={option.value ?? "all"}
                   id={optionId}
+                  className="sr-only"
                 />
                 <Label
                   htmlFor={optionId}
-                  className="flex items-center gap-1.5 cursor-pointer text-sm font-normal"
+                  className={cn(
+                    "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-2 border-border px-3.5 text-xs font-extrabold transition-colors",
+                    isSelected
+                      ? "bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs"
+                      : "bg-card text-foreground hover:bg-accent",
+                  )}
                 >
                   {option.dotColor ? (
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-block h-2 w-2 rounded-full shrink-0",
+                        "inline-block h-2.5 w-2.5 rounded-full border border-border shrink-0",
                         option.dotColor,
                       )}
                     />
@@ -271,18 +292,18 @@ function FilterBarMobileSheet({
             onChange={onChange}
           />
         </div>
-        <div className="flex gap-2 border-t p-4">
+        <div className="flex gap-2 border-t-2 border-border p-4">
           <Button
-            variant="ghost"
+            variant="outline"
             disabled={!hasFilters}
             onClick={() => onChange({})}
             data-testid="filter-bar-mobile-clear"
-            className="shrink-0"
+            className="shrink-0 rounded-full"
           >
             Clear filters
           </Button>
           <SheetClose asChild>
-            <Button className="flex-1" data-testid="filter-bar-mobile-apply">
+            <Button className="flex-1 rounded-full" data-testid="filter-bar-mobile-apply">
               Done
             </Button>
           </SheetClose>

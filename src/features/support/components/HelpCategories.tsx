@@ -16,6 +16,8 @@ import {
   type SupportCategoryId,
 } from "@/features/support/constants/categories";
 
+import { Button } from "@/components/ui/Button";
+
 const CATEGORY_ICON_MAP: Readonly<
   Record<SupportCategoryId, ComponentType<{ className?: string }>>
 > = {
@@ -46,12 +48,12 @@ export function HelpCategories({
   onCategoryChange,
 }: HelpCategoriesProps) {
   return (
-    <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5">
-      <h2 className="mb-3 text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground lg:mb-4">
+    <div className="rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm sm:p-5">
+      <h2 className="mb-3 font-mono text-xs font-extrabold uppercase tracking-wider text-muted-foreground lg:mb-4">
         Help Categories
       </h2>
       <nav
-        className="flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:space-y-1.5 lg:overflow-hidden lg:pb-0"
+        className="flex gap-2 overflow-x-auto pt-1 pb-2 px-1 -mx-1 scrollbar-none lg:flex-col lg:space-y-1.5 lg:overflow-visible lg:p-0 lg:m-0"
         role="navigation"
         aria-label="Help categories"
       >
@@ -59,20 +61,22 @@ export function HelpCategories({
           const Icon = category.icon;
           const isActive = activeCategory === category.id;
           return (
-            <button
+            <Button
               key={category.id}
               type="button"
+              variant={isActive ? "secondary" : "ghost"}
+              size="sm"
               onClick={() => onCategoryChange(category.id)}
               aria-pressed={isActive}
-              className={`inline-flex shrink-0 items-center gap-2 px-3 py-2 rounded-lg text-left transition-all duration-150 cursor-pointer text-sm whitespace-nowrap active:scale-95 lg:active:scale-100 lg:w-full lg:min-w-0 lg:gap-3 lg:px-3.5 lg:py-2.5 ${
+              className={`h-10 shrink-0 justify-start gap-2.5 rounded-full px-3.5 text-sm font-bold whitespace-nowrap lg:w-full lg:min-w-0 ${
                 isActive
-                  ? "bg-primary text-primary-foreground font-medium shadow-xs"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "text-sidebar-accent-foreground"
+                  : "text-foreground/85 hover:bg-accent hover:text-foreground"
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Icon className="w-4 h-4 shrink-0 stroke-[2.25]" aria-hidden="true" />
               <span className="truncate">{category.label}</span>
-            </button>
+            </Button>
           );
         })}
       </nav>

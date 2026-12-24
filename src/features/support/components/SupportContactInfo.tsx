@@ -14,16 +14,16 @@ export function SupportContactInfo(): React.ReactElement {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
-        <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="rounded-2xl border-2 border-border bg-card p-5 brutal-shadow-sm space-y-4">
+        <h3 className="font-display text-lg font-extrabold text-foreground">
           Direct Channels
         </h3>
 
         {isLoading ? (
           <div className="space-y-3.5" aria-busy="true" aria-label="Loading support details">
-            <Skeleton className="h-10 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         ) : isError || !info ? (
           <div className="space-y-2 text-xs text-muted-foreground" role="status">
@@ -39,18 +39,18 @@ export function SupportContactInfo(): React.ReactElement {
             </Button>
           </div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-primary/10 p-2 text-primary shrink-0 mt-0.5">
-                <Mail className="h-4 w-4" aria-hidden="true" />
+              <div className="flex size-9 items-center justify-center rounded-xl border-2 border-border bg-brutal-cyan text-sidebar-accent-foreground shrink-0 mt-0.5">
+                <Mail className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-bold text-muted-foreground">
                   Email
                 </p>
                 <a
                   href={`mailto:${info.email}`}
-                  className="block break-all text-sm font-medium text-foreground hover:text-primary transition-colors"
+                  className="block break-all text-sm font-bold text-foreground hover:text-brand transition-colors"
                 >
                   {info.email}
                 </a>
@@ -58,14 +58,14 @@ export function SupportContactInfo(): React.ReactElement {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
-                <Clock className="h-4 w-4" aria-hidden="true" />
+              <div className="flex size-9 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground shrink-0 mt-0.5">
+                <Clock className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-bold text-muted-foreground">
                   Response SLA
                 </p>
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-bold text-foreground">
                   {info.responseSla}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -75,11 +75,11 @@ export function SupportContactInfo(): React.ReactElement {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <div className="flex size-9 items-center justify-center rounded-xl border-2 border-border bg-brand text-brand-foreground shrink-0 mt-0.5">
+                <ShieldCheck className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-bold text-muted-foreground">
                   Account Security
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -91,12 +91,12 @@ export function SupportContactInfo(): React.ReactElement {
         )}
       </div>
 
-      <div className="rounded-xl border border-border/80 bg-muted/30 p-5 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-mono font-medium text-primary uppercase tracking-wider">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      <div className="rounded-2xl border-2 border-border bg-brutal-yellow-soft p-5 brutal-shadow-xs space-y-2">
+        <div className="flex items-center gap-2 font-display text-sm font-extrabold text-foreground">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
           <span>Need Instant Help?</span>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
+        <p className="text-xs text-foreground-secondary leading-relaxed">
           Most account and gameplay questions are answered instantly in our
           Frequently Asked Questions section.
         </p>

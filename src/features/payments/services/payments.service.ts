@@ -6,7 +6,6 @@ import type {
   PaymentOrderStatus,
   PaymentOrderSummary,
   PaymentProduct,
-  PaymentProductType,
   PaymentRefund,
   PaymentRefundMethod,
   ReconcileOrderResponse,
@@ -19,21 +18,6 @@ type PaymentsRequestConfig = Parameters<typeof customInstance.request>[0];
 async function callPayments<T>(config: PaymentsRequestConfig): Promise<T> {
   const response = await customInstance.request<T>(config);
   return response.data as T;
-}
-
-export async function listPaymentProducts(params?: {
-  currency?: string;
-  type?: PaymentProductType;
-}): Promise<PaymentProduct[]> {
-  const envelope = await callPayments<{ data?: PaymentProduct[] }>({
-    method: "GET",
-    url: "/api/v1/payments/products",
-    params: {
-      ...(params?.currency ? { currency: params.currency } : {}),
-      ...(params?.type ? { type: params.type } : {}),
-    },
-  });
-  return unwrapEnvelope(envelope, "Payment products response missing data");
 }
 
 export async function createPaymentOrder(params: {

@@ -1,5 +1,4 @@
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { LoadMoreButton } from "@/components/ui/Pagination";
 
 export interface QuizGridLoadMoreProps {
   hasMore: boolean;
@@ -23,22 +22,15 @@ export function QuizGridLoadMore({
       aria-live="polite"
       data-testid="quiz-grid-load-more"
     >
-      <Button
-        variant="outline"
-        onClick={onLoadMore}
-        disabled={isLoading}
-        aria-disabled={isLoading}
+      <LoadMoreButton
+        hasMore={hasMore}
+        isLoading={isLoading}
+        onLoadMore={onLoadMore}
+        label="Load more quizzes"
+        loadingLabel="Loading more quizzes…"
         data-testid="quiz-grid-load-more-button"
-        className="min-w-[180px] transition-all duration-200 hover:border-brand/40"
-      >
-        {isLoading && (
-          <Loader2
-            className="mr-2 h-4 w-4 animate-spin text-brand"
-            aria-hidden="true"
-          />
-        )}
-        {isLoading ? "Loading more quizzes…" : "Load more quizzes"}
-      </Button>
+        className="pt-0"
+      />
     </div>
   );
 }

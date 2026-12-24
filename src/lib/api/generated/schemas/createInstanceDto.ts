@@ -10,7 +10,7 @@ export interface CreateInstanceDto {
   /** UUID of the quiz to host. The latest published version of the quiz is resolved server-side. */
   quizId: string;
   /**
-   * Maximum number of players (2–100, defaults to unlimited)
+   * Maximum number of players (2–30 for Free, up to 100 for VIP; defaults to plan limit)
    * @minimum 2
    * @maximum 100
    * @nullable

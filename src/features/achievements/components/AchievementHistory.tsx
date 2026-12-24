@@ -123,7 +123,7 @@ export function AchievementHistory({ className }: AchievementHistoryProps) {
       className={`space-y-4 ${className ?? ""}`}
     >
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 className="font-display text-lg font-extrabold text-foreground">
           Achievement history
         </h2>
         {categoryFilter ? (
@@ -183,35 +183,33 @@ function HistoryRow({ entry }: HistoryRowProps) {
   return (
     <li
       data-testid={`achievement-history-${entry.id}`}
-      className={`flex items-center gap-3.5 rounded-xl border bg-card/80 p-3.5 backdrop-blur-xs transition-all duration-200 ${tierCfg.cardBorder}`}
+      className="flex items-center gap-3.5 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm"
     >
       <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tierCfg.iconBg}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-border ${tierCfg.iconBg}`}
       >
         {createElement(BadgeIcon, {
           "aria-hidden": true,
-          className: "h-5 w-5",
+          className: "h-5 w-5 stroke-[2.4]",
         })}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-bold tracking-tight text-foreground">
+          <p className="font-display truncate text-base font-extrabold tracking-tight text-foreground">
             {entry.name}
           </p>
-          <span
-            className={`inline-flex items-center rounded-xs px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider ${tierCfg.badgeBg} ${tierCfg.textColor} border ${tierCfg.badgeBorder}`}
-          >
+          <span className="inline-flex items-center rounded-full border-2 border-border bg-brutal-yellow-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-foreground">
             {entry.tier}
           </span>
           {entry.category ? (
-            <span className="hidden sm:inline-flex rounded-xs bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground uppercase">
+            <span className="hidden sm:inline-flex rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase">
               {entry.category}
             </span>
           ) : null}
         </div>
-        <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground mt-0.5">
-          <Calendar className="h-3 w-3 opacity-60" aria-hidden="true" />
+        <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground mt-1">
+          <Calendar className="h-3 w-3" aria-hidden="true" />
           Earned {formatDate(entry.earnedAt)}
         </p>
       </div>

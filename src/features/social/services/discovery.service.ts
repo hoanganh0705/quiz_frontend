@@ -1,13 +1,10 @@
-import { ApiError, getSocial } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { socialControllerGetSearchSuggestions } from "@/lib/api/generated/hooks/social/social";
 
-import type { SocialControllerGetSearchSuggestionsResult } from "@/lib/api/generated/social/social";
-
+import { isSocialSearchSuggestionKind } from "@/features/social/discovery-discriminator";
 import { addSocialServiceBreadcrumb } from "@/features/social/lib/social-telemetry";
 
-import {
-  isSocialSearchSuggestionKind,
-  type SocialSearchSuggestionKind,
-} from "@/features/social/discovery-discriminator";
+import type { SocialSearchSuggestionKind } from "@/features/social/discovery-discriminator";
 
 export interface SearchSuggestionsServiceResult {
   readonly groups: Readonly<
@@ -34,9 +31,9 @@ export async function getSearchSuggestions(
   addSocialServiceBreadcrumb({
     route: "social.getSearchSuggestions",
   });
-  let wire: SocialControllerGetSearchSuggestionsResult;
+  let wire: Awaited<ReturnType<typeof socialControllerGetSearchSuggestions>>;
   try {
-    wire = await getSocial().socialControllerGetSearchSuggestions({
+    wire = await socialControllerGetSearchSuggestions({
       q: query,
       limit,
     });

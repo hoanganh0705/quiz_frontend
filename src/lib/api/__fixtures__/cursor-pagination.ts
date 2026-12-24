@@ -6,7 +6,7 @@ import type { AxiosError, AxiosResponse } from "axios";
 import { ApiError } from "../core/ApiError";
 import type {
   PaginatedResponseMetaDtoPagination,
-  PaginationMetaDto,
+  CursorPagination as PaginationMetaDto,
 } from "@/lib/api/generated/schemas";
 
 export interface CursorPage<T> {

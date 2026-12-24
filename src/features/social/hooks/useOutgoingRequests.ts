@@ -1,19 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
-
-import { ApiError, useCursorPaginated } from "@/lib/api";
-import type { CursorFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
-
+import { useCallback } from "react";
 
 import { toFriendRequest } from "@/features/social/dto-adapters";
 import { getSentRequests } from "@/features/social/services";
-import {
-  SOCIAL_CACHE_KEYS,
-  type SocialFriendRequestDto,
-} from "@/features/social/types";
+import { SOCIAL_CACHE_KEYS } from "@/features/social/types";
 
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { singleCursorPage, useSocialCursorList } from "./useSocialCursorList";
+
+import type { SocialFriendRequestDto } from "@/features/social/types";
+import type { ApiError } from "@/lib/api";
 
 export interface UseOutgoingRequestsResult {
   requests: readonly SocialFriendRequestDto[];
@@ -25,92 +21,31 @@ export interface UseOutgoingRequestsResult {
   retry: () => Promise<void>;
 }
 
-const EMPTY_PAGE = Object.freeze({
-  items: [] as readonly SocialFriendRequestDto[],
-  nextCursor: null as string | null,
-  hasNextPage: false,
-  limit: 0,
-});
-
-const PLACEHOLDER_RESULT: UseOutgoingRequestsResult = Object.freeze({
-  requests: [],
-  isLoading: false,
-  isStale: false,
-  hasMore: false,
-  loadMore: () => undefined,
-  error: null,
-  retry: () => Promise.resolve(),
-});
+const OUTGOING_KEY = SOCIAL_CACHE_KEYS.makeOutgoingRequestsKey();
 
 export function useOutgoingRequests(): UseOutgoingRequestsResult {
-  const auth = useAuthSession();
-  const isAuthenticated = auth.isAuthenticated;
+  const fetchPage = useCallback(async () => {
+    const wire = await getSentRequests();
+    const items = (wire.data ?? []).map((row) =>
+      toFriendRequest(row, { direction: "outgoing" }),
+    );
+    return singleCursorPage(items);
+  }, []);
 
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!isAuthenticated) return null;
-    return SOCIAL_CACHE_KEYS.makeOutgoingRequestsKey();
-  }, [isAuthenticated]);
-
-  const fetcher = useMemo(
-    () =>
-      async ({
-        cursor,
-      }: CursorFetcherArgs<Record<string, never>>): Promise<{
-        items: readonly SocialFriendRequestDto[];
-        nextCursor: string | null;
-        hasNextPage: boolean;
-        limit: number;
-      }> => {
-        if (!isAuthenticated) {
-          return EMPTY_PAGE;
-        }
-        try {
-          const wire = await getSentRequests();
-          const items = (wire.data ?? []).map((row) =>
-            toFriendRequest(row, { direction: "outgoing" }),
-          );
-          const limit = items.length;
-          return {
-            items,
-            nextCursor: null,
-            hasNextPage: false,
-            limit,
-          };
-        } catch (err) {
-          const apiErr = err as Partial<ApiError> | null;
-          if (
-            apiErr &&
-            (apiErr.code === "GLOBAL_NOT_FOUND" || apiErr.status === 404)
-          ) {
-            return EMPTY_PAGE;
-          }
-          throw err;
-        }
-        void cursor;
-      },
-    [isAuthenticated],
-  );
-
-  const result = useCursorPaginated<
-    SocialFriendRequestDto,
-    Record<string, never>
-  >({
-    key: key ?? [],
-    fetcher,
-    params: {},
-    paginationKind: "cursor",
-  });
-
-  if (!isAuthenticated) return PLACEHOLDER_RESULT;
+  const { items, isLoading, isStale, hasMore, loadMore, error, retry } =
+    useSocialCursorList<SocialFriendRequestDto>({
+      key: OUTGOING_KEY,
+      fetchPage,
+    });
 
   return {
-    requests: dedupeByAddressee(result.items),
-    isLoading: result.isLoading,
-    isStale: false,
-    hasMore: result.hasMore,
-    loadMore: result.loadMore,
-    error: result.error,
-    retry: result.refresh,
+    requests: dedupeByAddressee(items),
+    isLoading,
+    isStale,
+    hasMore,
+    loadMore,
+    error,
+    retry,
   };
 }
 

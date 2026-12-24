@@ -6,7 +6,7 @@ import { getQueryClient } from "@/providers/QueryProvider";
 
 import type {
   InstanceLeaderboardEntryDto,
-  InstanceLeaderboardResponseDto,
+  LeaderboardResponseDto as InstanceLeaderboardResponseDto,
 } from "@/lib/api/generated/schemas";
 
 import { ApiError } from "@/lib/api";
@@ -81,7 +81,9 @@ export function useLiveLeaderboard(
         const rest = await getInstanceLeaderboard(instanceId);
         const items: InstanceLeaderboardEntryDto[] = Array.isArray(rest)
           ? (rest as unknown as InstanceLeaderboardEntryDto[])
-          : ((rest as unknown as InstanceLeaderboardResponseDto)?.items ?? []);
+          : ((
+              rest as unknown as { items?: InstanceLeaderboardEntryDto[] }
+            )?.items ?? []);
         return items.map(mapRestEntryToLeaderboardEntry);
       },
       enabled: instanceId !== null,

@@ -215,11 +215,11 @@ export function MessagesPage() {
         </h1>
       </header>
 
-      <div className="grid h-[calc(100vh-14rem)] min-h-[30rem] overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[320px_1fr]">
+      <div className="grid h-[calc(100vh-14rem)] min-h-[30rem] overflow-hidden rounded-2xl border-2 border-border bg-card brutal-shadow-md lg:grid-cols-[340px_1fr]">
         <aside
           aria-label="Conversation list"
           className={cn(
-            "h-full overflow-hidden border-border lg:block lg:border-r",
+            "h-full overflow-hidden border-border lg:block lg:border-r-2",
             hasActiveThread ? "hidden" : "block",
           )}
         >

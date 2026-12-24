@@ -2,8 +2,6 @@
 
 import { Loader2 } from "lucide-react";
 
-import { CONFIRM_DIALOGS } from "@/features/social/components/confirm-dialog-vocabulary";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,8 +26,6 @@ export function UnblockConfirmDialog({
   onConfirm,
   isPending,
 }: UnblockConfirmDialogProps) {
-  const copy = CONFIRM_DIALOGS.unblock;
-
   const handleOpenChange = (nextOpen: boolean) => {
     if (isPending) return;
     onOpenChange(nextOpen);
@@ -42,16 +38,17 @@ export function UnblockConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent data-testid={copy.dataTestid}>
+      <AlertDialogContent data-testid="confirm-dialog.unblock">
         <AlertDialogHeader>
-          <AlertDialogTitle>{copy.title}</AlertDialogTitle>
-          <AlertDialogDescription>{copy.body}</AlertDialogDescription>
+          <AlertDialogTitle>Unblock?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Unblocking will restore the ability to see your content and send you
+            friend requests, based on their current privacy settings.
+          </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>
-            {copy.cancelLabel}
-          </AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
 
           {isPending ? (
             <span
@@ -64,7 +61,7 @@ export function UnblockConfirmDialog({
             </span>
           ) : (
             <AlertDialogAction onClick={handleConfirm}>
-              {copy.confirmLabel}
+              Unblock
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

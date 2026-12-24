@@ -68,18 +68,18 @@ function getTypeAccent(type: string | undefined): string {
     case "rank_improved":
     case "period_winner":
     case "streak_milestone":
-      return "text-yellow-500";
+      return "bg-brutal-yellow text-sidebar-accent-foreground";
     case "friend_request":
     case "friend_accepted":
     case "followed":
-      return "text-emerald-500";
+      return "bg-emerald-400/30 text-foreground";
     case "comment_reply":
     case "comment_mention":
     case "comment_created":
     case "quiz_review_received":
-      return "text-purple-500";
+      return "bg-accent text-foreground";
     default:
-      return "text-slate-500";
+      return "bg-brutal-yellow-soft text-foreground";
   }
 }
 
@@ -332,34 +332,39 @@ export function NotificationItem({
       }}
       tabIndex={0}
       className={cn(
-        "group flex items-start gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 cursor-pointer focus:bg-muted/50 hover:bg-muted/30 border-b border-gray-100 dark:border-slate-800 last:border-b-0 transition-colors",
-        !notification.isRead && "bg-blue-50/50 dark:bg-blue-950/20",
+        "group flex items-start gap-3 px-4 py-3 cursor-pointer focus:bg-accent/50 hover:bg-accent/40 border-b-2 border-border/15 last:border-b-0 transition-colors",
+        !notification.isRead && "bg-brutal-yellow-soft/60 dark:bg-accent/40",
         className,
       )}
     >
       <div className="shrink-0 mt-0.5">
-        <div className="h-9 w-9 sm:h-8 sm:w-8 rounded-full bg-muted flex items-center justify-center">
+        <div
+          className={cn(
+            "size-9 rounded-xl border-2 border-border brutal-shadow-xs flex items-center justify-center",
+            accent,
+          )}
+        >
           {createElement(Icon, {
-            className: cn("h-4 w-4", accent),
+            className: "h-4 w-4 stroke-[2.25]",
             "aria-hidden": "true",
           })}
         </div>
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-2">
           <p
             className={cn(
-              "text-xs sm:text-sm truncate",
+              "text-sm truncate",
               notification.isRead
-                ? "font-medium text-foreground/80"
-                : "font-semibold text-foreground",
+                ? "font-semibold text-foreground/85"
+                : "font-extrabold text-foreground",
             )}
           >
             {notification.title}
           </p>
           {!notification.isRead && (
-            <Circle className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-blue-500 fill-blue-500 shrink-0" />
+            <Circle className="h-2.5 w-2.5 rounded-full bg-brand fill-brand text-border shrink-0" />
           )}
         </div>
         {notification.message && (
@@ -367,11 +372,11 @@ export function NotificationItem({
             {notification.message}
           </p>
         )}
-        <p className="text-xs text-muted-foreground/70 mt-0.5 sm:mt-1">
-          {formatRelativeTime(notification.createdAt)}
-        </p>
-        {target && (
-          <p className="text-xs text-blue-500 dark:text-blue-400 mt-0.5">
+        <div className="mt-1.5 flex items-center gap-3">
+          <span className="font-mono text-[11px] font-medium text-muted-foreground">
+            {formatRelativeTime(notification.createdAt)}
+          </span>
+          {target && (
             <Link
               href={target}
               onClick={(e) => {
@@ -381,12 +386,12 @@ export function NotificationItem({
                 }
                 onNavigated?.();
               }}
-              className="hover:underline focus:underline focus:outline-none"
+              className="text-xs font-bold text-brand hover:underline focus:underline focus:outline-none"
             >
               Open →
             </Link>
-          </p>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">

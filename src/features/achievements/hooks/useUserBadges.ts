@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { ApiError, useSingleWithRetry } from "@/lib/api";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useGetPublicAchievementProfile } from "@/lib/api/generated/hooks/achievements/achievements";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
-import { getUserBadges } from "@/features/achievements/services/achievements.service";
 import {
   ACHIEVEMENT_CACHE_KEYS,
   toUserBadgeProfile,
@@ -25,36 +26,41 @@ export interface UseUserBadgesResult {
   isPrivate: boolean;
 }
 
+const DISABLED_KEY = ["achievements", "user", "disabled", "badges"] as const;
+
 export function useUserBadges(userId: string | null): UseUserBadgesResult {
-  const key = useMemo(
-    () =>
-      userId === null
-        ? null
-        : ACHIEVEMENT_CACHE_KEYS.userBadges(userId),
-    [userId],
-  );
+  const queryClient = useResolvedQueryClient();
+  const enabled = userId !== null;
 
-  const fetcher = useCallback(async () => {
-    if (userId === null) {
-      return null;
-    }
-    const wire = (await getUserBadges(
-      userId,
-    )) as PublicAchievementProfileResponseDto | null;
-    return toUserBadgeProfile(wire);
-  }, [userId]);
+  const { data, error, isLoading, isFetching, refetch } =
+    useGetPublicAchievementProfile<UserBadgeProfile | null>(
+      userId ?? "",
+      {
+        query: {
+          queryKey: enabled
+            ? ACHIEVEMENT_CACHE_KEYS.userBadges(userId)
+            : DISABLED_KEY,
+          enabled,
+          retry: false,
+          staleTime: 0,
+          refetchOnWindowFocus: false,
+          select: (response) =>
+            toUserBadgeProfile(
+              (response.data ?? null) as
+                | PublicAchievementProfileResponseDto
+                | null,
+            ),
+        },
+      },
+      queryClient,
+    );
 
-  const result = useSingleWithRetry<UserBadgeProfile | null>({
-    key,
-    fetcher,
-  });
+  const retry = useCallback(async () => {
+    if (!enabled) return;
+    await refetch();
+  }, [enabled, refetch]);
 
-  const isStale = result.data !== undefined && result.isRetrying;
-
-  const isPrivate =
-    String(result.error?.code ?? "") === "ACHIEVEMENT_FORBIDDEN";
-
-  if (userId === null) {
+  if (!enabled) {
     return {
       profile: null,
       isLoading: false,
@@ -67,13 +73,15 @@ export function useUserBadges(userId: string | null): UseUserBadgesResult {
     };
   }
 
+  const apiError = error ? coerceToApiError(error) : null;
+
   return {
-    profile: result.data ?? null,
-    isLoading: result.isLoading,
-    error: result.error as ApiError | null,
-    retry: result.retry,
-    isStale,
-    isPrivate,
+    profile: data ?? null,
+    isLoading,
+    error: apiError,
+    retry,
+    isStale: data !== undefined && isFetching,
+    isPrivate: String(apiError?.code ?? "") === "ACHIEVEMENT_FORBIDDEN",
   };
 }
 

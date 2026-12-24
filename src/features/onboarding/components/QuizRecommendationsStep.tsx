@@ -149,7 +149,7 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
           <PartyPopper className="w-8 h-8 text-brand" />
         </div>
         <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-          You&apos;re all set! 🎉
+          You&apos;re all set!
         </h2>
         <p className="text-muted-foreground">
           Based on your interests, here are some quizzes we think you&apos;ll
@@ -190,7 +190,7 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
           {recommendedQuizzes.map((quiz) => (
             <article
               key={quiz.quizId}
-              className="group rounded-xl border border-border bg-card overflow-hidden transition-all hover:shadow-lg hover:border-brand/50"
+              className="group rounded-2xl border-2 border-border bg-card overflow-hidden brutal-shadow-sm transition-colors hover:bg-accent/35"
               role="listitem"
             >
               {/* Quiz Image */}
@@ -273,7 +273,7 @@ export const QuizRecommendationsStep = memo(function QuizRecommendationsStep({
             className="bg-brand hover:bg-brand-hover text-white px-8"
             aria-label="Complete onboarding and start exploring"
           >
-            Start Exploring QuizHub 🚀
+            Start Exploring QuizHub
           </Button>
         </nav>
       </div>

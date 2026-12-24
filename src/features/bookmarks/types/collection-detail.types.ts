@@ -1,90 +1,49 @@
 import type {
-  BookmarkCollectionResponseDto,
   BookmarkedQuizResponseDto,
-  BulkAddBookmarksDto,
-  BulkRemoveBookmarksDto,
+  BulkAddBookmarksResponseDto,
+  BulkRemoveBookmarksResponseDto,
 } from "@/lib/api/generated/schemas";
 
-export type {
-  BookmarkCollectionResponseDto,
+export type CollectionQuiz = Omit<
   BookmarkedQuizResponseDto,
-  BulkAddBookmarksDto,
-  BulkRemoveBookmarksDto,
-} from "@/lib/api/generated/schemas";
-
-export interface CollectionQuiz {
-  bookmarkId: string;
-
+  "quizImageUrl" | "notes"
+> & {
   id: string;
-
-  quizId: string;
-
-  quizTitle: string;
-
-  quizSlug: string;
-
   quizImageUrl: string | null;
-
-  quizIsFeatured: boolean;
-
   notes: string | null;
-
   addedAt: string;
-
-  bookmarkedAt: string;
-}
+};
 
 export function toCollectionQuiz(
   dto: BookmarkedQuizResponseDto,
 ): CollectionQuiz {
   return {
-    bookmarkId: dto.bookmarkId,
+    ...dto,
     id: dto.bookmarkId,
-    quizId: dto.quizId,
-    quizTitle: dto.quizTitle,
-    quizSlug: dto.quizSlug,
     quizImageUrl: dto.quizImageUrl ?? null,
-    quizIsFeatured: dto.quizIsFeatured,
     notes: dto.notes ?? null,
     addedAt: dto.bookmarkedAt,
-    bookmarkedAt: dto.bookmarkedAt,
   };
 }
 
-export type BulkOperationStatus = "success" | "error";
-
 export interface BulkOperationResult {
   index: number;
-
   quizId: string;
-
-  status: BulkOperationStatus;
-
+  status: "success" | "error";
   code: number;
-
   message: string;
 }
 
-export interface BulkAddResult {
-  addedCount: number;
-
+export type BulkAddResult = BulkAddBookmarksResponseDto & {
   totalRequested: number;
-}
+};
 
-export interface BulkRemoveResult {
-  removedCount: number;
-
+export type BulkRemoveResult = BulkRemoveBookmarksResponseDto & {
   totalRequested: number;
-}
-
-export type BulkAddQuizzesPayload = BulkAddBookmarksDto;
-
-export type BulkRemoveQuizzesPayload = BulkRemoveBookmarksDto;
+};
 
 export function collectionQuizzesKey(collectionId: string) {
   return ["bookmark-collections", "detail", collectionId, "quizzes"] as const;
 }
 
 export const BULK_OPERATION_MAX_ITEMS = 100;
-
-export const BULK_OPERATION_MIN_ITEMS = 1;

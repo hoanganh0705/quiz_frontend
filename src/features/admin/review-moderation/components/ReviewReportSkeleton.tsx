@@ -22,7 +22,7 @@ export function ReviewReportSkeleton({
       {Array.from({ length: count }, (_, index) => (
         <li
           key={index}
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+          className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-xs"
           data-testid={`review-report-skeleton-row-${index}`}
         >
           {/* Main content placeholders */}

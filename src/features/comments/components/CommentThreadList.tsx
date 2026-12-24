@@ -1,19 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Loader2, MessageSquare, Send } from "lucide-react";
+
+import { Loader2, MessageSquare, Send } from "lucide-react";
 
 import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
-import { cn } from "@/shared/utils/merge-class-names";
 
 import { useCreateComment } from "@/features/comments/hooks/useCreateComment";
 import { useQuizComments } from "@/features/comments/hooks/useQuizComments";
 
+import { ContentFeedbackListShell } from "@/components/primitives/ContentFeedbackListShell";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
+
+import { cn } from "@/shared/utils/merge-class-names";
 
 import { CommentItemSkeleton } from "./CommentItem";
 import { CommentThread } from "./CommentThread";
@@ -55,66 +58,44 @@ export function CommentThreadList({
   }, [error, items.length, toast]);
 
   return (
-    <div
+    <ContentFeedbackListShell
+      testIdPrefix="comment-thread-list"
+      quizId={quizId}
       className={cn("flex flex-col gap-5", className)}
-      data-testid="comment-thread-list"
-      data-quiz-id={quizId}
+      composer={
+        isAuthenticated ? (
+          <TopLevelCommentForm quizId={quizId} onPosted={refresh} />
+        ) : null
+      }
+      isLoading={isLoading}
+      itemCount={items.length}
+      error={error}
+      onRetry={refresh}
+      errorFallbackTitle="Comments unavailable"
+      skeletonCount={TOP_LEVEL_SKELETON_COUNT}
+      renderSkeleton={(idx) => <CommentItemSkeleton key={idx} depth={0} />}
+      emptyIcon={<MessageSquare size={20} aria-hidden="true" />}
+      emptyTitle="Be the first to comment."
+      emptyDescription="Start the conversation — your reply will appear here."
+      hasMore={hasMore}
+      isLoadingMore={isLoadingMore}
+      onLoadMore={() => void loadMore()}
+      loadMoreLabel="Load more comments"
+      loadMoreClassName="mt-4 border-t border-border/60 pt-3"
+      listWrapperClassName="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs"
+      itemsClassName="gap-5"
+      itemsTestId="comment-thread-list-scroll"
     >
-      {/* ─── Top-level composer (auth-gated) ────────────────────────── */}
-      {isAuthenticated ? (
-        <TopLevelCommentForm quizId={quizId} onPosted={refresh} />
-      ) : null}
-
-      {/* ─── List ──────────────────────────────────────────────────── */}
-      {isLoading && items.length === 0 ? (
-        <SkeletonList />
-      ) : error && items.length === 0 ? (
-        <ListErrorBanner error={error} onRetry={refresh} />
-      ) : items.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-          <div
-            className="flex max-h-[32rem] flex-col gap-5 overflow-y-auto pr-1"
-            data-testid="comment-thread-list-scroll"
-          >
-            {(items as readonly CommentThreadItem[]).map((thread) => (
-              <CommentThread
-                key={thread.id}
-                thread={thread}
-                quizId={quizId}
-                currentUserId={currentUserId ?? null}
-                isAuthenticated={isAuthenticated}
-              />
-            ))}
-          </div>
-
-          {/* ─── "Load more" ────────────────────────────────────────── */}
-          {hasMore ? (
-            <div className="mt-4 flex justify-center border-t border-border/60 pt-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => loadMore()}
-                disabled={isLoadingMore}
-                data-testid="comment-thread-list-load-more"
-                className="text-sm"
-              >
-                {isLoadingMore ? (
-                  <Loader2
-                    className="mr-2 animate-spin motion-reduce:animate-none"
-                    size={14}
-                    aria-hidden="true"
-                  />
-                ) : null}
-                Load more comments
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      )}
-    </div>
+      {(items as readonly CommentThreadItem[]).map((thread) => (
+        <CommentThread
+          key={thread.id}
+          thread={thread}
+          quizId={quizId}
+          currentUserId={currentUserId ?? null}
+          isAuthenticated={isAuthenticated}
+        />
+      ))}
+    </ContentFeedbackListShell>
   );
 }
 
@@ -240,68 +221,4 @@ function TopLevelCommentForm({
   );
 }
 
-function SkeletonList() {
-  return (
-    <div
-      className="flex flex-col gap-4"
-      data-testid="comment-thread-list-skeleton"
-    >
-      {Array.from({ length: TOP_LEVEL_SKELETON_COUNT }, (_, idx) => (
-        <CommentItemSkeleton key={idx} depth={0} />
-      ))}
-    </div>
-  );
-}
 
-function EmptyState() {
-  return (
-    <div
-      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground"
-      data-testid="comment-thread-list-empty"
-    >
-      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <MessageSquare size={20} aria-hidden="true" />
-      </div>
-      <p className="font-medium text-foreground">Be the first to comment.</p>
-      <p className="max-w-sm text-xs text-muted-foreground">
-        Start the conversation — your reply will appear here.
-      </p>
-    </div>
-  );
-}
-
-function ListErrorBanner({
-  error,
-  onRetry,
-}: {
-  error: unknown;
-  onRetry: () => Promise<void> | void;
-}) {
-  const copy = error && isApiError(error) ? getUserCopy(error.code) : null;
-  return (
-    <div
-      role="alert"
-      data-testid="comment-thread-list-error"
-      className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
-    >
-      <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
-      <div className="flex-1">
-        <p className="font-medium text-foreground">
-          {copy?.title ?? "Comments unavailable"}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {copy?.body ?? "Please try again in a moment."}
-        </p>
-      </div>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={() => void onRetry()}
-        data-testid="comment-thread-list-retry"
-      >
-        Retry
-      </Button>
-    </div>
-  );
-}

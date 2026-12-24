@@ -82,7 +82,10 @@ export function useQuizzesList(
           const pagination = result.meta?.pagination;
           return {
             items: sortedItems,
-            nextCursor: pagination?.nextCursor ?? null,
+            nextCursor:
+              typeof pagination?.nextCursor === "string"
+                ? pagination.nextCursor
+                : null,
             hasNextPage: pagination?.hasNextPage ?? false,
             limit: pagination?.limit ?? sortedItems.length,
           };

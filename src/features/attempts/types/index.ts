@@ -1,3 +1,14 @@
+import type {
+  attemptControllerAbandonAttempt,
+  attemptControllerCompleteAttempt,
+  attemptControllerGetAttemptAnswers,
+  attemptControllerGetAttemptById,
+  attemptControllerListMyAttempts,
+  attemptControllerStartAttempt,
+  attemptControllerSubmitAnswer,
+  attemptControllerWithdrawAnswer,
+} from "@/lib/api/generated/hooks/attempts/attempts";
+
 export type {
   AttemptResponseDto,
   StartAttemptDto,
@@ -12,16 +23,30 @@ export type {
   QuizAnswerOptionPlayerDto,
 } from "@/lib/api/generated/schemas";
 
-export type {
-  AttemptControllerStartAttemptResult,
-  AttemptControllerGetAttemptByIdResult,
-  AttemptControllerSubmitAnswerResult,
-  AttemptControllerAbandonAttemptResult,
-  AttemptControllerCompleteAttemptResult,
-  AttemptControllerListMyAttemptsResult,
-  AttemptControllerGetAttemptAnswersResult,
-  AttemptControllerWithdrawAnswerResult,
-} from "@/lib/api/generated/attempts/attempts";
+export type AttemptControllerStartAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerStartAttempt>
+>;
+export type AttemptControllerGetAttemptByIdResult = Awaited<
+  ReturnType<typeof attemptControllerGetAttemptById>
+>;
+export type AttemptControllerSubmitAnswerResult = Awaited<
+  ReturnType<typeof attemptControllerSubmitAnswer>
+>;
+export type AttemptControllerAbandonAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerAbandonAttempt>
+>;
+export type AttemptControllerCompleteAttemptResult = Awaited<
+  ReturnType<typeof attemptControllerCompleteAttempt>
+>;
+export type AttemptControllerListMyAttemptsResult = Awaited<
+  ReturnType<typeof attemptControllerListMyAttempts>
+>;
+export type AttemptControllerGetAttemptAnswersResult = Awaited<
+  ReturnType<typeof attemptControllerGetAttemptAnswers>
+>;
+export type AttemptControllerWithdrawAnswerResult = Awaited<
+  ReturnType<typeof attemptControllerWithdrawAnswer>
+>;
 
 export type {
   AttemptRunnerStatus,

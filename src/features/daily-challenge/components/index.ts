@@ -3,7 +3,6 @@ export { default as DailyChallengeMainContent } from "./DailyChallengeMainConten
 
 export { DailyChallengeCard } from "./DailyChallengeCard";
 export { DailyChallengeHistoryList } from "./DailyChallengeHistoryList";
-export { DailyChallengeHistoryEmptyState } from "./DailyChallengeHistoryEmptyState";
 export { DailyChallengePlaceholder } from "./DailyChallengePlaceholder";
 export { DailyChallengePage } from "./DailyChallengePage";
 export { DailyChallengePlaySurface } from "./DailyChallengePlaySurface";

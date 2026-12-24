@@ -2,10 +2,13 @@
 
 import { useCallback } from "react";
 
-import { type OptimisticToggleError, useOptimisticToggle } from "@/lib/api";
+import { useOptimisticToggle } from "@/lib/api";
+import { useCategoryControllerUnfollowCategory } from "@/lib/api/generated/hooks/categories/categories";
+import { useResolvedQueryClient } from "@/providers/QueryProvider";
 
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { unfollowCategory } from "@/features/categories/services/categories.service";
+
+import type { OptimisticToggleError } from "@/lib/api";
 
 export interface UseUnfollowCategoryResult {
   isPending: boolean;
@@ -24,13 +27,18 @@ const NOOP = async (): Promise<void> => {
 export function useUnfollowCategory(
   id: string | null,
 ): UseUnfollowCategoryResult {
+  const queryClient = useResolvedQueryClient();
+  const { mutateAsync } = useCategoryControllerUnfollowCategory(
+    undefined,
+    queryClient,
+  );
   const keysToInvalidate = id
     ? ([CATEGORY_KEYS.followed(), CATEGORY_KEYS.details()] as const)
     : [];
 
   const { status, lastError, toggle } = useOptimisticToggle({
     currentValue: true,
-    toggle: id ? () => unfollowCategory(id) : () => Promise.resolve(),
+    toggle: id ? () => mutateAsync({ id }) : () => Promise.resolve(),
     keysToInvalidate,
   });
 

@@ -31,8 +31,8 @@ import {
 import { Input } from "@/components/ui/Input";
 import { TextSkeleton } from "@/components/ui/loading-states/Skeletons";
 
-import type { SupportArticle } from "@/features/support/services/support.service";
 import type { ArticleIconName } from "@/features/support/types/articles";
+import type { SupportArticleDto } from "@/lib/api/generated/schemas";
 
 const ICON_MAP: Record<
   ArticleIconName,
@@ -53,9 +53,8 @@ export function KnowledgeBase({
   category?: string;
 }): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedArticle, setSelectedArticle] = useState<SupportArticle | null>(
-    null,
-  );
+  const [selectedArticle, setSelectedArticle] =
+    useState<SupportArticleDto | null>(null);
 
   const {
     data: articles,
@@ -183,31 +182,31 @@ export function KnowledgeBase({
                     setSelectedArticle(article);
                   }
                 }}
-                className="group cursor-pointer rounded-xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group cursor-pointer rounded-2xl border-2 border-border bg-card p-6 brutal-shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="rounded-md bg-primary/10 p-1.5 text-primary">
-                      <IconComponent className="h-4 w-4" aria-hidden="true" />
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-9 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground">
+                      <IconComponent className="h-4 w-4 stroke-[2.25]" aria-hidden="true" />
                     </div>
                     <Badge variant="outline" className="font-mono text-xs">
                       {article.category}
                     </Badge>
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="text-xs font-mono font-bold text-muted-foreground">
                     {readTime}
                   </span>
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2 transition-colors group-hover:text-primary">
+                <h3 className="font-display text-lg font-extrabold text-foreground mb-2 group-hover:text-brand transition-colors">
                   {article.title}
                 </h3>
                 <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                   {article.excerpt ?? article.content ?? ""}
                 </p>
-                <div className="flex items-center text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+                <div className="flex items-center text-sm font-bold text-brand">
                   <span>Read article</span>
                   <ArrowRight
-                    className="h-4 w-4 ml-1 transition-transform duration-200 group-hover:translate-x-1"
+                    className="h-4 w-4 ml-1"
                     aria-hidden="true"
                   />
                 </div>

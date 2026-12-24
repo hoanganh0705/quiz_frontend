@@ -1,14 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
+import { unwrapEnvelope } from "@/lib/api";
+import { useListPaymentProducts } from "@/lib/api/generated/hooks/payments/payments";
 import { useResolvedQueryClient } from "@/providers/QueryProvider";
+
 import { env } from "@/shared/config/env";
 
 import { PAYMENT_QUERY_KEYS } from "../constants/payment.constants";
-import { listPaymentProducts } from "../services/payments.service";
 
-import type { PaymentProductType } from "../types/payment.types";
+import type { PaymentProduct, PaymentProductType } from "../types/payment.types";
 
 export function usePaymentProducts(params?: {
   currency?: string;
@@ -17,12 +17,24 @@ export function usePaymentProducts(params?: {
   const queryClient = useResolvedQueryClient();
   const enabled = env.paymentsEnabled;
 
-  return useQuery(
+  const queryParams = {
+    ...(params?.currency ? { currency: params.currency } : {}),
+    ...(params?.type ? { type: params.type } : {}),
+  };
+
+  return useListPaymentProducts<PaymentProduct[]>(
+    queryParams,
     {
-      queryKey: PAYMENT_QUERY_KEYS.products(params?.currency),
-      queryFn: () => listPaymentProducts(params),
-      enabled,
-      staleTime: 60_000,
+      query: {
+        queryKey: PAYMENT_QUERY_KEYS.products(params?.currency),
+        enabled,
+        staleTime: 60_000,
+        select: (envelope) =>
+          unwrapEnvelope<PaymentProduct[]>(
+            envelope as unknown as { data?: PaymentProduct[] },
+            "Payment products response missing data",
+          ),
+      },
     },
     queryClient,
   );

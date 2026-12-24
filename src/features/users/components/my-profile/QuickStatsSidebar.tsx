@@ -19,19 +19,22 @@ function formatXP(xp: number): string {
 }
 
 function formatRank(rank: number | null | undefined): string {
-  if (rank === null || rank === undefined) return "-";
+  if (rank === null || rank === undefined) return "—";
   return `#${rank}`;
 }
 
 function QuickStatsSidebarSkeleton() {
   return (
-    <Card className="sticky top-8">
-      <CardContent className="p-4 space-y-4">
-        <Skeleton className="h-5 w-20" />
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="flex justify-between items-center">
+    <Card className="py-0">
+      <CardContent className="p-5 space-y-3">
+        <Skeleton className="h-6 w-28" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex justify-between items-center rounded-xl border-2 border-border/20 p-3"
+          >
             <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-5 w-12" />
           </div>
         ))}
       </CardContent>
@@ -52,42 +55,42 @@ export const QuickStatsSidebar = memo(function QuickStatsSidebar({
   }
 
   return (
-    <Card className={`sticky top-8 ${className ?? ""}`}>
-      <CardContent className="p-4">
-        <h2 className="text-base font-bold text-foreground mb-4">
+    <Card className={`py-0 overflow-hidden ${className ?? ""}`}>
+      <CardContent className="p-5">
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground mb-4">
           Quick Stats
         </h2>
 
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {/* Total XP */}
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-500" aria-hidden="true" />
+          <div className="flex justify-between items-center rounded-xl border-2 border-border bg-brutal-yellow-soft px-3.5 py-2.5">
+            <span className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Total XP
             </span>
-            <span className="text-sm font-bold font-mono tabular-nums text-foreground">
+            <span className="text-base font-extrabold font-mono tabular-nums text-foreground">
               {formatXP(analytics?.xpTotal ?? 0)}
             </span>
           </div>
 
           {/* Global Rank */}
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-purple-500" aria-hidden="true" />
+          <div className="flex justify-between items-center rounded-xl border-2 border-border bg-accent px-3.5 py-2.5">
+            <span className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-brand" aria-hidden="true" />
               Global Rank
             </span>
-            <span className="text-sm font-bold font-mono tabular-nums text-foreground">
+            <span className="text-base font-extrabold font-mono tabular-nums text-foreground">
               {formatRank(ranking?.globalRank)}
             </span>
           </div>
 
           {/* Average Score */}
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-muted-foreground flex items-center gap-2">
+          <div className="flex justify-between items-center rounded-xl border-2 border-border bg-background px-3.5 py-2.5">
+            <span className="text-sm font-bold text-foreground flex items-center gap-2">
               <Target className="w-4 h-4 text-success" aria-hidden="true" />
               Avg Score
             </span>
-            <span className="text-sm font-bold font-mono tabular-nums text-foreground">
+            <span className="text-base font-extrabold font-mono tabular-nums text-foreground">
               {(analytics?.averageScore ?? 0).toFixed(1)}%
             </span>
           </div>
@@ -95,15 +98,15 @@ export const QuickStatsSidebar = memo(function QuickStatsSidebar({
           {/* Current Streak */}
           {analytics?.currentStreak !== undefined &&
             analytics.currentStreak > 0 && (
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground flex items-center gap-2">
+              <div className="flex justify-between items-center rounded-xl border-2 border-border bg-background px-3.5 py-2.5">
+                <span className="text-sm font-bold text-foreground flex items-center gap-2">
                   <TrendingUp
-                    className="w-4 h-4 text-amber-500"
+                    className="w-4 h-4 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                   Streak
                 </span>
-                <span className="text-sm font-bold font-mono tabular-nums text-foreground">
+                <span className="text-base font-extrabold font-mono tabular-nums text-foreground">
                   {analytics.currentStreak} days
                 </span>
               </div>

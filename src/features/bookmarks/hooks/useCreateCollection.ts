@@ -1,34 +1,32 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { getQueryClient } from "@/providers/QueryProvider";
 
-import { isApiError, type ApiError } from "@/lib/api";
+import { isApiError } from "@/lib/api";
 import { getUserCopy } from "@/lib/api/error-codes";
-import type { UserCopyEntry } from "@/lib/api/error-codes";
-import {
-  useOptimisticMutation,
-  type OptimisticMutationResult,
-} from "@/lib/api/useOptimisticMutation";
+import { useOptimisticMutation } from "@/lib/api/useOptimisticMutation";
+
 import { createCollection } from "@/features/bookmarks/api";
-import type { CreateCollectionDto } from "@/lib/api/generated/schemas";
-import type { BookmarkCollection } from "@/features/bookmarks/types";
-import { getCollectionColor } from "@/features/bookmarks/types";
+
+import {
+  deriveOptimisticStatus,
+  invalidateCollectionsCache,
+  normalizeCollectionResponse,
+} from "./_bookmarkMutationHelpers";
 import { BOOKMARK_COLLECTIONS_KEY } from "./useCollections";
 
-const OPTIMISTIC_ID_PREFIX = "optimistic-";
+import type { ApiError } from "@/lib/api";
+import type { UserCopyEntry } from "@/lib/api/error-codes";
+import type { CreateCollectionDto } from "@/lib/api/generated/schemas";
+import type { OptimisticMutationResult } from "@/lib/api/useOptimisticMutation";
+import type { BookmarkCollection } from "@/features/bookmarks/types";
 
 function generateOptimisticId(): string {
-  return `${OPTIMISTIC_ID_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function isOptimisticId(id: string): boolean {
-  return id.startsWith(OPTIMISTIC_ID_PREFIX);
+  return `optimistic-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 export interface UseCreateCollectionOptions {
   onSuccess?: (collection: BookmarkCollection) => void;
-
   onError?: (code: string) => void;
 }
 
@@ -36,19 +34,12 @@ export interface UseCreateCollectionReturn {
   create: (
     payload: CreateCollectionDto,
   ) => Promise<OptimisticMutationResult<BookmarkCollection>>;
-
   isPending: boolean;
-
   isSuccess: boolean;
-
   isError: boolean;
-
   lastError: UserCopyEntry | null;
-
   lastApiError: ApiError | null;
-
   conflictError: UserCopyEntry | null;
-
   reset: () => void;
 }
 
@@ -60,10 +51,8 @@ export function useCreateCollection(
   const {
     mutate,
     lastResult,
-    lastError: rawLastError,
     reset: resetOptimistic,
   } = useOptimisticMutation();
-
   const [conflictError, setConflictError] = useState<UserCopyEntry | null>(
     null,
   );
@@ -71,88 +60,48 @@ export function useCreateCollection(
   const create = useCallback(
     async (payload: CreateCollectionDto) => {
       setConflictError(null);
-
       const optimisticId = generateOptimisticId();
+      const payloadColor =
+        (payload as unknown as { color?: string }).color ?? null;
 
-      const result = await mutate({
+      return mutate({
         key: BOOKMARK_COLLECTIONS_KEY,
         optimisticData: (current): BookmarkCollection[] => {
           const now = new Date().toISOString();
           const optimistic: BookmarkCollection = {
             collectionId: optimisticId,
+            id: optimisticId,
             userId: "",
             name: payload.name,
             description: payload.description ?? null,
-            color: (payload as unknown as { color?: string }).color ?? null,
+            color: payloadColor,
             quizCount: 0,
             createdAt: now,
             updatedAt: now,
-
-            id: optimisticId,
           };
-
-          if (!current || !Array.isArray(current)) {
-            return [optimistic];
-          }
-          return [...current, optimistic];
+          return Array.isArray(current) ? [...current, optimistic] : [optimistic];
         },
-        run: async () => {
-          const sdkResult = await createCollection(payload);
-
-          const data = (
-            sdkResult as unknown as { data?: Record<string, unknown> }
-          )?.data;
-          const collection: BookmarkCollection = {
-            collectionId: (data?.collectionId as string) ?? optimisticId,
-            id: (data?.collectionId as string) ?? optimisticId,
-            userId: (data?.userId as string) ?? "",
-            name: (data?.name as string) ?? payload.name,
-            description:
-              (data?.description as string | null | undefined) ??
-              payload.description ??
-              null,
-            color:
-              (data?.color as string | null | undefined) ??
-              (payload as unknown as { color?: string }).color ??
-              null,
-            quizCount: 0,
-            createdAt: (data?.createdAt as string) ?? new Date().toISOString(),
-            updatedAt: (data?.updatedAt as string) ?? new Date().toISOString(),
-          };
-          return collection;
-        },
+        run: async () =>
+          normalizeCollectionResponse(await createCollection(payload), {
+            collectionId: optimisticId,
+            name: payload.name,
+            description: payload.description ?? null,
+            color: payloadColor,
+          }),
         onSuccess: (collection) => {
-          void getQueryClient().invalidateQueries({
-            queryKey: BOOKMARK_COLLECTIONS_KEY,
-          });
+          invalidateCollectionsCache();
           onSuccess?.(collection);
         },
         onError: (apiError: ApiError | unknown) => {
           if (isApiError(apiError) && apiError.status === 409) {
-            const copy = getUserCopy("COLLECTION_CONFLICT");
-            setConflictError(copy);
+            setConflictError(getUserCopy("COLLECTION_CONFLICT"));
           }
-          const code = isApiError(apiError) ? apiError.code : "GLOBAL_UNKNOWN";
-          onError?.(code);
+          onError?.(isApiError(apiError) ? apiError.code : "GLOBAL_UNKNOWN");
         },
       });
-
-      return result;
     },
     [mutate, onSuccess, onError],
   );
-
-  const isPending = lastResult !== null && lastResult.status === "pending";
-  const isSuccess = lastResult !== null && lastResult.status === "success";
-  const isError = lastResult !== null && lastResult.status === "reverted";
-
-  const lastApiError: ApiError | null =
-    isError && isApiError(lastResult.apiError)
-      ? (lastResult.apiError as ApiError)
-      : null;
-
-  const lastError: UserCopyEntry | null =
-    lastApiError !== null ? getUserCopy(lastApiError.code) : null;
 
   const reset = useCallback(() => {
     resetOptimistic();
@@ -161,11 +110,7 @@ export function useCreateCollection(
 
   return {
     create,
-    isPending,
-    isSuccess,
-    isError,
-    lastError,
-    lastApiError,
+    ...deriveOptimisticStatus(lastResult),
     conflictError,
     reset,
   };

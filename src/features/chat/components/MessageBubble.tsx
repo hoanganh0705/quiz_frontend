@@ -203,11 +203,11 @@ export const MessageBubble = memo(function MessageBubble({
         {!isOwn ? (
           <div className="w-7 shrink-0">
             {isLastInGroup ? (
-              <Avatar className="size-7 ring-1 ring-border/40">
+              <Avatar className="size-7 border-2 border-border">
                 {peer?.avatarUrl ? (
                   <AvatarImage src={peer.avatarUrl} alt={peerLabel} />
                 ) : null}
-                <AvatarFallback className="bg-brand/15 text-[10px] font-semibold text-brand">
+                <AvatarFallback className="bg-accent text-[10px] font-extrabold text-accent-foreground">
                   {peerLabel.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -237,12 +237,12 @@ export const MessageBubble = memo(function MessageBubble({
                 }
                 title="Jump to replied message"
                 className={cn(
-                  "-mb-2.5 flex max-w-full items-center gap-1.5 rounded-2xl bg-muted/75 px-3 pt-1.5 pb-3.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "-mb-2.5 flex max-w-full cursor-pointer items-center gap-1.5 rounded-2xl border-2 border-border bg-brutal-yellow-soft px-3 pt-1.5 pb-3.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-brutal-yellow focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   isOwn ? "rounded-br-md" : "rounded-bl-md",
                 )}
               >
                 <Reply
-                  className="size-3 shrink-0 opacity-60"
+                  className="size-3 shrink-0 opacity-75"
                   aria-hidden="true"
                 />
                 <span className="line-clamp-2 break-words">
@@ -254,17 +254,17 @@ export const MessageBubble = memo(function MessageBubble({
             <div
               title={timestampLabel}
               className={cn(
-                "relative z-10 px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap transition-all",
+                "relative z-10 px-4 py-2.5 text-sm font-medium leading-relaxed break-words whitespace-pre-wrap transition-colors",
                 bubbleRadius,
                 isDeleted
-                  ? "border border-border bg-muted/40 italic text-muted-foreground"
+                  ? "border-2 border-dashed border-border/50 bg-muted/70 italic text-muted-foreground"
                   : isOwn
-                    ? "bg-brand text-brand-foreground"
-                    : "bg-muted text-foreground",
+                    ? "border-2 border-border bg-brand text-brand-foreground brutal-shadow-xs"
+                    : "border-2 border-border bg-card text-foreground brutal-shadow-xs",
                 isSending && "opacity-70",
-                isFailed && "border border-destructive/50",
+                isFailed && "border-2 border-destructive",
                 isHighlighted &&
-                  "ring-2 ring-brand ring-offset-2 ring-offset-background",
+                  "ring-2 ring-brutal-yellow ring-offset-2 ring-offset-background",
               )}
             >
               {isDeleted ? "This message was unsent" : parsed.body}
@@ -273,7 +273,7 @@ export const MessageBubble = memo(function MessageBubble({
             {groupedReactions.length > 0 && !isDeleted ? (
               <div
                 className={cn(
-                  "absolute -bottom-3 flex items-center gap-1 rounded-full border border-border bg-card px-1.5 py-0.5 text-xs shadow-xs",
+                  "absolute -bottom-3.5 z-20 flex items-center gap-1 rounded-full border-2 border-border bg-card px-2 py-0.5 text-xs brutal-shadow-xs",
                   isOwn ? "right-2" : "left-2",
                 )}
               >
@@ -331,7 +331,7 @@ export const MessageBubble = memo(function MessageBubble({
                       role="menu"
                       aria-label="Choose reaction"
                       className={cn(
-                        "absolute bottom-8 z-20 flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1 shadow-md",
+                        "absolute bottom-8 z-20 flex items-center gap-1 rounded-full border-2 border-border bg-card px-2 py-1 brutal-shadow-sm",
                         isOwn ? "right-0" : "left-0",
                       )}
                     >
@@ -431,11 +431,11 @@ export const MessageBubble = memo(function MessageBubble({
         {isOwn ? (
           <div className="w-7 shrink-0">
             {isLastInGroup ? (
-              <Avatar className="size-7 ring-1 ring-border/40">
+              <Avatar className="size-7 border-2 border-border">
                 {ownAvatarUrl ? (
                   <AvatarImage src={ownAvatarUrl} alt={ownLabel} />
                 ) : null}
-                <AvatarFallback className="bg-brand/15 text-[10px] font-semibold text-brand">
+                <AvatarFallback className="bg-brutal-yellow text-[10px] font-extrabold text-sidebar-accent-foreground">
                   {ownLabel.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>

@@ -78,7 +78,10 @@ export function useNotifications(
         const limit = pagination?.limit ?? filters.limit ?? DEFAULT_LIMIT;
         return {
           items,
-          nextCursor: pagination?.nextCursor ?? null,
+          nextCursor:
+            typeof pagination?.nextCursor === "string"
+              ? pagination.nextCursor
+              : null,
           hasNextPage: pagination?.hasNextPage ?? false,
           limit,
         };

@@ -66,12 +66,12 @@ export function CompleteQuizButton({
 
   return (
     <>
-      <div className="sticky bottom-3 z-20 mt-2 rounded-2xl border border-border/80 bg-card/95 p-4 shadow-lg backdrop-blur-md">
+      <div className="sticky bottom-3 z-20 mt-2 rounded-2xl border border-border bg-card p-4">
         <Button
           type="button"
           variant="default"
           size="lg"
-          className="w-full cursor-pointer rounded-xl bg-brand py-3 font-semibold text-white shadow-sm transition-all hover:bg-brand-hover hover:shadow-brand/20"
+          className="w-full cursor-pointer rounded-full bg-brand py-3 font-semibold text-brand-foreground transition-colors hover:bg-brand-hover"
           disabled={isSubmitting}
           onClick={handleSubmit}
           data-testid="attempt-runner-submit-quiz"

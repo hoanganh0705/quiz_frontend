@@ -9,6 +9,7 @@ import {
   ChevronDown,
   History,
   LogOut,
+  Receipt,
   Search,
   Settings,
   Shield,
@@ -22,7 +23,7 @@ import { useAuthState } from "@/features/auth/hooks";
 import { logout } from "@/features/auth/services/auth.service";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useClearUser, useUser } from "@/features/users/store/user-store";
-import { VipAvatarRing, VipBadge } from "@/features/vip";
+import { VipAvatarRing, VipBadge, useVipStatus } from "@/features/vip";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -37,6 +38,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { SidebarTrigger, useSidebar } from "@/components/ui/Sidebar";
 
+import { env } from "@/shared/config/env";
 import { LOGIN_ROUTE } from "@/shared/config/routes";
 import { useAsyncAction, useIsMobile } from "@/shared/hooks";
 import { useAppLanguage } from "@/shared/hooks/use-app-language";
@@ -60,6 +62,8 @@ export function AppHeader() {
   const toast = useToast();
   const user = useUser();
   const clearUser = useClearUser();
+  const { data: vipStatus } = useVipStatus({ enabled: isAuthenticated });
+  const isVip = Boolean(user?.isVip || vipStatus?.isVip);
   const isMac = useIsMac();
   const headerRef = useRef<HTMLElement>(null);
 
@@ -132,22 +136,16 @@ export function AppHeader() {
     },
   );
 
-  const sidebarWidth =
-    isMobile === undefined
-      ? "0"
-      : isMobile
-        ? "0"
-        : state === "expanded"
-          ? "16rem"
-          : "3rem";
+  const isDesktopSidebarOpen = isMobile === false && state === "expanded";
+  const sidebarWidth = isDesktopSidebarOpen ? "18.5rem" : "0";
 
   if (isAuthenticated === undefined) {
     return (
       <header
         ref={headerRef}
-        className="fixed top-0 z-50 h-16 flex items-center
-                   bg-background border-b border-border px-2 sm:px-4
-                   transition-all duration-300"
+        className="fixed top-0 z-50 h-[72px] flex items-center
+                   bg-background border-b-2 border-border px-4 sm:px-6
+                   transition-all duration-200"
         style={{ left: sidebarWidth, right: 0 }}
         aria-hidden="true"
       />
@@ -157,41 +155,62 @@ export function AppHeader() {
   return (
     <header
       ref={headerRef}
-      className="fixed top-0 z-50 h-16 flex items-center
-                 bg-background border-b border-border px-2 sm:px-4
-                 transition-all duration-300"
+      className="fixed top-0 z-50 h-[72px] flex items-center
+                 bg-background border-b-2 border-border px-4 sm:px-6
+                 transition-all duration-200"
       style={{ left: sidebarWidth, right: 0 }}
     >
-      <div>
-        <SidebarTrigger
-          className="text-foreground/70 hover:text-foreground  hover:bg-transparent bg-transparent font-extralight"
-          aria-label="Toggle sidebar"
-        />
-      </div>
-
-      <div className="w-4 sm:w-4" />
-
-      <div className="hidden sm:flex items-center gap-2 flex-1 min-w-0 max-w-sm sm:max-w-md lg:max-w-xl">
-        <div className="relative flex-1 min-w-0">
-          <button
+      {/* When sidebar is closed (or on mobile), show ONLY the circular toggle button on the left (Goose Pic 2) */}
+      {!isDesktopSidebarOpen ? (
+        <div className="flex items-center gap-2.5">
+          <SidebarTrigger
+            className="size-11 rounded-full border-2 border-border bg-card text-foreground brutal-shadow-xs brutal-press hover:bg-brutal-yellow hover:text-sidebar-accent-foreground"
+            aria-label="Toggle sidebar"
+          />
+          <Button
             type="button"
+            size="icon"
+            variant="outline"
             onClick={() =>
               window.dispatchEvent(new CustomEvent("quick-search:open"))
             }
             aria-label={t("openSearch", "Open search")}
-            aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-            className="group flex h-9 w-full items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            data-testid="header-search-trigger"
+            className="size-11 rounded-full sm:hidden"
           >
-            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {t("searchPlaceholder", "Search quizzes, categories, creators…")}
-            </span>
-            <kbd className="ml-auto hidden md:inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground group-hover:bg-background">
-              {isMac ? "⌘K" : "Ctrl+K"}
-            </kbd>
-          </button>
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </Button>
         </div>
+      ) : null}
+
+      {!isDesktopSidebarOpen ? <div className="w-3 sm:w-4" /> : null}
+
+      <div className="hidden sm:flex items-center gap-2 flex-1 min-w-0 max-w-sm sm:max-w-md lg:max-w-lg">
+        {!isDesktopSidebarOpen ? (
+          <div className="relative flex-1 min-w-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("quick-search:open"))
+              }
+              aria-label={t("openSearch", "Open search")}
+              aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+              className="group flex h-11 w-full justify-start gap-2.5 rounded-full px-4 text-[15px] font-medium text-muted-foreground hover:text-foreground"
+              data-testid="header-search-trigger"
+            >
+              <Search
+                className="h-4 w-4 shrink-0 text-foreground"
+                aria-hidden="true"
+              />
+              <span className="truncate">
+                {t("searchPlaceholder", "Search quizzes, categories, creators…")}
+              </span>
+              <kbd className="ml-auto hidden md:inline-flex items-center gap-0.5 rounded-full border-2 border-border bg-brutal-yellow-soft px-2.5 py-0.5 font-mono text-xs font-bold text-foreground">
+                {isMac ? "⌘K" : "Ctrl K"}
+              </kbd>
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div className="w-4 sm:w-4 flex-1" />
@@ -209,10 +228,10 @@ export function AppHeader() {
                 <Button
                   variant="ghost"
                   size="default"
-                  className="group flex h-9 items-center gap-2 rounded-full border border-border bg-transparent px-1.5 py-1 text-foreground hover:bg-main-hover hover:border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex h-11 items-center gap-2 rounded-full border-2 border-border bg-card px-2 py-1 text-foreground brutal-shadow-xs brutal-press hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Open user menu"
                 >
-                  <VipAvatarRing isVip={user?.isVip} size="sm">
+                  <VipAvatarRing isVip={isVip} size="sm">
                     <Avatar className="h-7 w-7 shrink-0">
                       {userAvatarUrl ? (
                         <AvatarImage src={userAvatarUrl} alt={userDisplayName} />
@@ -234,7 +253,7 @@ export function AppHeader() {
                 <DropdownMenuLabel className="px-2.5 py-2 font-normal">
                   <div className="flex items-center gap-3">
                     <VipAvatarRing
-                      isVip={user?.isVip}
+                      isVip={isVip}
                       size="sm"
                       gapClassName="bg-popover"
                     >
@@ -255,7 +274,7 @@ export function AppHeader() {
                         <p className="truncate text-sm font-semibold leading-tight text-foreground">
                           {userDisplayName}
                         </p>
-                        {user?.isVip ? <VipBadge /> : null}
+                        {isVip ? <VipBadge /> : null}
                         {/* Role badges for admin/moderator */}
                         {isAdmin && (
                           <Badge
@@ -312,6 +331,15 @@ export function AppHeader() {
                   </Link>
                 </DropdownMenuItem>
 
+                {env.paymentsEnabled && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/payments" className="flex items-center gap-2.5">
+                      <Receipt className="h-4 w-4" />
+                      <span>My Orders</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+
                 <DropdownMenuItem asChild>
                   <Link href="/settings" className="flex items-center gap-2.5">
                     <Settings className="h-4 w-4" />
@@ -346,7 +374,12 @@ export function AppHeader() {
             </DropdownMenu>
           </div>
         ) : (
-          <Button asChild size="sm" className="rounded-full px-4">
+          <Button
+            asChild
+            size="sm"
+            variant="secondary"
+            className="rounded-full px-4"
+          >
             <Link href={LOGIN_ROUTE}>Sign in</Link>
           </Button>
         )}

@@ -1,4 +1,5 @@
-import { customInstance, getUploads } from "@/lib/api";
+import { customInstance } from "@/lib/api";
+import { uploadControllerBindUpload } from "@/lib/api/generated/hooks/uploads/uploads";
 import {
   STORAGE_PUBLIC_ID_INVALID_MESSAGE,
   STORAGE_PUBLIC_ID_PATTERN,
@@ -108,12 +109,15 @@ export async function bindUploadedAsset(
   if (!STORAGE_PUBLIC_ID_PATTERN.test(payload.publicId)) {
     throw new UploadResponseShapeError(payload.publicId);
   }
-  const response = await getUploads().uploadControllerBindUpload(
-    encodeURIComponent(payload.publicId),
-    { purpose: payload.purpose },
-  );
+  const response = await uploadControllerBindUpload({
+    publicId: payload.publicId,
+    purpose: payload.purpose,
+  });
   const unwrapped = unwrapUploadPayload(
-    response as BindUploadResponse | { data?: BindUploadResponse },
+    response as unknown as BindUploadResponse | { data?: BindUploadResponse },
   );
-  return unwrapped ?? response;
+  if (!unwrapped) {
+    throw new UploadResponseShapeError(payload.publicId);
+  }
+  return unwrapped;
 }

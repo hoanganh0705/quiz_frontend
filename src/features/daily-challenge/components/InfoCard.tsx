@@ -14,9 +14,10 @@
  */
 
 import * as React from "react";
-import { Clock, Calendar, Trophy, Flame } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/Card";
+import { Calendar, Clock, Flame, Trophy } from "lucide-react";
+
+import { MetricCard } from "@/components/ui/MetricCard";
 
 import { usePrefersReducedMotion } from "@/shared/hooks/use-prefers-reduced-motion";
 import { cn } from "@/shared/utils/merge-class-names";
@@ -24,6 +25,8 @@ import { cn } from "@/shared/utils/merge-class-names";
 export interface InfoCardProps {
   /** When `null`, the page is loading the day's challenge and the reward copy is suppressed. */
   rewardXp: number | null;
+  /** Additional XP awarded per correctly answered question. */
+  perCorrectXp?: number | null;
   /** When `null`, the page is loading the day's challenge and the theme copy is suppressed. */
   category: string | null;
   /** Streak count. `null` means the viewer is not authenticated. */
@@ -37,56 +40,33 @@ export interface InfoCardProps {
 const TICK_INTERVAL_MS = 1_000;
 const TICK_INTERVAL_REDUCED_MS = 60_000;
 
-interface RemainingTime {
-  hours: number;
-  minutes: number;
-  seconds: number;
-}
-
-function computeRemaining(now: Date, expiresAt?: string | null): RemainingTime {
-  let targetMs: number;
-  if (expiresAt) {
-    const parsed = Date.parse(expiresAt);
-    targetMs = Number.isFinite(parsed)
-      ? parsed
-      : new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          23,
-          59,
-          59,
-          999,
-        ).getTime();
-  } else {
-    targetMs = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      23,
-      59,
-      59,
-      999,
-    ).getTime();
-  }
-  const diff = Math.max(targetMs - now.getTime(), 0);
-  return {
-    hours: Math.floor(diff / (1000 * 60 * 60)),
-    minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
-    seconds: Math.floor((diff % (1000 * 60)) / 1000),
-  };
-}
-
 function pad(value: number): string {
   return value.toString().padStart(2, "0");
 }
 
-function formatTime(remaining: RemainingTime): string {
-  return `${pad(remaining.hours)}:${pad(remaining.minutes)}:${pad(remaining.seconds)}`;
+function formatRemaining(now: Date, expiresAt?: string | null): string {
+  const parsed = expiresAt ? Date.parse(expiresAt) : Number.NaN;
+  const targetMs = Number.isFinite(parsed)
+    ? parsed
+    : new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        23,
+        59,
+        59,
+        999,
+      ).getTime();
+  const diff = Math.max(targetMs - now.getTime(), 0);
+  const hours = Math.floor(diff / 3_600_000);
+  const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1_000);
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 }
 
 const InfoCard = React.memo(function InfoCard({
   rewardXp,
+  perCorrectXp = 20,
   category,
   streak,
   isAuthenticated,
@@ -98,13 +78,13 @@ const InfoCard = React.memo(function InfoCard({
 
   React.useEffect(() => {
     const update = () => {
-      setTimeRemaining(formatTime(computeRemaining(new Date(), expiresAt)));
+      setTimeRemaining(formatRemaining(new Date(), expiresAt));
     };
     update();
-    const intervalMs = prefersReducedMotion
-      ? TICK_INTERVAL_REDUCED_MS
-      : TICK_INTERVAL_MS;
-    const interval = window.setInterval(update, intervalMs);
+    const interval = window.setInterval(
+      update,
+      prefersReducedMotion ? TICK_INTERVAL_REDUCED_MS : TICK_INTERVAL_MS,
+    );
     return () => window.clearInterval(interval);
   }, [prefersReducedMotion, expiresAt]);
 
@@ -114,7 +94,6 @@ const InfoCard = React.memo(function InfoCard({
     !isAuthenticated || streak === null
       ? "Login to track"
       : `${streak} ${streak === 1 ? "Day" : "Days"}`;
-
   const timeAriaLive = prefersReducedMotion ? "off" : "polite";
 
   return (
@@ -125,81 +104,37 @@ const InfoCard = React.memo(function InfoCard({
       )}
       aria-label="Challenge information"
     >
-      <Card className="bg-card border-border/70 py-6 shadow-xs hover:border-brand/30 transition-colors">
-        <CardContent className="p-4 flex items-center space-x-3">
-          <div
-            className="p-2 bg-muted rounded-full text-muted-foreground"
-            aria-hidden="true"
-          >
-            <Clock className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground font-medium">
-              Time Remaining
-            </p>
-            <p
-              className="text-xl font-bold font-mono tabular-nums text-foreground"
-              aria-live={timeAriaLive}
-            >
-              {timeRemaining}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-card border-border/70 py-6 shadow-xs hover:border-brand/30 transition-colors">
-        <CardContent className="p-4 flex items-center space-x-3">
-          <div
-            className="p-2 bg-muted rounded-full text-muted-foreground"
-            aria-hidden="true"
-          >
-            <Calendar className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground font-medium">
-              Today&apos;s Theme
-            </p>
-            <p className="text-lg font-bold text-foreground">{themeLabel}</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-card border-border/70 py-6 shadow-xs hover:border-brand/30 transition-colors">
-        <CardContent className="p-4 flex items-center space-x-3">
-          <div
-            className="p-2 bg-muted rounded-full text-muted-foreground"
-            aria-hidden="true"
-          >
-            <Trophy className="h-5 w-5 text-amber-500" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground font-medium">
-              Top Prize
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-foreground">{prizeLabel}</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-card border-border/70 py-6 shadow-xs hover:border-brand/30 transition-colors">
-        <CardContent className="p-4 flex items-center space-x-3">
-          <div
-            className="p-2 bg-muted rounded-full text-muted-foreground"
-            aria-hidden="true"
-          >
-            <Flame
-              className="h-5 w-5 text-warning"
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground font-medium">
-              Your Streak
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-foreground">{streakLabel}</p>
-          </div>
-        </CardContent>
-      </Card>
+      <MetricCard
+        label="Time Remaining"
+        icon={Clock}
+        tone="default"
+        value={<span aria-live={timeAriaLive}>{timeRemaining}</span>}
+      />
+      <MetricCard
+        label="Today's Theme"
+        icon={Calendar}
+        tone="accent"
+        value={<span className="font-display text-lg">{themeLabel}</span>}
+      />
+      <MetricCard
+        label="Completion Bonus"
+        icon={Trophy}
+        tone="yellow"
+        value={prizeLabel}
+        sublabel={
+          rewardXp !== null && perCorrectXp && perCorrectXp > 0 ? (
+            <span className="font-bold text-brand">
+              +{perCorrectXp} XP / right
+            </span>
+          ) : undefined
+        }
+      />
+      <MetricCard
+        label="Your Streak"
+        icon={Flame}
+        tone="amber"
+        value={streakLabel}
+      />
     </section>
   );
 });

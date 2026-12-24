@@ -84,24 +84,24 @@ function AchievementsTabs() {
       className="space-y-6"
     >
       <div className="flex items-center justify-between">
-        <TabsList className="bg-muted/80 p-1 inline-flex w-full max-w-full justify-start sm:w-auto sm:justify-center overflow-x-auto scrollbar-none rounded-xl gap-1 border border-border/40 backdrop-blur-xs">
+        <TabsList className="h-auto w-fit max-w-full justify-start overflow-x-auto scrollbar-none rounded-2xl border-2 border-border bg-card p-1.5 gap-1.5 brutal-shadow-xs">
           <TabsTrigger
             value="catalog"
-            className="shrink-0 gap-2 rounded-lg font-medium"
+            className="shrink-0 gap-2 rounded-xl px-4 py-2 text-[15px] font-bold"
           >
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Badge Catalog</span>
           </TabsTrigger>
           <TabsTrigger
             value="earned"
-            className="shrink-0 gap-2 rounded-lg font-medium"
+            className="shrink-0 gap-2 rounded-xl px-4 py-2 text-[15px] font-bold"
           >
             <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>My Badges</span>
           </TabsTrigger>
           <TabsTrigger
             value="history"
-            className="shrink-0 gap-2 rounded-lg font-medium"
+            className="shrink-0 gap-2 rounded-xl px-4 py-2 text-[15px] font-bold"
           >
             <History className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>History</span>
@@ -155,13 +155,13 @@ export function AchievementsPage({ className }: AchievementsPageProps) {
       data-testid="achievements-page"
       className={`${PAGE_CONTAINER_CLASS} space-y-8 ${className ?? ""}`}
     >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20 shadow-xs">
-            <Trophy className="h-6 w-6" aria-hidden="true" />
+      <header className="flex flex-col gap-4 border-b-2 border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+            <Trophy className="h-6 w-6 stroke-[2.25]" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
               Achievements
             </h1>
           </div>

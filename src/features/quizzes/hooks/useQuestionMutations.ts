@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-
-import { getQueryClient } from "@/providers/QueryProvider";
-import { isApiError, type ApiError } from "@/lib/api";
-
 import { QUIZ_KEYS } from "@/features/quizzes/query-keys";
 import {
   deleteVersionQuestion,
   updateVersionQuestion,
 } from "@/features/quizzes/services/quizzes.service";
 
+import {
+  invalidateQuizQueryKeys,
+  useSingleFlightMutation,
+} from "./_singleFlightMutation";
+
+import type { ApiError } from "@/lib/api";
 import type {
   CreateQuestionDto,
   QuizAuthorQuestionDto,
@@ -36,69 +37,31 @@ export interface UseUpdateVersionQuestionReturn {
 export function useUpdateVersionQuestion(
   options: UseUpdateVersionQuestionOptions = {},
 ): UseUpdateVersionQuestionReturn {
-  const { onSuccess, onError } = options;
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<ApiError | null>(null);
-  const inFlightRef = useRef<Promise<QuizAuthorQuestionDto | null> | null>(
-    null,
-  );
-
-  const updateQuestion = useCallback(
+  const { execute, isPending, error, resetError } = useSingleFlightMutation(
     async (
       quizId: string,
       versionId: string,
       questionId: string,
       payload: Omit<CreateQuestionDto, "position">,
-    ): Promise<QuizAuthorQuestionDto | null> => {
-      if (inFlightRef.current) {
-        return inFlightRef.current;
-      }
-
-      setIsSubmitting(true);
-      setError(null);
-
-      const core = (async (): Promise<QuizAuthorQuestionDto | null> => {
-        try {
-          const updated = await updateVersionQuestion(
-            quizId,
-            versionId,
-            questionId,
-            payload,
-          );
-          const queryClient = getQueryClient();
-          void queryClient.invalidateQueries({
-            queryKey: QUIZ_KEYS.version(quizId, versionId),
-          });
-          onSuccess?.(updated);
-          return updated;
-        } catch (err) {
-          if (isApiError(err)) {
-            setError(err);
-            onError?.(err);
-            throw err;
-          }
-          throw err;
-        }
-      })();
-
-      inFlightRef.current = core;
-
-      try {
-        return await core;
-      } finally {
-        inFlightRef.current = null;
-        setIsSubmitting(false);
-      }
+    ) => {
+      const updated = await updateVersionQuestion(
+        quizId,
+        versionId,
+        questionId,
+        payload,
+      );
+      invalidateQuizQueryKeys([QUIZ_KEYS.version(quizId, versionId)]);
+      return updated;
     },
-    [onSuccess, onError],
+    { onSuccess: options.onSuccess, onError: options.onError },
   );
 
-  const resetError = useCallback(() => {
-    setError(null);
-  }, []);
-
-  return { updateQuestion, isSubmitting, error, resetError };
+  return {
+    updateQuestion: execute,
+    isSubmitting: isPending,
+    error,
+    resetError,
+  };
 }
 
 export interface UseDeleteVersionQuestionOptions {
@@ -121,69 +84,30 @@ export interface UseDeleteVersionQuestionReturn {
 export function useDeleteVersionQuestion(
   options: UseDeleteVersionQuestionOptions = {},
 ): UseDeleteVersionQuestionReturn {
-  const { onSuccess, onError } = options;
-
-  const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(
-    null,
-  );
-  const [error, setError] = useState<ApiError | null>(null);
-  const inFlightRef = useRef<Promise<boolean> | null>(null);
-
-  const deleteQuestion = useCallback(
+  const { execute, activeId, error, resetError } = useSingleFlightMutation(
     async (
       quizId: string,
       versionId: string,
       questionId: string,
     ): Promise<boolean> => {
-      if (inFlightRef.current) {
-        return inFlightRef.current;
-      }
-
-      setDeletingQuestionId(questionId);
-      setError(null);
-
-      const core = (async (): Promise<boolean> => {
-        try {
-          await deleteVersionQuestion(quizId, versionId, questionId);
-          const queryClient = getQueryClient();
-          void queryClient.invalidateQueries({
-            queryKey: QUIZ_KEYS.version(quizId, versionId),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: QUIZ_KEYS.versions(quizId),
-          });
-          onSuccess?.(questionId);
-          return true;
-        } catch (err) {
-          if (isApiError(err)) {
-            setError(err);
-            onError?.(err);
-            throw err;
-          }
-          throw err;
-        }
-      })();
-
-      inFlightRef.current = core;
-
-      try {
-        return await core;
-      } finally {
-        inFlightRef.current = null;
-        setDeletingQuestionId(null);
-      }
+      await deleteVersionQuestion(quizId, versionId, questionId);
+      invalidateQuizQueryKeys([
+        QUIZ_KEYS.version(quizId, versionId),
+        QUIZ_KEYS.versions(quizId),
+      ]);
+      options.onSuccess?.(questionId);
+      return true;
     },
-    [onSuccess, onError],
+    {
+      getActiveId: (_quizId, _versionId, questionId) => questionId,
+      onError: options.onError,
+    },
   );
 
-  const resetError = useCallback(() => {
-    setError(null);
-  }, []);
-
   return {
-    deleteQuestion,
-    deletingQuestionId,
-    isDeleting: deletingQuestionId !== null,
+    deleteQuestion: execute,
+    deletingQuestionId: activeId,
+    isDeleting: activeId !== null,
     error,
     resetError,
   };

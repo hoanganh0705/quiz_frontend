@@ -1,17 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { ApiError, useCursorPaginated } from "@/lib/api";
-import type { CursorFetcherArgs } from "@/lib/api/use-cursor-paginated.types";
-
-
-import { getMutualFriends } from "@/features/social/services/mutuals.service";
 import { MUTUAL_LIST_PAGE_SIZE } from "@/features/social/mutual-count-invariants";
-import type { SocialMutualDto } from "@/features/social/types";
-import type { SocialListVisibility } from "@/features/social/social-list-visibility";
+import { getMutualFriends } from "@/features/social/services/mutuals.service";
 
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { singleCursorPage, useSocialCursorList } from "./useSocialCursorList";
+
+import type { SocialListVisibility } from "@/features/social/social-list-visibility";
+import type { SocialMutualDto } from "@/features/social/types";
+import type { ApiError } from "@/lib/api";
 
 export interface UseMutualFriendsResult {
   items: readonly SocialMutualDto[];
@@ -35,95 +33,63 @@ export function resolveMutualVisibility(
   return "visible";
 }
 
-const EMPTY_PAGE = Object.freeze({
-  items: [] as readonly SocialMutualDto[],
-  nextCursor: null as string | null,
-  hasNextPage: false,
-  limit: 0,
-});
-
-const FALLBACK_RESULT: UseMutualFriendsResult = Object.freeze({
-  items: [],
-  total: 0,
-  visibility: "not_found",
-  isLoading: false,
-  isStale: false,
-  error: null,
-  hasMore: false,
-  loadMore: () => undefined,
-  retry: () => Promise.resolve(),
-});
-
 export function useMutualFriends(
   targetUserId: string | null,
 ): UseMutualFriendsResult {
-  const auth = useAuthSession();
-  const isAuthenticated = auth.isAuthenticated;
-
-  const key = useMemo<readonly unknown[] | null>(() => {
-    if (!isAuthenticated) return null;
-    if (targetUserId === null) return null;
-    return ["social", "mutual-friends", targetUserId] as const;
-  }, [isAuthenticated, targetUserId]);
-
-  const fetcher = useMemo(
+  const key = useMemo<readonly unknown[] | null>(
     () =>
-      async ({
-        cursor,
-      }: CursorFetcherArgs<Record<string, never>>): Promise<{
-        items: readonly SocialMutualDto[];
-        nextCursor: string | null;
-        hasNextPage: boolean;
-        limit: number;
-      }> => {
-        if (!isAuthenticated || targetUserId === null) {
-          return EMPTY_PAGE;
-        }
-        try {
-          const result = await getMutualFriends(targetUserId, {
-            ...(cursor ? { cursor } : {}),
-            limit: MUTUAL_LIST_PAGE_SIZE,
-          });
-          return {
-            items: result.items,
-            nextCursor: null,
-            hasNextPage: false,
-            limit: MUTUAL_LIST_PAGE_SIZE,
-          };
-        } catch (err) {
-          throw err;
-        }
-      },
-    [isAuthenticated, targetUserId],
+      targetUserId === null
+        ? null
+        : (["social", "mutual-friends", targetUserId] as const),
+    [targetUserId],
   );
 
-  const result = useCursorPaginated<SocialMutualDto, Record<string, never>>({
-    key: key ?? [],
-    fetcher,
-    params: {},
-    paginationKind: "cursor",
+  const fetchPage = useCallback(
+    async (cursor: string | null) => {
+      const result = await getMutualFriends(targetUserId as string, {
+        ...(cursor ? { cursor } : {}),
+        limit: MUTUAL_LIST_PAGE_SIZE,
+      });
+      return singleCursorPage(result.items, MUTUAL_LIST_PAGE_SIZE);
+    },
+    [targetUserId],
+  );
+
+  const list = useSocialCursorList<SocialMutualDto>({
+    key,
+    fetchPage,
+    emptyOnNotFound: false,
   });
 
-  if (!isAuthenticated) return FALLBACK_RESULT;
-  if (targetUserId === null) return FALLBACK_RESULT;
+  if (!list.isEnabled) {
+    return {
+      items: [],
+      total: 0,
+      visibility: "not_found",
+      isLoading: false,
+      isStale: false,
+      error: null,
+      hasMore: false,
+      loadMore: list.loadMore,
+      retry: list.retry,
+    };
+  }
 
-  const code = result.error?.code;
-  const visibility = resolveMutualVisibility(code);
-
-  const items = visibility !== "visible" ? [] : result.items;
-  const total = visibility !== "visible" ? 0 : result.items.length;
+  const visibility = resolveMutualVisibility(list.error?.code);
+  const items = visibility !== "visible" ? [] : list.items;
+  const total = visibility !== "visible" ? 0 : list.items.length;
   const error =
-    visibility !== "visible" && result.error !== null ? null : result.error;
+    visibility !== "visible" && list.error !== null ? null : list.error;
 
   return {
     items,
     total,
     visibility,
-    isLoading: result.isLoading,
-    isStale: false,
+    isLoading: list.isLoading,
+    isStale: list.isStale,
     error,
-    hasMore: result.hasMore,
-    loadMore: result.loadMore,
-    retry: result.refresh,
+    hasMore: list.hasMore,
+    loadMore: list.loadMore,
+    retry: list.retry,
   };
 }

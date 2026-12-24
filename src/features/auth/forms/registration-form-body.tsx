@@ -7,33 +7,34 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
-import { LOGIN_ROUTE } from "@/shared/config/routes";
-
 import { useToast } from "@/providers/ToastProvider";
 
 import { AuthSplitLayout } from "@/features/auth/components/auth-split-layout";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { PasswordStrengthMeter } from "@/features/auth/components/password-strength-meter";
-import {
-  COPY_KEYS,
-  registrationCopy,
-  resolveCopy,
-} from "@/features/auth/copy/registration-copy";
-import {
-  registerSchema,
-  type RegisterFormValues,
-} from "@/features/auth/forms/schemas/register.schema";
+import { registerSchema } from "@/features/auth/forms/schemas/register.schema";
 import { SignupAvailabilityStrip } from "@/features/auth/forms/signup-availability-strip";
 import { useRegistrationSubmit } from "@/features/auth/forms/use-registration-submit";
-import {
-  LegalDocumentModal,
-  type LegalDocumentId,
-} from "@/features/legal";
+import { LegalDocumentModal } from "@/features/legal";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+
+import { LOGIN_ROUTE } from "@/shared/config/routes";
+
+import type { RegisterErrorKind } from "@/features/auth/errors/auth-errors";
+import type { RegisterFormValues } from "@/features/auth/forms/schemas/register.schema";
+import type { LegalDocumentId } from "@/features/legal";
+
+const REGISTER_ERROR_MESSAGES: Record<RegisterErrorKind, string> = {
+  validation: "Please correct the highlighted fields and try again.",
+  rate_limited: "Too many requests. Please wait a moment before trying again.",
+  server:
+    "We could not reach the server. Please try again — your details are still in the form.",
+  forbidden: "We could not complete that step. Please refresh and try again.",
+};
 
 export function RegistrationFormBody() {
   const router = useRouter();
@@ -83,21 +84,9 @@ export function RegistrationFormBody() {
     if (lastToastedErrorRef.current === state.result) return;
     lastToastedErrorRef.current = state.result;
 
-    const copyKey = ((): string => {
-      switch (state.result.errorKind) {
-        case "validation":
-          return COPY_KEYS.submit.error.validation;
-        case "rate_limited":
-          return COPY_KEYS.submit.error.rate_limited;
-        case "server":
-          return COPY_KEYS.submit.error.server;
-        case "forbidden":
-          return COPY_KEYS.submit.error.forbidden;
-      }
-    })();
-
     const body =
-      resolveCopy(copyKey) || registrationCopy.submit.error.globalFallback;
+      REGISTER_ERROR_MESSAGES[state.result.errorKind] ??
+      "Something went wrong. Please try again.";
 
     if (state.result.errorKind === "rate_limited") {
       toast.warning("Too many attempts", body);
@@ -139,19 +128,11 @@ export function RegistrationFormBody() {
   const submitDisabled =
     state.status === "pending" || state.status === "success";
 
-  const globalCopyKey = ((): string => {
-    if (state.status !== "error") return "";
-    switch (state.result.errorKind) {
-      case "validation":
-        return COPY_KEYS.submit.error.validation;
-      case "rate_limited":
-        return COPY_KEYS.submit.error.rate_limited;
-      case "server":
-        return COPY_KEYS.submit.error.server;
-      case "forbidden":
-        return COPY_KEYS.submit.error.forbidden;
-    }
-  })();
+  const globalErrorMessage =
+    state.status === "error"
+      ? (REGISTER_ERROR_MESSAGES[state.result.errorKind] ??
+        "Something went wrong. Please try again.")
+      : "";
 
   return (
     <AuthSplitLayout
@@ -194,20 +175,19 @@ export function RegistrationFormBody() {
             >
               {/* Username */}
               <div className="space-y-2">
-                <Label htmlFor="username">
-                  {resolveCopy(COPY_KEYS.form.username.label)}
-                </Label>
+                <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
                   type="text"
-                  placeholder={resolveCopy(COPY_KEYS.form.username.placeholder)}
+                  placeholder="Letters, numbers, periods, underscores, hyphens"
                   autoComplete="username"
                   {...register("username")}
                   className="h-12 text-primary"
                   aria-invalid={!!errors.username}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {resolveCopy(COPY_KEYS.form.username.help)}
+                  3–50 characters. Letters, numbers, periods, underscores,
+                  hyphens.
                 </p>
                 <div data-testid="signup-availability-strip">
                   <SignupAvailabilityStrip username={usernameValue ?? ""} />
@@ -221,20 +201,18 @@ export function RegistrationFormBody() {
 
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email">
-                  {resolveCopy(COPY_KEYS.form.email.label)}
-                </Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder={resolveCopy(COPY_KEYS.form.email.placeholder)}
+                  placeholder="you@example.com"
                   autoComplete="email"
                   {...register("email")}
                   className="h-12 text-primary"
                   aria-invalid={!!errors.email}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {resolveCopy(COPY_KEYS.form.email.help)}
+                  We will email you a 6-digit verification code.
                 </p>
                 {errors.email && (
                   <p className="text-xs text-destructive">
@@ -245,14 +223,10 @@ export function RegistrationFormBody() {
 
               {/* Password */}
               <div className="space-y-2">
-                <Label htmlFor="password">
-                  {resolveCopy(COPY_KEYS.form.password.label)}
-                </Label>
+                <Label htmlFor="password">Password</Label>
                 <PasswordInput
                   id="password"
-                  placeholder={resolveCopy(
-                    COPY_KEYS.form.password.placeholder,
-                  )}
+                  placeholder="At least 8 characters"
                   autoComplete="new-password"
                   {...register("password")}
                   className="h-12 pr-12 text-primary"
@@ -271,14 +245,10 @@ export function RegistrationFormBody() {
 
               {/* Confirm password */}
               <div className="space-y-2">
-                <Label htmlFor="passwordConfirmation">
-                  {resolveCopy(COPY_KEYS.form.passwordConfirmation.label)}
-                </Label>
+                <Label htmlFor="passwordConfirmation">Confirm password</Label>
                 <PasswordInput
                   id="passwordConfirmation"
-                  placeholder={resolveCopy(
-                    COPY_KEYS.form.passwordConfirmation.placeholder,
-                  )}
+                  placeholder="Type your password again"
                   autoComplete="new-password"
                   {...register("passwordConfirmation")}
                   className="h-12 pr-12 text-primary"
@@ -339,14 +309,13 @@ export function RegistrationFormBody() {
               </div>
 
               {/* Global submit error */}
-              {state.status === "error" && globalCopyKey ? (
+              {state.status === "error" && globalErrorMessage ? (
                 <p
                   className="text-xs text-destructive"
                   data-testid="registration-error"
                   aria-live="assertive"
                 >
-                  {resolveCopy(globalCopyKey) ||
-                    registrationCopy.submit.error.globalFallback}
+                  {globalErrorMessage}
                 </p>
               ) : null}
 

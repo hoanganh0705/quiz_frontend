@@ -1,6 +1,6 @@
 export type {
   InstanceDetailResponseDto,
-  InstanceLeaderboardResponseDto,
+  LeaderboardResponseDto as InstanceLeaderboardResponseDto,
   InstanceLeaderboardEntryDto,
   InstancePlayerResponseDto,
   CreateInstanceDto,
@@ -9,15 +9,6 @@ export type {
   StartInstanceResponseDto,
   CloseInstanceResponseDto,
 } from "@/lib/api/generated/schemas";
-
-export type {
-  CreateInstanceResult,
-  GetInstanceByIdResult,
-  JoinInstanceResult,
-  StartInstanceResult,
-  CloseInstanceResult,
-  GetInstanceLeaderboardResult,
-} from "@/lib/api/generated/instances/instances";
 
 export type {
   InstanceStatus,

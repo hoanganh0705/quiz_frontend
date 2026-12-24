@@ -1,33 +1,36 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { deleteAccount as defaultDeleteAccount } from "@/features/auth/services/auth.service";
+
+import { ApiError } from "@/lib/api/core/ApiError";
+
 import {
-  mapDeletionError,
   isAuthTerminalDeletionError,
   isDeletionConflict,
   isDeletionNotFound,
   isDeletionUncertain,
   isDeletionValidation,
   isInvalidCurrentPasswordDeletion,
-  type DeletionErrorClassification,
-} from "@/features/auth/errors/deletion-error-mapper";
-import { ApiError } from "@/lib/api/core/ApiError";
-import type { DeleteAccountResponseDto } from "@/lib/api";
+  mapDeletionError,
+} from "@/features/auth/errors/auth-errors";
 import {
   clearSensitiveDeletionFormValues,
   runDeletionFinalization,
-  type DeletionFormSetters,
 } from "@/features/auth/lifecycle/deletion-finalization";
-import {
-  revalidateAccountExists,
-  type DeletionAccountExistence,
-} from "@/features/auth/lifecycle/deletion-revalidation";
+import { revalidateAccountExists } from "@/features/auth/lifecycle/deletion-revalidation";
+import { deleteAccount as defaultDeleteAccount } from "@/features/auth/services/auth.service";
 import {
   initialDeletionState,
   isTerminalDeletionState,
-  type DeletionState,
-  type DeletionStateError,
+} from "@/features/auth/types/deletion-state";
+
+import type { DeleteAccountResponseDto } from "@/lib/api";
+import type { DeletionErrorClassification } from "@/features/auth/errors/auth-errors";
+import type { DeletionFormSetters } from "@/features/auth/lifecycle/deletion-finalization";
+import type { DeletionAccountExistence } from "@/features/auth/lifecycle/deletion-revalidation";
+import type {
+  DeletionState,
+  DeletionStateError,
 } from "@/features/auth/types/deletion-state";
 
 export const DELETION_INTENT_TOKEN = "DELETE" as const;
@@ -52,14 +55,11 @@ export type UseDeleteAccountSubmitResult =
 
 export interface UseDeleteAccountResult {
   state: DeletionState;
-
   submit: (
     password: string,
     typedConfirmation: string,
   ) => Promise<UseDeleteAccountSubmitResult>;
-
   revalidate: () => Promise<DeletionAccountExistence | null>;
-
   reset: (formSetters?: Partial<DeletionFormSetters>) => void;
 }
 
@@ -67,9 +67,7 @@ export interface UseDeleteAccountDeps {
   deleteAccount?: (dto: {
     password: string;
   }) => Promise<DeleteAccountResponseDto>;
-
   finalize?: () => Promise<{ alreadyFinalized: boolean }>;
-
   revalidateAccountExists?: typeof revalidateAccountExists;
 }
 
@@ -95,7 +93,6 @@ function toDeletionStateError(cause: unknown): DeletionStateError {
       cause,
     };
   }
-
   return {
     classification: mapDeletionError({ code: "", status: 0 }),
     cause,
@@ -123,56 +120,74 @@ export function useDeleteAccount(
     null,
   );
 
+  const runCleanupAndComplete = useCallback(
+    async (
+      lastRevalidation: DeletionAccountExistence | null,
+      swallowFinalizeError: boolean,
+    ) => {
+      setState({
+        kind: "cleanup",
+        isFinalized: false,
+        error: null,
+        lastRevalidation,
+      });
+      if (swallowFinalizeError) {
+        try {
+          await resolvedDeps.finalize();
+        } catch {
+          // Best-effort cleanup; backend already committed deletion.
+        }
+      } else {
+        await resolvedDeps.finalize();
+      }
+      setState({
+        kind: "completed",
+        isFinalized: true,
+        error: null,
+        lastRevalidation,
+      });
+    },
+    [resolvedDeps],
+  );
+
   const submit = useCallback(
     async (
       password: string,
       typedConfirmation: string,
     ): Promise<UseDeleteAccountSubmitResult> => {
-      if (inFlightRef.current) {
-        return inFlightRef.current;
-      }
+      if (inFlightRef.current) return inFlightRef.current;
+      if (isTerminalDeletionState(state)) return { kind: "deduped" };
 
-      if (isTerminalDeletionState(state)) {
-        return { kind: "deduped" };
-      }
+      const rejectLocal = (
+        reason: "empty_password" | "intent_mismatch",
+      ): UseDeleteAccountSubmitResult => {
+        setState((prev) =>
+          prev.kind !== "idle"
+            ? prev
+            : {
+                ...prev,
+                error: {
+                  classification: mapDeletionError({ code: "", status: 0 }),
+                  cause: null,
+                },
+              },
+        );
+        return { kind: "rejected_local", reason };
+      };
 
-      if (password.length === 0) {
-        setState((prev) => {
-          if (prev.kind !== "idle") return prev;
-          return {
-            ...prev,
-            error: {
-              classification: mapDeletionError({ code: "", status: 0 }),
-              cause: null,
-            },
-          };
-        });
-        return { kind: "rejected_local", reason: "empty_password" };
-      }
+      if (password.length === 0) return rejectLocal("empty_password");
       if (typedConfirmation !== DELETION_INTENT_TOKEN) {
-        setState((prev) => {
-          if (prev.kind !== "idle") return prev;
-          return {
-            ...prev,
-            error: {
-              classification: mapDeletionError({ code: "", status: 0 }),
-              cause: null,
-            },
-          };
-        });
-        return { kind: "rejected_local", reason: "intent_mismatch" };
+        return rejectLocal("intent_mismatch");
       }
 
-      const hasRetryableError =
+      if (
         (state.kind === "idle" || state.kind === "uncertain") &&
-        state.error !== null;
-      if (hasRetryableError) {
-        const c = state.error.classification;
-        const requiresRevalidation =
-          isDeletionUncertain(c) || isDeletionConflict(c);
-        if (requiresRevalidation && state.lastRevalidation === null) {
-          return { kind: "rejected_local", reason: "requires_revalidation" };
-        }
+        state.error !== null &&
+        (isDeletionUncertain(state.error.classification) ||
+          isDeletionConflict(state.error.classification)) &&
+        state.lastRevalidation === null
+      ) {
+        return { kind: "rejected_local", reason: "requires_revalidation" };
       }
 
       const inFlight = (async (): Promise<UseDeleteAccountSubmitResult> => {
@@ -191,20 +206,24 @@ export function useDeleteAccount(
           const c = error.classification;
 
           if (isDeletionNotFound(c)) {
-            setState({
-              kind: "cleanup",
-              isFinalized: false,
-              error: null,
-              lastRevalidation: null,
-            });
-            await resolvedDeps.finalize();
-            setState({
-              kind: "completed",
-              isFinalized: true,
-              error: null,
-              lastRevalidation: null,
-            });
+            await runCleanupAndComplete(null, false);
             return { kind: "already_deleted", cause };
+          }
+
+          if (isInvalidCurrentPasswordDeletion(c) || isDeletionValidation(c)) {
+            setState((prev) => ({
+              kind: "idle",
+              error,
+              lastRevalidation:
+                prev.kind === "pending" ? null : prev.lastRevalidation,
+            }));
+            return isDeletionValidation(c)
+              ? {
+                  kind: "validation",
+                  cause,
+                  validationMessages: c.validationMessages,
+                }
+              : { kind: "invalid_current", cause };
           }
 
           if (isAuthTerminalDeletionError(c)) {
@@ -217,79 +236,14 @@ export function useDeleteAccount(
             return { kind: "auth_terminal", cause };
           }
 
-          if (isInvalidCurrentPasswordDeletion(c)) {
-            setState((prev) => ({
-              kind: "idle",
-              error,
-              lastRevalidation:
-                prev.kind === "pending" ? null : prev.lastRevalidation,
-            }));
-            return { kind: "invalid_current", cause };
-          }
-
-          if (isDeletionValidation(c)) {
-            setState((prev) => ({
-              kind: "idle",
-              error,
-              lastRevalidation:
-                prev.kind === "pending" ? null : prev.lastRevalidation,
-            }));
-            return {
-              kind: "validation",
-              cause,
-              validationMessages: c.validationMessages,
-            };
-          }
-
-          if (isDeletionUncertain(c)) {
-            setState({
-              kind: "uncertain",
-              error,
-              lastRevalidation: null,
-            });
-            return { kind: "uncertain", cause };
-          }
-
-          if (isDeletionConflict(c)) {
-            setState({
-              kind: "uncertain",
-              error,
-              lastRevalidation: null,
-            });
-            return { kind: "conflict", cause };
-          }
-
-          setState({
-            kind: "uncertain",
-            error,
-            lastRevalidation: null,
-          });
-          return { kind: "uncertain", cause };
+          setState({ kind: "uncertain", error, lastRevalidation: null });
+          return {
+            kind: isDeletionConflict(c) ? "conflict" : "uncertain",
+            cause,
+          };
         }
 
-        setState({
-          kind: "cleanup",
-          isFinalized: false,
-          error: null,
-          lastRevalidation: null,
-        });
-
-        try {
-          await resolvedDeps.finalize();
-        } catch {
-          // Coordinator failures are best-effort and already
-          // collected into the result. We swallow here because the
-          // backend already committed deletion; the UI MUST proceed
-          // to `completed` regardless of cleanup errors.
-        }
-
-        setState({
-          kind: "completed",
-          isFinalized: true,
-          error: null,
-          lastRevalidation: null,
-        });
-
+        await runCleanupAndComplete(null, true);
         return { kind: "success", message: response.message };
       })();
 
@@ -302,55 +256,27 @@ export function useDeleteAccount(
         }
       }
     },
-    [resolvedDeps, state],
+    [resolvedDeps, runCleanupAndComplete, state],
   );
 
   const revalidate =
     useCallback(async (): Promise<DeletionAccountExistence | null> => {
       const result = await resolvedDeps.revalidateAccountExists();
+      const outcome: DeletionAccountExistence =
+        result.kind === "error" ? "unknown" : result.outcome;
 
-      if (result.kind === "error") {
-        setState((prev) => {
-          if (prev.kind !== "idle" && prev.kind !== "uncertain") return prev;
-          return { ...prev, lastRevalidation: "unknown" };
-        });
-        return "unknown";
-      }
-
-      const outcome = result.outcome;
-
-      setState((prev) => {
-        if (prev.kind === "idle") {
-          return { ...prev, lastRevalidation: outcome };
-        }
-        if (prev.kind === "uncertain") {
-          return { ...prev, lastRevalidation: outcome };
-        }
-        return prev;
-      });
+      setState((prev) =>
+        prev.kind === "idle" || prev.kind === "uncertain"
+          ? { ...prev, lastRevalidation: outcome }
+          : prev,
+      );
 
       if (outcome === "already_deleted") {
-        setState({
-          kind: "cleanup",
-          isFinalized: false,
-          error: null,
-          lastRevalidation: "already_deleted",
-        });
-        try {
-          await resolvedDeps.finalize();
-        } catch {
-          // best-effort
-        }
-        setState({
-          kind: "completed",
-          isFinalized: true,
-          error: null,
-          lastRevalidation: "already_deleted",
-        });
+        await runCleanupAndComplete("already_deleted", true);
       }
 
       return outcome;
-    }, [resolvedDeps]);
+    }, [resolvedDeps, runCleanupAndComplete]);
 
   const reset = useCallback(
     (formSetters?: Partial<DeletionFormSetters>): void => {

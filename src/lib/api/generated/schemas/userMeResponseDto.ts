@@ -36,7 +36,7 @@ export interface UserMeResponseDto {
   /** Longest daily quiz streak ever */
   longestStreak: number;
   /** Whether the user currently holds an active VIP pass */
-  isVip?: boolean;
+  isVip: boolean;
   /**
    * Active VIP pass expiration timestamp (ISO 8601), or null when not VIP
    * @nullable

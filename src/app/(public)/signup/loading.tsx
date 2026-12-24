@@ -1,5 +1,12 @@
-import { LoginSkeleton } from "@/features/auth/components/login-skeleton";
+import { AuthFormPageSkeleton } from "@/components/ui/loading-states/PageSkeletons";
 
 export default function SignupLoading() {
-  return <LoginSkeleton />;
+  return (
+    <AuthFormPageSkeleton
+      ariaLabel="Loading sign up"
+      testId="signup-skeleton"
+      fields={3}
+      showSocialDivider
+    />
+  );
 }

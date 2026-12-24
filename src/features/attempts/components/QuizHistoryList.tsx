@@ -14,6 +14,7 @@ import { useMyAttemptsWithFilters } from "@/features/attempts/hooks/useMyAttempt
 import { DEFAULT_ATTEMPT_HISTORY_FILTERS } from "@/features/attempts/types/attempt-history.types";
 
 import { Button } from "@/components/ui/Button";
+import { LoadMoreButton } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -66,17 +67,17 @@ export function QuizHistoryList(
       <div
         role="alert"
         className={cn(
-          "rounded-xl border border-destructive/30 bg-card p-6 sm:p-8",
+          "rounded-2xl border-2 border-border bg-card p-6 sm:p-8 brutal-shadow-sm",
           className,
         )}
         data-testid="quiz-history-list-error"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <AlertCircleIcon className="h-5 w-5" aria-hidden="true" />
+          <div className="flex size-11 items-center justify-center rounded-xl border-2 border-border bg-destructive text-destructive-foreground brutal-shadow-xs">
+            <AlertCircleIcon className="h-5 w-5 stroke-[2.25]" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-foreground">
+            <p className="text-base font-bold text-foreground">
               Failed to load attempts
             </p>
             <p className="text-xs text-muted-foreground">
@@ -87,7 +88,7 @@ export function QuizHistoryList(
           <Button
             type="button"
             variant="outline"
-            className="mt-1 h-10 sm:h-9"
+            className="mt-1 h-10 rounded-full"
             onClick={() => {
               void refresh();
             }}
@@ -104,13 +105,7 @@ export function QuizHistoryList(
   if (items.length === 0) {
     if (hasActiveFilters) {
       return (
-        <div
-          className={cn(
-            "rounded-xl border border-border/70 bg-card/60",
-            className,
-          )}
-          data-testid="quiz-history-list-empty"
-        >
+        <div className={className} data-testid="quiz-history-list-empty">
           <EmptyState
             icon={SearchXIcon}
             headingLevel="h2"
@@ -143,13 +138,7 @@ export function QuizHistoryList(
     }
 
     return (
-      <div
-        className={cn(
-          "rounded-xl border border-border/70 bg-card/60",
-          className,
-        )}
-        data-testid="quiz-history-list-empty"
-      >
+      <div className={className} data-testid="quiz-history-list-empty">
         <EmptyState
           icon={ClipboardListIcon}
           headingLevel="h2"
@@ -169,7 +158,7 @@ export function QuizHistoryList(
   return (
     <div className={cn("space-y-4", className)} data-testid="quiz-history-list">
       <ul
-        className="overflow-hidden rounded-xl border border-border/70 bg-card divide-y divide-border/60 shadow-2xs list-none"
+        className="overflow-hidden rounded-2xl border-2 border-border bg-card divide-y-2 divide-border/20 brutal-shadow-sm list-none"
         aria-label="Your quiz attempts"
       >
         {items.map((row) => (
@@ -180,7 +169,7 @@ export function QuizHistoryList(
       {error !== null ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border bg-destructive/10 px-4 py-3 text-sm brutal-shadow-xs"
           data-testid="quiz-history-list-load-more-error"
         >
           <span className="text-foreground">
@@ -201,22 +190,16 @@ export function QuizHistoryList(
         </div>
       ) : null}
 
-      {hasMore ? (
-        <div className="flex justify-center pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isLoadingMore}
-            className="h-10 px-6 sm:h-9"
-            onClick={() => {
-              void loadMore();
-            }}
-            data-testid="quiz-history-list-load-more"
-          >
-            {isLoadingMore ? "Loading…" : "Load more"}
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreButton
+        hasMore={hasMore}
+        isLoading={isLoadingMore}
+        onLoadMore={() => {
+          void loadMore();
+        }}
+        label="Load more"
+        loadingLabel="Loading…"
+        data-testid="quiz-history-list-load-more"
+      />
     </div>
   );
 }

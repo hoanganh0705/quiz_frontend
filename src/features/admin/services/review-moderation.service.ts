@@ -1,14 +1,13 @@
-import { getReviews } from "@/lib/api";
+import {
+  adminReviewControllerListPlatformReports,
+  adminReviewControllerUpdateReportStatus,
+} from "@/lib/api/generated/hooks/reviews/reviews";
+
 import type {
   AdminReviewControllerListPlatformReportsStatus,
   PlatformReportItemDto,
   UpdateReportStatusDto,
 } from "@/lib/api/generated/schemas";
-
-export type {
-  AdminReviewControllerListPlatformReportsResult,
-  AdminReviewControllerUpdateReportStatusResult,
-} from "@/lib/api/generated/reviews/reviews";
 
 export type AdminReportDto = PlatformReportItemDto;
 
@@ -29,8 +28,7 @@ export interface ReviewReportsPage {
 export async function listReviewReports(
   params: ListReviewReportsParams = {},
 ): Promise<ReviewReportsPage> {
-  const sdk = getReviews();
-  const wrapped = await sdk.adminReviewControllerListPlatformReports(params);
+  const wrapped = await adminReviewControllerListPlatformReports(params);
   const items = (wrapped.data as unknown as AdminReportDto[]) ?? [];
   const pagination = (
     wrapped as unknown as {
@@ -49,8 +47,7 @@ export async function patchReviewReport(
   action: ReportActionDto,
 ): Promise<AdminReportDto> {
   // REVIEW_REPORT_ALREADY_RESOLVED
-  const sdk = getReviews();
-  const wrapped = await sdk.adminReviewControllerUpdateReportStatus(
+  const wrapped = await adminReviewControllerUpdateReportStatus(
     reportId,
     action,
   );

@@ -38,9 +38,14 @@ export function formatTimestamp(
   }).format(parsed);
 }
 
-export function formatRelativeTime(dateString: string): string {
+export function formatRelativeTime(
+  dateString: string | null | undefined,
+): string {
+  if (!dateString || typeof dateString !== "string") {
+    return FORMATTED_DATE_PLACEHOLDER;
+  }
   const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString;
+  if (Number.isNaN(date.getTime())) return FORMATTED_DATE_PLACEHOLDER;
 
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();

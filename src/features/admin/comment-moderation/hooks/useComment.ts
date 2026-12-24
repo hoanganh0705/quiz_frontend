@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+
 import { useQuery } from "@tanstack/react-query";
+
+import { ApiError } from "@/lib/api";
+import { getComment } from "@/lib/api/generated/hooks/comments/comments";
 import { getQueryClient } from "@/providers/QueryProvider";
 
-import { ApiError, getComments } from "@/lib/api";
-
-import { commentIdKey, commentIdKeyMatcher } from "./commentIdKeys";
 import { validateCommentId } from "../comment-id-validation";
+import { commentIdKey, commentIdKeyMatcher } from "./commentIdKeys";
 
 export interface UseCommentParams {
   commentId: string;
@@ -69,8 +71,7 @@ export function useComment(params: UseCommentParams): UseCommentResult {
     if (!isValid) {
       throw makeNotFoundError();
     }
-    const sdk = getComments();
-    return sdk.getComment(commentId);
+    return getComment(commentId);
   }, [isValid, commentId]);
 
   const queryKey = key;
@@ -97,8 +98,7 @@ export function useComment(params: UseCommentParams): UseCommentResult {
 
   const refresh = useCallback(async () => {
     if (!isValid) return makeNotFoundError();
-    const sdk = getComments();
-    const next = await sdk.getComment(commentId);
+    const next = await getComment(commentId);
     getQueryClient().setQueryData(queryKey, next);
     return next;
   }, [isValid, commentId, queryKey]);

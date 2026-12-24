@@ -20,27 +20,22 @@ function renderActivityIcon(type: UserActivityItemDto["type"]) {
 function getActivityColor(type: UserActivityItemDto["type"]): string {
   switch (type) {
     case "badge_earned":
-      return "text-purple-500 bg-purple-500/10";
-    case "badge_revoked":
-      return "text-destructive bg-red-500/10";
     case "rank_milestone":
-      return "text-amber-500 bg-amber-500/10";
     case "peak_rank_achieved":
-      return "text-yellow-500 bg-yellow-500/10";
+      return "bg-brutal-yellow text-sidebar-accent-foreground";
+    case "badge_revoked":
+      return "bg-destructive text-destructive-foreground";
     case "comment_created":
-      return "text-indigo-500 bg-indigo-500/10";
-    case "quiz_completed":
-      return "text-brand bg-brand/10";
-    case "quiz_milestone":
-      return "text-emerald-500 bg-emerald-500/10";
     case "instance_created":
-      return "text-cyan-500 bg-cyan-500/10";
     case "instance_joined":
-      return "text-teal-500 bg-teal-500/10";
+      return "bg-brutal-cyan text-sidebar-accent-foreground";
+    case "quiz_completed":
+      return "bg-brand text-brand-foreground";
+    case "quiz_milestone":
     case "instance_completed":
-      return "text-success bg-green-500/10";
+      return "bg-emerald-400 text-sidebar-accent-foreground";
     default:
-      return "text-muted-foreground bg-muted";
+      return "bg-muted text-foreground";
   }
 }
 
@@ -97,7 +92,7 @@ function getActivityDescription(activity: UserActivityItemDto): string | null {
 
 export function ActivityItemSkeleton() {
   return (
-    <div className="flex items-start gap-3 rounded-lg border p-3 bg-card">
+    <div className="flex items-start gap-3 px-6 py-3.5">
       <Skeleton className="h-10 w-10 rounded-full shrink-0" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-3/4" />
@@ -119,12 +114,14 @@ export const ActivityItem = memo(function ActivityItem({
 
   return (
     <div
-      className="flex items-start gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/50"
+      className="flex items-start gap-3 px-6 py-3.5 transition-colors hover:bg-muted/40"
       role="listitem"
       aria-label={title}
     >
       {/* Icon */}
-      <div className={`p-2 rounded-full shrink-0 ${colorClass}`}>
+      <div
+        className={`flex size-10 items-center justify-center rounded-full border-2 border-border shrink-0 ${colorClass}`}
+      >
         {renderActivityIcon(activity.type)}
       </div>
 

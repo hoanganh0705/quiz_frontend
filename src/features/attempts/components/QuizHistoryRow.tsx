@@ -7,6 +7,14 @@ import { ChevronRightIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 
+import {
+  DifficultyBadge as SharedDifficultyBadge,
+  normalizeDifficulty,
+} from "@/shared/ui/DifficultyBadge";
+import {
+  FORMATTED_DATE_PLACEHOLDER,
+  formatShortDate,
+} from "@/shared/utils/date-utils";
 import { cn } from "@/shared/utils/merge-class-names";
 
 import type { AttemptHistoryRow } from "@/features/attempts/types/attempt-history.types";
@@ -26,7 +34,7 @@ function StatusBadge(props: {
       return (
         <Badge
           variant="outline"
-          className="border-emerald-500/25 bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+          className="border-2 border-border bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold"
           data-testid="quiz-history-row-status"
         >
           Completed
@@ -36,7 +44,7 @@ function StatusBadge(props: {
       return (
         <Badge
           variant="outline"
-          className="border-border bg-muted text-muted-foreground"
+          className="border-2 border-border bg-muted text-muted-foreground font-bold"
           data-testid="quiz-history-row-status"
         >
           Abandoned
@@ -47,7 +55,7 @@ function StatusBadge(props: {
       return (
         <Badge
           variant="outline"
-          className="border-brand/30 bg-brand/10 text-brand dark:bg-brand/20"
+          className="border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground font-bold"
           data-testid="quiz-history-row-status"
         >
           In progress
@@ -59,17 +67,9 @@ function StatusBadge(props: {
 function DifficultyBadge(props: {
   difficulty: string | null | undefined;
 }): React.ReactElement | null {
-  const normalized = props.difficulty?.trim().toLowerCase();
-  if (normalized === "easy") {
-    return <Badge variant="difficulty-easy">Easy</Badge>;
-  }
-  if (normalized === "medium") {
-    return <Badge variant="difficulty-medium">Medium</Badge>;
-  }
-  if (normalized === "hard") {
-    return <Badge variant="difficulty-hard">Hard</Badge>;
-  }
-  return null;
+  const normalized = normalizeDifficulty(props.difficulty);
+  if (!normalized) return null;
+  return <SharedDifficultyBadge difficulty={normalized} />;
 }
 
 function getScoreToneClass(score: number): string {
@@ -79,14 +79,8 @@ function getScoreToneClass(score: number): string {
 }
 
 function formatDateLabel(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
+  const formatted = formatShortDate(iso);
+  return formatted === FORMATTED_DATE_PLACEHOLDER ? null : formatted;
 }
 
 function formatAttemptTimestamp(row: AttemptHistoryRow): string {
@@ -125,7 +119,7 @@ export function QuizHistoryRow(
   return (
     <li
       className={cn(
-        "group relative flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-muted/40 focus-within:bg-muted/40",
+        "group relative flex items-center justify-between gap-4 px-4 sm:px-5 py-4 transition-colors hover:bg-accent/35 focus-within:bg-accent/35",
         className,
       )}
       data-testid="quiz-history-row"
@@ -136,7 +130,7 @@ export function QuizHistoryRow(
           <Link
             href={detailHref}
             className={cn(
-              "min-w-0 max-w-full truncate text-sm sm:text-base font-semibold text-foreground transition-colors group-hover:text-brand",
+              "min-w-0 max-w-full truncate text-base font-bold text-foreground transition-colors group-hover:text-brand",
               "focus-visible:outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
             )}
             data-testid="quiz-history-row-title-link"
@@ -156,7 +150,7 @@ export function QuizHistoryRow(
           {hasCorrectCount ? (
             <>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
+              <span className="font-mono font-medium tabular-nums">
                 {row.correctCount} correct
               </span>
             </>
@@ -165,12 +159,12 @@ export function QuizHistoryRow(
       </div>
 
       {/* Right column: score + XP + chevron */}
-      <div className="flex items-center gap-3 shrink-0">
-        <div className="flex flex-col items-end gap-0.5">
+      <div className="flex items-center gap-3.5 shrink-0">
+        <div className="flex flex-col items-end gap-1">
           {roundedScore !== null ? (
             <span
               className={cn(
-                "font-mono text-base sm:text-lg font-bold tabular-nums leading-tight",
+                "font-mono text-lg sm:text-xl font-extrabold tabular-nums leading-tight",
                 getScoreToneClass(roundedScore),
               )}
               data-testid="quiz-history-row-score"
@@ -179,7 +173,7 @@ export function QuizHistoryRow(
             </span>
           ) : (
             <span
-              className="font-mono text-base sm:text-lg font-semibold tabular-nums leading-tight text-muted-foreground"
+              className="font-mono text-lg sm:text-xl font-bold tabular-nums leading-tight text-muted-foreground"
               data-testid="quiz-history-row-score"
             >
               —
@@ -187,17 +181,19 @@ export function QuizHistoryRow(
           )}
           {row.xpEarned > 0 ? (
             <span
-              className="font-mono text-xs font-medium tabular-nums text-brand"
+              className="rounded-full border-2 border-border bg-brutal-yellow-soft px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-foreground"
               data-testid="quiz-history-row-xp"
             >
               +{row.xpEarned} XP
             </span>
           ) : null}
         </div>
-        <ChevronRightIcon
-          className="h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
-          aria-hidden="true"
-        />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-border bg-background text-foreground transition-colors group-hover:bg-brutal-yellow group-hover:text-sidebar-accent-foreground">
+          <ChevronRightIcon
+            className="h-4 w-4 stroke-[2.25]"
+            aria-hidden="true"
+          />
+        </span>
       </div>
     </li>
   );

@@ -63,7 +63,7 @@ export function InstanceCountdownBanner({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 p-6 shadow-lg shadow-amber-500/10 dark:border-amber-400/40",
+        "relative overflow-hidden rounded-2xl border-2 border-border bg-brutal-yellow-soft p-6 brutal-shadow-md",
         className,
       )}
       data-testid="instance-countdown-banner"

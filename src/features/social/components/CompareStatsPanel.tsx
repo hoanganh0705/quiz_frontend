@@ -185,7 +185,7 @@ const CompareRow = memo(function CompareRow({
   themValue,
 }: CompareRowProps) {
   return (
-    <div className="rounded-xl border border-border/80 bg-card/60 p-3.5 backdrop-blur-xs transition-colors hover:border-brand/30">
+    <div className="rounded-xl border-2 border-border bg-card p-3.5 transition-colors hover:bg-accent/35">
       <p className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-2.5">
         {label}
       </p>
@@ -211,7 +211,7 @@ const CompareRow = memo(function CompareRow({
 
 function CompareRowSkeleton() {
   return (
-    <div className="rounded-xl border border-border/80 bg-card/60 p-3.5 backdrop-blur-xs">
+    <div className="rounded-xl border-2 border-border bg-card p-3.5">
       <Skeleton className="h-3 w-24 mb-2.5" />
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-lg bg-background/50 border border-border/40 p-2.5 space-y-1.5">

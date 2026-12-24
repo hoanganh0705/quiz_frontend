@@ -2,12 +2,13 @@
 
 import { useCallback, useRef, useState } from "react";
 
-import { isApiError, type ApiError } from "@/lib/api";
-
-import { useCooldownTimer } from "@/shared/hooks/use-cooldown-timer";
+import { isApiError } from "@/lib/api";
 
 import { bulkCreateVersionQuestions } from "@/features/quizzes/services/quizzes.service";
 
+import { useCooldownTimer } from "@/shared/hooks/use-cooldown-timer";
+
+import type { ApiError } from "@/lib/api";
 import type {
   BulkCreateQuestionsDto,
   BulkQuestionResultItem,
@@ -47,6 +48,24 @@ export interface UseBulkCreateVersionQuestionsReturn {
 
 const RATE_LIMIT_SECONDS = 60;
 
+function makeBulkErrorResult(
+  count: number,
+  status: number,
+  code: string,
+  message: string,
+): BulkCreateResult {
+  return {
+    ok: false,
+    questions: [],
+    results: Array.from({ length: count }, (_, index) => ({
+      index,
+      status,
+      code,
+      message,
+    })),
+  };
+}
+
 export function useBulkCreateVersionQuestions(
   options: UseBulkCreateVersionQuestionsOptions = {},
 ): UseBulkCreateVersionQuestionsReturn {
@@ -71,26 +90,18 @@ export function useBulkCreateVersionQuestions(
         return inFlightRef.current;
       }
 
+      const total = payload.questions.length;
       if (cooldown.isActive) {
-        return {
-          ok: false,
-          questions: [],
-          results: payload.questions.map((_, i) => ({
-            index: i,
-            status: 429,
-            code: "GLOBAL_RATE_LIMITED",
-            message: "Rate limited. Please wait before trying again.",
-          })),
-        };
+        return makeBulkErrorResult(
+          total,
+          429,
+          "GLOBAL_RATE_LIMITED",
+          "Rate limited. Please wait before trying again.",
+        );
       }
 
-      const total = payload.questions.length;
       setIsLoading(true);
-      setProgress({
-        current: 0,
-        total,
-        label: `Adding 0 of ${total}...`,
-      });
+      setProgress({ current: 0, total, label: `Adding 0 of ${total}...` });
 
       const core = (async (): Promise<BulkCreateResult> => {
         try {
@@ -99,12 +110,9 @@ export function useBulkCreateVersionQuestions(
             versionId,
             payload,
           );
-
           const successCount = response.questions.length;
-          const failedCount = total - successCount;
-
           const bulkResult: BulkCreateResult = {
-            ok: failedCount === 0,
+            ok: successCount === total,
             questions: response.questions,
             results: response.results,
           };
@@ -114,59 +122,36 @@ export function useBulkCreateVersionQuestions(
             total,
             label: `Added ${successCount} of ${total} questions`,
           });
-
           setResult(bulkResult);
           onComplete?.(bulkResult);
           return bulkResult;
         } catch (err) {
-          if (isApiError(err)) {
-            if (err.status === 429) {
-              cooldown.start(RATE_LIMIT_SECONDS * 1000);
-              onRateLimit?.(RATE_LIMIT_SECONDS);
-
-              const rateLimitResult: BulkCreateResult = {
-                ok: false,
-                questions: [],
-                results: payload.questions.map((_, i) => ({
-                  index: i,
-                  status: 429,
-                  code: "GLOBAL_RATE_LIMITED",
-                  message: `Rate limited. Please wait ${RATE_LIMIT_SECONDS} seconds.`,
-                })),
-              };
-
-              setResult(rateLimitResult);
-              onComplete?.(rateLimitResult);
-              return rateLimitResult;
-            }
-
-            const errorResult: BulkCreateResult = {
-              ok: false,
-              questions: [],
-              results: payload.questions.map((_, i) => ({
-                index: i,
-                status: err.status,
-                code: err.code,
-                message: err.detail ?? err.message,
-              })),
-            };
-
-            setResult(errorResult);
+          let errorResult: BulkCreateResult;
+          if (isApiError(err) && err.status === 429) {
+            cooldown.start(RATE_LIMIT_SECONDS * 1000);
+            onRateLimit?.(RATE_LIMIT_SECONDS);
+            errorResult = makeBulkErrorResult(
+              total,
+              429,
+              "GLOBAL_RATE_LIMITED",
+              `Rate limited. Please wait ${RATE_LIMIT_SECONDS} seconds.`,
+            );
+          } else if (isApiError(err)) {
             onError?.(err);
-            onComplete?.(errorResult);
-            return errorResult;
+            errorResult = makeBulkErrorResult(
+              total,
+              err.status,
+              err.code,
+              err.detail ?? err.message,
+            );
+          } else {
+            errorResult = makeBulkErrorResult(
+              total,
+              0,
+              "GLOBAL_UNKNOWN",
+              err instanceof Error ? err.message : "Unknown error",
+            );
           }
-
-          const errorResult: BulkCreateResult = {
-            ok: false,
-            questions: [],
-            results: payload.questions.map((_, i) => ({
-              index: i,
-              status: 0,
-              code: "GLOBAL_UNKNOWN",
-              message: err instanceof Error ? err.message : "Unknown error",
-            })),
-          };
 
           setResult(errorResult);
           onComplete?.(errorResult);
@@ -175,7 +160,6 @@ export function useBulkCreateVersionQuestions(
       })();
 
       inFlightRef.current = core;
-
       try {
         return await core;
       } finally {

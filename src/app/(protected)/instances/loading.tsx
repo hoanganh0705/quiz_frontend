@@ -1,33 +1,14 @@
-import { Skeleton } from "@/components/ui/Skeleton";
-import { InstanceListSkeleton } from "@/features/instances/components/InstanceListSkeleton";
+import { CardGridPageSkeleton } from "@/components/ui/loading-states/PageSkeletons";
 
 export default function InstancesLoading() {
   return (
-    <main className="min-h-screen w-full text-foreground p-4 md:p-8 lg:p-12 space-y-8">
-      {/* Header Skeleton */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-72 mb-1" />
-          <Skeleton className="h-5 w-96 max-w-full" />
-        </div>
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-24 rounded-md" />
-          <Skeleton className="h-8 w-32 rounded-md" />
-        </div>
-      </div>
-
-      {/* Filter Tabs Skeleton */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-24 rounded-md" />
-          <Skeleton className="h-8 w-28 rounded-md" />
-          <Skeleton className="h-8 w-24 rounded-md" />
-        </div>
-        <Skeleton className="h-4 w-24" />
-      </div>
-
-      {/* Grid Skeleton */}
-      <InstanceListSkeleton count={6} />
-    </main>
+    <CardGridPageSkeleton
+      ariaLabel="Loading live battles"
+      showHeaderAction
+      showFilterBar
+      columns={3}
+      cards={6}
+      cardVariant="media"
+    />
   );
 }

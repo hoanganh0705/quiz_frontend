@@ -1,17 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { unwrapEnvelope } from "@/lib/api";
+import { useSupportControllerGetFaqs } from "@/lib/api/generated/hooks/support/support";
 
-import { SUPPORT_KEYS } from "@/features/support/query-keys";
-import { getFAQs } from "@/features/support/services/support.service";
-
-import type { FAQCategory } from "@/features/support/services/support.service";
+import type { FaqCategoryDto } from "@/lib/api/generated/schemas";
 
 export function useSupportFaqs() {
-  return useQuery<FAQCategory[], Error>({
-    queryKey: SUPPORT_KEYS.faqs(),
-    queryFn: getFAQs,
-    staleTime: 5 * 60_000,
-    retry: false,
+  return useSupportControllerGetFaqs<FaqCategoryDto[]>({
+    query: {
+      staleTime: 5 * 60_000,
+      retry: false,
+      select: (response) =>
+        Array.isArray(response)
+          ? (response as unknown as FaqCategoryDto[])
+          : unwrapEnvelope(
+              response as unknown as { data?: FaqCategoryDto[] },
+              "FAQs response missing data envelope",
+            ),
+    },
   });
 }

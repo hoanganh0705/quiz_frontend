@@ -7,25 +7,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
-import { resolveSafeRedirectPath } from "@/shared/config/routes";
-
 import { useToast } from "@/providers/ToastProvider";
 
 import { AuthSplitLayout } from "@/features/auth/components/auth-split-layout";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { LoginSkeleton } from "@/features/auth/components/login-skeleton";
 import { PasswordInput } from "@/features/auth/components/password-input";
-import { COPY_KEYS, resolveCopy } from "@/features/auth/copy/login-copy";
-import {
-  loginSchema,
-  type LoginFormValues,
-} from "@/features/auth/forms/schemas/login.schema";
+import { loginSchema } from "@/features/auth/forms/schemas/login.schema";
 import { useGoogleLogin } from "@/features/auth/forms/use-google-login";
 import { useLogin } from "@/features/auth/forms/use-login";
-import {
-  LegalDocumentModal,
-  type LegalDocumentId,
-} from "@/features/legal";
+import { LegalDocumentModal } from "@/features/legal";
 import { useFetchCurrentUser } from "@/features/users/store/user-store";
 
 import { Button } from "@/components/ui/Button";
@@ -33,7 +24,11 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 
-import type { GoogleLoginErrorKind } from "@/features/auth/errors/oauth-error-mapper";
+import { resolveSafeRedirectPath } from "@/shared/config/routes";
+
+import type { GoogleLoginErrorKind } from "@/features/auth/errors/auth-errors";
+import type { LoginFormValues } from "@/features/auth/forms/schemas/login.schema";
+import type { LegalDocumentId } from "@/features/legal";
 
 function getOAuthErrorCopy(errorKind: GoogleLoginErrorKind): {
   title: string;
@@ -42,24 +37,24 @@ function getOAuthErrorCopy(errorKind: GoogleLoginErrorKind): {
   switch (errorKind) {
     case "invalid_token":
       return {
-        title: resolveCopy(COPY_KEYS.error.google.invalidToken.title),
-        body: resolveCopy(COPY_KEYS.error.google.invalidToken.body),
+        title: "Sign-in session expired",
+        body: "Your Google sign-in session expired. Please try again.",
       };
     case "account_conflict":
       return {
-        title: resolveCopy(COPY_KEYS.error.google.accountConflict.title),
-        body: resolveCopy(COPY_KEYS.error.google.accountConflict.body),
+        title: "Account already exists",
+        body: "An account with this email already exists. Try signing in with your password instead.",
       };
     case "linking_required":
       return {
-        title: resolveCopy(COPY_KEYS.error.google.linkingRequired.title),
-        body: resolveCopy(COPY_KEYS.error.google.linkingRequired.body),
+        title: "Account linking required",
+        body: "This Google account needs to be linked to an existing account first. Please sign in with your password.",
       };
     case "retryable":
     default:
       return {
-        title: resolveCopy(COPY_KEYS.error.google.retryable.title),
-        body: resolveCopy(COPY_KEYS.error.google.retryable.body),
+        title: "Unable to sign in with Google",
+        body: "Something went wrong. Please try again in a moment.",
       };
   }
 }
@@ -70,20 +65,20 @@ function getCredentialErrorCopy(
   switch (errorKind) {
     case "invalid_credentials":
       return {
-        title: resolveCopy(COPY_KEYS.error.invalidCredentials.title),
-        body: resolveCopy(COPY_KEYS.error.invalidCredentials.body),
+        title: "Incorrect email or password",
+        body: "Please double-check your email and password, then try again.",
       };
     case "rate_limited":
       return {
-        title: resolveCopy(COPY_KEYS.error.rateLimited.title),
-        body: resolveCopy(COPY_KEYS.error.rateLimited.body),
+        title: "Too many attempts",
+        body: "Please wait a moment before trying again.",
       };
     case "server":
     case "validation":
     default:
       return {
-        title: resolveCopy(COPY_KEYS.error.server.title),
-        body: resolveCopy(COPY_KEYS.error.server.body),
+        title: "Unable to sign in",
+        body: "Something went wrong on our end. Please try again in a moment.",
       };
   }
 }
@@ -195,16 +190,14 @@ function LoginPageContent() {
   return (
     <AuthSplitLayout imageAlt="Login background" asideLabel="Login background">
       <header className="space-y-10">
-        <h2 className="text-3xl font-bold text-foreground">
-          {resolveCopy(COPY_KEYS.title)}
-        </h2>
+        <h2 className="text-3xl font-bold text-foreground">Welcome back!</h2>
         <p className="text-xs text-muted-foreground">
-          {resolveCopy(COPY_KEYS.form.noAccount)}{" "}
+          New here?{" "}
           <Link
             href="/signup"
             className="text-foreground hover:text-muted-foreground font-semibold transition-colors underline"
           >
-            {resolveCopy(COPY_KEYS.form.createAccount)}
+            Create an account
           </Link>
         </p>
       </header>
@@ -236,13 +229,11 @@ function LoginPageContent() {
           aria-label="Sign in to your account"
         >
           <div className="space-y-2">
-            <Label htmlFor="email">
-              {resolveCopy(COPY_KEYS.form.email.label)}
-            </Label>
+            <Label htmlFor="email">Email address</Label>
             <Input
               id="email"
               type="email"
-              placeholder={resolveCopy(COPY_KEYS.form.email.placeholder)}
+              placeholder="you@example.com"
               {...register("email")}
               className="h-12 text-primary"
               aria-invalid={!!errors.email}
@@ -262,12 +253,10 @@ function LoginPageContent() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">
-              {resolveCopy(COPY_KEYS.form.password.label)}
-            </Label>
+            <Label htmlFor="password">Password</Label>
             <PasswordInput
               id="password"
-              placeholder={resolveCopy(COPY_KEYS.form.password.placeholder)}
+              placeholder="Enter your password"
               {...register("password")}
               className="h-12 pr-12 text-primary"
               toggleClassName="right-4"
@@ -308,14 +297,14 @@ function LoginPageContent() {
                 htmlFor="remember"
                 className="text-xs text-muted-foreground cursor-pointer select-none"
               >
-                {resolveCopy(COPY_KEYS.form.rememberMe)}
+                Keep me signed in
               </Label>
             </div>
             <Link
               href="/forgot-password"
               className="text-xs text-foreground hover:text-muted-foreground font-medium transition-colors underline"
             >
-              {resolveCopy(COPY_KEYS.form.forgotPassword)}
+              Forgot password?
             </Link>
           </div>
 
@@ -335,10 +324,10 @@ function LoginPageContent() {
                   className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"
                   aria-hidden="true"
                 />
-                {resolveCopy(COPY_KEYS.button.signingIn)}
+                Signing in...
               </div>
             ) : (
-              <span>{resolveCopy(COPY_KEYS.button.signIn)}</span>
+              <span>Sign in</span>
             )}
           </Button>
         </form>
@@ -354,7 +343,7 @@ function LoginPageContent() {
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">
-                {resolveCopy(COPY_KEYS.form.orContinueWith)}
+                Or continue with
               </span>
             </div>
           </div>
@@ -370,21 +359,21 @@ function LoginPageContent() {
         />
 
         <footer className="text-xs text-center text-muted-foreground mt-8 leading-relaxed">
-          {resolveCopy(COPY_KEYS.form.termsLabel)}{" "}
+          By signing in, you agree to our{" "}
           <button
             type="button"
             onClick={() => setLegalDoc("terms")}
             className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
           >
-            {resolveCopy(COPY_KEYS.form.terms)}
+            Terms
           </button>{" "}
-          {resolveCopy(COPY_KEYS.form.and)}{" "}
+          &{" "}
           <button
             type="button"
             onClick={() => setLegalDoc("privacy")}
             className="text-foreground hover:text-muted-foreground transition-colors underline cursor-pointer"
           >
-            {resolveCopy(COPY_KEYS.form.privacy)}
+            Privacy Policy
           </button>
         </footer>
       </section>

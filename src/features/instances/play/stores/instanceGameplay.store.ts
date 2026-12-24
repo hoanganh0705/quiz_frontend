@@ -1,6 +1,13 @@
 import { create } from "zustand";
 
-import type { QuizQuestionAuthorDto } from "@/lib/api/generated/schemas";
+import type {
+  QuizQuestionAuthorDto,
+  QuizQuestionPlayerDto,
+} from "@/lib/api/generated/schemas";
+
+export type InstancePlayQuestion =
+  | QuizQuestionPlayerDto
+  | QuizQuestionAuthorDto;
 
 import type {
   AnswerResultDto,
@@ -39,7 +46,7 @@ export interface InstanceGameplayEntry {
   finalLeaderboard: FinalLeaderboardDto | null;
   lastEventSequence: Partial<Record<GameplayEventName, number>>;
   isReconciling: boolean;
-  allQuestions: QuizQuestionAuthorDto[];
+  allQuestions: InstancePlayQuestion[];
   currentQuestionIndex: number;
   quizTitle: string;
   quizCategory?: string;
@@ -105,7 +112,7 @@ export interface InstanceGameplayActions {
   ) => { allPlayersFinished: boolean };
   initializeQuestions: (
     instanceId: string,
-    questions: QuizQuestionAuthorDto[],
+    questions: InstancePlayQuestion[],
     meta: {
       quizTitle: string;
       quizCategory?: string;
@@ -136,7 +143,7 @@ const INITIAL_STATE: InstanceGameplayState = {
 };
 
 const EMPTY_SELECTED_ANSWERS: Record<string, string> = {};
-const EMPTY_QUESTIONS: QuizQuestionAuthorDto[] = [];
+const EMPTY_QUESTIONS: InstancePlayQuestion[] = [];
 const EMPTY_LEADERBOARD: LeaderboardEntryDto[] = [];
 const EMPTY_PLAYERS: BattlePlayerStatus[] = [];
 
@@ -192,7 +199,7 @@ function areAllActivePlayersFinished(players: BattlePlayerStatus[]): boolean {
 
 function buildQuestionBundle(
   instanceId: string,
-  question: QuizQuestionAuthorDto,
+  question: InstancePlayQuestion,
   index: number,
   total: number,
   meta: {
@@ -238,7 +245,7 @@ function buildQuestionBundle(
 }
 
 function computeScoreFromAnswers(
-  questions: QuizQuestionAuthorDto[],
+  questions: InstancePlayQuestion[],
   selectedAnswers: Record<string, string>,
   pointsPerQuestion = 100,
 ): { answeredCount: number; score: number } {
@@ -1478,7 +1485,7 @@ export function selectCurrentQuestionIndex(
 export function selectAllQuestions(
   state: InstanceGameplayStore,
   instanceId: string,
-): QuizQuestionAuthorDto[] {
+): InstancePlayQuestion[] {
   return state.entries[instanceId]?.allQuestions ?? EMPTY_QUESTIONS;
 }
 

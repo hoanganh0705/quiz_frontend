@@ -14,6 +14,7 @@ interface AdminPageHeaderProps {
 
 export function AdminPageHeader({
   title,
+  description,
   actionLabel,
   actionIcon: ActionIcon,
   onAction,
@@ -24,6 +25,11 @@ export function AdminPageHeader({
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
           {title}
         </h1>
+        {description ? (
+          <p className="mt-1 text-sm sm:text-base text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
       </div>
       {actionLabel && onAction && (
         <Button

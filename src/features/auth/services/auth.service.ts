@@ -1,7 +1,6 @@
 import {
   ApiError,
   coerceToApiError,
-  getAuth,
   unwrapEnvelope,
   type AccountSecurityDto,
   type AuthControllerCheckUsernameParams,
@@ -18,31 +17,73 @@ import {
   broadcastAuthEvent,
   type LoggedInEvent,
 } from "@/lib/api/core/broadcast-channel";
-import { getQueryClient } from "@/providers/QueryProvider";
-
+import {
+  authControllerChangePassword,
+  authControllerCheckUsername,
+  authControllerDeleteAccount,
+  authControllerForgotPassword,
+  authControllerGetActiveSessions,
+  authControllerGetSecurityDashboard,
+  authControllerGoogleLogin,
+  authControllerLogin,
+  authControllerLogout,
+  authControllerLogoutAll,
+  authControllerRegister,
+  authControllerResendVerificationEmail,
+  authControllerResetPassword,
+  authControllerRevokeOtherSessions,
+  authControllerRevokeSession,
+  authControllerVerifyEmail,
+  authControllerVerifyPassword,
+} from "@/lib/api/generated/hooks/auth/auth";
 import {
   clearAuthToken,
   setAuthToken,
   setRememberMeActive,
 } from "@/lib/auth/auth-cookies";
-import { clearAuthState } from "@/features/auth/utils/clear-auth-state";
 import { clearVerificationFlags } from "@/lib/auth/verification-flag";
+import { getQueryClient } from "@/providers/QueryProvider";
 
-import type {
-  AuthControllerChangePasswordResult,
-  AuthControllerCheckUsernameResult,
-  AuthControllerDeleteAccountResult,
-  AuthControllerForgotPasswordResult,
-  AuthControllerGetActiveSessionsResult,
-  AuthControllerLogoutAllResult,
-  AuthControllerLogoutResult,
-  AuthControllerRegisterResult,
-  AuthControllerResendVerificationEmailResult,
-  AuthControllerResetPasswordResult,
-  AuthControllerVerifyEmailResult,
-  AuthControllerVerifyPasswordResult,
-} from "@/lib/api/generated/auth/auth";
+import { clearAuthState } from "@/features/auth/utils/clear-auth-state";
+
 import type { LoginResponseDto } from "@/lib/api/generated/schemas/loginResponseDto";
+
+type AuthControllerChangePasswordResult = Awaited<
+  ReturnType<typeof authControllerChangePassword>
+>;
+type AuthControllerCheckUsernameResult = Awaited<
+  ReturnType<typeof authControllerCheckUsername>
+>;
+type AuthControllerDeleteAccountResult = Awaited<
+  ReturnType<typeof authControllerDeleteAccount>
+>;
+type AuthControllerForgotPasswordResult = Awaited<
+  ReturnType<typeof authControllerForgotPassword>
+>;
+type AuthControllerGetActiveSessionsResult = Awaited<
+  ReturnType<typeof authControllerGetActiveSessions>
+>;
+type AuthControllerLogoutAllResult = Awaited<
+  ReturnType<typeof authControllerLogoutAll>
+>;
+type AuthControllerLogoutResult = Awaited<
+  ReturnType<typeof authControllerLogout>
+>;
+type AuthControllerRegisterResult = Awaited<
+  ReturnType<typeof authControllerRegister>
+>;
+type AuthControllerResendVerificationEmailResult = Awaited<
+  ReturnType<typeof authControllerResendVerificationEmail>
+>;
+type AuthControllerResetPasswordResult = Awaited<
+  ReturnType<typeof authControllerResetPassword>
+>;
+type AuthControllerVerifyEmailResult = Awaited<
+  ReturnType<typeof authControllerVerifyEmail>
+>;
+type AuthControllerVerifyPasswordResult = Awaited<
+  ReturnType<typeof authControllerVerifyPassword>
+>;
 
 function readEnvelopeMessage(wire: { data?: { message?: string } } | null | undefined): string {
   return wire?.data?.message ?? "";
@@ -73,13 +114,13 @@ export function broadcastAuth(
 export async function checkUsername(
   params: AuthControllerCheckUsernameParams,
 ): Promise<AuthControllerCheckUsernameResult> {
-  return getAuth().authControllerCheckUsername(params);
+  return authControllerCheckUsername(params);
 }
 
 export async function register(
-  dto: Parameters<ReturnType<typeof getAuth>["authControllerRegister"]>[0],
+  dto: Parameters<typeof authControllerRegister>[0],
 ): Promise<AuthControllerRegisterResult> {
-  return getAuth().authControllerRegister(dto);
+  return authControllerRegister(dto);
 }
 
 const VIEWER_QUERY_KEY_PREFIXES = [
@@ -105,14 +146,14 @@ function invalidateViewerQueries(): void {
 }
 
 export async function login(
-  dto: Parameters<ReturnType<typeof getAuth>["authControllerLogin"]>[0] & {
+  dto: Parameters<typeof authControllerLogin>[0] & {
     rememberMe?: boolean;
   },
 ): Promise<LoginResponseDto> {
   const rememberMe = Boolean(dto?.rememberMe);
   setRememberMeActive(rememberMe);
 
-  const wire = await getAuth().authControllerLogin(dto);
+  const wire = await authControllerLogin(dto);
   const data = unwrapEnvelope<LoginResponseDto>(
     wire as { data?: LoginResponseDto },
     "Login response missing data envelope",
@@ -138,7 +179,7 @@ export async function login(
 }
 
 export async function googleLogin(idToken: string): Promise<LoginResponseDto> {
-  const wire = await getAuth().authControllerGoogleLogin({
+  const wire = await authControllerGoogleLogin({
     idToken,
   });
   const data = unwrapEnvelope<LoginResponseDto>(
@@ -164,7 +205,7 @@ export async function googleLogin(idToken: string): Promise<LoginResponseDto> {
 
 export async function logout(): Promise<AuthControllerLogoutResult> {
   try {
-    return await getAuth().authControllerLogout();
+    return await authControllerLogout();
   } finally {
     clearAuthState();
   }
@@ -172,14 +213,14 @@ export async function logout(): Promise<AuthControllerLogoutResult> {
 
 export async function logoutAll(): Promise<AuthControllerLogoutAllResult> {
   try {
-    return await getAuth().authControllerLogoutAll();
+    return await authControllerLogoutAll();
   } finally {
     clearAuthState();
   }
 }
 
 export async function getSecurityDashboard(): Promise<AccountSecurityDto> {
-  const wire = await getAuth().authControllerGetSecurityDashboard();
+  const wire = await authControllerGetSecurityDashboard();
   return unwrapEnvelope(
     wire,
     "Security dashboard response missing data envelope",
@@ -188,7 +229,7 @@ export async function getSecurityDashboard(): Promise<AccountSecurityDto> {
 
 export async function getActiveSessions(): Promise<SessionListResponseDto> {
   const wire: AuthControllerGetActiveSessionsResult =
-    await getAuth().authControllerGetActiveSessions();
+    await authControllerGetActiveSessions();
   return unwrapEnvelope(
     wire,
     "Active sessions response missing data envelope",
@@ -196,7 +237,7 @@ export async function getActiveSessions(): Promise<SessionListResponseDto> {
 }
 
 export async function revokeOtherSessions(): Promise<SessionManagementResultDto> {
-  const wire = await getAuth().authControllerRevokeOtherSessions();
+  const wire = await authControllerRevokeOtherSessions();
   return {
     message: readEnvelopeMessage(wire as { data?: { message?: string } }),
   };
@@ -205,7 +246,7 @@ export async function revokeOtherSessions(): Promise<SessionManagementResultDto>
 export async function revokeSession(
   sessionId: string,
 ): Promise<SessionManagementResultDto> {
-  const wire = await getAuth().authControllerRevokeSession(sessionId);
+  const wire = await authControllerRevokeSession(sessionId);
   return {
     message: readEnvelopeMessage(wire as { data?: { message?: string } }),
   };
@@ -219,7 +260,7 @@ export async function revokeCurrentSession(
   sessionId: string,
 ): Promise<RevokeCurrentSessionResult> {
   try {
-    const wire = await getAuth().authControllerRevokeSession(sessionId);
+    const wire = await authControllerRevokeSession(sessionId);
     const message = readEnvelopeMessage(
       wire as { data?: { message?: string } },
     );
@@ -234,38 +275,34 @@ export async function revokeCurrentSession(
 }
 
 export async function verifyEmail(
-  dto: Parameters<ReturnType<typeof getAuth>["authControllerVerifyEmail"]>[0],
+  dto: Parameters<typeof authControllerVerifyEmail>[0],
 ): Promise<AuthControllerVerifyEmailResult> {
-  return getAuth().authControllerVerifyEmail(dto);
+  return authControllerVerifyEmail(dto);
 }
 
 export async function resendVerificationEmail(
-  dto: Parameters<
-    ReturnType<typeof getAuth>["authControllerResendVerificationEmail"]
-  >[0],
+  dto: Parameters<typeof authControllerResendVerificationEmail>[0],
 ): Promise<AuthControllerResendVerificationEmailResult> {
-  return getAuth().authControllerResendVerificationEmail(dto);
+  return authControllerResendVerificationEmail(dto);
 }
 
 export async function forgotPassword(
-  dto: Parameters<
-    ReturnType<typeof getAuth>["authControllerForgotPassword"]
-  >[0],
+  dto: Parameters<typeof authControllerForgotPassword>[0],
 ): Promise<AuthControllerForgotPasswordResult> {
-  return getAuth().authControllerForgotPassword(dto);
+  return authControllerForgotPassword(dto);
 }
 
 export async function resetPassword(
-  dto: Parameters<ReturnType<typeof getAuth>["authControllerResetPassword"]>[0],
+  dto: Parameters<typeof authControllerResetPassword>[0],
 ): Promise<AuthControllerResetPasswordResult> {
-  return getAuth().authControllerResetPassword(dto);
+  return authControllerResetPassword(dto);
 }
 
 export async function verifyPassword(
   dto: VerifyPasswordDto,
 ): Promise<VerifyPasswordResponseDto> {
   const wire: AuthControllerVerifyPasswordResult =
-    await getAuth().authControllerVerifyPassword(dto);
+    await authControllerVerifyPassword(dto);
   return unwrapEnvelope(
     wire,
     "Verify password response missing data envelope",
@@ -276,7 +313,7 @@ export async function changePassword(
   dto: ChangePasswordDto,
 ): Promise<ChangePasswordResponseDto> {
   const wire: AuthControllerChangePasswordResult =
-    await getAuth().authControllerChangePassword(dto);
+    await authControllerChangePassword(dto);
   return unwrapEnvelope(
     wire,
     "Change password response missing data envelope",
@@ -298,7 +335,7 @@ export async function deleteAccount(
   dto: DeleteAccountDto,
 ): Promise<DeleteAccountResponseDto> {
   const wire: AuthControllerDeleteAccountResult =
-    await getAuth().authControllerDeleteAccount(dto);
+    await authControllerDeleteAccount(dto);
   return unwrapEnvelope(
     wire,
     "Delete account response missing data envelope",

@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/shared/utils/merge-class-names";
 
 const CARD_OUTER =
-  "flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm";
+  "flex h-full flex-col overflow-hidden rounded-2xl border-2 border-border bg-card text-card-foreground brutal-shadow-sm";
 const COVER = "aspect-[4/3] w-full rounded-none";
 const BODY = "flex flex-1 flex-col gap-2 p-4";
 const META_ROW = "mt-auto flex items-center gap-2";

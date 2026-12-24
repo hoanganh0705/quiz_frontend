@@ -1,36 +1,45 @@
 import type {
-  BookmarkCollectionResponseDto,
-  BookmarkedQuizResponseDto,
-} from "@/lib/api/generated/schemas";
-
-export type BookmarkFilter = "all" | "recent" | "easy" | "medium" | "hard";
-
-export type BookmarkSortOption =
-  "newest" | "oldest" | "name-asc" | "name-desc" | "difficulty";
+  bookmarkControllerAddBookmark,
+  bookmarkControllerCreateCollection,
+  bookmarkControllerDeleteCollection,
+  bookmarkControllerListBookmarksInCollection,
+  bookmarkControllerListCollections,
+  bookmarkControllerRemoveBookmark,
+  bookmarkControllerUpdateCollection,
+} from "@/lib/api/generated/hooks/bookmarks/bookmarks";
+import type { BookmarkCollectionResponseDto } from "@/lib/api/generated/schemas";
 
 export type {
-  BookmarkCollectionListResponseDto,
-  BookmarkListResponseDto,
-  BookmarkCollectionResponseDto,
-  BookmarkedQuizResponseDto,
-  CreateCollectionDto,
-  CreateCollectionResponseDto,
-  UpdateCollectionDto,
-  UpdateCollectionResponseDto,
   AddBookmarkDto,
-  AddBookmarkResponseDto,
-  BulkRemoveBookmarksResponseDto,
+  BookmarkCollectionResponseDto,
+  BookmarkedQuizResponseDto,
+  BulkAddBookmarksDto,
+  BulkRemoveBookmarksDto,
+  CreateCollectionDto,
+  UpdateCollectionDto,
 } from "@/lib/api/generated/schemas";
 
-export type {
-  BookmarkControllerListCollectionsResult,
-  BookmarkControllerCreateCollectionResult,
-  BookmarkControllerListBookmarksInCollectionResult,
-  BookmarkControllerUpdateCollectionResult,
-  BookmarkControllerDeleteCollectionResult,
-  BookmarkControllerAddBookmarkResult,
-  BookmarkControllerRemoveBookmarkResult,
-} from "@/lib/api/generated/bookmarks/bookmarks";
+export type BookmarkControllerAddBookmarkResult = Awaited<
+  ReturnType<typeof bookmarkControllerAddBookmark>
+>;
+export type BookmarkControllerCreateCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerCreateCollection>
+>;
+export type BookmarkControllerDeleteCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerDeleteCollection>
+>;
+export type BookmarkControllerListBookmarksInCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerListBookmarksInCollection>
+>;
+export type BookmarkControllerListCollectionsResult = Awaited<
+  ReturnType<typeof bookmarkControllerListCollections>
+>;
+export type BookmarkControllerRemoveBookmarkResult = Awaited<
+  ReturnType<typeof bookmarkControllerRemoveBookmark>
+>;
+export type BookmarkControllerUpdateCollectionResult = Awaited<
+  ReturnType<typeof bookmarkControllerUpdateCollection>
+>;
 
 export const PRESET_COLORS = [
   "#ef4444",
@@ -41,47 +50,31 @@ export const PRESET_COLORS = [
   "#3b82f6",
   "#8b5cf6",
   "#ec4899",
-  "#6b7280", // gray
+  "#6b7280",
 ] as const;
 
 export type PresetColor = (typeof PRESET_COLORS)[number];
 
-export interface BookmarkCollection {
-  collectionId: string;
-
+export type BookmarkCollection = BookmarkCollectionResponseDto & {
   id: string;
-  userId: string;
-  name: string;
-  description?: string | null;
-
   color?: string | null;
-  quizCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
+};
 
 export function toBookmarkCollection(
   dto: BookmarkCollectionResponseDto,
 ): BookmarkCollection {
   return {
-    collectionId: dto.collectionId,
+    ...dto,
     id: dto.collectionId,
-    userId: dto.userId,
-    name: dto.name,
-    description: dto.description,
-    color: (dto as unknown as { color?: string | null }).color ?? null,
-    quizCount: dto.quizCount,
-    createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
+    color: (dto as { color?: string | null }).color ?? null,
   };
 }
 
 function hashStringToIndex(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash; // Convert to 32bit integer
+    hash = (hash << 5) - hash + str.charCodeAt(i);
+    hash = hash & hash;
   }
   return Math.abs(hash) % PRESET_COLORS.length;
 }
@@ -92,67 +85,32 @@ export interface CollectionColorClasses {
   readonly accentBar: string;
 }
 
-const DEFAULT_COLLECTION_COLOR_CLASSES: CollectionColorClasses = {
-  badgeBg: "bg-brand/15",
-  iconText: "text-brand",
-  accentBar: "bg-brand",
+const colorClasses = (
+  badgeBg: string,
+  iconText: string,
+  accentBar: string,
+): CollectionColorClasses => ({ badgeBg, iconText, accentBar });
+
+const DEFAULT_COLLECTION_COLOR_CLASSES = colorClasses(
+  "bg-brand/15",
+  "text-brand",
+  "bg-brand",
+);
+
+const PRESET_COLOR_CLASS_MAP: Readonly<Record<string, CollectionColorClasses>> = {
+  "#ef4444": colorClasses("bg-red-500/15", "text-red-500", "bg-red-500"),
+  "#f97316": colorClasses("bg-orange-500/15", "text-orange-500", "bg-orange-500"),
+  "#eab308": colorClasses("bg-amber-500/15", "text-amber-500", "bg-amber-500"),
+  "#22c55e": colorClasses("bg-emerald-500/15", "text-emerald-500", "bg-emerald-500"),
+  "#14b8a6": colorClasses("bg-teal-500/15", "text-teal-500", "bg-teal-500"),
+  "#3b82f6": colorClasses("bg-blue-500/15", "text-blue-500", "bg-blue-500"),
+  "#8b5cf6": colorClasses("bg-violet-500/15", "text-violet-500", "bg-violet-500"),
+  "#ec4899": colorClasses("bg-pink-500/15", "text-pink-500", "bg-pink-500"),
+  "#6b7280": colorClasses("bg-muted", "text-muted-foreground", "bg-muted-foreground"),
 };
 
-const PRESET_COLOR_CLASS_MAP: Readonly<Record<string, CollectionColorClasses>> =
-  {
-    "#ef4444": {
-      badgeBg: "bg-red-500/15",
-      iconText: "text-red-500",
-      accentBar: "bg-red-500",
-    },
-    "#f97316": {
-      badgeBg: "bg-orange-500/15",
-      iconText: "text-orange-500",
-      accentBar: "bg-orange-500",
-    },
-    "#eab308": {
-      badgeBg: "bg-amber-500/15",
-      iconText: "text-amber-500",
-      accentBar: "bg-amber-500",
-    },
-    "#22c55e": {
-      badgeBg: "bg-emerald-500/15",
-      iconText: "text-emerald-500",
-      accentBar: "bg-emerald-500",
-    },
-    "#14b8a6": {
-      badgeBg: "bg-teal-500/15",
-      iconText: "text-teal-500",
-      accentBar: "bg-teal-500",
-    },
-    "#3b82f6": {
-      badgeBg: "bg-blue-500/15",
-      iconText: "text-blue-500",
-      accentBar: "bg-blue-500",
-    },
-    "#8b5cf6": {
-      badgeBg: "bg-violet-500/15",
-      iconText: "text-violet-500",
-      accentBar: "bg-violet-500",
-    },
-    "#ec4899": {
-      badgeBg: "bg-pink-500/15",
-      iconText: "text-pink-500",
-      accentBar: "bg-pink-500",
-    },
-    "#6b7280": {
-      badgeBg: "bg-muted",
-      iconText: "text-muted-foreground",
-      accentBar: "bg-muted-foreground",
-    },
-  };
-
 export function getCollectionColor(collection: BookmarkCollection): string {
-  if (
-    collection.color &&
-    typeof collection.color === "string" &&
-    collection.color.length > 0
-  ) {
+  if (typeof collection.color === "string" && collection.color.length > 0) {
     return collection.color;
   }
   return PRESET_COLORS[hashStringToIndex(collection.collectionId)];
@@ -165,23 +123,14 @@ export function getCollectionColorClasses(
   return PRESET_COLOR_CLASS_MAP[resolved] ?? DEFAULT_COLLECTION_COLOR_CLASSES;
 }
 
-export const BOOKMARK_COLLECTIONS_LOOKUP_KEY = [
-  "bookmark-collections-lookup",
-] as const;
-
-export type {
-  CollectionQuiz,
-  BulkOperationResult,
-  BulkAddResult,
-  BulkRemoveResult,
-  BulkAddQuizzesPayload,
-  BulkRemoveQuizzesPayload,
-} from "./collection-detail.types";
 export {
-  toCollectionQuiz,
-  collectionQuizzesKey,
   BULK_OPERATION_MAX_ITEMS,
-  BULK_OPERATION_MIN_ITEMS,
+  collectionQuizzesKey,
+  toCollectionQuiz,
 } from "./collection-detail.types";
-
-export type BookmarkedQuiz = BookmarkedQuizResponseDto;
+export type {
+  BulkAddResult,
+  BulkOperationResult,
+  BulkRemoveResult,
+  CollectionQuiz,
+} from "./collection-detail.types";

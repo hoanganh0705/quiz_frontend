@@ -2,9 +2,8 @@
 
 import { useMemo } from "react";
 
-import { useQuery } from "@tanstack/react-query";
-
-import { ApiError, coerceToApiError, getUsers } from "@/lib/api";
+import { ApiError, coerceToApiError } from "@/lib/api";
+import { useUserControllerGetUserByUsername } from "@/lib/api/generated/hooks/users/users";
 
 import { USERS_KEYS } from "@/features/users/query-keys";
 
@@ -21,23 +20,26 @@ export function useUserByUsername(
   const normalized = username?.trim() ?? "";
   const active = enabled && normalized.length > 0;
 
-  const query = useQuery<string | null>({
-    queryKey: USERS_KEYS.byUsername(normalized),
-    queryFn: async () => {
-      const response =
-        await getUsers().userControllerGetUserByUsername(normalized);
-      const data = (response as { data?: { userId?: string } } | undefined)
-        ?.data;
-      return typeof data?.userId === "string" ? data.userId : null;
+  const query = useUserControllerGetUserByUsername<string | null, unknown>(
+    normalized,
+    {
+      query: {
+        queryKey: USERS_KEYS.byUsername(normalized),
+        enabled: active,
+        staleTime: 60_000,
+        retry: (failureCount, err) => {
+          const apiErr = coerceToApiError(err);
+          if (apiErr.status === 404 || apiErr.status === 400) return false;
+          return failureCount < 2;
+        },
+        select: (response) => {
+          const data = (response as { data?: { userId?: string } } | undefined)
+            ?.data;
+          return typeof data?.userId === "string" ? data.userId : null;
+        },
+      },
     },
-    enabled: active,
-    staleTime: 60_000,
-    retry: (failureCount, err) => {
-      const apiErr = coerceToApiError(err);
-      if (apiErr.status === 404 || apiErr.status === 400) return false;
-      return failureCount < 2;
-    },
-  });
+  );
 
   const error = useMemo<ApiError | null>(
     () => (query.error ? coerceToApiError(query.error) : null),

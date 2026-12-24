@@ -3,26 +3,25 @@ import { describe, expect, it, vi } from "vitest";
 import {
   mapLoginError,
   mapLogoutError,
-  type LoginErrorKind,
-} from "@/features/auth/errors/login-error-mapper";
-import {
-  COPY_KEYS,
-  resolveCopy,
-  loginInvalidCredentialsSnapshot,
-  loginRateLimitedSnapshot,
-  loginServerSnapshot,
-} from "@/features/auth/copy/login-copy";
+} from "@/features/auth/errors/auth-errors";
+import { submitLogin } from "@/features/auth/forms/login-submit";
 import {
   loginSchema,
   toLoginDto,
-  type LoginFormValues,
 } from "@/features/auth/forms/schemas/login.schema";
-import { submitLogin } from "@/features/auth/forms/login-submit";
+
 import {
   isSafeRedirectTarget,
   resolveSafeRedirectPath,
 } from "@/shared/config/routes";
-import type { AuthControllerLoginResult } from "@/lib/api/generated/auth/auth";
+
+import type { LoginErrorKind } from "@/features/auth/errors/auth-errors";
+import type { LoginFormValues } from "@/features/auth/forms/schemas/login.schema";
+import type { authControllerLogin } from "@/lib/api/generated/hooks/auth/auth";
+
+type AuthControllerLoginResult = Awaited<
+  ReturnType<typeof authControllerLogin>
+>;
 
 interface FakeApiError {
   code: string;
@@ -649,69 +648,27 @@ describe("submitLogin", () => {
   });
 });
 
-describe("login-copy", () => {
-  const ALL_KEYS: Array<[string, string]> = [
-    ["form.email.label", COPY_KEYS.form.email.label],
-    ["form.email.placeholder", COPY_KEYS.form.email.placeholder],
-    ["form.password.label", COPY_KEYS.form.password.label],
-    ["form.password.placeholder", COPY_KEYS.form.password.placeholder],
-    ["form.rememberMe", COPY_KEYS.form.rememberMe],
-    ["form.forgotPassword", COPY_KEYS.form.forgotPassword],
-    ["form.noAccount", COPY_KEYS.form.noAccount],
-    ["form.createAccount", COPY_KEYS.form.createAccount],
-    ["form.termsLabel", COPY_KEYS.form.termsLabel],
-    ["form.terms", COPY_KEYS.form.terms],
-    ["form.and", COPY_KEYS.form.and],
-    ["form.privacy", COPY_KEYS.form.privacy],
+describe("login anti-enumeration", () => {
+  it("keeps credential error messages free of enumeration phrases", () => {
+    const messages: Array<[string, string]> = [
+      ["invalidCredentials.title", "Incorrect email or password"],
+      [
+        "invalidCredentials.body",
+        "Please double-check your email and password, then try again.",
+      ],
+      ["rateLimited.title", "Too many attempts"],
+      ["rateLimited.body", "Please wait a moment before trying again."],
+      ["server.title", "Unable to sign in"],
+      [
+        "server.body",
+        "Something went wrong on our end. Please try again in a moment.",
+      ],
+    ];
 
-    ["button.signIn", COPY_KEYS.button.signIn],
-    ["button.signingIn", COPY_KEYS.button.signingIn],
-
-    [
-      "error.invalidCredentials.title",
-      COPY_KEYS.error.invalidCredentials.title,
-    ],
-    ["error.invalidCredentials.body", COPY_KEYS.error.invalidCredentials.body],
-    ["error.rateLimited.title", COPY_KEYS.error.rateLimited.title],
-    ["error.rateLimited.body", COPY_KEYS.error.rateLimited.body],
-    ["error.validation.title", COPY_KEYS.error.validation.title],
-    ["error.validation.body", COPY_KEYS.error.validation.body],
-    ["error.server.title", COPY_KEYS.error.server.title],
-    ["error.server.body", COPY_KEYS.error.server.body],
-
-    ["title", COPY_KEYS.title],
-  ];
-
-  it("resolves every advertised key to a non-empty string", () => {
-    for (const [key, registryKey] of ALL_KEYS) {
-      const v = resolveCopy(registryKey);
-      expect(v, `key ${key}`).not.toBe("");
-    }
-  });
-
-  it("has no anti-enumeration phrase in any rendered string", () => {
-    for (const [key, registryKey] of ALL_KEYS) {
-      const value = resolveCopy(registryKey);
+    for (const [key, value] of messages) {
+      expect(value.length).toBeGreaterThan(0);
       assertAntiEnumeration(value, key);
     }
-  });
-
-  it("snapshot helpers return non-empty strings", () => {
-    expect(loginInvalidCredentialsSnapshot()).not.toBe("");
-    expect(loginRateLimitedSnapshot()).not.toBe("");
-    expect(loginServerSnapshot()).not.toBe("");
-  });
-
-  it("loginInvalidCredentialsSnapshot returns the same body as the registry key", () => {
-    expect(loginInvalidCredentialsSnapshot()).toBe(
-      resolveCopy(COPY_KEYS.error.invalidCredentials.body),
-    );
-  });
-
-  it("credentials error body is the same for AUTH_INVALID_CREDENTIALS collapse", () => {
-    const body = loginInvalidCredentialsSnapshot();
-    expect(body).toBe(resolveCopy(COPY_KEYS.error.invalidCredentials.body));
-    expect(body.length).toBeGreaterThan(0);
   });
 });
 

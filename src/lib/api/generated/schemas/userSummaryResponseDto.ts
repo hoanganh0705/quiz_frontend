@@ -13,7 +13,7 @@ export interface UserSummaryResponseDto {
   /** URL-friendly handle */
   username: string;
   /** Whether the user currently holds an active VIP pass */
-  isVip?: boolean;
+  isVip: boolean;
   /**
    * Active VIP pass expiration timestamp (ISO 8601). Present only on `/me` responses.
    * @nullable

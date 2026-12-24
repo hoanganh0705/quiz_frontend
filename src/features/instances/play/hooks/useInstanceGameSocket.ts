@@ -1,22 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
-import { ApiError, coerceToApiError, isApiError } from "@/lib/api";
-import {
-  INSTANCES_NAMESPACE,
-  decodeWsError,
-  useRealtimeEvent,
-  useSocket,
-} from "@/lib/realtime";
-
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-
+import { ApiError, isApiError } from "@/lib/api";
+import { decodeWsError, useRealtimeEvent } from "@/lib/realtime";
 import { getQueryClient } from "@/providers/QueryProvider";
+
+import {
+  INSTANCE_JOIN_EVENT,
+  normalizeSocketError,
+  useInstanceNamespaceSocket,
+} from "@/features/instances/hooks/useInstanceNamespaceSocket";
 
 import { useInstanceGameplayStore } from "../stores/instanceGameplay.store";
 
-import type { UseSocketReturn } from "@/lib/realtime";
 import type {
   AnswerResultDto,
   AnswerSubmissionAckDto,
@@ -32,7 +29,6 @@ import type {
 
 export const GAMEPLAY_PAYLOAD_VERSION = 1 as const;
 
-const EMIT_JOIN_GAME_EVENT = "join_instance" as const;
 const EMIT_ANSWER_EVENT = "answer_submitted" as const;
 const EMIT_PLAYER_FINISHED_EVENT = "player_finished" as const;
 const EMIT_END_GAME_EVENT = "end_game" as const;
@@ -51,6 +47,14 @@ type GameplayEventName =
   | typeof LEADERBOARD_UPDATED_EVENT
   | typeof INSTANCE_CLOSED_EVENT
   | typeof INSTANCE_FINAL_LEADERBOARD_EVENT;
+
+const VALID_GAMEPLAY_EVENTS = new Set<GameplayEventName>([
+  QUESTION_REVEALED_EVENT,
+  ANSWER_RESULT_EVENT,
+  LEADERBOARD_UPDATED_EVENT,
+  INSTANCE_CLOSED_EVENT,
+  INSTANCE_FINAL_LEADERBOARD_EVENT,
+]);
 
 export interface UseInstanceGameSocketResult {
   connectionState: GameplaySocketConnectionState;
@@ -71,72 +75,38 @@ export interface UseInstanceGameSocketResult {
   payloadVersion: number;
 }
 
+const GAMEPLAY_ERROR_MAP: Record<string, GameplayWsErrorCode> = {
+  DUPLICATE_ANSWER: "DUPLICATE_ANSWER",
+  ANSWER_WINDOW_CLOSED: "ANSWER_WINDOW_CLOSED",
+  INVALID_OPTION: "INVALID_OPTION",
+  NOT_PARTICIPANT: "NOT_PARTICIPANT",
+  INSTANCE_NOT_STARTED: "INSTANCE_NOT_STARTED",
+  INSTANCE_CLOSED: "INSTANCE_CLOSED",
+  INSTANCE_NOT_FOUND: "INSTANCE_NOT_FOUND",
+  SEQUENCE_MISMATCH: "SEQUENCE_MISMATCH",
+  PAYLOAD_VERSION_MISMATCH: "PAYLOAD_VERSION_MISMATCH",
+  MALFORMED_EVENT: "MALFORMED_EVENT",
+  AUTH_REQUIRED: "AUTH_REQUIRED",
+  AUTH_TOKEN_EXPIRED: "AUTH_REQUIRED",
+  AUTH_INVALID_TOKEN: "AUTH_REQUIRED",
+  TIMEOUT: "TIMEOUT",
+  DISCONNECT: "DISCONNECT",
+  FORBIDDEN: "FORBIDDEN",
+};
+
 function mapWsErrorToGameplayCode(
   code: string | undefined,
 ): GameplayWsErrorCode {
-  if (!code) return "UNKNOWN";
-  switch (code) {
-    case "DUPLICATE_ANSWER":
-      return "DUPLICATE_ANSWER";
-    case "ANSWER_WINDOW_CLOSED":
-      return "ANSWER_WINDOW_CLOSED";
-    case "INVALID_OPTION":
-      return "INVALID_OPTION";
-    case "NOT_PARTICIPANT":
-      return "NOT_PARTICIPANT";
-    case "INSTANCE_NOT_STARTED":
-      return "INSTANCE_NOT_STARTED";
-    case "INSTANCE_CLOSED":
-      return "INSTANCE_CLOSED";
-    case "INSTANCE_NOT_FOUND":
-      return "INSTANCE_NOT_FOUND";
-    case "SEQUENCE_MISMATCH":
-      return "SEQUENCE_MISMATCH";
-    case "PAYLOAD_VERSION_MISMATCH":
-      return "PAYLOAD_VERSION_MISMATCH";
-    case "MALFORMED_EVENT":
-      return "MALFORMED_EVENT";
-    case "AUTH_REQUIRED":
-    case "AUTH_TOKEN_EXPIRED":
-    case "AUTH_INVALID_TOKEN":
-      return "AUTH_REQUIRED";
-    case "TIMEOUT":
-      return "TIMEOUT";
-    case "DISCONNECT":
-      return "DISCONNECT";
-    case "FORBIDDEN":
-      return "FORBIDDEN";
-    default:
-      return "UNKNOWN";
-  }
-}
-
-function mapSocketConnectionState(
-  state: UseSocketReturn["connectionState"],
-): GameplaySocketConnectionState {
-  switch (state) {
-    case "idle":
-      return "idle";
-    case "connecting":
-      return "connecting";
-    case "connected":
-      return "connected";
-    case "reconnecting":
-      return "reconnecting";
-    case "disconnected":
-      return "disconnected";
-    case "auth_required":
-      return "auth_failed";
-    default:
-      return "idle";
-  }
+  return (code && GAMEPLAY_ERROR_MAP[code]) || "UNKNOWN";
 }
 
 function coerceToGameplayEnvelope<T>(
   eventName: GameplayEventName,
   raw: unknown,
 ): GameplayEventEnvelope<T> | null {
-  if (!raw || typeof raw !== "object") return null;
+  if (!raw || typeof raw !== "object" || !VALID_GAMEPLAY_EVENTS.has(eventName)) {
+    return null;
+  }
   const obj = raw as Record<string, unknown>;
 
   const instanceId = typeof obj.instanceId === "string" ? obj.instanceId : "";
@@ -157,135 +127,52 @@ function coerceToGameplayEnvelope<T>(
     return null;
   }
 
-  const data = (obj.data !== undefined ? obj.data : obj) as T;
-
-  switch (eventName) {
-    case QUESTION_REVEALED_EVENT:
-      return {
-        event: QUESTION_REVEALED_EVENT,
-        data: data as T,
-        instanceId,
-        eventSequence,
-        emittedAt,
-        payloadVersion,
-      } as GameplayEventEnvelope<T>;
-    case ANSWER_RESULT_EVENT:
-      return {
-        event: ANSWER_RESULT_EVENT,
-        data: data as T,
-        instanceId,
-        eventSequence,
-        emittedAt,
-        payloadVersion,
-      } as GameplayEventEnvelope<T>;
-    case LEADERBOARD_UPDATED_EVENT:
-      return {
-        event: LEADERBOARD_UPDATED_EVENT,
-        data: data as T,
-        instanceId,
-        eventSequence,
-        emittedAt,
-        payloadVersion,
-      } as GameplayEventEnvelope<T>;
-    case INSTANCE_CLOSED_EVENT:
-      return {
-        event: INSTANCE_CLOSED_EVENT,
-        data: data as T,
-        instanceId,
-        eventSequence,
-        emittedAt,
-        payloadVersion,
-      } as GameplayEventEnvelope<T>;
-    case INSTANCE_FINAL_LEADERBOARD_EVENT:
-      return {
-        event: INSTANCE_FINAL_LEADERBOARD_EVENT,
-        data: data as T,
-        instanceId,
-        eventSequence,
-        emittedAt,
-        payloadVersion,
-      } as GameplayEventEnvelope<T>;
-    default:
-      return null;
-  }
+  return {
+    event: eventName,
+    data: (obj.data !== undefined ? obj.data : obj) as T,
+    instanceId,
+    eventSequence,
+    emittedAt,
+    payloadVersion,
+  } as GameplayEventEnvelope<T>;
 }
 
 export function useInstanceGameSocket(
   instanceId: string | null,
 ): UseInstanceGameSocketResult {
-  const enabled = true;
-
-  const auth = useAuthSession();
-  const isAuthenticated = auth.isAuthenticated;
-
-  const { socket, connectionState, error, disconnect } = useSocket(
-    INSTANCES_NAMESPACE,
-    {
-      autoConnect: enabled && isAuthenticated,
-      enabled: enabled && isAuthenticated,
-    },
-  );
-
-  const [connectError, setConnectError] = useState<ApiError | null>(null);
-
-  const subscribersRef = useRef<
-    Set<(envelope: GameplayEventEnvelope<unknown>) => void>
-  >(new Set());
-
-  const dispatch = useCallback((envelope: GameplayEventEnvelope<unknown>) => {
-    subscribersRef.current.forEach((handler) => {
-      try {
-        handler(envelope);
-      } catch {
-        // Subscriber errors are isolated — one bad handler does not
-        // starve the others.
-      }
-    });
-  }, []);
-
-  const subscribe = useCallback(
-    (handler: (envelope: GameplayEventEnvelope<unknown>) => void) => {
-      subscribersRef.current.add(handler);
-      return () => {
-        subscribersRef.current.delete(handler);
-      };
-    },
-    [],
-  );
-
-  const mappedLastError = useMemo<ApiError | null>(() => {
-    const source = connectError ?? error;
-    if (source === null) return null;
-    const mappedCode = mapWsErrorToGameplayCode(source.code);
-    const baseMessage = source.message ?? "Socket error";
-    return ApiError.fromInput({
-      status: 0,
-      code: mappedCode,
-      message: baseMessage,
-    });
-  }, [error, connectError]);
-
   const joinedInstancesRef = useRef<Set<string>>(new Set());
 
+  const {
+    socket,
+    connectionState,
+    isAuthenticated,
+    isConnected,
+    lastError,
+    setConnectError,
+    subscribe,
+    dispatch,
+  } = useInstanceNamespaceSocket<
+    GameplayEventEnvelope<unknown>,
+    GameplayWsErrorCode
+  >({
+    mapErrorCode: mapWsErrorToGameplayCode,
+    onUnauthenticated: () => {
+      joinedInstancesRef.current.clear();
+    },
+  });
+
   const emitJoin = useCallback(async (): Promise<void> => {
-    if (
-      instanceId === null ||
-      !isAuthenticated ||
-      socket === null
-    ) {
+    if (instanceId === null || !isAuthenticated || socket === null) {
       return;
     }
     if (joinedInstancesRef.current.has(instanceId)) {
       return;
     }
     try {
-      socket.emit(EMIT_JOIN_GAME_EVENT, { instanceId });
+      socket.emit(INSTANCE_JOIN_EVENT, { instanceId });
       joinedInstancesRef.current.add(instanceId);
     } catch (cause: unknown) {
-      if (isApiError(cause)) {
-        throw cause;
-      }
-      throw coerceToApiError(cause);
+      throw normalizeSocketError(cause);
     }
   }, [isAuthenticated, instanceId, socket]);
 
@@ -304,7 +191,7 @@ export function useInstanceGameSocket(
           message: "Not authenticated",
         });
       }
-      if (connectionState !== "connected") {
+      if (!isConnected) {
         throw ApiError.fromInput({
           status: 0,
           code: "DISCONNECT",
@@ -385,7 +272,7 @@ export function useInstanceGameSocket(
         });
       }
     },
-    [isAuthenticated, instanceId, socket, connectionState],
+    [isAuthenticated, instanceId, socket, isConnected],
   );
 
   const emitPlayerFinished = useCallback(
@@ -394,7 +281,7 @@ export function useInstanceGameSocket(
         instanceId === null ||
         !isAuthenticated ||
         socket === null ||
-        connectionState !== "connected"
+        !isConnected
       ) {
         return;
       }
@@ -407,7 +294,7 @@ export function useInstanceGameSocket(
         // Non-blocking: completeAttempt & 3s polling also sync player completion
       }
     },
-    [isAuthenticated, instanceId, socket, connectionState],
+    [isAuthenticated, instanceId, socket, isConnected],
   );
 
   const emitEndGame = useCallback(async (): Promise<void> => {
@@ -415,7 +302,7 @@ export function useInstanceGameSocket(
       instanceId === null ||
       !isAuthenticated ||
       socket === null ||
-      connectionState !== "connected"
+      !isConnected
     ) {
       return;
     }
@@ -424,26 +311,18 @@ export function useInstanceGameSocket(
     } catch {
       // Non-blocking: local finish fallback still closes the view
     }
-  }, [isAuthenticated, instanceId, socket, connectionState]);
+  }, [isAuthenticated, instanceId, socket, isConnected]);
 
   useEffect(() => {
-    if (instanceId === null || !isAuthenticated) {
+    if (instanceId === null || !isAuthenticated || !isConnected) {
       return;
     }
-    if (connectionState !== "connected") return;
     void emitJoin();
-  }, [instanceId, isAuthenticated, connectionState, emitJoin]);
+  }, [instanceId, isAuthenticated, isConnected, emitJoin]);
 
   useEffect(() => {
     joinedInstancesRef.current.clear();
   }, [instanceId]);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      joinedInstancesRef.current.clear();
-      disconnect();
-    }
-  }, [isAuthenticated, disconnect]);
 
   const buildHandler = useCallback(
     <T>(eventName: GameplayEventName) => {
@@ -462,10 +341,8 @@ export function useInstanceGameSocket(
         }
       };
     },
-    [dispatch],
+    [dispatch, setConnectError],
   );
-
-  const isConnected = connectionState === "connected" && enabled;
 
   useRealtimeEvent(
     socket,
@@ -568,28 +445,9 @@ export function useInstanceGameSocket(
     };
   }, [socket, isConnected, instanceId]);
 
-  useEffect(() => {
-    if (socket === null) return;
-    const handler = (raw: unknown) => {
-      const decoded = decodeWsError(raw);
-      const mappedCode = mapWsErrorToGameplayCode(decoded.code);
-      setConnectError(
-        ApiError.fromInput({
-          status: 0,
-          code: mappedCode,
-          message: decoded.message ?? "Connection error",
-        }),
-      );
-    };
-    socket.on("connect_error", handler);
-    return () => {
-      socket.off("connect_error", handler);
-    };
-  }, [socket]);
-
   return {
-    connectionState: mapSocketConnectionState(connectionState),
-    lastError: mappedLastError,
+    connectionState,
+    lastError,
     subscribe,
     emitAnswer,
     emitPlayerFinished,

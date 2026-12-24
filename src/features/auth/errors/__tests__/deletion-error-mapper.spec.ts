@@ -1,24 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  mapDeletionError,
-  isInvalidCurrentPasswordDeletion,
-  isDeletionConflict,
-  isDeletionNotFound,
-  isAuthTerminalDeletionError,
-  isDeletionValidation,
-  isDeletionUncertain,
-  type DeletionErrorInput,
-} from "../deletion-error-mapper";
-import {
   AUTH_DELETION_FAILED,
   AUTH_INVALID_CURRENT_PASSWORD,
   AUTH_INVALID_TOKEN,
   AUTH_RESOURCE_CONFLICT,
-  GLOBAL_VALIDATION_FAILED,
-  USER_NOT_FOUND,
   DELETION_RECOVERYABLE_STATUSES,
-} from "../auth-error-codes";
+  GLOBAL_VALIDATION_FAILED,
+  isAuthTerminalDeletionError,
+  isDeletionConflict,
+  isDeletionNotFound,
+  isDeletionUncertain,
+  isDeletionValidation,
+  isInvalidCurrentPasswordDeletion,
+  mapDeletionError,
+  USER_NOT_FOUND,
+} from "@/features/auth/errors/auth-errors";
+
+import type { DeletionErrorInput } from "@/features/auth/errors/auth-errors";
 
 describe("mapDeletionError — AUTH_INVALID_CURRENT_PASSWORD", () => {
   it('classifies AUTH_INVALID_CURRENT_PASSWORD as "invalid_current"', () => {

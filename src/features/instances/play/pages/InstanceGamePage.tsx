@@ -78,7 +78,7 @@ export function InstanceGamePage({
         data-testid="instance-game-page"
         data-state="in-progress"
       >
-        <div className="mx-auto max-w-xl rounded-xl border border-border/80 bg-card p-6 sm:p-8 text-center shadow-sm space-y-4">
+        <div className="mx-auto max-w-xl rounded-2xl border-2 border-border bg-card p-6 sm:p-8 text-center brutal-shadow-sm space-y-4">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border/80 bg-muted/50 text-muted-foreground">
             <Lock className="h-6 w-6" aria-hidden="true" />
           </div>

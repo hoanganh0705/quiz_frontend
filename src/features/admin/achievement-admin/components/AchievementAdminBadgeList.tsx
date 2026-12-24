@@ -2,15 +2,16 @@
 
 import { useCallback, useState } from "react";
 
-import { useUserBadges } from "../hooks";
+import { Sparkles } from "lucide-react";
 
-import {
-  AchievementAdminEmptyState,
-  AchievementAdminErrorState,
-  AchievementAdminSkeleton,
-  RevokeBadgeDialog,
-  UserBadgeRow,
-} from "./";
+import { AdminErrorState } from "@/features/admin/components/AdminErrorState";
+
+import { EmptyState } from "@/components/ui/EmptyState";
+
+import { useUserBadges } from "../hooks";
+import { AchievementAdminSkeleton } from "./AchievementAdminSkeleton";
+import { RevokeBadgeDialog } from "./RevokeBadgeDialog";
+import { UserBadgeRow } from "./UserBadgeRow";
 
 import type { AdminUserBadgeDto } from "../achievement-admin-types";
 
@@ -62,7 +63,10 @@ export function AchievementAdminBadgeList({
   if (error !== null) {
     return (
       <section data-testid="badge-list-error">
-        <AchievementAdminErrorState error={error} />
+        <AdminErrorState
+          error={error}
+          data-testid="achievement-admin-error-state"
+        />
       </section>
     );
   }
@@ -70,7 +74,12 @@ export function AchievementAdminBadgeList({
   if (!isLoading && badges.length === 0) {
     return (
       <section data-testid="badge-list-empty">
-        <AchievementAdminEmptyState userId={userId} />
+        <EmptyState
+          icon={Sparkles}
+          title="No badges yet"
+          description="This user has no badges yet."
+          data-testid="achievement-admin-empty-state"
+        />
       </section>
     );
   }

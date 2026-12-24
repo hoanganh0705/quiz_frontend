@@ -1,14 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
 import { ApiError, coerceToApiError } from "@/lib/api";
-
+import { useUserCategoryControllerListFollowedCategories } from "@/lib/api/generated/hooks/users/users";
 import { getQueryClient } from "@/providers/QueryProvider";
 
 import { useAuthState } from "@/features/auth/hooks/use-auth-state";
 import { CATEGORY_KEYS } from "@/features/categories/query-keys";
-import { followedCategories } from "@/features/categories/services/categories.service";
+
+import type { UserCategoryControllerListFollowedCategories200 } from "@/lib/api/generated/schemas";
 
 export const FOLLOWED_CATEGORIES_LIMIT = 100;
 
@@ -20,7 +19,7 @@ export interface UseFollowedCategoriesResult {
 }
 
 function extractCategoryIds(
-  page: Awaited<ReturnType<typeof followedCategories>> | undefined,
+  page: UserCategoryControllerListFollowedCategories200 | undefined,
 ): ReadonlySet<string> {
   const ids = new Set<string>();
   for (const item of page?.data ?? []) {
@@ -34,14 +33,16 @@ function extractCategoryIds(
 export function useFollowedCategories(): UseFollowedCategoriesResult {
   const { isAuthenticated } = useAuthState();
 
-  const query = useQuery(
+  const query = useUserCategoryControllerListFollowedCategories(
+    { limit: FOLLOWED_CATEGORIES_LIMIT },
     {
-      queryKey: isAuthenticated
-        ? CATEGORY_KEYS.followed(FOLLOWED_CATEGORIES_LIMIT)
-        : ["follow-lookup", "categories", "disabled"],
-      queryFn: () => followedCategories({ limit: FOLLOWED_CATEGORIES_LIMIT }),
-      enabled: Boolean(isAuthenticated),
-      refetchOnWindowFocus: true,
+      query: {
+        queryKey: isAuthenticated
+          ? CATEGORY_KEYS.followed(FOLLOWED_CATEGORIES_LIMIT)
+          : ["follow-lookup", "categories", "disabled"],
+        enabled: Boolean(isAuthenticated),
+        refetchOnWindowFocus: true,
+      },
     },
     getQueryClient(),
   );

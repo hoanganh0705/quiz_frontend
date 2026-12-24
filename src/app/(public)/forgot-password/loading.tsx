@@ -1,5 +1,11 @@
-import { AuthCardSkeleton } from "@/features/auth/components/auth-card-layout";
+import { AuthFormPageSkeleton } from "@/components/ui/loading-states/PageSkeletons";
 
 export default function ForgotPasswordLoading() {
-  return <AuthCardSkeleton testId="forgot-password-skeleton" rows={1} />;
+  return (
+    <AuthFormPageSkeleton
+      ariaLabel="Loading forgot password"
+      testId="forgot-password-skeleton"
+      fields={1}
+    />
+  );
 }

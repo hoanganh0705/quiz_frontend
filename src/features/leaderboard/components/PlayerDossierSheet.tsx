@@ -18,6 +18,9 @@ import {
   getRankColor,
 } from "@/features/leaderboard/lib/leaderboard-presentation";
 
+import { useUser } from "@/features/users/store/user-store";
+import { VipAvatarRing, VipBadge } from "@/features/vip";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import {
@@ -78,6 +81,12 @@ export const PlayerDossierSheet = memo(function PlayerDossierSheet({
         ? (monthly?.xp ?? player?.xp ?? null)
         : (allTime?.xp ?? player?.xp ?? null);
 
+  const currentUser = useUser();
+  const isPlayerVip = Boolean(
+    (player as { isVip?: boolean } | null)?.isVip ||
+      (player?.isCurrentUser && currentUser?.isVip),
+  );
+
   const profileHref = player?.isCurrentUser
     ? "/my-profile"
     : player?.userId
@@ -98,20 +107,28 @@ export const PlayerDossierSheet = memo(function PlayerDossierSheet({
       >
         <SheetHeader className="border-b border-border/70 bg-brand/5 px-5 pt-6 pb-5 space-y-4">
           <div className="flex items-start gap-3.5 pr-6">
-            <Avatar className="h-14 w-14 shrink-0 border-2 border-brand/40 bg-muted shadow-xs">
-              {player?.avatarUrl ? (
-                <AvatarImage src={player.avatarUrl} alt="" />
-              ) : null}
-              <AvatarFallback className="text-base font-bold">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
+            <VipAvatarRing
+              isVip={isPlayerVip}
+              size="md"
+              gapClassName="bg-card"
+              className="shrink-0"
+            >
+              <Avatar className="h-14 w-14 shrink-0 border-2 border-brand/40 bg-muted shadow-xs">
+                {player?.avatarUrl ? (
+                  <AvatarImage src={player.avatarUrl} alt="" />
+                ) : null}
+                <AvatarFallback className="text-base font-bold">
+                  {initial}
+                </AvatarFallback>
+              </Avatar>
+            </VipAvatarRing>
 
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <SheetTitle className="text-lg font-bold tracking-tight text-foreground truncate">
                   {displayName}
                 </SheetTitle>
+                {isPlayerVip ? <VipBadge size="xs" /> : null}
                 {player?.isCurrentUser ? (
                   <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-semibold text-brand">
                     You

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { createElement } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,7 +5,17 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api/core/ApiError";
+import { userControllerGetMyProfileBundle } from "@/lib/api/generated/hooks/users/users";
+
 import { useMyProfileBundle } from "../use-my-profile-bundle";
+
+import type { ReactNode } from "react";
+
+vi.mock("@/lib/api/generated/hooks/users/users", () => ({
+  userControllerGetMyProfileBundle: vi.fn(),
+}));
+
+const mockedGetMyProfileBundle = vi.mocked(userControllerGetMyProfileBundle);
 
 function createWrapper() {
   const client = new QueryClient({
@@ -16,17 +25,6 @@ function createWrapper() {
     return createElement(QueryClientProvider, { client }, children);
   };
 }
-
-vi.mock("@/lib/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/api")>();
-  return {
-    ...actual,
-    getUsers: vi.fn(),
-  };
-});
-
-const { getUsers } = await import("@/lib/api");
-const mockedGetUsers = vi.mocked(getUsers);
 
 const FULL_BUNDLE = {
   summary: {
@@ -111,10 +109,7 @@ function makeApiError(status: number, code = "INTERNAL"): ApiError {
 
 describe("useMyProfileBundle — /users/me/profile integration", () => {
   beforeEach(() => {
-    mockedGetUsers.mockReset();
-    mockedGetUsers.mockReturnValue({
-      userControllerGetMyProfileBundle: vi.fn(),
-    } as unknown as ReturnType<typeof getUsers>);
+    mockedGetMyProfileBundle.mockReset();
   });
 
   afterEach(() => {
@@ -122,10 +117,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
   });
 
   it("calls the SDK with the documented contract and exposes the unwrapped bundle", async () => {
-    const sdkCall = vi.fn().mockResolvedValue({ data: FULL_BUNDLE });
-    mockedGetUsers.mockReturnValue({
-      userControllerGetMyProfileBundle: sdkCall,
-    } as unknown as ReturnType<typeof getUsers>);
+    mockedGetMyProfileBundle.mockResolvedValue({
+      data: FULL_BUNDLE,
+    } as unknown as Awaited<ReturnType<typeof userControllerGetMyProfileBundle>>);
 
     const { result } = renderHook(() => useMyProfileBundle(), {
       wrapper: createWrapper(),
@@ -133,7 +127,7 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(sdkCall).toHaveBeenCalledTimes(1);
+    expect(mockedGetMyProfileBundle).toHaveBeenCalledTimes(1);
     expect(result.current.summary).toEqual(FULL_BUNDLE.summary);
     expect(result.current.analytics).toEqual(FULL_BUNDLE.analytics);
     expect(result.current.xpHistory).toEqual(FULL_BUNDLE.xpHistory);
@@ -143,11 +137,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
   });
 
   it("maps a 404 to a non-error empty state (notFound=true)", async () => {
-    mockedGetUsers.mockReturnValue({
-      userControllerGetMyProfileBundle: vi
-        .fn()
-        .mockRejectedValue(makeApiError(404, "GLOBAL_NOT_FOUND")),
-    } as unknown as ReturnType<typeof getUsers>);
+    mockedGetMyProfileBundle.mockRejectedValue(
+      makeApiError(404, "GLOBAL_NOT_FOUND"),
+    );
 
     const { result } = renderHook(() => useMyProfileBundle(), {
       wrapper: createWrapper(),
@@ -162,11 +154,9 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
   });
 
   it("surfaces a 500 as error and notFound=false so the UI can render the banner", async () => {
-    mockedGetUsers.mockReturnValue({
-      userControllerGetMyProfileBundle: vi
-        .fn()
-        .mockRejectedValue(makeApiError(500, "GLOBAL_INTERNAL_ERROR")),
-    } as unknown as ReturnType<typeof getUsers>);
+    mockedGetMyProfileBundle.mockRejectedValue(
+      makeApiError(500, "GLOBAL_INTERNAL_ERROR"),
+    );
 
     const { result } = renderHook(() => useMyProfileBundle(), {
       wrapper: createWrapper(),
@@ -180,13 +170,11 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
   });
 
   it("exposes a retry() action that reissues the SDK call", async () => {
-    const sdkCall = vi
-      .fn()
+    mockedGetMyProfileBundle
       .mockRejectedValueOnce(makeApiError(500, "GLOBAL_INTERNAL_ERROR"))
-      .mockResolvedValueOnce({ data: FULL_BUNDLE });
-    mockedGetUsers.mockReturnValue({
-      userControllerGetMyProfileBundle: sdkCall,
-    } as unknown as ReturnType<typeof getUsers>);
+      .mockResolvedValueOnce({
+        data: FULL_BUNDLE,
+      } as unknown as Awaited<ReturnType<typeof userControllerGetMyProfileBundle>>);
 
     const { result } = renderHook(() => useMyProfileBundle(), {
       wrapper: createWrapper(),
@@ -199,7 +187,7 @@ describe("useMyProfileBundle — /users/me/profile integration", () => {
     await waitFor(() =>
       expect(result.current.summary).toEqual(FULL_BUNDLE.summary),
     );
-    expect(sdkCall).toHaveBeenCalledTimes(2);
+    expect(mockedGetMyProfileBundle).toHaveBeenCalledTimes(2);
     expect(result.current.error).toBeNull();
   });
 });

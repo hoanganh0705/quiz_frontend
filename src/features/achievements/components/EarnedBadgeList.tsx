@@ -61,12 +61,12 @@ export function EarnedBadgeList({ className }: EarnedBadgeListProps) {
       className={`space-y-4 ${className ?? ""}`}
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 className="font-display text-lg font-extrabold text-foreground">
           Your badges
         </h2>
       </div>
 
-      <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+      <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {badges.map((badge) => (
           <EarnedBadgeRow
             key={badge.id}
@@ -125,33 +125,31 @@ function EarnedBadgeRow({ badge, onInspect }: EarnedBadgeRowProps) {
           onInspect();
         }
       }}
-      className={`group flex items-center gap-3.5 rounded-xl border bg-card/80 p-3.5 backdrop-blur-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tierCfg.cardBorder} ${tierCfg.cardHoverGlow}`}
+      className="group flex items-center gap-3.5 rounded-2xl border-2 border-border bg-card p-4 brutal-shadow-sm transition-colors cursor-pointer hover:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${tierCfg.iconBg}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-border ${tierCfg.iconBg}`}
       >
         {createElement(BadgeIcon, {
           "aria-hidden": true,
-          className: "h-5 w-5",
+          className: "h-5 w-5 stroke-[2.4]",
         })}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+            <p className="font-display truncate text-base font-extrabold tracking-tight text-foreground group-hover:text-brand transition-colors">
               {badge.name}
             </p>
-            <span
-              className={`hidden sm:inline-flex items-center rounded-xs px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider ${tierCfg.badgeBg} ${tierCfg.textColor} border ${tierCfg.badgeBorder}`}
-            >
+            <span className="hidden sm:inline-flex items-center rounded-full border-2 border-border bg-brutal-yellow-soft px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-foreground">
               {badge.tier}
             </span>
           </div>
 
           {isFullyEarned ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-emerald-700 border border-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-400">
-              <Check className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-border bg-emerald-400/25 px-2.5 py-0.5 font-mono text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
+              <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />
               Earned
             </span>
           ) : null}

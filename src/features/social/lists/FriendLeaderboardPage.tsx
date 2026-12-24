@@ -1,19 +1,22 @@
 "use client";
 
-import { type ReactElement, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
-import { useFriendLeaderboard } from "@/features/social/hooks/useFriendLeaderboard";
-import { usePeriodFilter } from "@/features/social/hooks/usePeriodFilter";
-import { useSocialLifecycleReset } from "@/features/social/hooks/useSocialLifecycleReset";
+import { Trophy } from "lucide-react";
 
-import { AnalyticsEmptyState } from "@/features/social/components/AnalyticsEmptyState";
-import { AnalyticsErrorState } from "@/features/social/components/AnalyticsErrorState";
 import { ConsistencyNotice } from "@/features/social/components/ConsistencyNotice";
 import { FriendLeaderboardRow } from "@/features/social/components/FriendLeaderboardRow";
 import { FriendLeaderboardSkeleton } from "@/features/social/components/FriendLeaderboardSkeleton";
-
+import { useFriendLeaderboard } from "@/features/social/hooks/useFriendLeaderboard";
+import { usePeriodFilter } from "@/features/social/hooks/usePeriodFilter";
+import { useSocialLifecycleReset } from "@/features/social/hooks/useSocialLifecycleReset";
 import { addSocialLeaderboardBreadcrumb } from "@/features/social/lib/social-telemetry";
 import { mapAnalyticsPeriodToLeaderboardPeriod } from "@/features/social/types/analytics";
+
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/loading-states/ErrorState";
+
+import type { ReactElement } from "react";
 
 export function FriendLeaderboardPage(): ReactElement {
   const periodFilter = usePeriodFilter();
@@ -84,13 +87,28 @@ export function FriendLeaderboardPage(): ReactElement {
         className="flex flex-col gap-3 p-6"
       >
         <h1 className="text-xl font-semibold">Friend leaderboard</h1>
-        <AnalyticsErrorState
-          error={error}
-          isStale={isStale}
-          onRetry={() => {
-            retry();
-          }}
-        />
+        <div
+          role="alert"
+          aria-live="assertive"
+          data-testid="analytics-error"
+          data-stale={isStale ? "true" : "false"}
+        >
+          {isStale && (
+            <p
+              data-testid="analytics-error-stale-marker"
+              className="mb-2 text-center text-xs uppercase tracking-wide text-muted-foreground"
+            >
+              This update failed in the background
+            </p>
+          )}
+          <ErrorState
+            error={error}
+            onRetry={() => {
+              retry();
+            }}
+            retryText="Try again"
+          />
+        </div>
       </section>
     );
   }
@@ -103,7 +121,13 @@ export function FriendLeaderboardPage(): ReactElement {
         className="flex flex-col gap-3 p-6"
       >
         <h1 className="text-xl font-semibold">Friend leaderboard</h1>
-        <AnalyticsEmptyState kind="leaderboard" />
+        <EmptyState
+          icon={Trophy}
+          title="Nothing to show"
+          description="Once you have friends with activity, the leaderboard will populate here."
+          data-testid="analytics-empty-leaderboard"
+          size="sm"
+        />
       </section>
     );
   }

@@ -2,20 +2,15 @@ export { default as CollectionCard } from "./CollectionCard";
 export { default as EmptyBookmarks } from "./EmptyBookmarks";
 export { default as CollectionGrid } from "./CollectionGrid";
 export { default as CollectionColorPicker } from "./CollectionColorPicker";
-export { default as CollectionCreateDialog } from "./CollectionCreateDialog";
-export { default as CollectionRenameDialog } from "./CollectionRenameDialog";
+export { default as CollectionFormDialog } from "./CollectionFormDialog";
+export type { CollectionFormDialogProps } from "./CollectionFormDialog";
+export {
+  CompactBookmarkCard,
+  CompactBookmarkCardSkeleton,
+} from "./CompactBookmarkCard";
+export type { CompactBookmarkCardProps } from "./CompactBookmarkCard";
 export { default as CollectionDeleteConfirm } from "./CollectionDeleteConfirm";
 export { default as BookmarksDashboardPage } from "./BookmarksDashboardPage";
-
-export {
-  default as BookmarksEmptyState,
-  BOOKMARKS_CREATE_COLLECTION_PLACEHOLDER_LABEL,
-  BOOKMARKS_NOT_NOW_LABEL,
-} from "./BookmarksEmptyState";
-export type { BookmarksEmptyStateProps } from "./BookmarksEmptyState";
-
-export { default as BookmarksSetupPrompt } from "./BookmarksSetupPrompt";
-export type { BookmarksSetupPromptProps } from "./BookmarksSetupPrompt";
 
 export { BookmarksLookupHydrator } from "./BookmarksLookupHydrator";
 

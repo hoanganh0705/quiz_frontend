@@ -2,6 +2,8 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Calendar, Clock, Globe, Languages } from "lucide-react";
+
 import { pushErrorToast } from "@/lib/toast";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -241,10 +243,10 @@ export const LanguageSettings = memo(function LanguageSettings({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
           Language &amp; Region
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm sm:text-base text-muted-foreground">
           Customize your interface language, timezone, and timestamp formats.
         </p>
       </div>
@@ -259,22 +261,35 @@ export const LanguageSettings = memo(function LanguageSettings({
         />
       )}
 
-      <Card className="bg-card border-border rounded-xl gap-0 py-0 shadow-xs overflow-hidden">
-        <CardHeader className="px-6 py-4 border-b border-border/60">
-          <CardTitle>
-            <h3 className="text-base font-semibold text-foreground">
-              Regional Preferences
-            </h3>
-          </CardTitle>
-          <CardDescription>
-            Applied to quiz timestamps, schedules, and interface labels.
-          </CardDescription>
+      <Card className="bg-card border-2 border-border rounded-2xl gap-0 py-0 brutal-shadow-md overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b-2 border-border bg-accent/65">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-brutal-yellow text-sidebar-accent-foreground brutal-shadow-xs">
+              <Globe className="h-5 w-5 stroke-[2.25]" aria-hidden="true" />
+            </span>
+            <div>
+              <CardTitle>
+                <h3 className="font-display text-lg font-extrabold text-foreground">
+                  Regional Preferences
+                </h3>
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm text-foreground-secondary">
+                Applied to quiz timestamps, schedules, and interface labels.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
 
         <CardContent className="p-6 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <Label htmlFor="language-select">Display Language</Label>
+              <Label
+                htmlFor="language-select"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground"
+              >
+                <Languages className="h-4 w-4 text-brand" aria-hidden="true" />
+                Display Language
+              </Label>
               <Select
                 value={localLocale.language}
                 onValueChange={(v) => handleLocaleChange("language", v)}
@@ -282,7 +297,7 @@ export const LanguageSettings = memo(function LanguageSettings({
               >
                 <SelectTrigger
                   id="language-select"
-                  className="w-full h-10 sm:h-9"
+                  className="w-full h-11 rounded-xl font-bold"
                   disabled={isSaving}
                 >
                   <SelectValue />
@@ -301,7 +316,13 @@ export const LanguageSettings = memo(function LanguageSettings({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="timezone-select">Your Timezone</Label>
+              <Label
+                htmlFor="timezone-select"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground"
+              >
+                <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
+                Your Timezone
+              </Label>
               <Select
                 value={localLocale.timezone}
                 onValueChange={(v) => handleLocaleChange("timezone", v)}
@@ -309,7 +330,7 @@ export const LanguageSettings = memo(function LanguageSettings({
               >
                 <SelectTrigger
                   id="timezone-select"
-                  className="w-full h-10 sm:h-9"
+                  className="w-full h-11 rounded-xl font-bold"
                   disabled={isSaving}
                 >
                   <SelectValue />
@@ -328,9 +349,15 @@ export const LanguageSettings = memo(function LanguageSettings({
             </div>
           </div>
 
-          <div className="pt-5 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
+          <div className="pt-5 border-t-2 border-border/15 grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
             <div className="space-y-2">
-              <Label htmlFor="date-format-select">Date Format</Label>
+              <Label
+                htmlFor="date-format-select"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground"
+              >
+                <Calendar className="h-4 w-4 text-brand" aria-hidden="true" />
+                Date Format
+              </Label>
               <Select
                 value={localLocale.dateFormat}
                 onValueChange={(v) => handleLocaleChange("dateFormat", v)}
@@ -338,7 +365,7 @@ export const LanguageSettings = memo(function LanguageSettings({
               >
                 <SelectTrigger
                   id="date-format-select"
-                  className="w-full h-10 sm:h-9"
+                  className="w-full h-11 rounded-xl font-bold"
                   disabled={isSaving}
                 >
                   <SelectValue />
@@ -354,7 +381,7 @@ export const LanguageSettings = memo(function LanguageSettings({
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-foreground">
+              <legend className="text-sm font-bold text-foreground">
                 Time Format
               </legend>
               <RadioGroup
@@ -365,14 +392,14 @@ export const LanguageSettings = memo(function LanguageSettings({
               >
                 <Label
                   htmlFor="time-12h"
-                  className="inline-flex min-h-10 sm:min-h-9 items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-normal cursor-pointer transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand/5"
+                  className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold brutal-shadow-xs cursor-pointer transition-colors hover:bg-accent has-[[data-state=checked]]:bg-brutal-yellow has-[[data-state=checked]]:text-sidebar-accent-foreground"
                 >
                   <RadioGroupItem value="12h" id="time-12h" />
                   <span>12-hour (1:30 PM)</span>
                 </Label>
                 <Label
                   htmlFor="time-24h"
-                  className="inline-flex min-h-10 sm:min-h-9 items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-normal cursor-pointer transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand/5"
+                  className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold brutal-shadow-xs cursor-pointer transition-colors hover:bg-accent has-[[data-state=checked]]:bg-brutal-yellow has-[[data-state=checked]]:text-sidebar-accent-foreground"
                 >
                   <RadioGroupItem value="24h" id="time-24h" />
                   <span>24-hour (13:30)</span>
@@ -382,25 +409,29 @@ export const LanguageSettings = memo(function LanguageSettings({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 rounded-lg bg-muted/40 border border-border/80 text-sm"
+            className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 rounded-2xl bg-brutal-yellow-soft bg-editorial-grid border-2 border-border brutal-shadow-xs text-sm"
             data-testid="locale-format-preview"
           >
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Preview
+            <span className="inline-flex items-center rounded-full border-2 border-border bg-brutal-yellow px-3 py-0.5 text-xs font-extrabold text-sidebar-accent-foreground">
+              Live Preview
             </span>
-            <span>
-              <span className="text-muted-foreground">Date: </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground">
+                Date
+              </span>
               <span
-                className="font-mono tabular-nums text-foreground"
+                className="rounded-full border-2 border-border bg-card px-3 py-0.5 font-mono text-sm font-extrabold tabular-nums text-foreground"
                 data-testid="date-format-preview-value"
               >
                 {formattedDatePreview}
               </span>
             </span>
-            <span>
-              <span className="text-muted-foreground">Time: </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground">
+                Time
+              </span>
               <span
-                className="font-mono tabular-nums text-foreground"
+                className="rounded-full border-2 border-border bg-card px-3 py-0.5 font-mono text-sm font-extrabold tabular-nums text-foreground"
                 data-testid="time-format-preview-value"
               >
                 {formattedTimePreview}

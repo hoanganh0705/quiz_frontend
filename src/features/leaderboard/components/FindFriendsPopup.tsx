@@ -46,7 +46,7 @@ export function FindFriendsPopup({ isOpen, onClose }: FindFriendsPopupProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-card border-border/80 text-foreground max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden p-6 shadow-lg">
+      <DialogContent className="bg-card border-2 border-border text-foreground max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden p-6 brutal-shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <Users className="w-5 h-5 text-primary" />

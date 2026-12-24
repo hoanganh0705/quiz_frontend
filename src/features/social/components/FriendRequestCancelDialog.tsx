@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 
 import { useToast } from "@/providers/ToastProvider";
 
+import { useCancelFriendRequest } from "@/features/social/hooks/useCancelFriendRequest";
+import { getFriendRequestErrorCopy } from "@/features/social/utils/social-copy";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,19 +17,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/AlertDialog";
-
-import { CONFIRM_DIALOGS } from "@/features/social/components/confirm-dialog-vocabulary";
+import { InlineError } from "@/components/ui/loading-states/ErrorState";
 import { LoadingSpinner } from "@/components/ui/loading-states/LoadingSpinner";
-import { FriendRequestErrorBanner } from "@/features/social/components/FriendRequestErrorBanner";
-import { useCancelFriendRequest } from "@/features/social/hooks/useCancelFriendRequest";
 
 export interface FriendRequestCancelDialogProps {
   readonly open: boolean;
-
   readonly onOpenChange: (open: boolean) => void;
-
   readonly friendshipId: string | null;
-
   readonly targetUserId: string;
 }
 
@@ -38,7 +35,6 @@ export function FriendRequestCancelDialog({
 }: FriendRequestCancelDialogProps): React.JSX.Element | null {
   const toast = useToast();
   const prevPendingRef = useRef(false);
-  const copy = CONFIRM_DIALOGS.cancel_friend_request;
   const { cancel, isPending, error, alreadyCancelled } =
     useCancelFriendRequest(targetUserId);
 
@@ -65,26 +61,40 @@ export function FriendRequestCancelDialog({
   const handleConfirm = () => {
     if (isPending) return;
     cancel(friendshipId);
-    // The parent owns the dismissal — on success or on the terminal
-    // state, the row is removed from the outgoing list and the
-    // parent will close the dialog.
   };
+
+  const errorCopy = error !== null ? getFriendRequestErrorCopy(error) : null;
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent data-testid={copy.dataTestid}>
+      <AlertDialogContent data-testid="confirm-dialog.cancel-friend-request">
         <AlertDialogHeader>
-          <AlertDialogTitle>{copy.title}</AlertDialogTitle>
-          <AlertDialogDescription>{copy.body}</AlertDialogDescription>
+          <AlertDialogTitle>Cancel friend request?</AlertDialogTitle>
+          <AlertDialogDescription>
+            The recipient will no longer see this request in their incoming
+            list. They will not be notified that you cancelled. This action
+            cannot be undone.
+          </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {error !== null && (
-          <FriendRequestErrorBanner error={error} onAction={handleConfirm} />
+        {errorCopy !== null && (
+          <div
+            role="alert"
+            aria-live="polite"
+            data-testid={errorCopy.dataTestid}
+            data-error-code={error ?? undefined}
+            className="mt-2"
+          >
+            <InlineError
+              message={`${errorCopy.title}: ${errorCopy.description}`}
+              onRetry={errorCopy.actionLabel ? handleConfirm : undefined}
+            />
+          </div>
         )}
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>
-            {copy.cancelLabel}
+            Keep request
           </AlertDialogCancel>
 
           {isPending ? (
@@ -96,7 +106,7 @@ export function FriendRequestCancelDialog({
             />
           ) : (
             <AlertDialogAction onClick={handleConfirm}>
-              {copy.confirmLabel}
+              Cancel request
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

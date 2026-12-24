@@ -99,10 +99,10 @@ export function AttemptAnswerPicker(
                 key={option!.optionId}
                 htmlFor={`${groupId}-${option!.optionId}`}
                 className={cn(
-                  "flex items-center gap-3.5 p-4 rounded-xl border transition-all cursor-pointer select-none",
+                  "flex items-center gap-3.5 p-4 rounded-xl border transition-colors cursor-pointer select-none",
                   isSelected
-                    ? "border-brand bg-brand/10 shadow-xs ring-1 ring-brand/40"
-                    : "border-border/80 bg-card hover:border-brand/40 hover:bg-main-hover",
+                    ? "border-brand bg-accent/75 ring-1 ring-brand/30"
+                    : "border-border bg-background hover:border-foreground/35 hover:bg-accent/35",
                   disabled && "opacity-60 cursor-not-allowed",
                 )}
               >
@@ -118,10 +118,10 @@ export function AttemptAnswerPicker(
                 />
                 <span
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold",
+                    "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold",
                     isSelected
-                      ? "bg-brand text-white border-brand"
-                      : "bg-muted text-muted-foreground border-border",
+                      ? "bg-brand text-brand-foreground border-brand"
+                      : "bg-secondary text-muted-foreground border-border",
                   )}
                 >
                   {badgeLetter}
@@ -186,10 +186,10 @@ export function AttemptAnswerPicker(
               key={option.optionId}
               htmlFor={`${groupId}-${option.optionId}`}
               className={cn(
-                "flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer select-none",
+                "flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-colors cursor-pointer select-none",
                 isSelected
-                  ? "border-brand bg-brand/10 shadow-xs ring-1 ring-brand/40"
-                  : "border-border/80 bg-card hover:border-brand/40 hover:bg-main-hover",
+                  ? "border-brand bg-accent/75 ring-1 ring-brand/30"
+                  : "border-border bg-background hover:border-foreground/35 hover:bg-accent/35",
                 disabled && "opacity-60 cursor-not-allowed",
               )}
             >
@@ -205,10 +205,10 @@ export function AttemptAnswerPicker(
               />
               <span
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold",
+                  "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold",
                   isSelected
-                    ? "bg-brand text-white border-brand"
-                    : "bg-muted text-muted-foreground border-border",
+                    ? "bg-brand text-brand-foreground border-brand"
+                    : "bg-secondary text-muted-foreground border-border",
                 )}
               >
                 {letter}
